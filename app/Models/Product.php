@@ -2,40 +2,57 @@
 
 namespace App\Models;
 
+use App\Enums\ProductType;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
-    use HasFactory, HasUuids;
+    use HasUuids, SoftDeletes;
 
     protected $fillable = [
         'category_id',
+        'sku',
+        'barcode',
         'name',
         'description',
-        'price',
-        'quantity',
         'image_path',
-        'barcode',
+        'product_type',
+        'unit_of_measure',
+        'cost_price',
+        'selling_price',
+        'stock_quantity',
+        'min_stock_level',
+        'is_active',
     ];
 
-    // Auto-generate barcode if creating new product
-    protected static function boot()
+    protected function casts(): array
     {
-        parent::boot();
-
-        static::creating(function ($product) {
-            if (empty($product->barcode)) {
-                // Generate random 12-digit number
-                $product->barcode = str_pad(mt_rand(1, 999999999999), 12, '0', STR_PAD_LEFT);
-            }
-        });
+        return [
+            'product_type' => ProductType::class,
+            'cost_price' => 'decimal:2',
+            'selling_price' => 'decimal:2',
+            'stock_quantity' => 'integer',
+            'min_stock_level' => 'integer',
+            'is_active' => 'boolean',
+        ];
     }
 
-    // Relationship: Product belongs to one Category
-    public function category()
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
+    public function stockAdjustments(): HasMany
+    {
+        return $this->hasMany(StockAdjustment::class);
     }
 }

@@ -3,30 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
-use App\Models\ActivityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\View\View;
+use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the user's profile form.
-     */
-    public function edit(Request $request): View
+    public function edit(Request $request): Response
     {
-        // 1. Kunin ang Activity Logs ng NAKA-LOGIN na user lamang
-        $activityLogs = ActivityLog::where('user_id', $request->user()->id)
-            ->latest()
-            ->limit(20) // Limit to last 20 logs para hindi bumigat
-            ->get();
-
-        return view('profile.edit', [
-            'user' => $request->user(),
-            'logs' => $activityLogs, // Ipasa sa view
+        return Inertia::render('settings/profile', [
+            'user' => $request->user()->only('id', 'name', 'email', 'avatar', 'role'),
         ]);
     }
 
@@ -35,46 +25,34 @@ class ProfileController extends Controller
         $user = $request->user();
         $data = $request->validated();
 
-        // 2. Handle Avatar Upload
         if ($request->hasFile('avatar')) {
-            // Delete old avatar if exists
-            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+            if ($user->avatar) {
                 Storage::disk('public')->delete($user->avatar);
             }
-
-            // Save new avatar
-            $path = $request->file('avatar')->store('avatars', 'public');
-            $user->avatar = $path;
+            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
         }
 
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
+        $user->fill($data)->save();
 
-        $user->fill($data);
-        $user->save();
-
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return back()->with('success', 'Profile updated successfully.');
     }
 
-    /**
-     * Delete the user's account.
-     */
-    public function destroy(Request $request): RedirectResponse
+    public function editPassword(): Response
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
+        return Inertia::render('settings/password');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
-        $user = $request->user();
+        $request->user()->update([
+            'password' => Hash::make($validated['password']),
+        ]);
 
-        Auth::logout();
-
-        $user->delete();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return Redirect::to('/');
+        return back()->with('success', 'Password updated successfully.');
     }
 }

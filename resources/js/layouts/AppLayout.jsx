@@ -1,89 +1,162 @@
 import { useEffect, useState } from 'react';
-import { Link, router } from '@inertiajs/react';
-import { Menu, Package, X } from 'lucide-react';
-import FlashToaster from '@/components/FlashToaster';
-import { PageSkeleton } from '@/components/ui/Skeleton';
-import { useMobile } from '@/hooks/use-mobile';
+import { Link, router, usePage } from '@inertiajs/react';
+import FlashToaster from '../components/FlashToaster';
 
 export default function AppLayout({ title = 'Dashboard', children }) {
-    const isMobile = useMobile();
-    const [sidebarOpen, setSidebarOpen] = useState(false);
-    const [navigating, setNavigating] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const { auth } = usePage().props;
+    const user = auth?.user;
+    const perms = auth?.permissions || {};
+    const role = user?.role;
 
     useEffect(() => {
-        const stopStart = router.on('start', () => setNavigating(true));
-        const stopFinish = router.on('finish', () => setNavigating(false));
-        return () => {
-            stopStart();
-            stopFinish();
+        const handleResize = () => {
+            if (window.innerWidth >= 768) {
+                setMobileMenuOpen(false);
+            }
         };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    useEffect(() => {
-        if (!isMobile) setSidebarOpen(false);
-    }, [isMobile]);
+    const navItems = [];
+
+    if (role === 'admin') {
+        navItems.push({ label: 'Admin Dashboard', href: '/admin/dashboard' });
+    } else if (role === 'head') {
+        navItems.push(
+            { label: 'Head Dashboard', href: '/head/dashboard' },
+            { label: 'Staff & Permissions', href: '/head/staff' }
+        );
+    } else {
+        navItems.push({ label: 'Staff Dashboard', href: '/staff/dashboard' });
+        if (perms.can_access_pos) {
+            navItems.push({ label: 'POS Counter', href: '/staff/pos', disabledPreview: true });
+        }
+        if (perms.can_release_free_supplies) {
+            navItems.push({
+                label: 'Free Kit Releasing',
+                href: '/staff/free-supplies',
+                disabledPreview: true,
+            });
+        }
+        if (perms.can_release_dept_requisitions || perms.can_encode_dept_requisitions) {
+            navItems.push({
+                label: 'Dept Requisitions',
+                href: '/staff/requisitions',
+                disabledPreview: true,
+            });
+        }
+        if (perms.can_stock_in) {
+            navItems.push({ label: 'Stock-In', href: '/staff/stock-in', disabledPreview: true });
+        }
+        navItems.push({ label: 'Quick Guide', href: '/staff/quick-guide' });
+    }
+
+    navItems.push(
+        { label: 'Profile', href: '/settings/profile' },
+        { label: 'Change Password', href: '/settings/password' }
+    );
+
+    const logout = () => {
+        router.post('/logout');
+    };
 
     return (
-        <div className="flex min-h-screen flex-col bg-[#ECFAE5]/40">
+        <div className="min-h-screen flex flex-col bg-[#f4faf5] text-slate-900">
             <FlashToaster />
 
-            <header className="sticky top-0 z-30 border-b border-[#DDF6D2] bg-white/95 backdrop-blur">
-                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-emerald-100">
+                <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                         <button
                             type="button"
-                            onClick={() => setSidebarOpen((prev) => !prev)}
-                            className="rounded-lg p-2 text-slate-600 hover:bg-[#ECFAE5] md:hidden"
-                            aria-label="Toggle Menu"
+                            onClick={() => setMobileMenuOpen((prev) => !prev)}
+                            className="md:hidden inline-flex items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-sm font-medium text-emerald-800"
+                            aria-label="Toggle navigation menu"
                         >
-                            {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                            {mobileMenuOpen ? '✕' : '☰'}
                         </button>
-                        <Link href="/" className="flex items-center gap-2 font-bold text-slate-900">
-                            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#DDF6D2] text-emerald-700">
-                                <Package className="h-5 w-5" />
+
+                        <Link
+                            href="/"
+                            className="flex items-center gap-2 font-bold text-lg tracking-tight text-slate-900"
+                        >
+                            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 text-xs font-extrabold">
+                                SS
                             </span>
-                            <span className="text-lg">
-                                Stock<span className="text-emerald-700">Sync</span>
+                            <span>
+                                Stock<span className="text-emerald-600">Sync</span>
                             </span>
                         </Link>
                     </div>
-                    <span className="rounded-full bg-[#DDF6D2] px-3 py-1 text-xs font-semibold text-emerald-900">
-                        v2 Foundation
-                    </span>
+
+                    <div className="flex items-center gap-3">
+                        {user && (
+                            <div className="hidden sm:flex items-center gap-2 text-xs">
+                                <span className="font-medium text-slate-700">{user.name}</span>
+                                <span className="uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                                    {role}
+                                </span>
+                            </div>
+                        )}
+                        <button
+                            type="button"
+                            onClick={logout}
+                            className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 cursor-pointer"
+                        >
+                            Sign Out
+                        </button>
+                    </div>
                 </div>
             </header>
 
-            <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-6 sm:px-6 lg:px-8">
+            <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row gap-6">
                 <aside
                     className={`${
-                        sidebarOpen ? 'block' : 'hidden'
-                    } fixed inset-y-16 left-0 z-20 w-64 border-r border-[#DDF6D2] bg-white p-4 md:static md:block md:rounded-xl md:border md:shadow-xs`}
+                        mobileMenuOpen ? 'block' : 'hidden'
+                    } md:block w-full md:w-60 shrink-0 rounded-xl bg-white border border-emerald-100 p-4 h-fit`}
                 >
-                    <p className="mb-3 px-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
                         Navigation
                     </p>
-                    <nav className="space-y-1 text-sm font-medium">
-                        <Link
-                            href="/"
-                            className="block rounded-lg bg-[#ECFAE5] px-3 py-2 text-emerald-900"
-                        >
-                            Overview
-                        </Link>
+                    <nav className="space-y-1">
+                        {navItems.map((item) =>
+                            item.disabledPreview ? (
+                                <span
+                                    key={item.label}
+                                    title="Module enabled; workflow arriving in upcoming phase"
+                                    className="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-emerald-900 bg-emerald-50/70"
+                                >
+                                    <span>{item.label}</span>
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
+                                        Enabled
+                                    </span>
+                                </span>
+                            ) : (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition"
+                                >
+                                    {item.label}
+                                </Link>
+                            )
+                        )}
                     </nav>
                 </aside>
 
-                <main className="min-w-0 flex-1">
-                    <h1 className="mb-4 text-xl font-bold text-slate-900 sm:text-2xl">{title}</h1>
-                    {navigating ? <PageSkeleton /> : children}
+                <main className="flex-1 min-w-0">
+                    <div className="mb-5">
+                        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{title}</h1>
+                    </div>
+                    {children}
                 </main>
             </div>
 
-            <footer className="mt-auto border-t border-[#DDF6D2] bg-white py-4 text-center text-xs text-slate-500">
-                &copy; {new Date().getFullYear()}{' '}
-                <strong className="text-slate-800">
-                    Stock<span className="text-emerald-700">Sync</span>
-                </strong>
-                . All rights reserved.
+            <footer className="border-t border-emerald-100 bg-white py-4 text-center text-xs text-slate-500">
+                © {new Date().getFullYear()} StockSync. All rights reserved.
             </footer>
         </div>
     );

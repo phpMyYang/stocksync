@@ -28,7 +28,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        // REDIRECT LOGIC BASE SA ROLE 
+        // REDIRECT LOGIC BASE SA ROLE
         if ($request->user()->role === 'admin') {
             return redirect()->intended(route('admin.dashboard'));
         }

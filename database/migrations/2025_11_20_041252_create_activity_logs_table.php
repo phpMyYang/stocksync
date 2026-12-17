@@ -13,13 +13,13 @@ return new class extends Migration
     {
         Schema::create('activity_logs', function (Blueprint $table) {
             $table->id(); // Pwedeng auto-increment ID dito kasi logs lang ito (internal)
-            
+
             // Link sa User na gumawa ng action (UUID)
             $table->foreignUuid('user_id')->constrained('users')->onDelete('cascade');
-            
+
             $table->string('action');  // e.g. "Created Product"
             $table->string('details'); // e.g. "Added: Wireless Mouse"
-            
+
             $table->timestamps(); // Created_at (Kailan nangyari)
         });
     }

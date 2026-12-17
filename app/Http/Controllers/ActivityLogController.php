@@ -11,7 +11,7 @@ class ActivityLogController extends Controller
     {
         // Kunin lahat ng logs, latest first
         $logs = ActivityLog::with('user')->latest()->get();
-        
+
         return view('admin.activity_logs.index', compact('logs'));
     }
 }

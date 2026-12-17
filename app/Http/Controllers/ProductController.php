@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
+use App\Models\ActivityLog;
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use App\Models\ActivityLog;
-use Illuminate\Support\Facades\Auth;
 
 class ProductController extends Controller
 {
@@ -17,6 +17,7 @@ class ProductController extends Controller
     {
         // Get products with category (Eager Loading)
         $products = Product::with('category')->latest()->get();
+
         return view('admin.products.index', compact('products'));
     }
 
@@ -24,6 +25,7 @@ class ProductController extends Controller
     public function create(): View
     {
         $categories = Category::orderBy('name')->get();
+
         return view('admin.products.create', compact('categories'));
     }
 
@@ -53,7 +55,7 @@ class ProductController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'Created Product',
-            'details' => 'Added product: ' . $request->name
+            'details' => 'Added product: '.$request->name,
         ]);
 
         return redirect()->route('admin.products.index')->with('success', 'Product created successfully!');
@@ -64,6 +66,7 @@ class ProductController extends Controller
     {
         $product = Product::findOrFail($id);
         $categories = Category::orderBy('name')->get();
+
         return view('admin.products.edit', compact('product', 'categories'));
     }
 
@@ -99,7 +102,7 @@ class ProductController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'Updated Product',
-            'details' => 'Updated product: ' . $request->name
+            'details' => 'Updated product: '.$request->name,
         ]);
 
         return redirect()->route('admin.products.index')->with('success', 'Product updated successfully!');
@@ -111,7 +114,7 @@ class ProductController extends Controller
         $product = Product::findOrFail($id);
 
         // FIX: I-save muna ang pangalan bago i-delete para magamit sa logs
-        $name = $product->name; 
+        $name = $product->name;
 
         // Delete image file
         if ($product->image_path && Storage::disk('public')->exists($product->image_path)) {
@@ -124,7 +127,7 @@ class ProductController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'Deleted Product',
-            'details' => 'Deleted product: ' . $name
+            'details' => 'Deleted product: '.$name,
         ]);
 
         return redirect()->route('admin.products.index')->with('success', 'Product deleted successfully!');

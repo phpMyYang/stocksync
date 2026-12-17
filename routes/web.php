@@ -1,71 +1,30 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\ReportController;
-use App\Http\Controllers\ActivityLogController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\RestockController;
-use App\Http\Controllers\StaffController;
+use Inertia\Inertia;
 
-// LANDING PAGE
 Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+    return Inertia::render('dashboard', [
+        'stack' => [
+            'Framework' => 'Laravel '.app()->version(),
+            'PHP' => PHP_VERSION,
+            'Database' => config('database.default'),
+            'Broadcast' => config('broadcasting.default'),
+        ],
+    ]);
+})->name('dashboard');
 
-// LEGAL PAGES
-Route::view('/terms', 'auth.terms')->name('terms');
-Route::view('/privacy-policy', 'auth.privacy-policy')->name('privacy.policy');
+if (app()->isLocal()) {
+    Route::post('/dev/test-flash', function () {
+        return back()->with('success', 'Inertia flash -> Sileo toast is working!');
+    });
 
-// SHARED ROUTES (Accessible by both, protected by Auth & Verified)
-Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dev/test-mail', function () {
+        Mail::raw('StockSync v2 Resend SMTP test email.', function ($message) {
+            $message->to(config('mail.from.address'))->subject('StockSync v2 Resend Test');
+        });
 
-    // Staff Dashboard (Connected to Controller)
-    Route::get('/dashboard', [StaffController::class, 'index'])->name('dashboard');
-
-    // STAFF PRODUCT MANAGEMENT (Create & Edit Only)
-    Route::get('/staff/products/create', [StaffController::class, 'create'])->name('staff.products.create');
-    Route::post('/staff/products', [StaffController::class, 'store'])->name('staff.products.store');
-    Route::get('/staff/products/{id}/edit', [StaffController::class, 'edit'])->name('staff.products.edit');
-    Route::put('/staff/products/{id}', [StaffController::class, 'update'])->name('staff.products.update');
-    
-    // STOCK ADJUSTMENT (Stock In / Stock Out)
-    Route::post('/staff/stock/adjust', [StaffController::class, 'adjustStock'])->name('staff.stock.adjust');
-    Route::post('/staff/restock/submit', [StaffController::class, 'submitRestockRequest'])->name('staff.restock.submit');
-
-    // PRINT LABEL
-    Route::get('/staff/products/{id}/label', [StaffController::class, 'printLabel'])->name('staff.products.label');
-    
-    // Profile Routes (Breeze Default)
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-// ADMIN ROUTES (Protected by 'auth', 'verified', AND 'admin' middleware)
-Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    
-    // Admin Dashboard -> route('admin.dashboard')
-    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
-    Route::get('/dashboard/chart-data', [AdminController::class, 'getChartData'])->name('dashboard.chart');
-    Route::resource('categories', CategoryController::class)->except(['create', 'edit', 'show']);
-    Route::resource('products', ProductController::class);
-    Route::get('/export-inventory', [ReportController::class, 'exportInventory'])->name('export.inventory');
-    Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
-    
-    // USER MANAGEMENT (Staff List)
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    Route::resource('users', UserController::class);
-    Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
-
-    // RESTOCK MANAGEMENT
-    Route::get('/restock-requests', [RestockController::class, 'index'])->name('restock.index');
-    Route::patch('/restock-requests/{id}/approve', [RestockController::class, 'approve'])->name('restock.approve');
-    Route::patch('/restock-requests/{id}/reject', [RestockController::class, 'reject'])->name('restock.reject');
-    Route::delete('/restock-requests/{id}', [RestockController::class, 'destroy'])->name('restock.destroy');
-});
-
-require __DIR__.'/auth.php';
+        return back()->with('success', 'Test email dispatched via Resend SMTP.');
+    });
+}

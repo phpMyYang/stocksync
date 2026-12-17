@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Category;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
-use App\Models\ActivityLog;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class CategoryController extends Controller
 {
@@ -15,6 +15,7 @@ class CategoryController extends Controller
     {
         // Kunin ang categories, pinakabago sa taas
         $categories = Category::latest()->get();
+
         return view('admin.categories.index', compact('categories'));
     }
 
@@ -37,7 +38,7 @@ class CategoryController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'Created Category',
-            'details' => 'Added category: ' . $request->name
+            'details' => 'Added category: '.$request->name,
         ]);
 
         return redirect()->route('admin.categories.index')->with('success', 'Category created successfully!');
@@ -63,7 +64,7 @@ class CategoryController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'Updated Category',
-            'details' => 'Updated category: ' . $request->name
+            'details' => 'Updated category: '.$request->name,
         ]);
 
         return redirect()->route('admin.categories.index')->with('success', 'Category updated successfully!');
@@ -73,7 +74,7 @@ class CategoryController extends Controller
     public function destroy(string $id)
     {
         $category = Category::findOrFail($id);
-        
+
         // I-save muna ang pangalan bago i-delete
         $name = $category->name;
 
@@ -83,7 +84,7 @@ class CategoryController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'Deleted Category',
-            'details' => 'Deleted category: ' . $name
+            'details' => 'Deleted category: '.$name,
         ]);
 
         return redirect()->route('admin.categories.index')->with('success', 'Category deleted successfully!');

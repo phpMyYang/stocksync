@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
-use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf; // Import DomPDF
 
 class ReportController extends Controller

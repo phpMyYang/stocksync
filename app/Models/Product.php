@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids; 
 
 class Product extends Model
 {
@@ -17,9 +17,9 @@ class Product extends Model
         'price',
         'quantity',
         'image_path',
-        'barcode', 
+        'barcode',
     ];
-    
+
     // Auto-generate barcode if creating new product
     protected static function boot()
     {

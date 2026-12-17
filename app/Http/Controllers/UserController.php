@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\User;
-use App\Models\ActivityLog; 
-use Illuminate\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth; 
 use Illuminate\Validation\Rules;
+use Illuminate\View\View;
 
 class UserController extends Controller
 {
@@ -16,6 +16,7 @@ class UserController extends Controller
     public function index(): View
     {
         $users = User::where('role', 'staff')->latest()->get();
+
         return view('admin.users.index', compact('users'));
     }
 
@@ -45,7 +46,7 @@ class UserController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'Created Staff',
-            'details' => 'Added new staff: ' . $user->name . ' (' . $user->email . ')'
+            'details' => 'Added new staff: '.$user->name.' ('.$user->email.')',
         ]);
 
         return redirect()->route('admin.users.index')->with('success', 'New staff added successfully!');
@@ -55,6 +56,7 @@ class UserController extends Controller
     public function edit(string $id): View
     {
         $user = User::findOrFail($id);
+
         return view('admin.users.edit', compact('user'));
     }
 
@@ -82,7 +84,7 @@ class UserController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'Updated Staff',
-            'details' => 'Updated details for staff: ' . $user->name
+            'details' => 'Updated details for staff: '.$user->name,
         ]);
 
         return redirect()->route('admin.users.index')->with('success', 'Staff details updated successfully!');
@@ -92,7 +94,7 @@ class UserController extends Controller
     public function destroy(string $id)
     {
         $user = User::findOrFail($id);
-        
+
         if ($user->role === 'admin') {
             return back()->withErrors(['error' => 'Cannot delete an Admin account.']);
         }
@@ -107,7 +109,7 @@ class UserController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'Deleted Staff',
-            'details' => 'Removed staff account: ' . $staffName . ' (' . $staffEmail . ')'
+            'details' => 'Removed staff account: '.$staffName.' ('.$staffEmail.')',
         ]);
 
         return redirect()->route('admin.users.index')->with('success', 'Staff account deleted successfully!');

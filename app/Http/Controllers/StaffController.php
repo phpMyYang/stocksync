@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
-use App\Models\Category;
 use App\Models\ActivityLog;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\RestockRequest;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use App\Models\RestockRequest;
-use Picqer\Barcode\BarcodeGeneratorPNG; // Import Barcode Generator
-use Barryvdh\DomPDF\Facade\Pdf; // Import PDF
+use Illuminate\View\View; // Import Barcode Generator
+use Picqer\Barcode\BarcodeGeneratorPNG; // Import PDF
 
 class StaffController extends Controller
 {
@@ -19,6 +19,7 @@ class StaffController extends Controller
     public function index(Request $request): View
     {
         $products = Product::with('category')->latest()->get();
+
         return view('dashboard', compact('products'));
     }
 
@@ -26,6 +27,7 @@ class StaffController extends Controller
     public function create(): View
     {
         $categories = Category::orderBy('name')->get();
+
         return view('staff.products.create', compact('categories'));
     }
 
@@ -53,7 +55,7 @@ class StaffController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'Created Product (Staff)',
-            'details' => 'Staff added: ' . $product->name
+            'details' => 'Staff added: '.$product->name,
         ]);
 
         return redirect()->route('dashboard')->with('success', 'Product added successfully!');
@@ -64,6 +66,7 @@ class StaffController extends Controller
     {
         $product = Product::findOrFail($id);
         $categories = Category::orderBy('name')->get();
+
         return view('staff.products.edit', compact('product', 'categories'));
     }
 
@@ -96,7 +99,7 @@ class StaffController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'Updated Product (Staff)',
-            'details' => 'Staff updated: ' . $product->name
+            'details' => 'Staff updated: '.$product->name,
         ]);
 
         return redirect()->route('dashboard')->with('success', 'Product updated successfully!');
@@ -107,9 +110,9 @@ class StaffController extends Controller
     {
         $request->validate([
             'product_id' => 'required|exists:products,id',
-            'type'       => 'required|in:in,out', // 'in' = Add, 'out' = Deduct
-            'quantity'   => 'required|integer|min:1',
-            'remarks'    => 'nullable|string|max:255',
+            'type' => 'required|in:in,out', // 'in' = Add, 'out' = Deduct
+            'quantity' => 'required|integer|min:1',
+            'remarks' => 'nullable|string|max:255',
         ]);
 
         $product = Product::findOrFail($request->product_id);
@@ -133,8 +136,8 @@ class StaffController extends Controller
         // Log Activity
         ActivityLog::create([
             'user_id' => Auth::id(),
-            'action'  => $action,
-            'details' => "{$action} for {$product->name}. Reason: {$remarks}"
+            'action' => $action,
+            'details' => "{$action} for {$product->name}. Reason: {$remarks}",
         ]);
 
         return back()->with('success', "Stock adjusted successfully: {$product->name}");
@@ -145,8 +148,8 @@ class StaffController extends Controller
     {
         $request->validate([
             'product_id' => 'required|exists:products,id',
-            'quantity'   => 'nullable|integer|min:1',
-            'notes'      => 'nullable|string|max:255',
+            'quantity' => 'nullable|integer|min:1',
+            'notes' => 'nullable|string|max:255',
         ]);
 
         $product = Product::findOrFail($request->product_id);
@@ -154,17 +157,17 @@ class StaffController extends Controller
         // Create Request
         RestockRequest::create([
             'product_id' => $product->id,
-            'user_id'    => Auth::id(),
-            'quantity'   => $request->quantity ?? 0, // 0 means "Unspecified"
-            'notes'      => $request->notes,
-            'status'     => 'pending'
+            'user_id' => Auth::id(),
+            'quantity' => $request->quantity ?? 0, // 0 means "Unspecified"
+            'notes' => $request->notes,
+            'status' => 'pending',
         ]);
 
         // Log Activity
         ActivityLog::create([
             'user_id' => Auth::id(),
-            'action'  => 'Requested Restock',
-            'details' => "Requested restock for: {$product->name}"
+            'action' => 'Requested Restock',
+            'details' => "Requested restock for: {$product->name}",
         ]);
 
         return back()->with('success', 'Restock request sent to Admin successfully!');
@@ -176,20 +179,20 @@ class StaffController extends Controller
         $product = Product::findOrFail($id);
 
         // Kung walang barcode (sa mga lumang products), lagyan natin
-        if (!$product->barcode) {
+        if (! $product->barcode) {
             $product->update(['barcode' => str_pad(mt_rand(1, 999999999999), 12, '0', STR_PAD_LEFT)]);
         }
 
         // 1. Generate Barcode Image (Base64)
-        $generator = new BarcodeGeneratorPNG();
+        $generator = new BarcodeGeneratorPNG;
         $barcodeData = $generator->getBarcode($product->barcode, $generator::TYPE_CODE_128);
         $barcodeBase64 = base64_encode($barcodeData);
 
         // 2. Load PDF View
         $pdf = Pdf::loadView('staff.products.label_pdf', compact('product', 'barcodeBase64'))
-                  ->setPaper('legal', 'portrait'); // SET PAPER TO LEGAL
+            ->setPaper('legal', 'portrait'); // SET PAPER TO LEGAL
 
         // 3. Stream PDF
-        return $pdf->stream('label-' . $product->barcode . '.pdf');
+        return $pdf->stream('label-'.$product->barcode.'.pdf');
     }
 }

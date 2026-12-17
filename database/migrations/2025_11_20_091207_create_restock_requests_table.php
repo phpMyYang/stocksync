@@ -16,11 +16,11 @@ return new class extends Migration
             // Link sa Product at Staff (Parehong UUID)
             $table->foreignUuid('product_id')->constrained()->onDelete('cascade');
             $table->foreignUuid('user_id')->constrained()->onDelete('cascade'); // Staff who requested
-            
+
             $table->integer('quantity')->default(0); // Suggested quantity (optional)
             $table->string('status')->default('pending'); // pending, approved, rejected
             $table->text('notes')->nullable(); // Reason for restock
-            
+
             $table->timestamps();
         });
     }

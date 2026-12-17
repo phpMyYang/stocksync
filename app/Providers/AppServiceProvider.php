@@ -2,9 +2,9 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\View;
 use App\Models\RestockRequest;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,8 +23,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Share 'pendingCount' to navigation view
         View::composer('layouts.navigation', function ($view) {
-        $pendingCount = RestockRequest::where('status', 'pending')->count();
-        $view->with('pendingCount', $pendingCount);
-    });
+            $pendingCount = RestockRequest::where('status', 'pending')->count();
+            $view->with('pendingCount', $pendingCount);
+        });
     }
 }

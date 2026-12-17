@@ -3,26 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\ActivityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\View\View;
-use App\Models\ActivityLog;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
     /**
      * Display the user's profile form.
      */
-public function edit(Request $request): View
+    public function edit(Request $request): View
     {
         // 1. Kunin ang Activity Logs ng NAKA-LOGIN na user lamang
         $activityLogs = ActivityLog::where('user_id', $request->user()->id)
-                        ->latest()
-                        ->limit(20) // Limit to last 20 logs para hindi bumigat
-                        ->get();
+            ->latest()
+            ->limit(20) // Limit to last 20 logs para hindi bumigat
+            ->get();
 
         return view('profile.edit', [
             'user' => $request->user(),
@@ -41,7 +41,7 @@ public function edit(Request $request): View
             if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
                 Storage::disk('public')->delete($user->avatar);
             }
-            
+
             // Save new avatar
             $path = $request->file('avatar')->store('avatars', 'public');
             $user->avatar = $path;

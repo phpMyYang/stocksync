@@ -8,6 +8,7 @@ use App\Models\PosSale;
 use App\Models\PosShift;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -15,7 +16,7 @@ class ClosePosShiftAction
 {
     public function execute(float $declaredCash, ?string $notes, User $cashier): PosShift
     {
-        return DB::transaction(function () use ($declaredCash, $notes, $cashier) {
+        $closed = DB::transaction(function () use ($declaredCash, $notes, $cashier) {
             /** @var PosShift|null $shift */
             $shift = PosShift::query()
                 ->where('user_id', $cashier->id)
@@ -58,5 +59,15 @@ class ClosePosShiftAction
 
             return $shift->fresh();
         });
+
+        RealtimeBroadcaster::notifyHead(
+            type: 'pos.shift_closed',
+            title: 'POS Shift Ready for Remittance',
+            message: "{$cashier->name} closed shift {$closed->shift_number} (Variance: ₱".number_format((float) $closed->variance, 2).').',
+            severity: (float) $closed->variance < 0 ? 'warning' : 'info',
+            meta: ['shift_number' => $closed->shift_number]
+        );
+
+        return $closed;
     }
 }

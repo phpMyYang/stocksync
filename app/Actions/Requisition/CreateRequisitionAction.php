@@ -12,6 +12,7 @@ use App\Models\SchoolYear;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Inventory\StockLedgerService;
+use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -21,7 +22,7 @@ class CreateRequisitionAction
 
     public function execute(Department $department, array $data, ?User $encoder = null): Requisition
     {
-        return DB::transaction(function () use ($department, $data, $encoder) {
+        $requisition = DB::transaction(function () use ($department, $data, $encoder) {
             $schoolYear = SchoolYear::query()->where('is_active', true)->first();
             if (! $schoolYear) {
                 throw ValidationException::withMessages([
@@ -79,5 +80,15 @@ class CreateRequisitionAction
 
             return $requisition->load(['department:id,name,code', 'items.product:id,name,sku,unit_of_measure']);
         });
+
+        RealtimeBroadcaster::notifyHead(
+            type: 'requisition.submitted',
+            title: 'New Department Requisition',
+            message: "{$department->name} submitted {$requisition->reference_number} ({$requisition->requester_name}).",
+            severity: 'info',
+            meta: ['reference_number' => $requisition->reference_number]
+        );
+
+        return $requisition;
     }
 }

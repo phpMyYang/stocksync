@@ -5,13 +5,14 @@ namespace App\Actions\Staff;
 use App\Models\ActivityLog;
 use App\Models\StaffModulePermission;
 use App\Models\User;
+use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Support\Facades\DB;
 
 class UpdateStaffPermissionsAction
 {
     public function execute(User $staff, array $permissions, User $head): StaffModulePermission
     {
-        return DB::transaction(function () use ($staff, $permissions, $head) {
+        $record = DB::transaction(function () use ($staff, $permissions, $head) {
             $record = StaffModulePermission::updateOrCreate(
                 ['user_id' => $staff->id],
                 [
@@ -38,5 +39,15 @@ class UpdateStaffPermissionsAction
 
             return $record;
         });
+
+        RealtimeBroadcaster::notifyStaff(
+            userId: $staff->id,
+            type: 'permissions.updated',
+            title: 'Module Permissions Updated',
+            message: "{$head->name} updated your operational module access.",
+            severity: 'info'
+        );
+
+        return $record;
     }
 }

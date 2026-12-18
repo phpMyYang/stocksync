@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\SchoolYear;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -31,7 +32,9 @@ class StockLedgerService
             ]);
         }
 
-        return DB::transaction(function () use (
+        $lowStockPayload = null;
+
+        $movement = DB::transaction(function () use (
             $productId,
             $type,
             $quantityChange,
@@ -41,7 +44,8 @@ class StockLedgerService
             $referenceNumber,
             $reference,
             $remarks,
-            $allowNegative
+            $allowNegative,
+            &$lowStockPayload
         ) {
             /** @var Product $product */
             $product = Product::query()->whereKey($productId)->lockForUpdate()->firstOrFail();
@@ -62,6 +66,16 @@ class StockLedgerService
 
             $product->update($updates);
 
+            if ($quantityChange < 0 && $after <= (int) $product->min_stock_level) {
+                $lowStockPayload = [
+                    'product_id' => $product->id,
+                    'name' => $product->name,
+                    'sku' => $product->sku,
+                    'remaining' => $after,
+                    'min_level' => (int) $product->min_stock_level,
+                ];
+            }
+
             $activeSchoolYearId = SchoolYear::query()->where('is_active', true)->value('id');
             $performer = $actor ?? request()->user();
 
@@ -81,6 +95,18 @@ class StockLedgerService
                 'remarks' => $remarks,
             ]);
         });
+
+        if ($lowStockPayload !== null) {
+            RealtimeBroadcaster::notifyHead(
+                type: 'stock.low',
+                title: $lowStockPayload['remaining'] === 0 ? 'Out of Stock Alert' : 'Low Stock Alert',
+                message: "{$lowStockPayload['name']} ({$lowStockPayload['sku']}) is down to {$lowStockPayload['remaining']} (min: {$lowStockPayload['min_level']}).",
+                severity: 'warning',
+                meta: $lowStockPayload
+            );
+        }
+
+        return $movement;
     }
 
     public function generateReference(string $prefix): string

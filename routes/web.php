@@ -9,10 +9,12 @@ use App\Http\Controllers\Admin\InspectionController;
 use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Head\CategoryController;
+use App\Http\Controllers\Head\DashboardController as HeadDashboardController;
 use App\Http\Controllers\Head\DepartmentController;
 use App\Http\Controllers\Head\FreeSupplyCampaignController;
 use App\Http\Controllers\Head\PosOversightController;
 use App\Http\Controllers\Head\ProductController;
+use App\Http\Controllers\Head\ReportController;
 use App\Http\Controllers\Head\RequisitionController as HeadRequisitionController;
 use App\Http\Controllers\Head\StaffController;
 use App\Http\Controllers\Head\StockLedgerController;
@@ -20,6 +22,7 @@ use App\Http\Controllers\Head\StudentController;
 use App\Http\Controllers\Head\SupplierController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\DepartmentPortalController;
+use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\FreeSupplyController as StaffFreeSupplyController;
 use App\Http\Controllers\Staff\InventoryController as StaffInventoryController;
 use App\Http\Controllers\Staff\PosController as StaffPosController;
@@ -89,12 +92,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/inspection', [InspectionController::class, 'index'])->name('inspection.index');
     });
 
-    // HEAD ONLY (Operations, Inventory Control, POS Oversight, Departments, Free Supplies & Staff Matrix)
+    // HEAD ONLY (Operations, Inventory, POS Oversight, Departments, Free Supplies, Reports & Staff Matrix)
     Route::middleware('role:head')->prefix('head')->name('head.')->group(function () {
-        Route::get('/dashboard', fn () => Inertia::render('dashboard', [
-            'roleTitle' => 'Head Operations Dashboard',
-            'roleDescription' => 'Inventory control, approvals, POS oversight, and staff module permissions.',
-        ]))->name('dashboard');
+        Route::get('/dashboard', [HeadDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export-csv', [ReportController::class, 'exportCsv'])->name('reports.export-csv');
 
         Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
         Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
@@ -149,7 +152,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/{requisition}/review', [HeadRequisitionController::class, 'review'])->name('review');
         });
 
-        // Student Masterlist & Queued CSV Import
         Route::prefix('students')->name('students.')->group(function () {
             Route::get('/', [StudentController::class, 'index'])->name('index');
             Route::post('/', [StudentController::class, 'store'])->name('store');
@@ -160,7 +162,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/error-report/{filename}', [StudentController::class, 'downloadErrorReport'])->name('error-report');
         });
 
-        // Free Student Supplies Campaigns & Progress Tracker
         Route::prefix('free-supplies')->name('free-supplies.')->group(function () {
             Route::get('/', [FreeSupplyCampaignController::class, 'index'])->name('index');
             Route::post('/', [FreeSupplyCampaignController::class, 'store'])->name('store');
@@ -171,10 +172,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // STAFF ONLY (Frontliner — Controlled by Head Permission Matrix)
     Route::middleware('role:staff')->prefix('staff')->name('staff.')->group(function () {
-        Route::get('/dashboard', fn () => Inertia::render('dashboard', [
-            'roleTitle' => 'Staff Operations Dashboard',
-            'roleDescription' => 'Your enabled operational modules and daily transaction summary.',
-        ]))->name('dashboard');
+        Route::get('/dashboard', [StaffDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/shifts', [StaffShiftLogController::class, 'index'])->name('shifts.index');
         Route::get('/quick-guide', fn () => Inertia::render('staff/quick-guide'))->name('quick-guide');

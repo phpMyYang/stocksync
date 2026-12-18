@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import FlashToaster from '../components/FlashToaster';
+import { useRealtimeEvents } from '../hooks/use-realtime-events';
 
 export default function AppLayout({ title = 'Dashboard', children }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -8,6 +9,8 @@ export default function AppLayout({ title = 'Dashboard', children }) {
     const user = props.auth?.user;
     const perms = props.auth?.permissions || {};
     const role = user?.role;
+
+    useRealtimeEvents(user);
 
     useEffect(() => {
         const handleResize = () => {
@@ -34,6 +37,7 @@ export default function AppLayout({ title = 'Dashboard', children }) {
     } else if (role === 'head') {
         navItems.push(
             { label: 'Head Dashboard', href: '/head/dashboard' },
+            { label: 'Reports & Analytics', href: '/head/reports' },
             { label: 'Master Catalog', href: '/head/inventory/products' },
             { label: 'Categories', href: '/head/inventory/categories' },
             { label: 'Suppliers', href: '/head/inventory/suppliers' },

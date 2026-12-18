@@ -40,15 +40,19 @@ export default function AppLayout({ title = 'Dashboard', children }) {
             { label: 'Stock Card Ledger', href: '/head/inventory/ledger' },
             { label: 'Stock Adjustments', href: '/head/inventory/adjustments' },
             { label: 'Barcode Labels', href: '/head/inventory/barcodes' },
+            { label: 'POS & Remittance', href: '/head/pos' },
             { label: 'Staff & Permissions', href: '/head/staff' }
         );
     } else {
-        navItems.push({ label: 'Staff Dashboard', href: '/staff/dashboard' });
+        navItems.push(
+            { label: 'Staff Dashboard', href: '/staff/dashboard' },
+            { label: 'My Shift & Logs', href: '/staff/shifts' }
+        );
+        if (perms.can_access_pos) {
+            navItems.push({ label: 'POS Counter', href: '/staff/pos' });
+        }
         if (perms.can_stock_in) {
             navItems.push({ label: 'Stock-In & Low Stock', href: '/staff/stock-in' });
-        }
-        if (perms.can_access_pos) {
-            navItems.push({ label: 'POS Counter', href: '/staff/pos', disabledPreview: true });
         }
         if (perms.can_release_free_supplies) {
             navItems.push({

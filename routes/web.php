@@ -9,12 +9,15 @@ use App\Http\Controllers\Admin\InspectionController;
 use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Head\CategoryController;
+use App\Http\Controllers\Head\PosOversightController;
 use App\Http\Controllers\Head\ProductController;
 use App\Http\Controllers\Head\StaffController;
 use App\Http\Controllers\Head\StockLedgerController;
 use App\Http\Controllers\Head\SupplierController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\InventoryController as StaffInventoryController;
+use App\Http\Controllers\Staff\PosController as StaffPosController;
+use App\Http\Controllers\Staff\ShiftLogController as StaffShiftLogController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -71,7 +74,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/inspection', [InspectionController::class, 'index'])->name('inspection.index');
     });
 
-    // HEAD ONLY (Operations, Inventory Control & Staff Permission Matrix)
+    // HEAD ONLY (Operations, Inventory Control, POS Oversight & Staff Permission Matrix)
     Route::middleware('role:head')->prefix('head')->name('head.')->group(function () {
         Route::get('/dashboard', fn () => Inertia::render('dashboard', [
             'roleTitle' => 'Head Operations Dashboard',
@@ -85,7 +88,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('/staff/{staff}/toggle-status', [StaffController::class, 'toggleStatus'])
             ->name('staff.toggle-status');
 
-        // Core Inventory Modules
         Route::prefix('inventory')->name('inventory.')->group(function () {
             Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
             Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
@@ -110,6 +112,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/adjustments', [StockLedgerController::class, 'storeAdjustment'])->name('adjustments.store');
             Route::post('/adjustments/{adjustment}/review', [StockLedgerController::class, 'reviewAdjustment'])->name('adjustments.review');
         });
+
+        // POS Oversight, Void Approvals & Cash Remittance
+        Route::prefix('pos')->name('pos.')->group(function () {
+            Route::get('/', [PosOversightController::class, 'index'])->name('index');
+            Route::post('/shifts/{shift}/verify', [PosOversightController::class, 'verifyShift'])->name('shifts.verify');
+            Route::post('/void-requests/{voidRequest}/review', [PosOversightController::class, 'reviewVoid'])->name('voids.review');
+            Route::put('/override-pin', [PosOversightController::class, 'updateOverridePin'])->name('override-pin.update');
+        });
     });
 
     // STAFF ONLY (Frontliner — Controlled by Head Permission Matrix)
@@ -119,12 +129,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
             'roleDescription' => 'Your enabled operational modules and daily transaction summary.',
         ]))->name('dashboard');
 
+        Route::get('/shifts', [StaffShiftLogController::class, 'index'])->name('shifts.index');
         Route::get('/quick-guide', fn () => Inertia::render('staff/quick-guide'))->name('quick-guide');
 
         Route::middleware('staff.permission:can_stock_in')->prefix('stock-in')->name('stock-in.')->group(function () {
             Route::get('/', [StaffInventoryController::class, 'index'])->name('index');
             Route::post('/receive', [StaffInventoryController::class, 'stockIn'])->name('receive');
             Route::post('/adjustments', [StaffInventoryController::class, 'requestAdjustment'])->name('adjustments.store');
+        });
+
+        Route::middleware('staff.permission:can_access_pos')->prefix('pos')->name('pos.')->group(function () {
+            Route::get('/', [StaffPosController::class, 'index'])->name('index');
+            Route::post('/shifts/open', [StaffPosController::class, 'openShift'])->name('shifts.open');
+            Route::post('/shifts/close', [StaffPosController::class, 'closeShift'])->name('shifts.close');
+            Route::post('/checkout', [StaffPosController::class, 'checkout'])->name('checkout');
+            Route::post('/sales/{sale}/void', [StaffPosController::class, 'voidSale'])
+                ->middleware('throttle:15,1')
+                ->name('sales.void');
         });
     });
 });

@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Services\Admin;
+
+use App\Models\Category;
+use App\Models\Department;
+use App\Models\FreeSupplyCampaign;
+use App\Models\Product;
+use App\Models\SchoolYear;
+use App\Models\Student;
+use App\Models\Supplier;
+use App\Models\SystemSetting;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use InvalidArgumentException;
+
+class RecycleBinService
+{
+    public const MODELS = [
+        'user' => ['class' => User::class, 'label' => 'User', 'name_col' => 'name'],
+        'school_year' => ['class' => SchoolYear::class, 'label' => 'School Year', 'name_col' => 'name'],
+        'category' => ['class' => Category::class, 'label' => 'Category', 'name_col' => 'name'],
+        'supplier' => ['class' => Supplier::class, 'label' => 'Supplier', 'name_col' => 'name'],
+        'product' => ['class' => Product::class, 'label' => 'Product', 'name_col' => 'name'],
+        'department' => ['class' => Department::class, 'label' => 'Department', 'name_col' => 'name'],
+        'student' => ['class' => Student::class, 'label' => 'Student', 'name_col' => 'student_number'],
+        'campaign' => ['class' => FreeSupplyCampaign::class, 'label' => 'Free Supply Campaign', 'name_col' => 'name'],
+    ];
+
+    public function retentionDays(): int
+    {
+        return max(1, (int) (SystemSetting::where('key', 'recycle_bin_retention_days')->value('value') ?? 30));
+    }
+
+    public function listTrashed(?string $typeFilter = null): array
+    {
+        $retentionDays = $this->retentionDays();
+        $items = [];
+
+        foreach (self::MODELS as $type => $meta) {
+            if ($typeFilter && $typeFilter !== 'all' && $typeFilter !== $type) {
+                continue;
+            }
+
+            $class = $meta['class'];
+            $records = $class::onlyTrashed()->latest('deleted_at')->limit(100)->get();
+
+            foreach ($records as $record) {
+                $display = $type === 'student'
+                    ? trim("{$record->student_number} — {$record->first_name} {$record->last_name}")
+                    : (string) ($record->{$meta['name_col']} ?? $record->id);
+
+                $purgeAt = $record->deleted_at?->copy()->addDays($retentionDays);
+
+                $items[] = [
+                    'id' => $record->id,
+                    'type' => $type,
+                    'type_label' => $meta['label'],
+                    'display_name' => $display,
+                    'deleted_at' => $record->deleted_at?->format('Y-m-d H:i:s'),
+                    'purge_at' => $purgeAt?->format('Y-m-d'),
+                ];
+            }
+        }
+
+        usort($items, fn ($a, $b) => strcmp((string) $b['deleted_at'], (string) $a['deleted_at']));
+
+        return $items;
+    }
+
+    public function findTrashed(string $type, string $id): Model
+    {
+        if (! isset(self::MODELS[$type])) {
+            throw new InvalidArgumentException('Unsupported recycle bin resource type.');
+        }
+
+        $class = self::MODELS[$type]['class'];
+
+        return $class::onlyTrashed()->findOrFail($id);
+    }
+
+    public function purgeExpired(): int
+    {
+        $cutoff = now()->subDays($this->retentionDays());
+        $purged = 0;
+
+        foreach (self::MODELS as $meta) {
+            $class = $meta['class'];
+            $expired = $class::onlyTrashed()->where('deleted_at', '<=', $cutoff)->get();
+
+            foreach ($expired as $record) {
+                $record->forceDelete();
+                $purged++;
+            }
+        }
+
+        return $purged;
+    }
+}

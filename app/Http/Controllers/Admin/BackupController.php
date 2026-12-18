@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Services\Admin\DatabaseBackupService;
+use App\Services\AuditLogger;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Throwable;
+
+class BackupController extends Controller
+{
+    public function index(DatabaseBackupService $service): Response
+    {
+        return Inertia::render('admin/backups/index', [
+            'backups' => $service->listBackups(),
+        ]);
+    }
+
+    public function store(DatabaseBackupService $service): RedirectResponse
+    {
+        try {
+            $meta = $service->createBackup();
+            AuditLogger::log('database_backup', 'created_backup', "Created database backup {$meta['filename']}.", null, $meta);
+
+            return back()->with('success', "Backup created: {$meta['filename']} ({$meta['size_kb']} KB).");
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function download(string $filename, DatabaseBackupService $service): BinaryFileResponse
+    {
+        $path = $service->resolveSafePath($filename);
+        AuditLogger::log('database_backup', 'downloaded_backup', "Downloaded database backup {$filename}.");
+
+        return response()->download($path);
+    }
+
+    public function restore(Request $request, string $filename, DatabaseBackupService $service): RedirectResponse
+    {
+        $request->validate([
+            'confirm_text' => ['required', 'in:RESTORE'],
+        ]);
+
+        try {
+            $service->restoreBackup($filename);
+            AuditLogger::log('database_backup', 'restored_backup', "Restored database from backup {$filename}.");
+
+            return back()->with('warning', "Database successfully restored from {$filename}.");
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function destroy(string $filename, DatabaseBackupService $service): RedirectResponse
+    {
+        try {
+            $service->deleteBackup($filename);
+            AuditLogger::log('database_backup', 'deleted_backup', "Deleted backup file {$filename}.");
+
+            return back()->with('info', "Backup {$filename} deleted.");
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+}

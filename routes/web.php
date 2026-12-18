@@ -1,6 +1,13 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\BackupController;
+use App\Http\Controllers\Admin\CoreAccountController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\InspectionController;
+use App\Http\Controllers\Admin\RecycleBinController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Head\StaffController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
@@ -26,12 +33,37 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/settings/password', [ProfileController::class, 'editPassword'])->name('settings.password');
     Route::put('/settings/password', [ProfileController::class, 'updatePassword'])->name('settings.password.update');
 
-    // ADMIN ONLY (System Maintainer)
+    // ADMIN ONLY (System Maintainer — Technical Maintenance, Security & Recovery)
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', fn () => Inertia::render('dashboard', [
-            'roleTitle' => 'Admin System Maintainer Dashboard',
-            'roleDescription' => 'Technical health, security controls, audit trail, backups, and recovery.',
-        ]))->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::post('/maintenance', [AdminDashboardController::class, 'toggleMaintenance'])->name('maintenance.toggle');
+
+        Route::get('/accounts', [CoreAccountController::class, 'index'])->name('accounts.index');
+        Route::post('/accounts', [CoreAccountController::class, 'store'])->name('accounts.store');
+        Route::patch('/accounts/{account}/toggle-status', [CoreAccountController::class, 'toggleStatus'])->name('accounts.toggle-status');
+        Route::put('/accounts/{account}/reset-password', [CoreAccountController::class, 'resetPassword'])->name('accounts.reset-password');
+        Route::delete('/accounts/{account}', [CoreAccountController::class, 'destroy'])->name('accounts.destroy');
+
+        Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+        Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::post('/school-years', [SettingsController::class, 'storeSchoolYear'])->name('school-years.store');
+        Route::patch('/school-years/{schoolYear}/activate', [SettingsController::class, 'activateSchoolYear'])->name('school-years.activate');
+        Route::patch('/school-years/{schoolYear}/archive', [SettingsController::class, 'archiveSchoolYear'])->name('school-years.archive');
+
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+
+        Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
+        Route::post('/backups', [BackupController::class, 'store'])->name('backups.store');
+        Route::get('/backups/{filename}/download', [BackupController::class, 'download'])->name('backups.download');
+        Route::post('/backups/{filename}/restore', [BackupController::class, 'restore'])->name('backups.restore');
+        Route::delete('/backups/{filename}', [BackupController::class, 'destroy'])->name('backups.destroy');
+
+        Route::get('/recycle-bin', [RecycleBinController::class, 'index'])->name('recycle-bin.index');
+        Route::post('/recycle-bin/{type}/{id}/restore', [RecycleBinController::class, 'restore'])->name('recycle-bin.restore');
+        Route::delete('/recycle-bin/{type}/{id}', [RecycleBinController::class, 'forceDelete'])->name('recycle-bin.force-delete');
+        Route::post('/recycle-bin/purge-expired', [RecycleBinController::class, 'purgeExpired'])->name('recycle-bin.purge-expired');
+
+        Route::get('/inspection', [InspectionController::class, 'index'])->name('inspection.index');
     });
 
     // HEAD ONLY (Operations & Staff Permission Matrix)

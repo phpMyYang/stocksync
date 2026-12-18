@@ -4,9 +4,9 @@ import FlashToaster from '../components/FlashToaster';
 
 export default function AppLayout({ title = 'Dashboard', children }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const { auth } = usePage().props;
-    const user = auth?.user;
-    const perms = auth?.permissions || {};
+    const { url, props } = usePage();
+    const user = props.auth?.user;
+    const perms = props.auth?.permissions || {};
     const role = user?.role;
 
     useEffect(() => {
@@ -22,7 +22,15 @@ export default function AppLayout({ title = 'Dashboard', children }) {
     const navItems = [];
 
     if (role === 'admin') {
-        navItems.push({ label: 'Admin Dashboard', href: '/admin/dashboard' });
+        navItems.push(
+            { label: 'System Health', href: '/admin/dashboard' },
+            { label: 'Core Accounts', href: '/admin/accounts' },
+            { label: 'Settings & School Year', href: '/admin/settings' },
+            { label: 'Audit Trail', href: '/admin/audit-logs' },
+            { label: 'DB Backups', href: '/admin/backups' },
+            { label: 'Recycle Bin', href: '/admin/recycle-bin' },
+            { label: 'Support Inspection', href: '/admin/inspection' }
+        );
     } else if (role === 'head') {
         navItems.push(
             { label: 'Head Dashboard', href: '/head/dashboard' },
@@ -53,10 +61,13 @@ export default function AppLayout({ title = 'Dashboard', children }) {
         navItems.push({ label: 'Quick Guide', href: '/staff/quick-guide' });
     }
 
-    navItems.push(
+    const accountItems = [
         { label: 'Profile', href: '/settings/profile' },
-        { label: 'Change Password', href: '/settings/password' }
-    );
+        { label: 'Change Password', href: '/settings/password' },
+    ];
+
+    const isActive = (href) =>
+        url === href || url.startsWith(`${href}?`) || url.startsWith(`${href}/`);
 
     const logout = () => {
         router.post('/logout');
@@ -115,36 +126,64 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                 <aside
                     className={`${
                         mobileMenuOpen ? 'block' : 'hidden'
-                    } md:block w-full md:w-60 shrink-0 rounded-xl bg-white border border-emerald-100 p-4 h-fit`}
+                    } md:block w-full md:w-60 shrink-0 rounded-xl bg-white border border-emerald-100 p-4 h-fit space-y-5`}
                 >
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                        Navigation
-                    </p>
-                    <nav className="space-y-1">
-                        {navItems.map((item) =>
-                            item.disabledPreview ? (
-                                <span
-                                    key={item.label}
-                                    title="Module enabled; workflow arriving in upcoming phase"
-                                    className="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-emerald-900 bg-emerald-50/70"
-                                >
-                                    <span>{item.label}</span>
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
-                                        Enabled
+                    <div>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                            Workspace
+                        </p>
+                        <nav className="space-y-1">
+                            {navItems.map((item) =>
+                                item.disabledPreview ? (
+                                    <span
+                                        key={item.label}
+                                        title="Module enabled; workflow arriving in upcoming phase"
+                                        className="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-emerald-900 bg-emerald-50/70"
+                                    >
+                                        <span>{item.label}</span>
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
+                                            Enabled
+                                        </span>
                                     </span>
-                                </span>
-                            ) : (
+                                ) : (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className={`block px-3 py-2 rounded-lg text-sm font-medium transition ${
+                                            isActive(item.href)
+                                                ? 'bg-emerald-600 text-white shadow-xs'
+                                                : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                                        }`}
+                                    >
+                                        {item.label}
+                                    </Link>
+                                )
+                            )}
+                        </nav>
+                    </div>
+
+                    <div className="pt-4 border-t border-slate-100">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                            Account
+                        </p>
+                        <nav className="space-y-1">
+                            {accountItems.map((item) => (
                                 <Link
                                     key={item.href}
                                     href={item.href}
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition"
+                                    className={`block px-3 py-2 rounded-lg text-sm font-medium transition ${
+                                        isActive(item.href)
+                                            ? 'bg-emerald-600 text-white shadow-xs'
+                                            : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                                    }`}
                                 >
                                     {item.label}
                                 </Link>
-                            )
-                        )}
-                    </nav>
+                            ))}
+                        </nav>
+                    </div>
                 </aside>
 
                 <main className="flex-1 min-w-0">

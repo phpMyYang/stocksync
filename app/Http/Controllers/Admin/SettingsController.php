@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateSystemSettingsRequest;
+use App\Models\SchoolYear;
+use App\Models\SystemSetting;
+use App\Services\AuditLogger;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class SettingsController extends Controller
+{
+    public function index(): Response
+    {
+        $settings = SystemSetting::query()->pluck('value', 'key');
+        $schoolYears = SchoolYear::query()->latest('starts_at')->get();
+
+        return Inertia::render('admin/settings/index', [
+            'settings' => [
+                'school_name' => $settings['school_name'] ?? 'StockSync Academy',
+                'school_logo' => $settings['school_logo'] ?? null,
+                'receipt_header' => $settings['receipt_header'] ?? '',
+                'receipt_footer' => $settings['receipt_footer'] ?? '',
+                'portal_turnstile_enabled' => ($settings['portal_turnstile_enabled'] ?? '1') === '1',
+                'portal_max_pin_attempts' => (int) ($settings['portal_max_pin_attempts'] ?? 5),
+                'portal_lockout_minutes' => (int) ($settings['portal_lockout_minutes'] ?? 15),
+                'portal_pin_expiry_days' => (int) ($settings['portal_pin_expiry_days'] ?? 90),
+                'recycle_bin_retention_days' => (int) ($settings['recycle_bin_retention_days'] ?? 30),
+            ],
+            'schoolYears' => $schoolYears,
+        ]);
+    }
+
+    public function update(UpdateSystemSettingsRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $userId = $request->user()->id;
+
+        if ($request->hasFile('school_logo')) {
+            $oldLogo = SystemSetting::where('key', 'school_logo')->value('value');
+            if ($oldLogo) {
+                Storage::disk('public')->delete($oldLogo);
+            }
+            $logoPath = $request->file('school_logo')->store('branding', 'public');
+            SystemSetting::updateOrCreate(
+                ['key' => 'school_logo'],
+                ['value' => $logoPath, 'group' => 'branding', 'type' => 'string', 'updated_by' => $userId]
+            );
+        }
+
+        $map = [
+            'school_name' => ['group' => 'branding', 'type' => 'string', 'value' => $data['school_name']],
+            'receipt_header' => ['group' => 'branding', 'type' => 'string', 'value' => $data['receipt_header'] ?? ''],
+            'receipt_footer' => ['group' => 'branding', 'type' => 'string', 'value' => $data['receipt_footer'] ?? ''],
+            'portal_turnstile_enabled' => ['group' => 'security', 'type' => 'boolean', 'value' => $data['portal_turnstile_enabled'] ? '1' : '0'],
+            'portal_max_pin_attempts' => ['group' => 'security', 'type' => 'integer', 'value' => (string) $data['portal_max_pin_attempts']],
+            'portal_lockout_minutes' => ['group' => 'security', 'type' => 'integer', 'value' => (string) $data['portal_lockout_minutes']],
+            'portal_pin_expiry_days' => ['group' => 'security', 'type' => 'integer', 'value' => (string) $data['portal_pin_expiry_days']],
+            'recycle_bin_retention_days' => ['group' => 'retention', 'type' => 'integer', 'value' => (string) $data['recycle_bin_retention_days']],
+        ];
+
+        foreach ($map as $key => $meta) {
+            SystemSetting::updateOrCreate(
+                ['key' => $key],
+                [...$meta, 'updated_by' => $userId]
+            );
+        }
+
+        AuditLogger::log('system_settings', 'updated_settings', 'Updated system branding, portal security, and retention settings.');
+
+        return back()->with('success', 'System settings updated successfully.');
+    }
+
+    public function storeSchoolYear(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:50', 'unique:school_years,name'],
+            'starts_at' => ['required', 'date'],
+            'ends_at' => ['required', 'date', 'after:starts_at'],
+            'set_active' => ['boolean'],
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            $activate = (bool) ($validated['set_active'] ?? false);
+            if ($activate) {
+                SchoolYear::where('is_active', true)->update(['is_active' => false]);
+            }
+
+            $sy = SchoolYear::create([
+                'name' => $validated['name'],
+                'starts_at' => $validated['starts_at'],
+                'ends_at' => $validated['ends_at'],
+                'is_active' => $activate,
+                'is_archived' => false,
+            ]);
+
+            AuditLogger::log('school_years', 'created_school_year', "Created School Year {$sy->name}.", $sy);
+        });
+
+        return back()->with('success', "School Year {$validated['name']} created.");
+    }
+
+    public function activateSchoolYear(SchoolYear $schoolYear): RedirectResponse
+    {
+        if ($schoolYear->is_archived) {
+            return back()->with('error', 'Archived school years cannot be activated.');
+        }
+
+        DB::transaction(function () use ($schoolYear) {
+            SchoolYear::where('is_active', true)->update(['is_active' => false]);
+            $schoolYear->update(['is_active' => true]);
+
+            AuditLogger::log('school_years', 'activated_school_year', "Activated School Year {$schoolYear->name}.", $schoolYear);
+        });
+
+        return back()->with('success', "{$schoolYear->name} is now the active School Year.");
+    }
+
+    public function archiveSchoolYear(SchoolYear $schoolYear): RedirectResponse
+    {
+        if ($schoolYear->is_active) {
+            return back()->with('error', 'Activate another School Year first before archiving the current one.');
+        }
+
+        $schoolYear->update(['is_archived' => true, 'is_active' => false]);
+        AuditLogger::log('school_years', 'archived_school_year', "Archived School Year {$schoolYear->name}.", $schoolYear);
+
+        return back()->with('info', "{$schoolYear->name} has been archived.");
+    }
+}

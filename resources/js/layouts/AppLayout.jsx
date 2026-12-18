@@ -34,10 +34,19 @@ export default function AppLayout({ title = 'Dashboard', children }) {
     } else if (role === 'head') {
         navItems.push(
             { label: 'Head Dashboard', href: '/head/dashboard' },
+            { label: 'Master Catalog', href: '/head/inventory/products' },
+            { label: 'Categories', href: '/head/inventory/categories' },
+            { label: 'Suppliers', href: '/head/inventory/suppliers' },
+            { label: 'Stock Card Ledger', href: '/head/inventory/ledger' },
+            { label: 'Stock Adjustments', href: '/head/inventory/adjustments' },
+            { label: 'Barcode Labels', href: '/head/inventory/barcodes' },
             { label: 'Staff & Permissions', href: '/head/staff' }
         );
     } else {
         navItems.push({ label: 'Staff Dashboard', href: '/staff/dashboard' });
+        if (perms.can_stock_in) {
+            navItems.push({ label: 'Stock-In & Low Stock', href: '/staff/stock-in' });
+        }
         if (perms.can_access_pos) {
             navItems.push({ label: 'POS Counter', href: '/staff/pos', disabledPreview: true });
         }
@@ -55,9 +64,6 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                 disabledPreview: true,
             });
         }
-        if (perms.can_stock_in) {
-            navItems.push({ label: 'Stock-In', href: '/staff/stock-in', disabledPreview: true });
-        }
         navItems.push({ label: 'Quick Guide', href: '/staff/quick-guide' });
     }
 
@@ -74,10 +80,10 @@ export default function AppLayout({ title = 'Dashboard', children }) {
     };
 
     return (
-        <div className="min-h-screen flex flex-col bg-[#f4faf5] text-slate-900">
+        <div className="min-h-screen flex flex-col bg-[#f4faf5] text-slate-900 print:bg-white">
             <FlashToaster />
 
-            <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-emerald-100">
+            <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-emerald-100 print:hidden">
                 <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                         <button
@@ -122,11 +128,11 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                 </div>
             </header>
 
-            <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row gap-6">
+            <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row gap-6 print:max-w-none print:p-0">
                 <aside
                     className={`${
                         mobileMenuOpen ? 'block' : 'hidden'
-                    } md:block w-full md:w-60 shrink-0 rounded-xl bg-white border border-emerald-100 p-4 h-fit space-y-5`}
+                    } md:block w-full md:w-60 shrink-0 rounded-xl bg-white border border-emerald-100 p-4 h-fit space-y-5 print:hidden`}
                 >
                     <div>
                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
@@ -187,14 +193,14 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                 </aside>
 
                 <main className="flex-1 min-w-0">
-                    <div className="mb-5">
+                    <div className="mb-5 print:hidden">
                         <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{title}</h1>
                     </div>
                     {children}
                 </main>
             </div>
 
-            <footer className="border-t border-emerald-100 bg-white py-4 text-center text-xs text-slate-500">
+            <footer className="border-t border-emerald-100 bg-white py-4 text-center text-xs text-slate-500 print:hidden">
                 © {new Date().getFullYear()} StockSync. All rights reserved.
             </footer>
         </div>

@@ -8,8 +8,13 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\InspectionController;
 use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Head\CategoryController;
+use App\Http\Controllers\Head\ProductController;
 use App\Http\Controllers\Head\StaffController;
+use App\Http\Controllers\Head\StockLedgerController;
+use App\Http\Controllers\Head\SupplierController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Staff\InventoryController as StaffInventoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -66,7 +71,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/inspection', [InspectionController::class, 'index'])->name('inspection.index');
     });
 
-    // HEAD ONLY (Operations & Staff Permission Matrix)
+    // HEAD ONLY (Operations, Inventory Control & Staff Permission Matrix)
     Route::middleware('role:head')->prefix('head')->name('head.')->group(function () {
         Route::get('/dashboard', fn () => Inertia::render('dashboard', [
             'roleTitle' => 'Head Operations Dashboard',
@@ -79,6 +84,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('staff.permissions.update');
         Route::patch('/staff/{staff}/toggle-status', [StaffController::class, 'toggleStatus'])
             ->name('staff.toggle-status');
+
+        // Core Inventory Modules
+        Route::prefix('inventory')->name('inventory.')->group(function () {
+            Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+            Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+            Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+            Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+
+            Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
+            Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
+            Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+            Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
+
+            Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+            Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+            Route::post('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+            Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+            Route::get('/barcodes', [ProductController::class, 'barcodes'])->name('barcodes.index');
+
+            Route::get('/ledger', [StockLedgerController::class, 'index'])->name('ledger.index');
+            Route::post('/stock-in', [StockLedgerController::class, 'stockIn'])->name('stock-in.store');
+
+            Route::get('/adjustments', [StockLedgerController::class, 'adjustments'])->name('adjustments.index');
+            Route::post('/adjustments', [StockLedgerController::class, 'storeAdjustment'])->name('adjustments.store');
+            Route::post('/adjustments/{adjustment}/review', [StockLedgerController::class, 'reviewAdjustment'])->name('adjustments.review');
+        });
     });
 
     // STAFF ONLY (Frontliner — Controlled by Head Permission Matrix)
@@ -89,6 +120,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ]))->name('dashboard');
 
         Route::get('/quick-guide', fn () => Inertia::render('staff/quick-guide'))->name('quick-guide');
+
+        Route::middleware('staff.permission:can_stock_in')->prefix('stock-in')->name('stock-in.')->group(function () {
+            Route::get('/', [StaffInventoryController::class, 'index'])->name('index');
+            Route::post('/receive', [StaffInventoryController::class, 'stockIn'])->name('receive');
+            Route::post('/adjustments', [StaffInventoryController::class, 'requestAdjustment'])->name('adjustments.store');
+        });
     });
 });
 

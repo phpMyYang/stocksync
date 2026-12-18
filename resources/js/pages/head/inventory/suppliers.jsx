@@ -1,0 +1,231 @@
+import { useState } from 'react';
+import { router, useForm } from '@inertiajs/react';
+import AppLayout from '../../../layouts/AppLayout';
+
+export default function SuppliersIndex({ suppliers = [] }) {
+    const [editingId, setEditingId] = useState(null);
+    const { data, setData, post, put, processing, errors, reset } = useForm({
+        name: '',
+        contact_person: '',
+        email: '',
+        phone: '',
+        address: '',
+        is_active: true,
+    });
+
+    const startEdit = (sup) => {
+        setEditingId(sup.id);
+        setData({
+            name: sup.name,
+            contact_person: sup.contact_person || '',
+            email: sup.email || '',
+            phone: sup.phone || '',
+            address: sup.address || '',
+            is_active: !!sup.is_active,
+        });
+    };
+
+    const cancelEdit = () => {
+        setEditingId(null);
+        reset();
+    };
+
+    const submit = (e) => {
+        e.preventDefault();
+        if (editingId) {
+            put(`/head/inventory/suppliers/${editingId}`, {
+                preserveScroll: true,
+                onSuccess: () => cancelEdit(),
+            });
+        } else {
+            post('/head/inventory/suppliers', {
+                preserveScroll: true,
+                onSuccess: () => reset(),
+            });
+        }
+    };
+
+    const archive = (sup) => {
+        if (window.confirm(`Move supplier "${sup.name}" to Recycle Bin?`)) {
+            router.delete(`/head/inventory/suppliers/${sup.id}`, { preserveScroll: true });
+        }
+    };
+
+    return (
+        <AppLayout title="Supplier Directory">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <form
+                    onSubmit={submit}
+                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3 h-fit"
+                >
+                    <h2 className="text-base font-bold text-slate-900">
+                        {editingId ? 'Edit Supplier' : 'Add Supplier'}
+                    </h2>
+
+                    <div>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                            Company / Name
+                        </label>
+                        <input
+                            type="text"
+                            required
+                            value={data.name}
+                            onChange={(e) => setData('name', e.target.value)}
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        />
+                        {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                            Contact Person
+                        </label>
+                        <input
+                            type="text"
+                            value={data.contact_person}
+                            onChange={(e) => setData('contact_person', e.target.value)}
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                                Email
+                            </label>
+                            <input
+                                type="email"
+                                value={data.email}
+                                onChange={(e) => setData('email', e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                                Phone
+                            </label>
+                            <input
+                                type="text"
+                                value={data.phone}
+                                onChange={(e) => setData('phone', e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                            Address
+                        </label>
+                        <textarea
+                            rows={2}
+                            value={data.address}
+                            onChange={(e) => setData('address', e.target.value)}
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        />
+                    </div>
+
+                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={data.is_active}
+                            onChange={(e) => setData('is_active', e.target.checked)}
+                            className="rounded border-slate-300 text-emerald-600"
+                        />
+                        Active Supplier
+                    </label>
+
+                    <div className="flex gap-2 pt-1">
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        >
+                            {processing
+                                ? 'Saving...'
+                                : editingId
+                                  ? 'Update Supplier'
+                                  : 'Add Supplier'}
+                        </button>
+                        {editingId && (
+                            <button
+                                type="button"
+                                onClick={cancelEdit}
+                                className="rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold px-3 py-2 cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                        )}
+                    </div>
+                </form>
+
+                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
+                    <h2 className="text-base font-bold text-slate-900 mb-3">
+                        Registered Suppliers
+                    </h2>
+                    <table className="w-full text-left border-collapse min-w-[560px] text-xs">
+                        <thead>
+                            <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                <th className="py-2 pr-3">Supplier</th>
+                                <th className="py-2 px-3">Contact</th>
+                                <th className="py-2 px-3">Deliveries</th>
+                                <th className="py-2 pl-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {suppliers.map((sup) => (
+                                <tr key={sup.id} className="border-t border-slate-100 align-top">
+                                    <td className="py-3 pr-3">
+                                        <div className="font-semibold text-slate-900">
+                                            {sup.name}
+                                        </div>
+                                        {sup.address && (
+                                            <div className="text-[11px] text-slate-500">
+                                                {sup.address}
+                                            </div>
+                                        )}
+                                    </td>
+                                    <td className="py-3 px-3 text-slate-600">
+                                        <div>{sup.contact_person || '-'}</div>
+                                        <div className="text-[11px] text-slate-400">
+                                            {[sup.phone, sup.email].filter(Boolean).join(' · ')}
+                                        </div>
+                                    </td>
+                                    <td className="py-3 px-3 font-mono">
+                                        {sup.stock_movements_count ?? 0}
+                                    </td>
+                                    <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => startEdit(sup)}
+                                            className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
+                                        >
+                                            Edit
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => archive(sup)}
+                                            className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
+                                        >
+                                            Archive
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                            {suppliers.length === 0 && (
+                                <tr>
+                                    <td
+                                        colSpan={4}
+                                        className="py-6 text-center text-sm text-slate-500"
+                                    >
+                                        No suppliers registered yet.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </AppLayout>
+    );
+}

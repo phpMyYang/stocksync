@@ -1,20 +1,26 @@
-export function Skeleton({ className = '' }) {
-    return <div className={`animate-pulse rounded-lg bg-slate-200/80 ${className}`} />;
+export function Skeleton({ className = 'h-4 w-full' }) {
+    return <div className={`animate-pulse rounded-md bg-emerald-100/80 ${className}`} />;
 }
 
-export function PageSkeleton() {
+export function CardSkeleton() {
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <Skeleton className="h-8 w-56" />
-                <Skeleton className="h-10 w-36" />
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {[1, 2, 3, 4].map((i) => (
-                    <Skeleton key={i} className="h-28 w-full" />
-                ))}
-            </div>
-            <Skeleton className="h-72 w-full" />
+        <div className="rounded-xl bg-white border border-emerald-100 p-4 space-y-2.5">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-7 w-32" />
+            <Skeleton className="h-3 w-40" />
         </div>
     );
 }
+
+export function TableSkeleton({ rows = 5 }) {
+    return (
+        <div className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3">
+            <Skeleton className="h-4 w-48" />
+            {Array.from({ length: rows }).map((_, idx) => (
+                <Skeleton key={idx} className="h-9 w-full" />
+            ))}
+        </div>
+    );
+}
+
+export default Skeleton;

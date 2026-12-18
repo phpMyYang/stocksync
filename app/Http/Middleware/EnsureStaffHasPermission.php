@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureStaffHasPermission
 {
-    public function handle(Request $request, Closure $next, string $permission): Response
+    public function handle(Request $request, Closure $next, string ...$permissions): Response
     {
         $user = $request->user();
 
@@ -26,12 +26,19 @@ class EnsureStaffHasPermission
             abort(403, 'Unauthorized role for this operational module.');
         }
 
+        $user->loadMissing('staffPermissions');
         $perms = $user->staffPermissions;
 
-        if (! $perms || ! (bool) ($perms->{$permission} ?? false)) {
+        if (! $perms) {
             abort(403, 'This module is currently disabled for your account.');
         }
 
-        return $next($request);
+        foreach ($permissions as $permission) {
+            if ((bool) ($perms->{$permission} ?? false)) {
+                return $next($request);
+            }
+        }
+
+        abort(403, 'This module is currently disabled for your account.');
     }
 }

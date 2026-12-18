@@ -9,14 +9,18 @@ use App\Http\Controllers\Admin\InspectionController;
 use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Head\CategoryController;
+use App\Http\Controllers\Head\DepartmentController;
 use App\Http\Controllers\Head\PosOversightController;
 use App\Http\Controllers\Head\ProductController;
+use App\Http\Controllers\Head\RequisitionController as HeadRequisitionController;
 use App\Http\Controllers\Head\StaffController;
 use App\Http\Controllers\Head\StockLedgerController;
 use App\Http\Controllers\Head\SupplierController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Public\DepartmentPortalController;
 use App\Http\Controllers\Staff\InventoryController as StaffInventoryController;
 use App\Http\Controllers\Staff\PosController as StaffPosController;
+use App\Http\Controllers\Staff\RequisitionController as StaffRequisitionController;
 use App\Http\Controllers\Staff\ShiftLogController as StaffShiftLogController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +37,14 @@ Route::get('/', function (Request $request) {
         default => redirect()->route('staff.dashboard'),
     };
 })->name('home');
+
+// PUBLIC PIN-PROTECTED DEPARTMENT REQUISITION PORTAL (No User Account Required)
+Route::prefix('request-supplies')->name('portal.requisitions.')->group(function () {
+    Route::get('/', [DepartmentPortalController::class, 'index'])->name('index');
+    Route::post('/', [DepartmentPortalController::class, 'store'])
+        ->middleware('throttle:15,1')
+        ->name('store');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Shared Account Settings
@@ -74,7 +86,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/inspection', [InspectionController::class, 'index'])->name('inspection.index');
     });
 
-    // HEAD ONLY (Operations, Inventory Control, POS Oversight & Staff Permission Matrix)
+    // HEAD ONLY (Operations, Inventory Control, POS Oversight, Departments & Staff Matrix)
     Route::middleware('role:head')->prefix('head')->name('head.')->group(function () {
         Route::get('/dashboard', fn () => Inertia::render('dashboard', [
             'roleTitle' => 'Head Operations Dashboard',
@@ -113,12 +125,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/adjustments/{adjustment}/review', [StockLedgerController::class, 'reviewAdjustment'])->name('adjustments.review');
         });
 
-        // POS Oversight, Void Approvals & Cash Remittance
         Route::prefix('pos')->name('pos.')->group(function () {
             Route::get('/', [PosOversightController::class, 'index'])->name('index');
             Route::post('/shifts/{shift}/verify', [PosOversightController::class, 'verifyShift'])->name('shifts.verify');
             Route::post('/void-requests/{voidRequest}/review', [PosOversightController::class, 'reviewVoid'])->name('voids.review');
             Route::put('/override-pin', [PosOversightController::class, 'updateOverridePin'])->name('override-pin.update');
+        });
+
+        // Department Directory & Requisition Approval Queue
+        Route::prefix('departments')->name('departments.')->group(function () {
+            Route::get('/', [DepartmentController::class, 'index'])->name('index');
+            Route::post('/', [DepartmentController::class, 'store'])->name('store');
+            Route::put('/{department}', [DepartmentController::class, 'update'])->name('update');
+            Route::post('/{department}/rotate-pin', [DepartmentController::class, 'rotatePin'])->name('rotate-pin');
+            Route::post('/{department}/unlock-pin', [DepartmentController::class, 'unlockPin'])->name('unlock-pin');
+            Route::delete('/{department}', [DepartmentController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::prefix('requisitions')->name('requisitions.')->group(function () {
+            Route::get('/', [HeadRequisitionController::class, 'index'])->name('index');
+            Route::post('/{requisition}/review', [HeadRequisitionController::class, 'review'])->name('review');
         });
     });
 
@@ -147,6 +173,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->middleware('throttle:15,1')
                 ->name('sales.void');
         });
+
+        Route::middleware('staff.permission:can_release_dept_requisitions,can_encode_dept_requisitions')
+            ->prefix('requisitions')
+            ->name('requisitions.')
+            ->group(function () {
+                Route::get('/', [StaffRequisitionController::class, 'index'])->name('index');
+                Route::post('/walk-in', [StaffRequisitionController::class, 'storeWalkIn'])
+                    ->middleware('staff.permission:can_encode_dept_requisitions')
+                    ->name('walk-in.store');
+                Route::post('/{requisition}/release', [StaffRequisitionController::class, 'release'])
+                    ->middleware(['staff.permission:can_release_dept_requisitions', 'throttle:20,1'])
+                    ->name('release');
+            });
     });
 });
 

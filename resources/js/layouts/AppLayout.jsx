@@ -41,6 +41,8 @@ export default function AppLayout({ title = 'Dashboard', children }) {
             { label: 'Stock Adjustments', href: '/head/inventory/adjustments' },
             { label: 'Barcode Labels', href: '/head/inventory/barcodes' },
             { label: 'POS & Remittance', href: '/head/pos' },
+            { label: 'Departments', href: '/head/departments' },
+            { label: 'Dept Requisitions', href: '/head/requisitions' },
             { label: 'Staff & Permissions', href: '/head/staff' }
         );
     } else {
@@ -54,17 +56,13 @@ export default function AppLayout({ title = 'Dashboard', children }) {
         if (perms.can_stock_in) {
             navItems.push({ label: 'Stock-In & Low Stock', href: '/staff/stock-in' });
         }
+        if (perms.can_release_dept_requisitions || perms.can_encode_dept_requisitions) {
+            navItems.push({ label: 'Dept Requisitions', href: '/staff/requisitions' });
+        }
         if (perms.can_release_free_supplies) {
             navItems.push({
                 label: 'Free Kit Releasing',
                 href: '/staff/free-supplies',
-                disabledPreview: true,
-            });
-        }
-        if (perms.can_release_dept_requisitions || perms.can_encode_dept_requisitions) {
-            navItems.push({
-                label: 'Dept Requisitions',
-                href: '/staff/requisitions',
                 disabledPreview: true,
             });
         }

@@ -43,6 +43,8 @@ export default function AppLayout({ title = 'Dashboard', children }) {
             { label: 'POS & Remittance', href: '/head/pos' },
             { label: 'Departments', href: '/head/departments' },
             { label: 'Dept Requisitions', href: '/head/requisitions' },
+            { label: 'Student Masterlist', href: '/head/students' },
+            { label: 'Free Supply Kits', href: '/head/free-supplies' },
             { label: 'Staff & Permissions', href: '/head/staff' }
         );
     } else {
@@ -60,11 +62,7 @@ export default function AppLayout({ title = 'Dashboard', children }) {
             navItems.push({ label: 'Dept Requisitions', href: '/staff/requisitions' });
         }
         if (perms.can_release_free_supplies) {
-            navItems.push({
-                label: 'Free Kit Releasing',
-                href: '/staff/free-supplies',
-                disabledPreview: true,
-            });
+            navItems.push({ label: 'Free Kit Releasing', href: '/staff/free-supplies' });
         }
         navItems.push({ label: 'Quick Guide', href: '/staff/quick-guide' });
     }
@@ -141,33 +139,20 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                             Workspace
                         </p>
                         <nav className="space-y-1">
-                            {navItems.map((item) =>
-                                item.disabledPreview ? (
-                                    <span
-                                        key={item.label}
-                                        title="Module enabled; workflow arriving in upcoming phase"
-                                        className="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-emerald-900 bg-emerald-50/70"
-                                    >
-                                        <span>{item.label}</span>
-                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
-                                            Enabled
-                                        </span>
-                                    </span>
-                                ) : (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        onClick={() => setMobileMenuOpen(false)}
-                                        className={`block px-3 py-2 rounded-lg text-sm font-medium transition ${
-                                            isActive(item.href)
-                                                ? 'bg-emerald-600 text-white shadow-xs'
-                                                : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
-                                        }`}
-                                    >
-                                        {item.label}
-                                    </Link>
-                                )
-                            )}
+                            {navItems.map((item) => (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className={`block px-3 py-2 rounded-lg text-sm font-medium transition ${
+                                        isActive(item.href)
+                                            ? 'bg-emerald-600 text-white shadow-xs'
+                                            : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                                    }`}
+                                >
+                                    {item.label}
+                                </Link>
+                            ))}
                         </nav>
                     </div>
 

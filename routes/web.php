@@ -10,14 +10,17 @@ use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Head\CategoryController;
 use App\Http\Controllers\Head\DepartmentController;
+use App\Http\Controllers\Head\FreeSupplyCampaignController;
 use App\Http\Controllers\Head\PosOversightController;
 use App\Http\Controllers\Head\ProductController;
 use App\Http\Controllers\Head\RequisitionController as HeadRequisitionController;
 use App\Http\Controllers\Head\StaffController;
 use App\Http\Controllers\Head\StockLedgerController;
+use App\Http\Controllers\Head\StudentController;
 use App\Http\Controllers\Head\SupplierController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\DepartmentPortalController;
+use App\Http\Controllers\Staff\FreeSupplyController as StaffFreeSupplyController;
 use App\Http\Controllers\Staff\InventoryController as StaffInventoryController;
 use App\Http\Controllers\Staff\PosController as StaffPosController;
 use App\Http\Controllers\Staff\RequisitionController as StaffRequisitionController;
@@ -86,7 +89,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/inspection', [InspectionController::class, 'index'])->name('inspection.index');
     });
 
-    // HEAD ONLY (Operations, Inventory Control, POS Oversight, Departments & Staff Matrix)
+    // HEAD ONLY (Operations, Inventory Control, POS Oversight, Departments, Free Supplies & Staff Matrix)
     Route::middleware('role:head')->prefix('head')->name('head.')->group(function () {
         Route::get('/dashboard', fn () => Inertia::render('dashboard', [
             'roleTitle' => 'Head Operations Dashboard',
@@ -132,7 +135,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('/override-pin', [PosOversightController::class, 'updateOverridePin'])->name('override-pin.update');
         });
 
-        // Department Directory & Requisition Approval Queue
         Route::prefix('departments')->name('departments.')->group(function () {
             Route::get('/', [DepartmentController::class, 'index'])->name('index');
             Route::post('/', [DepartmentController::class, 'store'])->name('store');
@@ -145,6 +147,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::prefix('requisitions')->name('requisitions.')->group(function () {
             Route::get('/', [HeadRequisitionController::class, 'index'])->name('index');
             Route::post('/{requisition}/review', [HeadRequisitionController::class, 'review'])->name('review');
+        });
+
+        // Student Masterlist & Queued CSV Import
+        Route::prefix('students')->name('students.')->group(function () {
+            Route::get('/', [StudentController::class, 'index'])->name('index');
+            Route::post('/', [StudentController::class, 'store'])->name('store');
+            Route::put('/{student}', [StudentController::class, 'update'])->name('update');
+            Route::delete('/{student}', [StudentController::class, 'destroy'])->name('destroy');
+            Route::post('/import', [StudentController::class, 'importCsv'])->name('import');
+            Route::get('/template', [StudentController::class, 'downloadTemplate'])->name('template');
+            Route::get('/error-report/{filename}', [StudentController::class, 'downloadErrorReport'])->name('error-report');
+        });
+
+        // Free Student Supplies Campaigns & Progress Tracker
+        Route::prefix('free-supplies')->name('free-supplies.')->group(function () {
+            Route::get('/', [FreeSupplyCampaignController::class, 'index'])->name('index');
+            Route::post('/', [FreeSupplyCampaignController::class, 'store'])->name('store');
+            Route::patch('/{campaign}/toggle', [FreeSupplyCampaignController::class, 'toggleActive'])->name('toggle');
+            Route::delete('/{campaign}', [FreeSupplyCampaignController::class, 'destroy'])->name('destroy');
         });
     });
 
@@ -185,6 +206,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 Route::post('/{requisition}/release', [StaffRequisitionController::class, 'release'])
                     ->middleware(['staff.permission:can_release_dept_requisitions', 'throttle:20,1'])
                     ->name('release');
+            });
+
+        Route::middleware('staff.permission:can_release_free_supplies')
+            ->prefix('free-supplies')
+            ->name('free-supplies.')
+            ->group(function () {
+                Route::get('/', [StaffFreeSupplyController::class, 'index'])->name('index');
+                Route::post('/release', [StaffFreeSupplyController::class, 'release'])->name('release');
             });
     });
 });

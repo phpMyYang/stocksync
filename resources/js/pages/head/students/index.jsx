@@ -1,0 +1,363 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, router, useForm } from '@inertiajs/react';
+import AppLayout from '../../../layouts/AppLayout';
+import StudentCsvImportCard from '../../../components/free-supplies/StudentCsvImportCard';
+
+export default function StudentsIndex({
+    students,
+    schoolYears = [],
+    activeSchoolYear = null,
+    gradeLevels = [],
+    filters = {},
+    recentImports = [],
+}) {
+    const [schoolYearId, setSchoolYearId] = useState(
+        filters.school_year_id || activeSchoolYear?.id || ''
+    );
+    const [search, setSearch] = useState(filters.search || '');
+    const [gradeLevel, setGradeLevel] = useState(filters.grade_level || '');
+    const [editingId, setEditingId] = useState(null);
+    const firstRender = useRef(true);
+
+    const form = useForm({
+        school_year_id: schoolYearId,
+        student_number: '',
+        first_name: '',
+        middle_name: '',
+        last_name: '',
+        grade_level: '',
+        section: '',
+        is_active: true,
+    });
+
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return;
+        }
+        const t = setTimeout(() => {
+            router.get(
+                '/head/students',
+                {
+                    school_year_id: schoolYearId || undefined,
+                    search: search || undefined,
+                    grade_level: gradeLevel || undefined,
+                },
+                { preserveState: true, replace: true }
+            );
+        }, 300);
+        return () => clearTimeout(t);
+    }, [schoolYearId, search, gradeLevel]);
+
+    const startEdit = (s) => {
+        setEditingId(s.id);
+        form.setData({
+            school_year_id: s.school_year_id,
+            student_number: s.student_number,
+            first_name: s.first_name,
+            middle_name: s.middle_name || '',
+            last_name: s.last_name,
+            grade_level: s.grade_level,
+            section: s.section,
+            is_active: !!s.is_active,
+        });
+    };
+
+    const cancelEdit = () => {
+        setEditingId(null);
+        form.reset();
+        form.setData('school_year_id', schoolYearId);
+    };
+
+    const submit = (e) => {
+        e.preventDefault();
+        form.transform((d) => ({ ...d, school_year_id: schoolYearId || d.school_year_id }));
+        if (editingId) {
+            form.put(`/head/students/${editingId}`, {
+                preserveScroll: true,
+                onSuccess: () => cancelEdit(),
+            });
+        } else {
+            form.post('/head/students', {
+                preserveScroll: true,
+                onSuccess: () => {
+                    form.reset(
+                        'student_number',
+                        'first_name',
+                        'middle_name',
+                        'last_name',
+                        'grade_level',
+                        'section'
+                    );
+                },
+            });
+        }
+    };
+
+    const archiveStudent = (s) => {
+        if (window.confirm(`Move student ${s.student_number} to Recycle Bin?`)) {
+            router.delete(`/head/students/${s.id}`, { preserveScroll: true });
+        }
+    };
+
+    const rows = students?.data || [];
+
+    return (
+        <AppLayout title="Student Masterlist & CSV Import">
+            <div className="space-y-6">
+                <StudentCsvImportCard schoolYearId={schoolYearId} recentImports={recentImports} />
+
+                <form
+                    onSubmit={submit}
+                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3"
+                >
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-base font-bold text-slate-900">
+                            {editingId ? 'Edit Student Record' : 'Add Single Student'}
+                        </h2>
+                        {editingId && (
+                            <button
+                                type="button"
+                                onClick={cancelEdit}
+                                className="text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
+                            >
+                                Cancel Edit
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                        <div>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                                Student ID / LRN
+                            </label>
+                            <input
+                                type="text"
+                                required
+                                value={form.data.student_number}
+                                onChange={(e) => form.setData('student_number', e.target.value)}
+                                placeholder="2026-0001"
+                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono uppercase"
+                            />
+                            {form.errors.student_number && (
+                                <p className="text-xs text-rose-600 mt-1">
+                                    {form.errors.student_number}
+                                </p>
+                            )}
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                                First Name
+                            </label>
+                            <input
+                                type="text"
+                                required
+                                value={form.data.first_name}
+                                onChange={(e) => form.setData('first_name', e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                                Middle Name
+                            </label>
+                            <input
+                                type="text"
+                                value={form.data.middle_name}
+                                onChange={(e) => form.setData('middle_name', e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                                Last Name
+                            </label>
+                            <input
+                                type="text"
+                                required
+                                value={form.data.last_name}
+                                onChange={(e) => form.setData('last_name', e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                                Grade Level
+                            </label>
+                            <input
+                                type="text"
+                                required
+                                value={form.data.grade_level}
+                                onChange={(e) => form.setData('grade_level', e.target.value)}
+                                placeholder="Grade 11"
+                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                                Section
+                            </label>
+                            <input
+                                type="text"
+                                required
+                                value={form.data.section}
+                                onChange={(e) => form.setData('section', e.target.value)}
+                                placeholder="STEM-A"
+                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={form.data.is_active}
+                                onChange={(e) => form.setData('is_active', e.target.checked)}
+                                className="rounded border-slate-300 text-emerald-600"
+                            />
+                            Enrolled / Active
+                        </label>
+                        <button
+                            type="submit"
+                            disabled={form.processing}
+                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        >
+                            {form.processing
+                                ? 'Saving...'
+                                : editingId
+                                  ? 'Update Student'
+                                  : '+ Add Student'}
+                        </button>
+                    </div>
+                </form>
+
+                <div className="rounded-xl bg-white border border-emerald-100 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <select
+                        value={schoolYearId}
+                        onChange={(e) => setSchoolYearId(e.target.value)}
+                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+                    >
+                        {schoolYears.map((sy) => (
+                            <option key={sy.id} value={sy.id}>
+                                {sy.name} {sy.is_active ? '(Active)' : ''}
+                            </option>
+                        ))}
+                    </select>
+                    <select
+                        value={gradeLevel}
+                        onChange={(e) => setGradeLevel(e.target.value)}
+                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+                    >
+                        <option value="">All Grade Levels</option>
+                        {gradeLevels.map((g) => (
+                            <option key={g} value={g}>
+                                {g}
+                            </option>
+                        ))}
+                    </select>
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search Student ID or name..."
+                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                    />
+                </div>
+
+                <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
+                    <table className="w-full text-left border-collapse min-w-[660px] text-xs">
+                        <thead>
+                            <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                <th className="py-2 pr-3">Student ID / LRN</th>
+                                <th className="py-2 px-3">Full Name</th>
+                                <th className="py-2 px-3">Grade &amp; Section</th>
+                                <th className="py-2 px-3">Status</th>
+                                <th className="py-2 pl-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {rows.map((s) => (
+                                <tr key={s.id} className="border-t border-slate-100">
+                                    <td className="py-2.5 pr-3 font-mono font-bold text-slate-900">
+                                        {s.student_number}
+                                    </td>
+                                    <td className="py-2.5 px-3 font-medium text-slate-900">
+                                        {s.last_name}, {s.first_name} {s.middle_name || ''}
+                                    </td>
+                                    <td className="py-2.5 px-3 text-slate-600">
+                                        {s.grade_level} — {s.section}
+                                    </td>
+                                    <td className="py-2.5 px-3">
+                                        <span
+                                            className={`px-2 py-0.5 rounded-full font-semibold ${
+                                                s.is_active
+                                                    ? 'bg-emerald-100 text-emerald-800'
+                                                    : 'bg-slate-200 text-slate-600'
+                                            }`}
+                                        >
+                                            {s.is_active ? 'Active' : 'Inactive'}
+                                        </span>
+                                    </td>
+                                    <td className="py-2.5 pl-3 text-right whitespace-nowrap space-x-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => startEdit(s)}
+                                            className="rounded border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
+                                        >
+                                            Edit
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => archiveStudent(s)}
+                                            className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
+                                        >
+                                            Archive
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                            {rows.length === 0 && (
+                                <tr>
+                                    <td
+                                        colSpan={5}
+                                        className="py-6 text-center text-sm text-slate-500"
+                                    >
+                                        No students registered in this School Year yet. Add one or
+                                        upload a CSV above.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+
+                    {students?.links?.length > 3 && (
+                        <div className="mt-4 flex flex-wrap gap-1.5 justify-end">
+                            {students.links.map((link, idx) =>
+                                link.url ? (
+                                    <Link
+                                        key={idx}
+                                        href={link.url}
+                                        preserveState
+                                        className={`px-2.5 py-1 rounded text-xs font-medium border ${
+                                            link.active
+                                                ? 'bg-emerald-600 text-white border-emerald-600'
+                                                : 'bg-white text-slate-700 border-slate-300'
+                                        }`}
+                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                    />
+                                ) : (
+                                    <span
+                                        key={idx}
+                                        className="px-2.5 py-1 rounded text-xs text-slate-400 border border-slate-200"
+                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                    />
+                                )
+                            )}
+                        </div>
+                    )}
+                </div>
+            </div>
+        </AppLayout>
+    );
+}

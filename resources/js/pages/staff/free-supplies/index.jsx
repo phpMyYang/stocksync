@@ -1,0 +1,213 @@
+import { useEffect, useState } from 'react';
+import { router } from '@inertiajs/react';
+import AppLayout from '../../../layouts/AppLayout';
+import CampaignReleaseCard from '../../../components/free-supplies/CampaignReleaseCard';
+import ClaimSlipModal from '../../../components/free-supplies/ClaimSlipModal';
+
+function formatStudentName(student) {
+    if (!student) return '-';
+    if (student.full_name) return student.full_name;
+    return [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' ');
+}
+
+export default function StaffFreeSuppliesIndex({
+    search: initialSearch = '',
+    matchedStudents = [],
+    selectedStudent = null,
+    eligibleCampaigns = [],
+    myClaims = [],
+    lastSlip = null,
+    branding = {},
+}) {
+    const [search, setSearch] = useState(initialSearch);
+    const [slipTarget, setSlipTarget] = useState(lastSlip);
+
+    useEffect(() => {
+        if (lastSlip) {
+            setSlipTarget(lastSlip);
+        }
+    }, [lastSlip]);
+
+    const runLookup = (e) => {
+        e.preventDefault();
+        router.get('/staff/free-supplies', search.trim() ? { search: search.trim() } : {}, {
+            preserveState: true,
+            replace: true,
+        });
+    };
+
+    const selectStudent = (studentId) => {
+        router.get(
+            '/staff/free-supplies',
+            { search: search.trim() || undefined, student_id: studentId },
+            { preserveState: true, replace: true }
+        );
+    };
+
+    return (
+        <AppLayout title="Free Student Supplies Releasing">
+            <div className={slipTarget ? 'print:hidden' : ''}>
+                <form
+                    onSubmit={runLookup}
+                    className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-3"
+                >
+                    <label className="block text-sm font-bold text-slate-900">
+                        Scan Student ID / LRN Barcode or Search Student Name
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                        <input
+                            type="text"
+                            autoFocus
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Scan LRN / Student ID or type name + Enter..."
+                            className="flex-1 min-w-[240px] rounded-lg border border-emerald-300 bg-emerald-50/40 px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                        />
+                        <button
+                            type="submit"
+                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        >
+                            Find Student
+                        </button>
+                    </div>
+
+                    {matchedStudents.length > 1 && (
+                        <div className="pt-2 flex flex-wrap gap-2">
+                            {matchedStudents.map((s) => (
+                                <button
+                                    key={s.id}
+                                    type="button"
+                                    onClick={() => selectStudent(s.id)}
+                                    className={`rounded-lg border px-3 py-1.5 text-xs text-left cursor-pointer ${
+                                        selectedStudent?.id === s.id
+                                            ? 'bg-emerald-600 text-white border-emerald-600'
+                                            : 'bg-white text-slate-700 border-slate-200 hover:bg-emerald-50'
+                                    }`}
+                                >
+                                    <span className="font-mono font-bold">{s.student_number}</span>{' '}
+                                    — {s.full_name} ({s.grade_level} {s.section})
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </form>
+
+                {selectedStudent && (
+                    <div className="mb-6 space-y-4">
+                        <div className="rounded-xl bg-emerald-600 text-white p-4 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p className="text-xs uppercase font-semibold text-emerald-100">
+                                    Selected Student
+                                </p>
+                                <p className="text-lg font-extrabold">
+                                    {selectedStudent.full_name}
+                                </p>
+                                <p className="text-xs text-emerald-50 font-mono">
+                                    ID: {selectedStudent.student_number} ·{' '}
+                                    {selectedStudent.grade_level} — {selectedStudent.section}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSearch('');
+                                    router.get('/staff/free-supplies', {}, { replace: true });
+                                }}
+                                className="rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 cursor-pointer"
+                            >
+                                Clear Selection
+                            </button>
+                        </div>
+
+                        {eligibleCampaigns.length > 0 ? (
+                            eligibleCampaigns.map((camp) => (
+                                <CampaignReleaseCard
+                                    key={camp.id}
+                                    campaign={camp}
+                                    student={selectedStudent}
+                                />
+                            ))
+                        ) : (
+                            <div className="rounded-xl bg-white border border-emerald-100 p-6 text-center text-sm text-slate-500">
+                                No active free supply campaigns apply to{' '}
+                                {selectedStudent.grade_level} — {selectedStudent.section}.
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
+                    <h2 className="text-base font-bold text-slate-900 mb-3">
+                        My Recent Free Kit Releases
+                    </h2>
+                    <table className="w-full text-left border-collapse min-w-[660px] text-xs">
+                        <thead>
+                            <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                <th className="py-2 pr-3">Claim Ref #</th>
+                                <th className="py-2 px-3">Student</th>
+                                <th className="py-2 px-3">Campaign</th>
+                                <th className="py-2 px-3">Status</th>
+                                <th className="py-2 pl-3 text-right">Claim Slip</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {myClaims.map((clm) => (
+                                <tr key={clm.id} className="border-t border-slate-100">
+                                    <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
+                                        {clm.reference_number}
+                                    </td>
+                                    <td className="py-2.5 px-3">
+                                        <div className="font-semibold text-slate-900">
+                                            {formatStudentName(clm.student)}
+                                        </div>
+                                        <div className="font-mono text-[11px] text-slate-400">
+                                            {clm.student?.student_number} ·{' '}
+                                            {clm.student?.grade_level} {clm.student?.section}
+                                        </div>
+                                    </td>
+                                    <td className="py-2.5 px-3">{clm.campaign?.name}</td>
+                                    <td className="py-2.5 px-3">
+                                        <span
+                                            className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
+                                                clm.status === 'claimed'
+                                                    ? 'bg-emerald-100 text-emerald-800'
+                                                    : 'bg-amber-100 text-amber-800'
+                                            }`}
+                                        >
+                                            {clm.status}
+                                        </span>
+                                    </td>
+                                    <td className="py-2.5 pl-3 text-right">
+                                        <button
+                                            type="button"
+                                            onClick={() => setSlipTarget(clm)}
+                                            className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
+                                        >
+                                            Print Slip
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                            {myClaims.length === 0 && (
+                                <tr>
+                                    <td
+                                        colSpan={5}
+                                        className="py-6 text-center text-sm text-slate-500"
+                                    >
+                                        No student kits released yet.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <ClaimSlipModal
+                slip={slipTarget}
+                branding={branding}
+                onClose={() => setSlipTarget(null)}
+            />
+        </AppLayout>
+    );
+}

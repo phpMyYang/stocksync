@@ -4,6 +4,7 @@ import { sileo } from 'sileo';
 import AppLayout from '../../../layouts/AppLayout';
 import ReceiptModal from '../../../components/pos/ReceiptModal';
 import VoidSaleModal from '../../../components/pos/VoidSaleModal';
+import ShiftSalesTable from '../../../components/pos/ShiftSalesTable';
 import { CloseShiftModal, OpenShiftCard } from '../../../components/pos/ShiftPanel';
 
 export default function StaffPosIndex({
@@ -405,86 +406,11 @@ export default function StaffPosIndex({
                             </form>
                         </div>
 
-                        <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                            <h2 className="text-base font-bold text-slate-900 mb-3">
-                                Current Shift Transactions
-                            </h2>
-                            <table className="w-full text-left border-collapse min-w-[640px] text-xs">
-                                <thead>
-                                    <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                        <th className="py-2 pr-3">Receipt #</th>
-                                        <th className="py-2 px-3">Time</th>
-                                        <th className="py-2 px-3">Status</th>
-                                        <th className="py-2 px-3 text-right">Total</th>
-                                        <th className="py-2 pl-3 text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {shiftSales.map((s) => {
-                                        const hasPendingVoid = (s.void_requests || []).some(
-                                            (r) => r.status === 'pending'
-                                        );
-                                        return (
-                                            <tr key={s.id} className="border-t border-slate-100">
-                                                <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
-                                                    {s.receipt_number}
-                                                </td>
-                                                <td className="py-2.5 px-3 text-slate-500">
-                                                    {String(s.created_at).slice(11, 19)}
-                                                </td>
-                                                <td className="py-2.5 px-3">
-                                                    <span
-                                                        className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
-                                                            s.status === 'voided'
-                                                                ? 'bg-rose-100 text-rose-700'
-                                                                : hasPendingVoid
-                                                                  ? 'bg-amber-100 text-amber-800'
-                                                                  : 'bg-emerald-100 text-emerald-800'
-                                                        }`}
-                                                    >
-                                                        {hasPendingVoid && s.status !== 'voided'
-                                                            ? 'Void Pending'
-                                                            : s.status}
-                                                    </span>
-                                                </td>
-                                                <td className="py-2.5 px-3 text-right font-mono font-bold">
-                                                    ₱{Number(s.total_amount).toFixed(2)}
-                                                </td>
-                                                <td className="py-2.5 pl-3 text-right whitespace-nowrap space-x-2">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setReceiptSale(s)}
-                                                        className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                                    >
-                                                        Receipt
-                                                    </button>
-                                                    {s.status === 'completed' &&
-                                                        !hasPendingVoid && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setVoidTarget(s)}
-                                                                className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                                            >
-                                                                Void
-                                                            </button>
-                                                        )}
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                    {shiftSales.length === 0 && (
-                                        <tr>
-                                            <td
-                                                colSpan={5}
-                                                className="py-6 text-center text-sm text-slate-500"
-                                            >
-                                                No sales recorded in this shift yet.
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                        <ShiftSalesTable
+                            shiftSales={shiftSales}
+                            onSelectReceipt={setReceiptSale}
+                            onSelectVoid={setVoidTarget}
+                        />
                     </>
                 )}
             </div>

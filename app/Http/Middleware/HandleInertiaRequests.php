@@ -43,7 +43,7 @@ class HandleInertiaRequests extends Middleware
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role?->value,
-                    'avatar' => $user->avatar,
+                    'avatar' => ($user->getAttributes()['avatar'] ?? null),
                     'is_active' => $user->is_active,
                 ] : null,
                 'permissions' => $permissions,

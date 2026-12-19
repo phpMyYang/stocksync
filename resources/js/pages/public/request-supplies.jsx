@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import FlashToaster from '../../components/FlashToaster';
+import LegalFooterLinks from '../../components/legal/LegalFooterLinks';
 import TurnstileWidget from '../../components/TurnstileWidget';
 
 const STATUS_BADGE = {
@@ -487,7 +488,10 @@ export default function DepartmentPortal({
             </main>
 
             <footer className="border-t border-emerald-100 bg-white py-4 text-center text-xs text-slate-500">
-                © {new Date().getFullYear()} StockSync. All rights reserved.
+                <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+                    <span>© {new Date().getFullYear()} StockSync. All rights reserved.</span>
+                    <LegalFooterLinks />
+                </div>
             </footer>
         </div>
     );

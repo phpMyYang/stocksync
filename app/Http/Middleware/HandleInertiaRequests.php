@@ -3,7 +3,9 @@
 namespace App\Http\Middleware;
 
 use App\Enums\UserRole;
+use App\Models\SystemSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -33,9 +35,14 @@ class HandleInertiaRequests extends Middleware
             ];
         }
 
+        $schoolName = Schema::hasTable('system_settings')
+            ? (SystemSetting::where('key', 'school_name')->value('value') ?: 'StockSync Academy')
+            : 'StockSync Academy';
+
         return [
             ...parent::share($request),
             'appName' => config('app.name', 'StockSync'),
+            'schoolName' => $schoolName,
             'turnstileSiteKey' => config('services.turnstile.site_key'),
             'auth' => [
                 'user' => $user ? [

@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\UserRole;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\CoreAccountController;
@@ -22,27 +21,17 @@ use App\Http\Controllers\Head\StudentController;
 use App\Http\Controllers\Head\SupplierController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\DepartmentPortalController;
+use App\Http\Controllers\Public\LandingController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\FreeSupplyController as StaffFreeSupplyController;
 use App\Http\Controllers\Staff\InventoryController as StaffInventoryController;
 use App\Http\Controllers\Staff\PosController as StaffPosController;
 use App\Http\Controllers\Staff\RequisitionController as StaffRequisitionController;
 use App\Http\Controllers\Staff\ShiftLogController as StaffShiftLogController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function (Request $request) {
-    if (! $request->user()) {
-        return redirect()->route('login');
-    }
-
-    return match ($request->user()->role) {
-        UserRole::ADMIN => redirect()->route('admin.dashboard'),
-        UserRole::HEAD => redirect()->route('head.dashboard'),
-        default => redirect()->route('staff.dashboard'),
-    };
-})->name('home');
+Route::get('/', [LandingController::class, 'index'])->name('home');
 
 // PUBLIC PIN-PROTECTED DEPARTMENT REQUISITION PORTAL (No User Account Required)
 Route::prefix('request-supplies')->name('portal.requisitions.')->group(function () {

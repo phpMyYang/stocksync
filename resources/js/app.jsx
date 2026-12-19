@@ -4,6 +4,7 @@ import '@/lib/echo';
 import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import LegalConsentModal from './components/legal/LegalConsentModal';
 
 const appName = import.meta.env.VITE_APP_NAME || 'StockSync';
 
@@ -12,7 +13,14 @@ createInertiaApp({
     resolve: (name) =>
         resolvePageComponent(`./pages/${name}.jsx`, import.meta.glob('./pages/**/*.jsx')),
     setup({ el, App, props }) {
-        createRoot(el).render(<App {...props} />);
+        const schoolName = props.initialPage?.props?.schoolName || 'StockSync Academy';
+
+        createRoot(el).render(
+            <>
+                <App {...props} />
+                <LegalConsentModal schoolName={schoolName} />
+            </>
+        );
     },
     progress: {
         color: '#15803d',

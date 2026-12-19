@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import FlashToaster from '../components/FlashToaster';
+import LegalFooterLinks from '../components/legal/LegalFooterLinks';
 import { useRealtimeEvents } from '../hooks/use-realtime-events';
 
 export default function AppLayout({ title = 'Dashboard', children }) {
@@ -9,6 +10,12 @@ export default function AppLayout({ title = 'Dashboard', children }) {
     const user = props.auth?.user;
     const perms = props.auth?.permissions || {};
     const role = user?.role;
+    const dashboardHref =
+        role === 'admin'
+            ? '/admin/dashboard'
+            : role === 'head'
+              ? '/head/dashboard'
+              : '/staff/dashboard';
 
     useRealtimeEvents(user);
 
@@ -100,7 +107,7 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                         </button>
 
                         <Link
-                            href="/"
+                            href={dashboardHref}
                             className="flex items-center gap-2 font-bold text-lg tracking-tight text-slate-900"
                         >
                             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 text-xs font-extrabold">
@@ -192,7 +199,10 @@ export default function AppLayout({ title = 'Dashboard', children }) {
             </div>
 
             <footer className="border-t border-emerald-100 bg-white py-4 text-center text-xs text-slate-500 print:hidden">
-                © {new Date().getFullYear()} StockSync. All rights reserved.
+                <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+                    <span>© {new Date().getFullYear()} StockSync. All rights reserved.</span>
+                    <LegalFooterLinks />
+                </div>
             </footer>
         </div>
     );

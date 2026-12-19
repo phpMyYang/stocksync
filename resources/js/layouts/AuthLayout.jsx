@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import FlashToaster from '../components/FlashToaster';
+import LegalFooterLinks from '../components/legal/LegalFooterLinks';
 
 export default function AuthLayout({ title, subtitle, children }) {
     return (
@@ -7,18 +8,27 @@ export default function AuthLayout({ title, subtitle, children }) {
             <FlashToaster />
 
             <header className="w-full border-b border-emerald-100 bg-white/90 backdrop-blur">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-                    <Link href="/login" className="flex items-center gap-2.5">
-                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 font-bold text-sm">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                    <Link href="/" className="flex items-center gap-2.5">
+                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 text-white font-bold text-sm">
                             SS
                         </span>
                         <span className="text-lg font-bold tracking-tight text-slate-900">
                             Stock<span className="text-emerald-600">Sync</span>
                         </span>
                     </Link>
-                    <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        v2 Operations Portal
-                    </span>
+
+                    <div className="flex items-center gap-2.5">
+                        <Link
+                            href="/"
+                            className="text-xs font-semibold text-slate-600 hover:text-emerald-700 transition"
+                        >
+                            ← Home
+                        </Link>
+                        <span className="hidden sm:inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            v2 Operations Portal
+                        </span>
+                    </div>
                 </div>
             </header>
 
@@ -33,7 +43,10 @@ export default function AuthLayout({ title, subtitle, children }) {
             </main>
 
             <footer className="py-4 text-center text-xs text-slate-500">
-                © {new Date().getFullYear()} StockSync. All rights reserved.
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
+                    <span>© {new Date().getFullYear()} StockSync. All rights reserved.</span>
+                    <LegalFooterLinks />
+                </div>
             </footer>
         </div>
     );

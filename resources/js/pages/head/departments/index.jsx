@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
 
-export default function DepartmentsIndex({ departments = [], revealedPin = null }) {
+export default function DepartmentsIndex({ departments = null, revealedPin = null }) {
     const [editingId, setEditingId] = useState(null);
+    const departmentRows = Array.isArray(departments) ? departments : departments?.data || [];
+
     const form = useForm({
         name: '',
         code: '',
@@ -218,101 +221,104 @@ export default function DepartmentsIndex({ departments = [], revealedPin = null 
                     </div>
                 </form>
 
-                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                    <h2 className="text-base font-bold text-slate-900 mb-3">
-                        Registered Departments
-                    </h2>
-                    <table className="w-full text-left border-collapse min-w-[640px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Department</th>
-                                <th className="py-2 px-3">PIN Security</th>
-                                <th className="py-2 px-3 text-right">Requests</th>
-                                <th className="py-2 pl-3 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {departments.map((d) => (
-                                <tr key={d.id} className="border-t border-slate-100 align-top">
-                                    <td className="py-3 pr-3">
-                                        <div className="font-semibold text-slate-900">
-                                            {d.name}{' '}
-                                            <span className="font-mono text-[11px] text-emerald-700">
-                                                ({d.code})
-                                            </span>
-                                        </div>
-                                        <div className="text-[11px] text-slate-500">
-                                            {d.contact_person || 'No contact'}
-                                            {d.monthly_quota
-                                                ? ` · Quota: ₱${Number(d.monthly_quota).toFixed(2)}`
-                                                : ''}
-                                        </div>
-                                    </td>
-                                    <td className="py-3 px-3">
-                                        {d.is_locked ? (
-                                            <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">
-                                                Locked until {d.pin_locked_until}
-                                            </span>
-                                        ) : d.is_pin_expired ? (
-                                            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
-                                                PIN Expired
-                                            </span>
-                                        ) : (
-                                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-                                                Valid until {d.pin_expires_at || '-'}
-                                            </span>
-                                        )}
-                                    </td>
-                                    <td className="py-3 px-3 text-right font-mono">
-                                        {d.requisitions_count}
-                                    </td>
-                                    <td className="py-3 pl-3 text-right whitespace-nowrap space-x-1.5">
-                                        <button
-                                            type="button"
-                                            onClick={() => rotatePin(d)}
-                                            className="rounded border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 font-semibold text-emerald-800 cursor-pointer"
-                                        >
-                                            Rotate PIN
-                                        </button>
-                                        {d.is_locked && (
+                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 overflow-hidden h-fit">
+                    <div className="p-5 overflow-x-auto">
+                        <h2 className="text-base font-bold text-slate-900 mb-3">
+                            Registered Departments
+                        </h2>
+                        <table className="w-full text-left border-collapse min-w-[640px] text-xs">
+                            <thead>
+                                <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                    <th className="py-2 pr-3">Department</th>
+                                    <th className="py-2 px-3">PIN Security</th>
+                                    <th className="py-2 px-3 text-right">Requests</th>
+                                    <th className="py-2 pl-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {departmentRows.map((d) => (
+                                    <tr key={d.id} className="border-t border-slate-100 align-top">
+                                        <td className="py-3 pr-3">
+                                            <div className="font-semibold text-slate-900">
+                                                {d.name}{' '}
+                                                <span className="font-mono text-[11px] text-emerald-700">
+                                                    ({d.code})
+                                                </span>
+                                            </div>
+                                            <div className="text-[11px] text-slate-500">
+                                                {d.contact_person || 'No contact'}
+                                                {d.monthly_quota
+                                                    ? ` · Quota: ₱${Number(d.monthly_quota).toFixed(2)}`
+                                                    : ''}
+                                            </div>
+                                        </td>
+                                        <td className="py-3 px-3">
+                                            {d.is_locked ? (
+                                                <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">
+                                                    Locked until {d.pin_locked_until}
+                                                </span>
+                                            ) : d.is_pin_expired ? (
+                                                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
+                                                    PIN Expired
+                                                </span>
+                                            ) : (
+                                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                                                    Valid until {d.pin_expires_at || '-'}
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td className="py-3 px-3 text-right font-mono">
+                                            {d.requisitions_count}
+                                        </td>
+                                        <td className="py-3 pl-3 text-right whitespace-nowrap space-x-1.5">
                                             <button
                                                 type="button"
-                                                onClick={() => unlockPin(d)}
-                                                className="rounded border border-amber-300 bg-amber-50 px-2 py-1 font-semibold text-amber-800 cursor-pointer"
+                                                onClick={() => rotatePin(d)}
+                                                className="rounded border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 font-semibold text-emerald-800 cursor-pointer"
                                             >
-                                                Unlock
+                                                Rotate PIN
                                             </button>
-                                        )}
-                                        <button
-                                            type="button"
-                                            onClick={() => startEdit(d)}
-                                            className="rounded border border-slate-300 bg-white px-2 py-1 font-semibold text-slate-700 cursor-pointer"
+                                            {d.is_locked && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => unlockPin(d)}
+                                                    className="rounded border border-amber-300 bg-amber-50 px-2 py-1 font-semibold text-amber-800 cursor-pointer"
+                                                >
+                                                    Unlock
+                                                </button>
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => startEdit(d)}
+                                                className="rounded border border-slate-300 bg-white px-2 py-1 font-semibold text-slate-700 cursor-pointer"
+                                            >
+                                                Edit
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => archiveDept(d)}
+                                                className="rounded border border-rose-200 bg-rose-50 px-2 py-1 font-semibold text-rose-700 cursor-pointer"
+                                            >
+                                                Archive
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {departmentRows.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={4}
+                                            className="py-6 text-center text-sm text-slate-500"
                                         >
-                                            Edit
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => archiveDept(d)}
-                                            className="rounded border border-rose-200 bg-rose-50 px-2 py-1 font-semibold text-rose-700 cursor-pointer"
-                                        >
-                                            Archive
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                            {departments.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={4}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No departments registered yet. Add one on the left to
-                                        generate its Portal PIN.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+                                            No departments registered yet. Add one on the left to
+                                            generate its Portal PIN.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                    <ServerPagination paginator={departments} itemLabel="departments" />
                 </div>
             </div>
         </AppLayout>

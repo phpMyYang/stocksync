@@ -8,6 +8,7 @@ use App\Jobs\ImportStudentsJob;
 use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Services\AuditLogger;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -41,7 +42,7 @@ class StudentController extends Controller
             ->orderBy('grade_level')
             ->orderBy('section')
             ->orderBy('last_name')
-            ->paginate(20)
+            ->paginate(PerPage::resolve($request, 15))
             ->withQueryString();
 
         $gradeLevels = Student::query()

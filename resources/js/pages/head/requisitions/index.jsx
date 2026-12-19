@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
 
 function RequisitionReviewCard({ req }) {
     const [qtyMap, setQtyMap] = useState(() => {
@@ -297,31 +298,9 @@ export default function HeadRequisitionsIndex({
                 )}
             </div>
 
-            {requisitions?.links?.length > 3 && (
-                <div className="mt-5 flex flex-wrap gap-1.5 justify-end">
-                    {requisitions.links.map((link, idx) =>
-                        link.url ? (
-                            <Link
-                                key={idx}
-                                href={link.url}
-                                preserveState
-                                className={`px-2.5 py-1 rounded text-xs font-medium border ${
-                                    link.active
-                                        ? 'bg-emerald-600 text-white border-emerald-600'
-                                        : 'bg-white text-slate-700 border-slate-300'
-                                }`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
-                            />
-                        ) : (
-                            <span
-                                key={idx}
-                                className="px-2.5 py-1 rounded text-xs text-slate-400 border border-slate-200"
-                                dangerouslySetInnerHTML={{ __html: link.label }}
-                            />
-                        )
-                    )}
-                </div>
-            )}
+            <div className="mt-5 rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                <ServerPagination paginator={requisitions} itemLabel="requisitions" />
+            </div>
         </AppLayout>
     );
 }

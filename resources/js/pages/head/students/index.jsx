@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, router, useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
 import StudentCsvImportCard from '../../../components/free-supplies/StudentCsvImportCard';
 
 export default function StudentsIndex({
@@ -331,31 +332,9 @@ export default function StudentsIndex({
                         </tbody>
                     </table>
 
-                    {students?.links?.length > 3 && (
-                        <div className="mt-4 flex flex-wrap gap-1.5 justify-end">
-                            {students.links.map((link, idx) =>
-                                link.url ? (
-                                    <Link
-                                        key={idx}
-                                        href={link.url}
-                                        preserveState
-                                        className={`px-2.5 py-1 rounded text-xs font-medium border ${
-                                            link.active
-                                                ? 'bg-emerald-600 text-white border-emerald-600'
-                                                : 'bg-white text-slate-700 border-slate-300'
-                                        }`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
-                                    />
-                                ) : (
-                                    <span
-                                        key={idx}
-                                        className="px-2.5 py-1 rounded text-xs text-slate-400 border border-slate-200"
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
-                                    />
-                                )
-                            )}
-                        </div>
-                    )}
+                    <div className="mt-4 rounded-xl border-x border-b border-emerald-100 overflow-hidden">
+                        <ServerPagination paginator={students} itemLabel="students" />
+                    </div>
                 </div>
             </div>
         </AppLayout>

@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
 
 export default function FreeSupplyCampaignsIndex({
-    campaigns = [],
+    campaigns = null,
     kitProducts = [],
     gradeLevels = [],
     activeSchoolYear = null,
 }) {
+    const campaignRows = Array.isArray(campaigns) ? campaigns : campaigns?.data || [];
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [targetGrade, setTargetGrade] = useState('');
@@ -267,7 +269,7 @@ export default function FreeSupplyCampaignsIndex({
             </form>
 
             <div className="space-y-5">
-                {campaigns.map((c) => {
+                {campaignRows.map((c) => {
                     const prog = c.progress || {};
                     return (
                         <div
@@ -393,12 +395,20 @@ export default function FreeSupplyCampaignsIndex({
                         </div>
                     );
                 })}
-                {campaigns.length === 0 && (
+                {campaignRows.length === 0 && (
                     <div className="rounded-xl bg-white border border-emerald-100 p-8 text-center text-sm text-slate-500">
                         No free supply campaigns created yet. Tag products as &ldquo;Free Student
                         Kit&rdquo; in Master Catalog, then build a bundle above.
                     </div>
                 )}
+            </div>
+
+            <div className="mt-5 rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                <ServerPagination
+                    paginator={campaigns}
+                    perPageOptions={[5, 10, 15, 25]}
+                    itemLabel="campaigns"
+                />
             </div>
         </AppLayout>
     );

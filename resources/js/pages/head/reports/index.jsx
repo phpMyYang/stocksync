@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ClientPagination } from '../../../components/ui/Pagination';
+import useClientPagination from '../../../hooks/use-client-pagination';
 
 const REPORT_TYPES = [
     { id: 'pos', label: 'POS Sales & Remittance' },
@@ -46,6 +48,12 @@ export default function ReportsIndex({
     const summaryEntries = Object.entries(report.summary || {});
     const columns = report.columns || [];
     const rows = report.rows || [];
+
+    const rowPagination = useClientPagination(
+        rows,
+        15,
+        `${filters.type || ''}|${filters.date_from || ''}|${filters.date_to || ''}|${filters.school_year_id || ''}|${rows.length}`
+    );
 
     return (
         <AppLayout title="Reports & Analytics Center">
@@ -137,88 +145,123 @@ export default function ReportsIndex({
                 </div>
             </form>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-6 print:border-0 print:p-0">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-5">
-                    <div className="flex items-center gap-3">
-                        {branding.school_logo && (
-                            <img
-                                src={`/storage/${branding.school_logo}`}
-                                alt={branding.school_name}
-                                className="h-12 w-12 rounded-lg object-cover border border-slate-200"
-                            />
-                        )}
-                        <div>
-                            <h2 className="text-lg font-extrabold text-slate-900">
-                                {branding.school_name || 'StockSync Academy'}
-                            </h2>
-                            <p className="text-xs font-semibold text-emerald-700">{report.title}</p>
-                            {branding.receipt_header && (
-                                <p className="text-[11px] text-slate-400">
-                                    {branding.receipt_header}
-                                </p>
+            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden print:border-0">
+                <div className="p-6 print:p-0">
+                    <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-5">
+                        <div className="flex items-center gap-3">
+                            {branding.school_logo && (
+                                <img
+                                    src={`/storage/${branding.school_logo}`}
+                                    alt={branding.school_name}
+                                    className="h-12 w-12 rounded-lg object-cover border border-slate-200"
+                                />
                             )}
-                        </div>
-                    </div>
-                    <div className="text-right text-[11px] text-slate-500">
-                        <div>
-                            Period: <strong>{dateFrom}</strong> to <strong>{dateTo}</strong>
-                        </div>
-                        <div>Generated: {generatedAt}</div>
-                    </div>
-                </div>
-
-                {summaryEntries.length > 0 && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-                        {summaryEntries.map(([label, value]) => (
-                            <div
-                                key={label}
-                                className="rounded-lg bg-slate-50 border border-slate-200 p-3"
-                            >
-                                <p className="text-[11px] font-semibold uppercase text-slate-400">
-                                    {label}
+                            <div>
+                                <h2 className="text-lg font-extrabold text-slate-900">
+                                    {branding.school_name || 'StockSync Academy'}
+                                </h2>
+                                <p className="text-xs font-semibold text-emerald-700">
+                                    {report.title}
                                 </p>
-                                <p className="text-base font-extrabold font-mono text-slate-900 mt-0.5">
-                                    {value}
-                                </p>
+                                {branding.receipt_header && (
+                                    <p className="text-[11px] text-slate-400">
+                                        {branding.receipt_header}
+                                    </p>
+                                )}
                             </div>
-                        ))}
+                        </div>
+                        <div className="text-right text-[11px] text-slate-500">
+                            <div>
+                                Period: <strong>{dateFrom}</strong> to <strong>{dateTo}</strong>
+                            </div>
+                            <div>Generated: {generatedAt}</div>
+                        </div>
                     </div>
-                )}
 
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[680px] text-xs">
-                        <thead>
-                            <tr className="border-b-2 border-slate-200 uppercase text-slate-500">
-                                {columns.map((col) => (
-                                    <th key={col} className="py-2 pr-3">
-                                        {col}
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {rows.map((row, rIdx) => (
-                                <tr key={rIdx} className="border-t border-slate-100">
-                                    {row.map((cell, cIdx) => (
-                                        <td key={cIdx} className="py-2 pr-3 text-slate-700">
-                                            {cell}
-                                        </td>
+                    {summaryEntries.length > 0 && (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                            {summaryEntries.map(([label, value]) => (
+                                <div
+                                    key={label}
+                                    className="rounded-lg bg-slate-50 border border-slate-200 p-3"
+                                >
+                                    <p className="text-[11px] font-semibold uppercase text-slate-400">
+                                        {label}
+                                    </p>
+                                    <p className="text-base font-extrabold font-mono text-slate-900 mt-0.5">
+                                        {value}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="overflow-x-auto print:hidden">
+                        <table className="w-full text-left border-collapse min-w-[680px] text-xs">
+                            <thead>
+                                <tr className="border-b-2 border-slate-200 uppercase text-slate-500">
+                                    {columns.map((col) => (
+                                        <th key={col} className="py-2 pr-3">
+                                            {col}
+                                        </th>
                                     ))}
                                 </tr>
-                            ))}
-                            {rows.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={Math.max(1, columns.length)}
-                                        className="py-6 text-center text-slate-500"
-                                    >
-                                        No records found for this report period.
-                                    </td>
+                            </thead>
+                            <tbody>
+                                {rowPagination.paginatedItems.map((row, rIdx) => (
+                                    <tr key={rIdx} className="border-t border-slate-100">
+                                        {row.map((cell, cIdx) => (
+                                            <td key={cIdx} className="py-2 pr-3 text-slate-700">
+                                                {cell}
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
+                                {rows.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={Math.max(1, columns.length)}
+                                            className="py-6 text-center text-slate-500"
+                                        >
+                                            No records found for this report period.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="hidden print:block">
+                        <table className="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr className="border-b-2 border-slate-200 uppercase text-slate-500">
+                                    {columns.map((col) => (
+                                        <th key={col} className="py-2 pr-3">
+                                            {col}
+                                        </th>
+                                    ))}
                                 </tr>
-                            )}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {rows.map((row, rIdx) => (
+                                    <tr key={rIdx} className="border-t border-slate-100">
+                                        {row.map((cell, cIdx) => (
+                                            <td key={cIdx} className="py-2 pr-3 text-slate-700">
+                                                {cell}
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
+
+                <ClientPagination
+                    pagination={rowPagination}
+                    perPageOptions={[15, 25, 50, 100]}
+                    itemLabel="report rows"
+                />
             </div>
         </AppLayout>
     );

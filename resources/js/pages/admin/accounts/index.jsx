@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router, useForm, usePage } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
 
 function AccountRow({ account, isSelf }) {
     const [resetting, setResetting] = useState(false);
@@ -134,7 +135,8 @@ function AccountRow({ account, isSelf }) {
     );
 }
 
-export default function CoreAccountsIndex({ accounts = [] }) {
+export default function CoreAccountsIndex({ accounts = null }) {
+    const accountRows = Array.isArray(accounts) ? accounts : accounts?.data || [];
     const currentUserId = usePage().props.auth?.user?.id;
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
@@ -265,29 +267,32 @@ export default function CoreAccountsIndex({ accounts = [] }) {
                 </form>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                <h2 className="text-base font-bold text-slate-900 mb-3">
-                    Registered Core Accounts
-                </h2>
-                <table className="w-full text-left border-collapse min-w-[640px]">
-                    <thead>
-                        <tr className="border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
-                            <th className="py-2.5 pr-4">Account</th>
-                            <th className="py-2.5 px-3">Role</th>
-                            <th className="py-2.5 px-3">Status</th>
-                            <th className="py-2.5 pl-3 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {accounts.map((acc) => (
-                            <AccountRow
-                                key={acc.id}
-                                account={acc}
-                                isSelf={acc.id === currentUserId}
-                            />
-                        ))}
-                    </tbody>
-                </table>
+            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                <div className="p-5 overflow-x-auto">
+                    <h2 className="text-base font-bold text-slate-900 mb-3">
+                        Registered Core Accounts
+                    </h2>
+                    <table className="w-full text-left border-collapse min-w-[640px]">
+                        <thead>
+                            <tr className="border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                <th className="py-2.5 pr-4">Account</th>
+                                <th className="py-2.5 px-3">Role</th>
+                                <th className="py-2.5 px-3">Status</th>
+                                <th className="py-2.5 pl-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {accountRows.map((acc) => (
+                                <AccountRow
+                                    key={acc.id}
+                                    account={acc}
+                                    isSelf={acc.id === currentUserId}
+                                />
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+                <ServerPagination paginator={accounts} itemLabel="accounts" />
             </div>
         </AppLayout>
     );

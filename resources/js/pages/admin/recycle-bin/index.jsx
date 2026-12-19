@@ -1,5 +1,7 @@
 import { router } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ClientPagination } from '../../../components/ui/Pagination';
+import useClientPagination from '../../../hooks/use-client-pagination';
 
 export default function RecycleBinIndex({
     items = [],
@@ -7,6 +9,8 @@ export default function RecycleBinIndex({
     selectedType = 'all',
     types = [],
 }) {
+    const itemPagination = useClientPagination(items, 10, `${selectedType}|${items.length}`);
+
     const changeFilter = (value) => {
         router.get('/admin/recycle-bin', value === 'all' ? {} : { type: value }, {
             preserveState: true,
@@ -66,60 +70,70 @@ export default function RecycleBinIndex({
                 </button>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[640px] text-xs">
-                    <thead>
-                        <tr className="border-b border-slate-200 uppercase text-slate-500">
-                            <th className="py-2.5 pr-3">Type</th>
-                            <th className="py-2.5 px-3">Record</th>
-                            <th className="py-2.5 px-3">Deleted At</th>
-                            <th className="py-2.5 px-3">Scheduled Purge</th>
-                            <th className="py-2.5 pl-3 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {items.map((item) => (
-                            <tr
-                                key={`${item.type}-${item.id}`}
-                                className="border-t border-slate-100"
-                            >
-                                <td className="py-3 pr-3">
-                                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
-                                        {item.type_label}
-                                    </span>
-                                </td>
-                                <td className="py-3 px-3 font-semibold text-slate-900">
-                                    {item.display_name}
-                                </td>
-                                <td className="py-3 px-3 text-slate-500">{item.deleted_at}</td>
-                                <td className="py-3 px-3 text-slate-500">{item.purge_at}</td>
-                                <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => restoreItem(item)}
-                                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1.5 cursor-pointer"
-                                    >
-                                        Restore
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => purgeItem(item)}
-                                        className="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2.5 py-1.5 cursor-pointer"
-                                    >
-                                        Purge Permanently
-                                    </button>
-                                </td>
+            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                <div className="p-5 overflow-x-auto">
+                    <table className="w-full text-left border-collapse min-w-[640px] text-xs">
+                        <thead>
+                            <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                <th className="py-2.5 pr-3">Type</th>
+                                <th className="py-2.5 px-3">Record</th>
+                                <th className="py-2.5 px-3">Deleted At</th>
+                                <th className="py-2.5 px-3">Scheduled Purge</th>
+                                <th className="py-2.5 pl-3 text-right">Actions</th>
                             </tr>
-                        ))}
-                        {items.length === 0 && (
-                            <tr>
-                                <td colSpan={5} className="py-6 text-center text-sm text-slate-500">
-                                    Recycle Bin is currently empty.
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {itemPagination.paginatedItems.map((item) => (
+                                <tr
+                                    key={`${item.type}-${item.id}`}
+                                    className="border-t border-slate-100"
+                                >
+                                    <td className="py-3 pr-3">
+                                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                                            {item.type_label}
+                                        </span>
+                                    </td>
+                                    <td className="py-3 px-3 font-semibold text-slate-900">
+                                        {item.display_name}
+                                    </td>
+                                    <td className="py-3 px-3 text-slate-500">{item.deleted_at}</td>
+                                    <td className="py-3 px-3 text-slate-500">{item.purge_at}</td>
+                                    <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => restoreItem(item)}
+                                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1.5 cursor-pointer"
+                                        >
+                                            Restore
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => purgeItem(item)}
+                                            className="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2.5 py-1.5 cursor-pointer"
+                                        >
+                                            Purge Permanently
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                            {items.length === 0 && (
+                                <tr>
+                                    <td
+                                        colSpan={5}
+                                        className="py-6 text-center text-sm text-slate-500"
+                                    >
+                                        Recycle Bin is currently empty.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+                <ClientPagination
+                    pagination={itemPagination}
+                    perPageOptions={[10, 15, 25, 50]}
+                    itemLabel="trashed records"
+                />
             </div>
         </AppLayout>
     );

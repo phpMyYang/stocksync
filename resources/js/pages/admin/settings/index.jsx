@@ -1,7 +1,10 @@
 import { router, useForm } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ClientPagination } from '../../../components/ui/Pagination';
+import useClientPagination from '../../../hooks/use-client-pagination';
 
 export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
+    const syPagination = useClientPagination(schoolYears, 5, String(schoolYears.length));
     const configForm = useForm({
         school_name: settings?.school_name || 'StockSync Academy',
         receipt_header: settings?.receipt_header || '',
@@ -414,7 +417,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                             School Year Rollover &amp; Archive
                         </h3>
                         <div className="space-y-2">
-                            {schoolYears.map((sy) => (
+                            {syPagination.paginatedItems.map((sy) => (
                                 <div
                                     key={sy.id}
                                     className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-xs"
@@ -469,6 +472,16 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                 </div>
                             ))}
                         </div>
+                        {schoolYears.length > 5 && (
+                            <div className="mt-3 rounded-xl border border-emerald-100 overflow-hidden">
+                                <ClientPagination
+                                    pagination={syPagination}
+                                    perPageOptions={[5, 10, 20]}
+                                    itemLabel="school years"
+                                    compact
+                                />
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

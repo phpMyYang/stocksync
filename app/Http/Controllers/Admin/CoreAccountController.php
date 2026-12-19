@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCoreAccountRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -16,12 +17,13 @@ use Inertia\Response;
 
 class CoreAccountController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $accounts = User::query()
             ->whereIn('role', [UserRole::ADMIN->value, UserRole::HEAD->value])
             ->latest()
-            ->get(['id', 'name', 'email', 'role', 'is_active', 'created_at']);
+            ->paginate(PerPage::resolve($request, 10), ['id', 'name', 'email', 'role', 'is_active', 'created_at'])
+            ->withQueryString();
 
         return Inertia::render('admin/accounts/index', [
             'accounts' => $accounts,

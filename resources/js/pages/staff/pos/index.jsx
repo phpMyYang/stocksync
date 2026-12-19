@@ -6,6 +6,8 @@ import ReceiptModal from '../../../components/pos/ReceiptModal';
 import VoidSaleModal from '../../../components/pos/VoidSaleModal';
 import ShiftSalesTable from '../../../components/pos/ShiftSalesTable';
 import { CloseShiftModal, OpenShiftCard } from '../../../components/pos/ShiftPanel';
+import { ClientPagination } from '../../../components/ui/Pagination';
+import useClientPagination from '../../../hooks/use-client-pagination';
 
 export default function StaffPosIndex({
     activeShift = null,
@@ -27,6 +29,7 @@ export default function StaffPosIndex({
     const [receiptSale, setReceiptSale] = useState(lastReceipt);
     const [voidTarget, setVoidTarget] = useState(null);
     const firstRender = useRef(true);
+    const productPagination = useClientPagination(products, 12, `${search}|${products.length}`);
 
     useEffect(() => {
         if (lastReceipt) {
@@ -212,7 +215,7 @@ export default function StaffPosIndex({
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-                                    {products.map((p) => (
+                                    {productPagination.paginatedItems.map((p) => (
                                         <button
                                             key={p.id}
                                             type="button"
@@ -257,6 +260,17 @@ export default function StaffPosIndex({
                                         </div>
                                     )}
                                 </div>
+
+                                {products.length > 0 && (
+                                    <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                                        <ClientPagination
+                                            pagination={productPagination}
+                                            perPageOptions={[9, 12, 24, 48]}
+                                            itemLabel="products"
+                                            compact
+                                        />
+                                    </div>
+                                )}
                             </div>
 
                             <form

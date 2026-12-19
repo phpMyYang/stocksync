@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\StockAdjustment;
 use App\Models\StockMovement;
 use App\Models\Supplier;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,36 +22,48 @@ class InventoryController extends Controller
 {
     public function index(Request $request): Response
     {
-        $search = $request->string('search')->toString();
+        $search = trim($request->string('search')->toString());
+
+        $productOptions = Product::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'sku', 'name', 'stock_quantity']);
 
         $products = Product::query()
             ->with('category:id,name')
             ->where('is_active', true)
             ->when($search !== '', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('sku', 'like', "%{$search}%")
-                    ->orWhere('barcode', 'like', "%{$search}%");
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('name', 'like', "%{$search}%")
+                        ->orWhere('sku', 'like', "%{$search}%")
+                        ->orWhere('barcode', 'like', "%{$search}%");
+                });
             })
             ->orderByRaw('CASE WHEN stock_quantity <= min_stock_level THEN 0 ELSE 1 END')
             ->orderBy('name')
-            ->limit(100)
-            ->get(['id', 'category_id', 'sku', 'barcode', 'name', 'product_type', 'unit_of_measure', 'stock_quantity', 'min_stock_level', 'cost_price']);
+            ->paginate(
+                PerPage::resolve($request, 10, 'products_per_page'),
+                ['id', 'category_id', 'sku', 'barcode', 'name', 'product_type', 'unit_of_measure', 'stock_quantity', 'min_stock_level', 'cost_price'],
+                'products_page'
+            )
+            ->withQueryString();
 
         $myMovements = StockMovement::query()
             ->with(['product:id,name,sku', 'supplier:id,name'])
             ->where('performed_by', $request->user()->id)
             ->latest()
-            ->limit(15)
-            ->get();
+            ->paginate(PerPage::resolve($request, 10, 'movements_per_page'), ['*'], 'movements_page')
+            ->withQueryString();
 
         $myAdjustments = StockAdjustment::query()
             ->with(['product:id,name,sku', 'reviewer:id,name'])
             ->where('requested_by', $request->user()->id)
             ->latest()
-            ->limit(15)
-            ->get();
+            ->paginate(PerPage::resolve($request, 10, 'adjustments_per_page'), ['*'], 'adjustments_page')
+            ->withQueryString();
 
         return Inertia::render('staff/stock-in/index', [
+            'productOptions' => $productOptions,
             'products' => $products,
             'suppliers' => Supplier::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'adjustmentTypes' => collect(AdjustmentType::cases())->map(fn ($t) => [

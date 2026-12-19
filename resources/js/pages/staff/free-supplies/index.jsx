@@ -3,6 +3,8 @@ import { router } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
 import CampaignReleaseCard from '../../../components/free-supplies/CampaignReleaseCard';
 import ClaimSlipModal from '../../../components/free-supplies/ClaimSlipModal';
+import { ClientPagination, ServerPagination } from '../../../components/ui/Pagination';
+import useClientPagination from '../../../hooks/use-client-pagination';
 
 function formatStudentName(student) {
     if (!student) return '-';
@@ -15,12 +17,19 @@ export default function StaffFreeSuppliesIndex({
     matchedStudents = [],
     selectedStudent = null,
     eligibleCampaigns = [],
-    myClaims = [],
+    myClaims = null,
     lastSlip = null,
     branding = {},
 }) {
     const [search, setSearch] = useState(initialSearch);
     const [slipTarget, setSlipTarget] = useState(lastSlip);
+    const claimRows = Array.isArray(myClaims) ? myClaims : myClaims?.data || [];
+
+    const campaignPagination = useClientPagination(
+        eligibleCampaigns,
+        4,
+        `${selectedStudent?.id || ''}|${eligibleCampaigns.length}`
+    );
 
     useEffect(() => {
         if (lastSlip) {
@@ -120,13 +129,25 @@ export default function StaffFreeSuppliesIndex({
                         </div>
 
                         {eligibleCampaigns.length > 0 ? (
-                            eligibleCampaigns.map((camp) => (
-                                <CampaignReleaseCard
-                                    key={camp.id}
-                                    campaign={camp}
-                                    student={selectedStudent}
-                                />
-                            ))
+                            <>
+                                {campaignPagination.paginatedItems.map((camp) => (
+                                    <CampaignReleaseCard
+                                        key={camp.id}
+                                        campaign={camp}
+                                        student={selectedStudent}
+                                    />
+                                ))}
+                                {eligibleCampaigns.length > 4 && (
+                                    <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                                        <ClientPagination
+                                            pagination={campaignPagination}
+                                            perPageOptions={[4, 8, 12]}
+                                            itemLabel="campaigns"
+                                            compact
+                                        />
+                                    </div>
+                                )}
+                            </>
                         ) : (
                             <div className="rounded-xl bg-white border border-emerald-100 p-6 text-center text-sm text-slate-500">
                                 No active free supply campaigns apply to{' '}
@@ -136,70 +157,78 @@ export default function StaffFreeSuppliesIndex({
                     </div>
                 )}
 
-                <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                    <h2 className="text-base font-bold text-slate-900 mb-3">
-                        My Recent Free Kit Releases
-                    </h2>
-                    <table className="w-full text-left border-collapse min-w-[660px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Claim Ref #</th>
-                                <th className="py-2 px-3">Student</th>
-                                <th className="py-2 px-3">Campaign</th>
-                                <th className="py-2 px-3">Status</th>
-                                <th className="py-2 pl-3 text-right">Claim Slip</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {myClaims.map((clm) => (
-                                <tr key={clm.id} className="border-t border-slate-100">
-                                    <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
-                                        {clm.reference_number}
-                                    </td>
-                                    <td className="py-2.5 px-3">
-                                        <div className="font-semibold text-slate-900">
-                                            {formatStudentName(clm.student)}
-                                        </div>
-                                        <div className="font-mono text-[11px] text-slate-400">
-                                            {clm.student?.student_number} ·{' '}
-                                            {clm.student?.grade_level} {clm.student?.section}
-                                        </div>
-                                    </td>
-                                    <td className="py-2.5 px-3">{clm.campaign?.name}</td>
-                                    <td className="py-2.5 px-3">
-                                        <span
-                                            className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
-                                                clm.status === 'claimed'
-                                                    ? 'bg-emerald-100 text-emerald-800'
-                                                    : 'bg-amber-100 text-amber-800'
-                                            }`}
-                                        >
-                                            {clm.status}
-                                        </span>
-                                    </td>
-                                    <td className="py-2.5 pl-3 text-right">
-                                        <button
-                                            type="button"
-                                            onClick={() => setSlipTarget(clm)}
-                                            className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                        >
-                                            Print Slip
-                                        </button>
-                                    </td>
+                <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                    <div className="p-5 overflow-x-auto">
+                        <h2 className="text-base font-bold text-slate-900 mb-3">
+                            My Recent Free Kit Releases
+                        </h2>
+                        <table className="w-full text-left border-collapse min-w-[660px] text-xs">
+                            <thead>
+                                <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                    <th className="py-2 pr-3">Claim Ref #</th>
+                                    <th className="py-2 px-3">Student</th>
+                                    <th className="py-2 px-3">Campaign</th>
+                                    <th className="py-2 px-3">Status</th>
+                                    <th className="py-2 pl-3 text-right">Claim Slip</th>
                                 </tr>
-                            ))}
-                            {myClaims.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No student kits released yet.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {claimRows.map((clm) => (
+                                    <tr key={clm.id} className="border-t border-slate-100">
+                                        <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
+                                            {clm.reference_number}
+                                        </td>
+                                        <td className="py-2.5 px-3">
+                                            <div className="font-semibold text-slate-900">
+                                                {formatStudentName(clm.student)}
+                                            </div>
+                                            <div className="font-mono text-[11px] text-slate-400">
+                                                {clm.student?.student_number} ·{' '}
+                                                {clm.student?.grade_level} {clm.student?.section}
+                                            </div>
+                                        </td>
+                                        <td className="py-2.5 px-3">{clm.campaign?.name}</td>
+                                        <td className="py-2.5 px-3">
+                                            <span
+                                                className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
+                                                    clm.status === 'claimed'
+                                                        ? 'bg-emerald-100 text-emerald-800'
+                                                        : 'bg-amber-100 text-amber-800'
+                                                }`}
+                                            >
+                                                {clm.status}
+                                            </span>
+                                        </td>
+                                        <td className="py-2.5 pl-3 text-right">
+                                            <button
+                                                type="button"
+                                                onClick={() => setSlipTarget(clm)}
+                                                className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
+                                            >
+                                                Print Slip
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {claimRows.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={5}
+                                            className="py-6 text-center text-sm text-slate-500"
+                                        >
+                                            No student kits released yet.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                    <ServerPagination
+                        paginator={myClaims}
+                        pageName="claims_page"
+                        perPageParam="claims_per_page"
+                        itemLabel="claims"
+                    />
                 </div>
             </div>
 

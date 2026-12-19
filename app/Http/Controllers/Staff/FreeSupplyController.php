@@ -11,6 +11,7 @@ use App\Models\Student;
 use App\Models\StudentClaim;
 use App\Models\SystemSetting;
 use App\Services\FreeSupplies\FreeSupplyProgressService;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -107,8 +108,8 @@ class FreeSupplyController extends Controller
             ])
             ->where('released_by', $request->user()->id)
             ->latest('claimed_at')
-            ->limit(20)
-            ->get();
+            ->paginate(PerPage::resolve($request, 10, 'claims_per_page'), ['*'], 'claims_page')
+            ->withQueryString();
 
         $lastClaimId = $request->session()->pull('last_claim_slip_id');
         $lastSlip = $lastClaimId

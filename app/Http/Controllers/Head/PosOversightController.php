@@ -11,6 +11,7 @@ use App\Models\PosSale;
 use App\Models\PosShift;
 use App\Models\PosVoidRequest;
 use App\Services\AuditLogger;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -28,20 +29,20 @@ class PosOversightController extends Controller
             ->with(['user:id,name', 'verifier:id,name'])
             ->withCount('sales')
             ->latest('opened_at')
-            ->limit(30)
-            ->get();
+            ->paginate(PerPage::resolve($request, 10, 'shifts_per_page'), ['*'], 'shifts_page')
+            ->withQueryString();
 
         $voidRequests = PosVoidRequest::query()
             ->with(['sale:id,receipt_number,total_amount,status', 'requester:id,name', 'approver:id,name'])
             ->latest()
-            ->limit(30)
-            ->get();
+            ->paginate(PerPage::resolve($request, 10, 'voids_per_page'), ['*'], 'voids_page')
+            ->withQueryString();
 
         $recentSales = PosSale::query()
             ->with(['cashier:id,name', 'shift:id,shift_number', 'items.product:id,name,sku'])
             ->latest()
-            ->limit(30)
-            ->get();
+            ->paginate(PerPage::resolve($request, 10, 'sales_per_page'), ['*'], 'sales_page')
+            ->withQueryString();
 
         return Inertia::render('head/pos/index', [
             'activeTab' => in_array($tab, ['shifts', 'voids', 'sales'], true) ? $tab : 'shifts',

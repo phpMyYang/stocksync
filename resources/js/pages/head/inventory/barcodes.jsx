@@ -1,7 +1,24 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
 import BarcodeSvg from '../../../components/BarcodeSvg';
+import { ClientPagination } from '../../../components/ui/Pagination';
+import useClientPagination from '../../../hooks/use-client-pagination';
+
+function BarcodeLabelCard({ item }) {
+    return (
+        <div className="rounded-lg bg-white border border-slate-300 p-3 text-center break-inside-avoid">
+            <p className="text-xs font-bold text-slate-900 truncate">{item.name}</p>
+            <p className="text-[11px] text-slate-500 mb-1.5">
+                {item.sku} ·{' '}
+                {item.product_type === 'school_supply_sale'
+                    ? `₱${Number(item.selling_price).toFixed(2)}`
+                    : item.unit_of_measure}
+            </p>
+            <BarcodeSvg value={item.barcode || item.sku} />
+        </div>
+    );
+}
 
 export default function BarcodesIndex({ products = [], search: initialSearch = '' }) {
     const [search, setSearch] = useState(initialSearch);
@@ -15,19 +32,37 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
 
     const handleSearch = (e) => {
         e.preventDefault();
-        router.get('/head/inventory/barcodes', search ? { search } : {}, {
+        router.get('/head/inventory/barcodes', search.trim() ? { search: search.trim() } : {}, {
             preserveState: true,
             replace: true,
         });
     };
 
-    const labels = [];
-    products.forEach((p) => {
-        const count = Math.max(0, Math.min(30, Number(copies[p.id] ?? 1)));
-        for (let i = 0; i < count; i++) {
-            labels.push({ ...p, key: `${p.id}-${i}` });
-        }
-    });
+    const setAllCopies = (value) => {
+        const next = {};
+        products.forEach((p) => {
+            next[p.id] = value;
+        });
+        setCopies(next);
+    };
+
+    const labels = useMemo(() => {
+        const result = [];
+        products.forEach((p) => {
+            const count = Math.max(0, Math.min(30, Number(copies[p.id] ?? 1)));
+            for (let i = 0; i < count; i += 1) {
+                result.push({ ...p, key: `${p.id}-${i}` });
+            }
+        });
+        return result;
+    }, [products, copies]);
+
+    const productPickerPagination = useClientPagination(
+        products,
+        12,
+        `${initialSearch}|${products.length}`
+    );
+    const labelPagination = useClientPagination(labels, 12, `${initialSearch}|${labels.length}`);
 
     return (
         <AppLayout title="Printable Barcode Sticker Labels">
@@ -58,55 +93,90 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                 </button>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-6 overflow-x-auto print:hidden">
-                <p className="text-xs font-bold uppercase text-slate-500 mb-2">
-                    Sticker Quantity per Product
-                </p>
-                <div className="flex flex-wrap gap-3">
-                    {products.map((p) => (
-                        <label
-                            key={p.id}
-                            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
-                        >
-                            <span className="font-medium text-slate-700 max-w-[160px] truncate">
-                                {p.name}
-                            </span>
-                            <input
-                                type="number"
-                                min="0"
-                                max="30"
-                                value={copies[p.id] ?? 1}
-                                onChange={(e) =>
-                                    setCopies((prev) => ({ ...prev, [p.id]: e.target.value }))
-                                }
-                                className="w-14 rounded border border-slate-300 px-1.5 py-0.5 text-center font-mono"
-                            />
-                        </label>
-                    ))}
+            <div className="rounded-xl bg-white border border-emerald-100 mb-6 overflow-hidden print:hidden">
+                <div className="p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <p className="text-xs font-bold uppercase text-slate-500">
+                            Sticker Quantity per Product ({products.length})
+                        </p>
+                        <div className="flex gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setAllCopies(1)}
+                                className="rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 cursor-pointer"
+                            >
+                                Reset All to 1
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setAllCopies(0)}
+                                className="rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 cursor-pointer"
+                            >
+                                Clear All (0)
+                            </button>
+                        </div>
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                        {productPickerPagination.paginatedItems.map((p) => (
+                            <label
+                                key={p.id}
+                                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                            >
+                                <span className="font-medium text-slate-700 max-w-[160px] truncate">
+                                    {p.name}
+                                </span>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    max="30"
+                                    value={copies[p.id] ?? 1}
+                                    onChange={(e) =>
+                                        setCopies((prev) => ({ ...prev, [p.id]: e.target.value }))
+                                    }
+                                    className="w-14 rounded border border-slate-300 px-1.5 py-0.5 text-center font-mono"
+                                />
+                            </label>
+                        ))}
+                        {products.length === 0 && (
+                            <p className="text-xs text-slate-500">No matching active products.</p>
+                        )}
+                    </div>
                 </div>
+                <ClientPagination
+                    pagination={productPickerPagination}
+                    perPageOptions={[12, 24, 48]}
+                    itemLabel="products"
+                    compact
+                />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 gap-3">
-                {labels.map((item) => (
-                    <div
-                        key={item.key}
-                        className="rounded-lg bg-white border border-slate-300 p-3 text-center break-inside-avoid"
-                    >
-                        <p className="text-xs font-bold text-slate-900 truncate">{item.name}</p>
-                        <p className="text-[11px] text-slate-500 mb-1.5">
-                            {item.sku} ·{' '}
-                            {item.product_type === 'school_supply_sale'
-                                ? `₱${Number(item.selling_price).toFixed(2)}`
-                                : item.unit_of_measure}
+            <div className="print:hidden space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {labelPagination.paginatedItems.map((item) => (
+                        <BarcodeLabelCard key={item.key} item={item} />
+                    ))}
+                    {labels.length === 0 && (
+                        <p className="col-span-full text-center text-sm text-slate-500 py-8">
+                            No labels selected for printing.
                         </p>
-                        <BarcodeSvg value={item.barcode || item.sku} />
+                    )}
+                </div>
+
+                {labels.length > 0 && (
+                    <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                        <ClientPagination
+                            pagination={labelPagination}
+                            perPageOptions={[12, 24, 48, 96]}
+                            itemLabel="labels"
+                        />
                     </div>
-                ))}
-                {labels.length === 0 && (
-                    <p className="col-span-full text-center text-sm text-slate-500 py-8">
-                        No labels selected for printing.
-                    </p>
                 )}
+            </div>
+
+            <div className="hidden print:grid print:grid-cols-3 gap-3">
+                {labels.map((item) => (
+                    <BarcodeLabelCard key={`print-${item.key}`} item={item} />
+                ))}
             </div>
         </AppLayout>
     );

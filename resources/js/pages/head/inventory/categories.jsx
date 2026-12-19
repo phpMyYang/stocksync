@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
 
-export default function CategoriesIndex({ categories = [] }) {
+export default function CategoriesIndex({ categories = null }) {
     const [editingId, setEditingId] = useState(null);
+    const categoryRows = Array.isArray(categories) ? categories : categories?.data || [];
+
     const { data, setData, post, put, processing, errors, reset } = useForm({
         name: '',
         description: '',
@@ -117,66 +120,79 @@ export default function CategoriesIndex({ categories = [] }) {
                     </div>
                 </form>
 
-                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                    <h2 className="text-base font-bold text-slate-900 mb-3">
-                        Registered Categories
-                    </h2>
-                    <table className="w-full text-left border-collapse min-w-[520px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Name</th>
-                                <th className="py-2 px-3">Products</th>
-                                <th className="py-2 px-3">Status</th>
-                                <th className="py-2 pl-3 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {categories.map((cat) => (
-                                <tr key={cat.id} className="border-t border-slate-100">
-                                    <td className="py-3 pr-3">
-                                        <div className="font-semibold text-slate-900">
-                                            {cat.name}
-                                        </div>
-                                        {cat.description && (
-                                            <div className="text-[11px] text-slate-500">
-                                                {cat.description}
-                                            </div>
-                                        )}
-                                    </td>
-                                    <td className="py-3 px-3 font-mono">
-                                        {cat.products_count ?? 0}
-                                    </td>
-                                    <td className="py-3 px-3">
-                                        <span
-                                            className={`px-2 py-0.5 rounded-full font-semibold ${
-                                                cat.is_active
-                                                    ? 'bg-emerald-100 text-emerald-800'
-                                                    : 'bg-slate-200 text-slate-600'
-                                            }`}
-                                        >
-                                            {cat.is_active ? 'Active' : 'Inactive'}
-                                        </span>
-                                    </td>
-                                    <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => startEdit(cat)}
-                                            className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                        >
-                                            Edit
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => archive(cat)}
-                                            className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                        >
-                                            Archive
-                                        </button>
-                                    </td>
+                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 overflow-hidden h-fit">
+                    <div className="p-5 overflow-x-auto">
+                        <h2 className="text-base font-bold text-slate-900 mb-3">
+                            Registered Categories
+                        </h2>
+                        <table className="w-full text-left border-collapse min-w-[520px] text-xs">
+                            <thead>
+                                <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                    <th className="py-2 pr-3">Name</th>
+                                    <th className="py-2 px-3">Products</th>
+                                    <th className="py-2 px-3">Status</th>
+                                    <th className="py-2 pl-3 text-right">Actions</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {categoryRows.map((cat) => (
+                                    <tr key={cat.id} className="border-t border-slate-100">
+                                        <td className="py-3 pr-3">
+                                            <div className="font-semibold text-slate-900">
+                                                {cat.name}
+                                            </div>
+                                            {cat.description && (
+                                                <div className="text-[11px] text-slate-500">
+                                                    {cat.description}
+                                                </div>
+                                            )}
+                                        </td>
+                                        <td className="py-3 px-3 font-mono">
+                                            {cat.products_count ?? 0}
+                                        </td>
+                                        <td className="py-3 px-3">
+                                            <span
+                                                className={`px-2 py-0.5 rounded-full font-semibold ${
+                                                    cat.is_active
+                                                        ? 'bg-emerald-100 text-emerald-800'
+                                                        : 'bg-slate-200 text-slate-600'
+                                                }`}
+                                            >
+                                                {cat.is_active ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </td>
+                                        <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => startEdit(cat)}
+                                                className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
+                                            >
+                                                Edit
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => archive(cat)}
+                                                className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
+                                            >
+                                                Archive
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {categoryRows.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={4}
+                                            className="py-6 text-center text-sm text-slate-500"
+                                        >
+                                            No categories registered yet.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                    <ServerPagination paginator={categories} itemLabel="categories" />
                 </div>
             </div>
         </AppLayout>

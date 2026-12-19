@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
 
-export default function SuppliersIndex({ suppliers = [] }) {
+export default function SuppliersIndex({ suppliers = null }) {
     const [editingId, setEditingId] = useState(null);
+    const supplierRows = Array.isArray(suppliers) ? suppliers : suppliers?.data || [];
+
     const { data, setData, post, put, processing, errors, reset } = useForm({
         name: '',
         contact_person: '',
@@ -159,71 +162,77 @@ export default function SuppliersIndex({ suppliers = [] }) {
                     </div>
                 </form>
 
-                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                    <h2 className="text-base font-bold text-slate-900 mb-3">
-                        Registered Suppliers
-                    </h2>
-                    <table className="w-full text-left border-collapse min-w-[560px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Supplier</th>
-                                <th className="py-2 px-3">Contact</th>
-                                <th className="py-2 px-3">Deliveries</th>
-                                <th className="py-2 pl-3 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {suppliers.map((sup) => (
-                                <tr key={sup.id} className="border-t border-slate-100 align-top">
-                                    <td className="py-3 pr-3">
-                                        <div className="font-semibold text-slate-900">
-                                            {sup.name}
-                                        </div>
-                                        {sup.address && (
-                                            <div className="text-[11px] text-slate-500">
-                                                {sup.address}
-                                            </div>
-                                        )}
-                                    </td>
-                                    <td className="py-3 px-3 text-slate-600">
-                                        <div>{sup.contact_person || '-'}</div>
-                                        <div className="text-[11px] text-slate-400">
-                                            {[sup.phone, sup.email].filter(Boolean).join(' · ')}
-                                        </div>
-                                    </td>
-                                    <td className="py-3 px-3 font-mono">
-                                        {sup.stock_movements_count ?? 0}
-                                    </td>
-                                    <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => startEdit(sup)}
-                                            className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                        >
-                                            Edit
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => archive(sup)}
-                                            className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                        >
-                                            Archive
-                                        </button>
-                                    </td>
+                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 overflow-hidden h-fit">
+                    <div className="p-5 overflow-x-auto">
+                        <h2 className="text-base font-bold text-slate-900 mb-3">
+                            Registered Suppliers
+                        </h2>
+                        <table className="w-full text-left border-collapse min-w-[560px] text-xs">
+                            <thead>
+                                <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                    <th className="py-2 pr-3">Supplier</th>
+                                    <th className="py-2 px-3">Contact</th>
+                                    <th className="py-2 px-3">Deliveries</th>
+                                    <th className="py-2 pl-3 text-right">Actions</th>
                                 </tr>
-                            ))}
-                            {suppliers.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={4}
-                                        className="py-6 text-center text-sm text-slate-500"
+                            </thead>
+                            <tbody>
+                                {supplierRows.map((sup) => (
+                                    <tr
+                                        key={sup.id}
+                                        className="border-t border-slate-100 align-top"
                                     >
-                                        No suppliers registered yet.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+                                        <td className="py-3 pr-3">
+                                            <div className="font-semibold text-slate-900">
+                                                {sup.name}
+                                            </div>
+                                            {sup.address && (
+                                                <div className="text-[11px] text-slate-500">
+                                                    {sup.address}
+                                                </div>
+                                            )}
+                                        </td>
+                                        <td className="py-3 px-3 text-slate-600">
+                                            <div>{sup.contact_person || '-'}</div>
+                                            <div className="text-[11px] text-slate-400">
+                                                {[sup.phone, sup.email].filter(Boolean).join(' · ')}
+                                            </div>
+                                        </td>
+                                        <td className="py-3 px-3 font-mono">
+                                            {sup.stock_movements_count ?? 0}
+                                        </td>
+                                        <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => startEdit(sup)}
+                                                className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
+                                            >
+                                                Edit
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => archive(sup)}
+                                                className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
+                                            >
+                                                Archive
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {supplierRows.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={4}
+                                            className="py-6 text-center text-sm text-slate-500"
+                                        >
+                                            No suppliers registered yet.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                    <ServerPagination paginator={suppliers} itemLabel="suppliers" />
                 </div>
             </div>
         </AppLayout>

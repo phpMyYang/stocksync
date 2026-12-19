@@ -1,16 +1,21 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
 
 export default function HeadPosOversightIndex({
     activeTab = 'shifts',
-    shifts = [],
-    voidRequests = [],
-    recentSales = [],
+    shifts = null,
+    voidRequests = null,
+    recentSales = null,
     hasOverridePin = false,
     stats = {},
 }) {
     const [verifyNotes, setVerifyNotes] = useState({});
+    const shiftRows = Array.isArray(shifts) ? shifts : shifts?.data || [];
+    const voidRows = Array.isArray(voidRequests) ? voidRequests : voidRequests?.data || [];
+    const saleRows = Array.isArray(recentSales) ? recentSales : recentSales?.data || [];
+
     const pinForm = useForm({
         current_password: '',
         override_pin: '',
@@ -167,218 +172,245 @@ export default function HeadPosOversightIndex({
                 ))}
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                {activeTab === 'shifts' && (
-                    <table className="w-full text-left border-collapse min-w-[760px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Shift / Cashier</th>
-                                <th className="py-2 px-3 text-right">Expected</th>
-                                <th className="py-2 px-3 text-right">Declared</th>
-                                <th className="py-2 px-3 text-right">Variance</th>
-                                <th className="py-2 px-3">Status</th>
-                                <th className="py-2 pl-3 text-right">Remittance Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {shifts.map((sh) => (
-                                <tr key={sh.id} className="border-t border-slate-100 align-top">
-                                    <td className="py-3 pr-3">
-                                        <div className="font-mono font-semibold text-slate-900">
-                                            {sh.shift_number}
-                                        </div>
-                                        <div className="text-slate-600">
-                                            {sh.user?.name} · {sh.sales_count} sales
-                                        </div>
-                                    </td>
-                                    <td className="py-3 px-3 text-right font-mono">
-                                        ₱{Number(sh.expected_cash).toFixed(2)}
-                                    </td>
-                                    <td className="py-3 px-3 text-right font-mono">
-                                        {sh.declared_cash !== null
-                                            ? `₱${Number(sh.declared_cash).toFixed(2)}`
-                                            : '-'}
-                                    </td>
-                                    <td className="py-3 px-3 text-right font-mono font-bold">
-                                        {sh.variance !== null ? (
-                                            <span
-                                                className={
-                                                    Number(sh.variance) < 0
-                                                        ? 'text-rose-700'
-                                                        : Number(sh.variance) > 0
-                                                          ? 'text-blue-700'
-                                                          : 'text-emerald-700'
-                                                }
-                                            >
-                                                ₱{Number(sh.variance).toFixed(2)}
-                                            </span>
-                                        ) : (
-                                            '-'
-                                        )}
-                                    </td>
-                                    <td className="py-3 px-3 uppercase font-semibold">
-                                        {sh.status}
-                                    </td>
-                                    <td className="py-3 pl-3 text-right">
-                                        {sh.status === 'closed' ? (
-                                            <div className="flex items-center justify-end gap-1.5">
-                                                <input
-                                                    type="text"
-                                                    placeholder="Verify note..."
-                                                    value={verifyNotes[sh.id] || ''}
-                                                    onChange={(e) =>
-                                                        setVerifyNotes((prev) => ({
-                                                            ...prev,
-                                                            [sh.id]: e.target.value,
-                                                        }))
-                                                    }
-                                                    className="w-36 rounded border border-slate-300 px-2 py-1 text-xs"
-                                                />
-                                                <button
-                                                    type="button"
-                                                    onClick={() => verifyShift(sh.id)}
-                                                    className="rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
-                                                >
-                                                    Verify Cash
-                                                </button>
+            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                <div className="p-5 overflow-x-auto">
+                    {activeTab === 'shifts' && (
+                        <table className="w-full text-left border-collapse min-w-[760px] text-xs">
+                            <thead>
+                                <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                    <th className="py-2 pr-3">Shift / Cashier</th>
+                                    <th className="py-2 px-3 text-right">Expected</th>
+                                    <th className="py-2 px-3 text-right">Declared</th>
+                                    <th className="py-2 px-3 text-right">Variance</th>
+                                    <th className="py-2 px-3">Status</th>
+                                    <th className="py-2 pl-3 text-right">Remittance Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {shiftRows.map((sh) => (
+                                    <tr key={sh.id} className="border-t border-slate-100 align-top">
+                                        <td className="py-3 pr-3">
+                                            <div className="font-mono font-semibold text-slate-900">
+                                                {sh.shift_number}
                                             </div>
-                                        ) : (
-                                            <span className="text-[11px] text-slate-400">
-                                                {sh.verifier
-                                                    ? `Verified by ${sh.verifier.name}`
-                                                    : 'Open'}
-                                            </span>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))}
-                            {shifts.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={6}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No POS shifts recorded yet.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                )}
+                                            <div className="text-slate-600">
+                                                {sh.user?.name} · {sh.sales_count} sales
+                                            </div>
+                                        </td>
+                                        <td className="py-3 px-3 text-right font-mono">
+                                            ₱{Number(sh.expected_cash).toFixed(2)}
+                                        </td>
+                                        <td className="py-3 px-3 text-right font-mono">
+                                            {sh.declared_cash !== null
+                                                ? `₱${Number(sh.declared_cash).toFixed(2)}`
+                                                : '-'}
+                                        </td>
+                                        <td className="py-3 px-3 text-right font-mono font-bold">
+                                            {sh.variance !== null ? (
+                                                <span
+                                                    className={
+                                                        Number(sh.variance) < 0
+                                                            ? 'text-rose-700'
+                                                            : Number(sh.variance) > 0
+                                                              ? 'text-blue-700'
+                                                              : 'text-emerald-700'
+                                                    }
+                                                >
+                                                    ₱{Number(sh.variance).toFixed(2)}
+                                                </span>
+                                            ) : (
+                                                '-'
+                                            )}
+                                        </td>
+                                        <td className="py-3 px-3 uppercase font-semibold">
+                                            {sh.status}
+                                        </td>
+                                        <td className="py-3 pl-3 text-right">
+                                            {sh.status === 'closed' ? (
+                                                <div className="flex items-center justify-end gap-1.5">
+                                                    <input
+                                                        type="text"
+                                                        placeholder="Verify note..."
+                                                        value={verifyNotes[sh.id] || ''}
+                                                        onChange={(e) =>
+                                                            setVerifyNotes((prev) => ({
+                                                                ...prev,
+                                                                [sh.id]: e.target.value,
+                                                            }))
+                                                        }
+                                                        className="w-36 rounded border border-slate-300 px-2 py-1 text-xs"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => verifyShift(sh.id)}
+                                                        className="rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
+                                                    >
+                                                        Verify Cash
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <span className="text-[11px] text-slate-400">
+                                                    {sh.verifier
+                                                        ? `Verified by ${sh.verifier.name}`
+                                                        : 'Open'}
+                                                </span>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                                {shiftRows.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={6}
+                                            className="py-6 text-center text-sm text-slate-500"
+                                        >
+                                            No POS shifts recorded yet.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    )}
 
+                    {activeTab === 'voids' && (
+                        <table className="w-full text-left border-collapse min-w-[700px] text-xs">
+                            <thead>
+                                <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                    <th className="py-2 pr-3">Receipt #</th>
+                                    <th className="py-2 px-3">Requester</th>
+                                    <th className="py-2 px-3">Reason</th>
+                                    <th className="py-2 px-3">Status</th>
+                                    <th className="py-2 pl-3 text-right">Decision</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {voidRows.map((vr) => (
+                                    <tr key={vr.id} className="border-t border-slate-100">
+                                        <td className="py-3 pr-3">
+                                            <div className="font-mono font-semibold text-slate-900">
+                                                {vr.sale?.receipt_number}
+                                            </div>
+                                            <div className="font-mono text-[11px] text-slate-500">
+                                                ₱{Number(vr.sale?.total_amount || 0).toFixed(2)}
+                                            </div>
+                                        </td>
+                                        <td className="py-3 px-3">{vr.requester?.name}</td>
+                                        <td className="py-3 px-3 text-slate-700">{vr.reason}</td>
+                                        <td className="py-3 px-3 uppercase font-semibold">
+                                            {vr.status}
+                                        </td>
+                                        <td className="py-3 pl-3 text-right whitespace-nowrap space-x-1.5">
+                                            {vr.status === 'pending' ? (
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => reviewVoid(vr.id, 'approve')}
+                                                        className="rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
+                                                    >
+                                                        Approve Void
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => reviewVoid(vr.id, 'reject')}
+                                                        className="rounded border border-slate-300 bg-white text-slate-700 font-semibold px-2.5 py-1 cursor-pointer"
+                                                    >
+                                                        Reject
+                                                    </button>
+                                                </>
+                                            ) : (
+                                                <span className="text-[11px] text-slate-400">
+                                                    By {vr.approver?.name || '-'}
+                                                </span>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                                {voidRows.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={5}
+                                            className="py-6 text-center text-sm text-slate-500"
+                                        >
+                                            No void requests recorded.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    )}
+
+                    {activeTab === 'sales' && (
+                        <table className="w-full text-left border-collapse min-w-[680px] text-xs">
+                            <thead>
+                                <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                    <th className="py-2 pr-3">Receipt #</th>
+                                    <th className="py-2 px-3">Date</th>
+                                    <th className="py-2 px-3">Cashier / Shift</th>
+                                    <th className="py-2 px-3">Status</th>
+                                    <th className="py-2 pl-3 text-right">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {saleRows.map((sale) => (
+                                    <tr key={sale.id} className="border-t border-slate-100">
+                                        <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
+                                            {sale.receipt_number}
+                                        </td>
+                                        <td className="py-2.5 px-3 text-slate-500">
+                                            {String(sale.created_at).replace('T', ' ').slice(0, 19)}
+                                        </td>
+                                        <td className="py-2.5 px-3">
+                                            <div>{sale.cashier?.name}</div>
+                                            <div className="font-mono text-[11px] text-slate-400">
+                                                {sale.shift?.shift_number}
+                                            </div>
+                                        </td>
+                                        <td className="py-2.5 px-3 uppercase font-semibold">
+                                            {sale.status}
+                                        </td>
+                                        <td className="py-2.5 pl-3 text-right font-mono font-bold">
+                                            ₱{Number(sale.total_amount).toFixed(2)}
+                                        </td>
+                                    </tr>
+                                ))}
+                                {saleRows.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={5}
+                                            className="py-6 text-center text-sm text-slate-500"
+                                        >
+                                            No POS sales recorded yet.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    )}
+                </div>
+
+                {activeTab === 'shifts' && (
+                    <ServerPagination
+                        paginator={shifts}
+                        pageName="shifts_page"
+                        perPageParam="shifts_per_page"
+                        itemLabel="shifts"
+                    />
+                )}
                 {activeTab === 'voids' && (
-                    <table className="w-full text-left border-collapse min-w-[700px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Receipt #</th>
-                                <th className="py-2 px-3">Requester</th>
-                                <th className="py-2 px-3">Reason</th>
-                                <th className="py-2 px-3">Status</th>
-                                <th className="py-2 pl-3 text-right">Decision</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {voidRequests.map((vr) => (
-                                <tr key={vr.id} className="border-t border-slate-100">
-                                    <td className="py-3 pr-3">
-                                        <div className="font-mono font-semibold text-slate-900">
-                                            {vr.sale?.receipt_number}
-                                        </div>
-                                        <div className="font-mono text-[11px] text-slate-500">
-                                            ₱{Number(vr.sale?.total_amount || 0).toFixed(2)}
-                                        </div>
-                                    </td>
-                                    <td className="py-3 px-3">{vr.requester?.name}</td>
-                                    <td className="py-3 px-3 text-slate-700">{vr.reason}</td>
-                                    <td className="py-3 px-3 uppercase font-semibold">
-                                        {vr.status}
-                                    </td>
-                                    <td className="py-3 pl-3 text-right whitespace-nowrap space-x-1.5">
-                                        {vr.status === 'pending' ? (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => reviewVoid(vr.id, 'approve')}
-                                                    className="rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
-                                                >
-                                                    Approve Void
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => reviewVoid(vr.id, 'reject')}
-                                                    className="rounded border border-slate-300 bg-white text-slate-700 font-semibold px-2.5 py-1 cursor-pointer"
-                                                >
-                                                    Reject
-                                                </button>
-                                            </>
-                                        ) : (
-                                            <span className="text-[11px] text-slate-400">
-                                                By {vr.approver?.name || '-'}
-                                            </span>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))}
-                            {voidRequests.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No void requests recorded.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+                    <ServerPagination
+                        paginator={voidRequests}
+                        pageName="voids_page"
+                        perPageParam="voids_per_page"
+                        itemLabel="void requests"
+                    />
                 )}
-
                 {activeTab === 'sales' && (
-                    <table className="w-full text-left border-collapse min-w-[680px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Receipt #</th>
-                                <th className="py-2 px-3">Date</th>
-                                <th className="py-2 px-3">Cashier / Shift</th>
-                                <th className="py-2 px-3">Status</th>
-                                <th className="py-2 pl-3 text-right">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {recentSales.map((sale) => (
-                                <tr key={sale.id} className="border-t border-slate-100">
-                                    <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
-                                        {sale.receipt_number}
-                                    </td>
-                                    <td className="py-2.5 px-3 text-slate-500">
-                                        {String(sale.created_at).replace('T', ' ').slice(0, 19)}
-                                    </td>
-                                    <td className="py-2.5 px-3">
-                                        <div>{sale.cashier?.name}</div>
-                                        <div className="font-mono text-[11px] text-slate-400">
-                                            {sale.shift?.shift_number}
-                                        </div>
-                                    </td>
-                                    <td className="py-2.5 px-3 uppercase font-semibold">
-                                        {sale.status}
-                                    </td>
-                                    <td className="py-2.5 pl-3 text-right font-mono font-bold">
-                                        ₱{Number(sale.total_amount).toFixed(2)}
-                                    </td>
-                                </tr>
-                            ))}
-                            {recentSales.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No POS sales recorded yet.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+                    <ServerPagination
+                        paginator={recentSales}
+                        pageName="sales_page"
+                        perPageParam="sales_per_page"
+                        itemLabel="sales"
+                    />
                 )}
             </div>
         </AppLayout>

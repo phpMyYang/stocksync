@@ -35,14 +35,20 @@ class HandleInertiaRequests extends Middleware
             ];
         }
 
-        $schoolName = Schema::hasTable('system_settings')
-            ? (SystemSetting::where('key', 'school_name')->value('value') ?: 'StockSync Academy')
-            : 'StockSync Academy';
+        $brandingSettings = Schema::hasTable('system_settings')
+            ? SystemSetting::query()
+                ->whereIn('key', ['school_name', 'school_logo'])
+                ->pluck('value', 'key')
+            : collect();
+
+        $schoolName = $brandingSettings->get('school_name') ?: 'StockSync Academy';
+        $schoolLogo = $brandingSettings->get('school_logo') ?: null;
 
         return [
             ...parent::share($request),
             'appName' => config('app.name', 'StockSync'),
             'schoolName' => $schoolName,
+            'schoolLogo' => $schoolLogo,
             'turnstileSiteKey' => config('services.turnstile.site_key'),
             'auth' => [
                 'user' => $user ? [
@@ -52,6 +58,7 @@ class HandleInertiaRequests extends Middleware
                     'role' => $user->role?->value,
                     'avatar' => ($user->getAttributes()['avatar'] ?? null),
                     'is_active' => $user->is_active,
+                    'email_verified_at' => $user->email_verified_at?->toISOString(),
                 ] : null,
                 'permissions' => $permissions,
             ],

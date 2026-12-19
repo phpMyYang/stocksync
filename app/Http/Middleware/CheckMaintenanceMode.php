@@ -13,7 +13,17 @@ class CheckMaintenanceMode
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->is('up', 'login', 'logout', 'forgot-password', 'reset-password', 'reset-password/*')) {
+        if ($request->is(
+            'up',
+            'login',
+            'logout',
+            'forgot-password',
+            'reset-password',
+            'reset-password/*',
+            'verify-email',
+            'verify-email/*',
+            'email/verification-notification'
+        )) {
             return $next($request);
         }
 

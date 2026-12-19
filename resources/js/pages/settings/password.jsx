@@ -1,12 +1,21 @@
+import { useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import AppLayout from '../../layouts/AppLayout';
+import PasswordStrengthIndicator, {
+    evaluatePasswordStrength,
+} from '../../components/auth/PasswordStrengthIndicator';
 
 export default function PasswordSettings() {
+    const [showPasswords, setShowPasswords] = useState(false);
     const { data, setData, put, processing, errors, reset } = useForm({
         current_password: '',
         password: '',
         password_confirmation: '',
     });
+
+    const { isStrong } = evaluatePasswordStrength(data.password);
+    const passwordsMatch =
+        data.password_confirmation.length > 0 && data.password === data.password_confirmation;
 
     const submit = (e) => {
         e.preventDefault();
@@ -25,7 +34,7 @@ export default function PasswordSettings() {
                             Current Password
                         </label>
                         <input
-                            type="password"
+                            type={showPasswords ? 'text' : 'password'}
                             required
                             value={data.current_password}
                             onChange={(e) => setData('current_password', e.target.value)}
@@ -41,7 +50,7 @@ export default function PasswordSettings() {
                             New Password
                         </label>
                         <input
-                            type="password"
+                            type={showPasswords ? 'text' : 'password'}
                             required
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
@@ -57,7 +66,7 @@ export default function PasswordSettings() {
                             Confirm New Password
                         </label>
                         <input
-                            type="password"
+                            type={showPasswords ? 'text' : 'password'}
                             required
                             value={data.password_confirmation}
                             onChange={(e) => setData('password_confirmation', e.target.value)}
@@ -65,10 +74,25 @@ export default function PasswordSettings() {
                         />
                     </div>
 
+                    <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-600 cursor-pointer select-none">
+                        <input
+                            type="checkbox"
+                            checked={showPasswords}
+                            onChange={(e) => setShowPasswords(e.target.checked)}
+                            className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                        />
+                        Show passwords
+                    </label>
+
+                    <PasswordStrengthIndicator
+                        password={data.password}
+                        confirmation={data.password_confirmation}
+                    />
+
                     <button
                         type="submit"
-                        disabled={processing}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2 cursor-pointer"
+                        disabled={processing || !isStrong || !passwordsMatch}
+                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold px-4 py-2 cursor-pointer"
                     >
                         {processing ? 'Updating...' : 'Update Password'}
                     </button>

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 const NAV_STATE_EVENT = 'stocksync:nav-loading-state';
 const PROCESS_START_EVENT = 'stocksync:process-start';
 const PROCESS_STOP_EVENT = 'stocksync:process-stop';
+const SYNC_PULSE_EVENT = 'stocksync:sync-pulse';
 
 let currentNavState = {
     isNavigating: false,
@@ -23,6 +24,10 @@ export function stopInventoryProcess() {
     window.dispatchEvent(new CustomEvent(PROCESS_STOP_EVENT));
 }
 
+export function triggerInlineSync(label = 'Syncing inventory data...', duration = 320) {
+    window.dispatchEvent(new CustomEvent(SYNC_PULSE_EVENT, { detail: { label, duration } }));
+}
+
 export function useNavigationLoading() {
     const [state, setState] = useState(currentNavState);
 
@@ -38,6 +43,19 @@ export function useNavigationLoading() {
 export function resolveProcessCopy(urlString = '', method = 'post') {
     const path = String(urlString).toLowerCase();
 
+    if (path.includes('/request-supplies')) {
+        if (method === 'get') {
+            return {
+                title: 'Tracking Supply Requisition',
+                subtitle: 'Checking live approval status, remarks, and approved quantities...',
+            };
+        }
+
+        return {
+            title: 'Submitting Supply Requisition',
+            subtitle: 'Verifying department PIN, security check, and office supply request...',
+        };
+    }
     if (path.includes('/pos/checkout')) {
         return {
             title: 'Processing POS Checkout',
@@ -68,10 +86,10 @@ export function resolveProcessCopy(urlString = '', method = 'post') {
             subtitle: 'Reconciling physical count and updating balance...',
         };
     }
-    if (path.includes('/requisitions') || path.includes('/request-supplies')) {
+    if (path.includes('/requisitions')) {
         return {
             title: 'Processing Supply Requisition',
-            subtitle: 'Verifying department PIN/approval and updating office supplies...',
+            subtitle: 'Updating department requisition status and stock allocation...',
         };
     }
     if (path.includes('/free-supplies') || path.includes('/students')) {
@@ -86,7 +104,12 @@ export function resolveProcessCopy(urlString = '', method = 'post') {
             subtitle: 'Executing verified database maintenance safely...',
         };
     }
-    if (path.includes('/login') || path.includes('/logout') || path.includes('/password')) {
+    if (
+        path.includes('/login') ||
+        path.includes('/logout') ||
+        path.includes('/password') ||
+        path.includes('/email/verification')
+    ) {
         return {
             title: 'Securing Session',
             subtitle: 'Verifying credentials and role access controls...',
@@ -99,4 +122,4 @@ export function resolveProcessCopy(urlString = '', method = 'post') {
     };
 }
 
-export { PROCESS_START_EVENT, PROCESS_STOP_EVENT };
+export { PROCESS_START_EVENT, PROCESS_STOP_EVENT, SYNC_PULSE_EVENT };

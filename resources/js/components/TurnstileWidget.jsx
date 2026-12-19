@@ -1,15 +1,50 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
+
+const TURNSTILE_MIN_WIDTH = 300;
 
 export default function TurnstileWidget({ onVerify, resetKey = 0 }) {
     const { turnstileSiteKey } = usePage().props;
+    const outerRef = useRef(null);
+    const innerRef = useRef(null);
     const containerRef = useRef(null);
     const widgetIdRef = useRef(null);
     const onVerifyRef = useRef(onVerify);
+    const [layout, setLayout] = useState({ scale: 1, height: null });
 
     useEffect(() => {
         onVerifyRef.current = onVerify;
     }, [onVerify]);
+
+    useEffect(() => {
+        if (!turnstileSiteKey || !outerRef.current) {
+            return undefined;
+        }
+
+        const updateLayout = () => {
+            const outerWidth = outerRef.current?.clientWidth || 0;
+            if (!outerWidth) return;
+
+            const safeWidth = Math.max(180, outerWidth - 2);
+            const nextScale = safeWidth < TURNSTILE_MIN_WIDTH ? safeWidth / TURNSTILE_MIN_WIDTH : 1;
+            const innerHeight = innerRef.current?.offsetHeight || 65;
+
+            setLayout({
+                scale: nextScale,
+                height: nextScale < 1 ? Math.ceil(innerHeight * nextScale) : null,
+            });
+        };
+
+        updateLayout();
+
+        const observer = new ResizeObserver(updateLayout);
+        observer.observe(outerRef.current);
+        if (innerRef.current) {
+            observer.observe(innerRef.current);
+        }
+
+        return () => observer.disconnect();
+    }, [turnstileSiteKey]);
 
     useEffect(() => {
         if (!turnstileSiteKey || !containerRef.current) {
@@ -90,5 +125,31 @@ export default function TurnstileWidget({ onVerify, resetKey = 0 }) {
         );
     }
 
-    return <div ref={containerRef} className="my-2 w-full min-h-[65px] overflow-hidden" />;
+    const isScaled = layout.scale < 1;
+
+    return (
+        <div
+            ref={outerRef}
+            className="my-2 w-full"
+            style={{
+                height: isScaled && layout.height ? `${layout.height}px` : undefined,
+                minHeight: isScaled ? undefined : '65px',
+            }}
+        >
+            <div
+                ref={innerRef}
+                style={
+                    isScaled
+                        ? {
+                              width: `${TURNSTILE_MIN_WIDTH}px`,
+                              transform: `scale(${layout.scale})`,
+                              transformOrigin: 'top left',
+                          }
+                        : { width: '100%' }
+                }
+            >
+                <div ref={containerRef} className="w-full" />
+            </div>
+        </div>
+    );
 }

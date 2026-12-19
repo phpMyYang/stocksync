@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
 import FlashToaster from '../../components/FlashToaster';
+import { triggerInlineSync } from '../../hooks/use-navigation-loading';
+import PortalNavbar from '../../components/public/PortalNavbar';
 import LegalFooterLinks from '../../components/legal/LegalFooterLinks';
 import TurnstileWidget from '../../components/TurnstileWidget';
 
@@ -24,6 +26,15 @@ export default function DepartmentPortal({
 }) {
     const [tab, setTab] = useState(trackedReference ? 'track' : 'request');
     const [supplySearch, setSupplySearch] = useState('');
+    const isFirstSupplySearch = useRef(true);
+
+    useEffect(() => {
+        if (isFirstSupplySearch.current) {
+            isFirstSupplySearch.current = false;
+            return;
+        }
+        triggerInlineSync('Syncing inventory data...', 320);
+    }, [supplySearch]);
     const [trackInput, setTrackInput] = useState(trackedReference || '');
     const [basket, setBasket] = useState([]);
 
@@ -95,30 +106,7 @@ export default function DepartmentPortal({
         <div className="min-h-screen flex flex-col bg-[#f4faf5] text-slate-900">
             <FlashToaster />
 
-            <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-emerald-100">
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-xs">
-                            SS
-                        </span>
-                        <div>
-                            <p className="font-bold text-sm sm:text-base leading-tight text-slate-900">
-                                {schoolName}
-                            </p>
-                            <p className="text-[11px] text-emerald-700 font-medium">
-                                Department Supply Request Portal
-                            </p>
-                        </div>
-                    </div>
-
-                    <Link
-                        href="/login"
-                        className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700"
-                    >
-                        Staff / Admin Login
-                    </Link>
-                </div>
-            </header>
+            <PortalNavbar schoolName={schoolName} />
 
             <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
                 {submittedReference && (

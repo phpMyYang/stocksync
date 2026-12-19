@@ -6,6 +6,7 @@ import {
     emitNavLoadingState,
     PROCESS_START_EVENT,
     PROCESS_STOP_EVENT,
+    SYNC_PULSE_EVENT,
     resolveProcessCopy,
 } from '../../hooks/use-navigation-loading';
 
@@ -17,13 +18,13 @@ function isWorkspacePath(pathname) {
     );
 }
 
-function getPathname(urlInput) {
+function parseVisitUrl(urlInput) {
     try {
-        const parsed =
-            urlInput instanceof URL ? urlInput : new URL(String(urlInput), window.location.origin);
-        return parsed.pathname;
+        return urlInput instanceof URL
+            ? urlInput
+            : new URL(String(urlInput), window.location.origin);
     } catch {
-        return window.location.pathname;
+        return new URL(window.location.href);
     }
 }
 
@@ -32,6 +33,8 @@ export default function GlobalLoadingManager({ schoolName = 'StockSync Academy' 
     const [processState, setProcessState] = useState(null);
     const [publicNavigating, setPublicNavigating] = useState(false);
     const [syncingSamePage, setSyncingSamePage] = useState(false);
+    const [syncLabel, setSyncLabel] = useState('Syncing inventory data...');
+    const syncPulseTimerRef = useRef(null);
 
     const activeKindRef = useRef(null);
     const startedAtRef = useRef(0);
@@ -66,13 +69,18 @@ export default function GlobalLoadingManager({ schoolName = 'StockSync Academy' 
             clearTimers();
             const visit = event?.detail?.visit || {};
             const method = String(visit.method || 'get').toLowerCase();
-            const targetPath = getPathname(visit.url);
+            const targetUrl = parseVisitUrl(visit.url);
+            const targetPath = targetUrl.pathname;
             const currentPath = window.location.pathname;
             startedAtRef.current = Date.now();
 
             failsafeTimerRef.current = setTimeout(resetAll, 15000);
 
-            if (method !== 'get') {
+            // Show Inventory Process Loader for mutations AND Department Portal ?ref= tracking
+            const isPortalTracking =
+                targetPath === '/request-supplies' && targetUrl.searchParams.has('ref');
+
+            if (method !== 'get' || isPortalTracking) {
                 activeKindRef.current = 'process';
                 setPublicNavigating(false);
                 setSyncingSamePage(false);
@@ -120,7 +128,7 @@ export default function GlobalLoadingManager({ schoolName = 'StockSync Academy' 
             const kind = activeKindRef.current;
             if (!kind) return;
 
-            const minDuration = kind === 'process' ? 360 : kind === 'navigate' ? 240 : 180;
+            const minDuration = kind === 'process' ? 450 : kind === 'navigate' ? 350 : 220;
             const elapsed = Date.now() - startedAtRef.current;
             const remaining = Math.max(0, minDuration - elapsed);
 
@@ -148,7 +156,17 @@ export default function GlobalLoadingManager({ schoolName = 'StockSync Academy' 
         const onManualStop = () => finishHandler();
 
         window.addEventListener(PROCESS_START_EVENT, onManualStart);
+        const onSyncPulse = (e) => {
+            if (syncPulseTimerRef.current) clearTimeout(syncPulseTimerRef.current);
+            setSyncLabel(e.detail?.label || 'Syncing inventory data...');
+            setSyncingSamePage(true);
+            syncPulseTimerRef.current = setTimeout(() => {
+                setSyncingSamePage(false);
+            }, e.detail?.duration || 320);
+        };
+
         window.addEventListener(PROCESS_STOP_EVENT, onManualStop);
+        window.addEventListener(SYNC_PULSE_EVENT, onSyncPulse);
 
         return () => {
             clearTimers();
@@ -157,7 +175,9 @@ export default function GlobalLoadingManager({ schoolName = 'StockSync Academy' 
             offInvalid();
             offException();
             window.removeEventListener(PROCESS_START_EVENT, onManualStart);
+            if (syncPulseTimerRef.current) clearTimeout(syncPulseTimerRef.current);
             window.removeEventListener(PROCESS_STOP_EVENT, onManualStop);
+            window.removeEventListener(SYNC_PULSE_EVENT, onSyncPulse);
         };
     }, []);
 
@@ -182,7 +202,7 @@ export default function GlobalLoadingManager({ schoolName = 'StockSync Academy' 
     }
 
     if (syncingSamePage) {
-        return <InlineSyncPill />;
+        return <InlineSyncPill label={syncLabel} />;
     }
 
     return null;

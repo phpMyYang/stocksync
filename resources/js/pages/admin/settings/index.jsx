@@ -7,6 +7,13 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
         receipt_header: settings?.receipt_header || '',
         receipt_footer: settings?.receipt_footer || '',
         school_logo: null,
+        school_address: settings?.school_address || '',
+        school_mobile: settings?.school_mobile || '',
+        school_telephone: settings?.school_telephone || '',
+        school_email: settings?.school_email || '',
+        social_facebook: settings?.social_facebook || '',
+        social_instagram: settings?.social_instagram || '',
+        social_whatsapp: settings?.social_whatsapp || '',
         portal_turnstile_enabled: !!settings?.portal_turnstile_enabled,
         portal_max_pin_attempts: settings?.portal_max_pin_attempts ?? 5,
         portal_lockout_minutes: settings?.portal_lockout_minutes ?? 15,
@@ -49,7 +56,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                     className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4"
                 >
                     <h2 className="text-base font-bold text-slate-900">
-                        Branding, Portal Security &amp; Retention
+                        Branding, Contacts, Security &amp; Retention
                     </h2>
 
                     <div>
@@ -118,6 +125,114 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                             }
                             className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700"
                         />
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-100 space-y-3">
+                        <p className="text-xs font-bold uppercase text-slate-500">
+                            Landing Footer Contacts &amp; Social Media
+                        </p>
+                        <div>
+                            <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                                Campus Address
+                            </label>
+                            <input
+                                type="text"
+                                value={configForm.data.school_address}
+                                onChange={(e) =>
+                                    configForm.setData('school_address', e.target.value)
+                                }
+                                placeholder="Supply Office, Main Campus, Rodriguez, Rizal"
+                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                            />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                                    Cellphone
+                                </label>
+                                <input
+                                    type="text"
+                                    value={configForm.data.school_mobile}
+                                    onChange={(e) =>
+                                        configForm.setData('school_mobile', e.target.value)
+                                    }
+                                    placeholder="+63 917 000 0000"
+                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                                    Telephone
+                                </label>
+                                <input
+                                    type="text"
+                                    value={configForm.data.school_telephone}
+                                    onChange={(e) =>
+                                        configForm.setData('school_telephone', e.target.value)
+                                    }
+                                    placeholder="(02) 8123-4567"
+                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                                    Email
+                                </label>
+                                <input
+                                    type="email"
+                                    value={configForm.data.school_email}
+                                    onChange={(e) =>
+                                        configForm.setData('school_email', e.target.value)
+                                    }
+                                    placeholder="supplies@school.edu.ph"
+                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                                    Facebook URL
+                                </label>
+                                <input
+                                    type="url"
+                                    value={configForm.data.social_facebook}
+                                    onChange={(e) =>
+                                        configForm.setData('social_facebook', e.target.value)
+                                    }
+                                    placeholder="https://facebook.com/..."
+                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                                    Instagram URL
+                                </label>
+                                <input
+                                    type="url"
+                                    value={configForm.data.social_instagram}
+                                    onChange={(e) =>
+                                        configForm.setData('social_instagram', e.target.value)
+                                    }
+                                    placeholder="https://instagram.com/..."
+                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                                    WhatsApp URL
+                                </label>
+                                <input
+                                    type="url"
+                                    value={configForm.data.social_whatsapp}
+                                    onChange={(e) =>
+                                        configForm.setData('social_whatsapp', e.target.value)
+                                    }
+                                    placeholder="https://wa.me/639..."
+                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                />
+                            </div>
+                        </div>
                     </div>
 
                     <div className="pt-3 border-t border-slate-100 space-y-3">
@@ -215,7 +330,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                     </button>
                 </form>
 
-                <div className="rounded-xl bg-white border border-emerald-100 p-5 space-y-5">
+                <div className="rounded-xl bg-white border border-emerald-100 p-5 space-y-5 h-fit">
                     <div>
                         <h2 className="text-base font-bold text-slate-900 mb-3">Add School Year</h2>
                         <form onSubmit={createSchoolYear} className="space-y-3">

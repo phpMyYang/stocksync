@@ -3,6 +3,8 @@ import { Link, router, usePage } from '@inertiajs/react';
 import FlashToaster from '../components/FlashToaster';
 import LegalFooterLinks from '../components/legal/LegalFooterLinks';
 import { useRealtimeEvents } from '../hooks/use-realtime-events';
+import { useNavigationLoading } from '../hooks/use-navigation-loading';
+import { WorkspacePageSkeleton } from '../components/ui/Skeleton';
 
 export default function AppLayout({ title = 'Dashboard', children }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -18,6 +20,8 @@ export default function AppLayout({ title = 'Dashboard', children }) {
               : '/staff/dashboard';
 
     useRealtimeEvents(user);
+    const { isNavigating, isWorkspaceTarget } = useNavigationLoading();
+    const isWorkspaceLoading = isNavigating && isWorkspaceTarget;
 
     useEffect(() => {
         const handleResize = () => {
@@ -191,10 +195,18 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                 </aside>
 
                 <main className="flex-1 min-w-0">
-                    <div className="mb-5 print:hidden">
-                        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{title}</h1>
-                    </div>
-                    {children}
+                    {isWorkspaceLoading ? (
+                        <WorkspacePageSkeleton />
+                    ) : (
+                        <>
+                            <div className="mb-5 print:hidden">
+                                <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+                                    {title}
+                                </h1>
+                            </div>
+                            {children}
+                        </>
+                    )}
                 </main>
             </div>
 

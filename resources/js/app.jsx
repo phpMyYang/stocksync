@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import LegalConsentModal from './components/legal/LegalConsentModal';
+import GlobalLoadingManager from './components/ui/GlobalLoadingManager';
 
 const appName = import.meta.env.VITE_APP_NAME || 'StockSync';
 
@@ -18,6 +19,7 @@ createInertiaApp({
         createRoot(el).render(
             <>
                 <App {...props} />
+                <GlobalLoadingManager schoolName={schoolName} />
                 <LegalConsentModal schoolName={schoolName} />
             </>
         );

@@ -27,6 +27,13 @@ class SettingsController extends Controller
                 'school_logo' => $settings['school_logo'] ?? null,
                 'receipt_header' => $settings['receipt_header'] ?? '',
                 'receipt_footer' => $settings['receipt_footer'] ?? '',
+                'school_address' => $settings['school_address'] ?? '',
+                'school_mobile' => $settings['school_mobile'] ?? '',
+                'school_telephone' => $settings['school_telephone'] ?? '',
+                'school_email' => $settings['school_email'] ?? '',
+                'social_facebook' => $settings['social_facebook'] ?? '',
+                'social_instagram' => $settings['social_instagram'] ?? '',
+                'social_whatsapp' => $settings['social_whatsapp'] ?? '',
                 'portal_turnstile_enabled' => ($settings['portal_turnstile_enabled'] ?? '1') === '1',
                 'portal_max_pin_attempts' => (int) ($settings['portal_max_pin_attempts'] ?? 5),
                 'portal_lockout_minutes' => (int) ($settings['portal_lockout_minutes'] ?? 15),
@@ -58,6 +65,13 @@ class SettingsController extends Controller
             'school_name' => ['group' => 'branding', 'type' => 'string', 'value' => $data['school_name']],
             'receipt_header' => ['group' => 'branding', 'type' => 'string', 'value' => $data['receipt_header'] ?? ''],
             'receipt_footer' => ['group' => 'branding', 'type' => 'string', 'value' => $data['receipt_footer'] ?? ''],
+            'school_address' => ['group' => 'contact', 'type' => 'string', 'value' => $data['school_address'] ?? ''],
+            'school_mobile' => ['group' => 'contact', 'type' => 'string', 'value' => $data['school_mobile'] ?? ''],
+            'school_telephone' => ['group' => 'contact', 'type' => 'string', 'value' => $data['school_telephone'] ?? ''],
+            'school_email' => ['group' => 'contact', 'type' => 'string', 'value' => $data['school_email'] ?? ''],
+            'social_facebook' => ['group' => 'contact', 'type' => 'string', 'value' => $data['social_facebook'] ?? ''],
+            'social_instagram' => ['group' => 'contact', 'type' => 'string', 'value' => $data['social_instagram'] ?? ''],
+            'social_whatsapp' => ['group' => 'contact', 'type' => 'string', 'value' => $data['social_whatsapp'] ?? ''],
             'portal_turnstile_enabled' => ['group' => 'security', 'type' => 'boolean', 'value' => $data['portal_turnstile_enabled'] ? '1' : '0'],
             'portal_max_pin_attempts' => ['group' => 'security', 'type' => 'integer', 'value' => (string) $data['portal_max_pin_attempts']],
             'portal_lockout_minutes' => ['group' => 'security', 'type' => 'integer', 'value' => (string) $data['portal_lockout_minutes']],
@@ -72,7 +86,7 @@ class SettingsController extends Controller
             );
         }
 
-        AuditLogger::log('system_settings', 'updated_settings', 'Updated system branding, portal security, and retention settings.');
+        AuditLogger::log('system_settings', 'updated_settings', 'Updated system branding, contact details, portal security, and retention settings.');
 
         return back()->with('success', 'System settings updated successfully.');
     }

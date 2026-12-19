@@ -118,7 +118,10 @@ const ROLES = [
 export default function LandingFeatureSections() {
     return (
         <>
-            <section id="modules" className="py-16 sm:py-20 bg-white border-y border-emerald-100">
+            <section
+                id="modules"
+                className="scroll-mt-16 py-12 sm:py-16 bg-white border-y border-emerald-100"
+            >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6">
                     <div className="max-w-2xl mb-10">
                         <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
@@ -157,7 +160,7 @@ export default function LandingFeatureSections() {
                 </div>
             </section>
 
-            <section id="workflow" className="py-16 sm:py-20">
+            <section id="workflow" className="scroll-mt-16 py-12 sm:py-16">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6">
                     <div className="max-w-2xl mb-10">
                         <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
@@ -189,7 +192,10 @@ export default function LandingFeatureSections() {
                 </div>
             </section>
 
-            <section id="roles" className="py-16 sm:py-20 bg-white border-t border-emerald-100">
+            <section
+                id="roles"
+                className="scroll-mt-16 py-12 sm:py-16 bg-white border-t border-emerald-100"
+            >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6">
                     <div className="max-w-2xl mb-10">
                         <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">

@@ -26,7 +26,18 @@ class LandingController extends Controller
 
         $settings = Schema::hasTable('system_settings')
             ? SystemSetting::query()
-                ->whereIn('key', ['school_name', 'school_logo', 'receipt_header'])
+                ->whereIn('key', [
+                    'school_name',
+                    'school_logo',
+                    'receipt_header',
+                    'school_address',
+                    'school_mobile',
+                    'school_telephone',
+                    'school_email',
+                    'social_facebook',
+                    'social_instagram',
+                    'social_whatsapp',
+                ])
                 ->pluck('value', 'key')
             : collect();
 
@@ -36,9 +47,18 @@ class LandingController extends Controller
 
         return Inertia::render('public/landing', [
             'branding' => [
-                'school_name' => $settings['school_name'] ?? 'StockSync Academy',
-                'school_logo' => $settings['school_logo'] ?? null,
-                'receipt_header' => $settings['receipt_header'] ?? 'Unified School Inventory, POS & Supply Releasing',
+                'school_name' => $settings->get('school_name') ?: 'StockSync Academy',
+                'school_logo' => $settings->get('school_logo') ?: null,
+                'receipt_header' => $settings->get('receipt_header') ?: 'Unified School Inventory, POS & Supply Releasing',
+            ],
+            'contact' => [
+                'address' => $settings->get('school_address') ?: 'Supply & Logistics Office, Main Campus, Rodriguez, Rizal, Philippines',
+                'mobile' => $settings->get('school_mobile') ?: '+63 917 000 0000',
+                'telephone' => $settings->get('school_telephone') ?: '(02) 8123-4567',
+                'email' => $settings->get('school_email') ?: 'supplies@stocksync.local',
+                'facebook' => $settings->get('social_facebook') ?: 'https://facebook.com',
+                'instagram' => $settings->get('social_instagram') ?: 'https://instagram.com',
+                'whatsapp' => $settings->get('social_whatsapp') ?: 'https://wa.me/639170000000',
             ],
             'activeSchoolYear' => $activeSchoolYear,
             'dashboardUrl' => $dashboardUrl,

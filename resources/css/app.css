@@ -6,3 +6,51 @@
     --color-brand-accent: #ddf6d2;
     --color-brand-dark: #15803d;
 }
+
+html {
+    scroll-behavior: smooth;
+}
+
+@keyframes stocksync-shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes stocksync-scan {
+    0%,
+    100% {
+        transform: translateY(-14px);
+        opacity: 0.35;
+    }
+    50% {
+        transform: translateY(14px);
+        opacity: 1;
+    }
+}
+
+@keyframes stocksync-progress-slide {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(260%);
+    }
+}
+
+.skeleton-shimmer {
+    background: linear-gradient(90deg, #e2f5e6 25%, #f4faf5 50%, #e2f5e6 75%);
+    background-size: 200% 100%;
+    animation: stocksync-shimmer 1.4s ease-in-out infinite;
+}
+
+.inventory-scan-line {
+    animation: stocksync-scan 1.3s ease-in-out infinite;
+}
+
+.inventory-progress-bar {
+    animation: stocksync-progress-slide 1.2s ease-in-out infinite;
+}

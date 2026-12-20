@@ -62,12 +62,6 @@ function PaginationBar({
             } rounded-b-xl text-xs`}
         >
             <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 text-slate-600">
-                <span>
-                    Showing <strong className="text-slate-900">{from}</strong>–
-                    <strong className="text-slate-900">{to}</strong> of{' '}
-                    <strong className="text-slate-900">{total}</strong> {itemLabel}
-                </span>
-
                 {onPerPageChange && perPageOptions.length > 0 && (
                     <label className="inline-flex items-center gap-1.5 text-slate-500">
                         <span>Show</span>
@@ -85,6 +79,12 @@ function PaginationBar({
                         </select>
                     </label>
                 )}
+
+                <span>
+                    Showing <strong className="text-slate-900">{from}</strong>–
+                    <strong className="text-slate-900">{to}</strong> of{' '}
+                    <strong className="text-slate-900">{total}</strong> {itemLabel}
+                </span>
             </div>
 
             {lastPage > 1 && (

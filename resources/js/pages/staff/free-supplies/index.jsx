@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
+import { ScanBarcode } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import FieldLabel from '../../../components/ui/FieldLabel';
 import CampaignReleaseCard from '../../../components/free-supplies/CampaignReleaseCard';
 import ClaimSlipModal from '../../../components/free-supplies/ClaimSlipModal';
 import { ClientPagination, ServerPagination } from '../../../components/ui/Pagination';
@@ -60,9 +62,9 @@ export default function StaffFreeSuppliesIndex({
                     onSubmit={runLookup}
                     className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-3"
                 >
-                    <label className="block text-sm font-bold text-slate-900">
+                    <FieldLabel icon={ScanBarcode} size="md">
                         Scan Student ID / LRN Barcode or Search Student Name
-                    </label>
+                    </FieldLabel>
                     <div className="flex flex-wrap gap-2">
                         <input
                             type="text"

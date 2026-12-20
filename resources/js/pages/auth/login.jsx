@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Lock, Mail } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
 import TurnstileWidget from '../../components/TurnstileWidget';
+import FieldLabel from '../../components/ui/FieldLabel';
 
 export default function Login({ canResetPassword = true, status = null }) {
     const [captchaReset, setCaptchaReset] = useState(0);
@@ -36,12 +37,9 @@ export default function Login({ canResetPassword = true, status = null }) {
 
             <form onSubmit={submit} className="space-y-4">
                 <div>
-                    <label
-                        htmlFor="email"
-                        className="block text-xs sm:text-sm font-medium text-slate-700 mb-1"
-                    >
+                    <FieldLabel icon={Mail} htmlFor="email" required size="md">
                         Email Address
-                    </label>
+                    </FieldLabel>
                     <input
                         id="email"
                         type="email"
@@ -56,22 +54,24 @@ export default function Login({ canResetPassword = true, status = null }) {
                 </div>
 
                 <div>
-                    <div className="flex items-center justify-between mb-1">
-                        <label
-                            htmlFor="password"
-                            className="block text-xs sm:text-sm font-medium text-slate-700"
-                        >
-                            Password
-                        </label>
-                        {canResetPassword && (
-                            <Link
-                                href="/forgot-password"
-                                className="text-xs font-medium text-emerald-700 hover:underline"
-                            >
-                                Forgot password?
-                            </Link>
-                        )}
-                    </div>
+                    <FieldLabel
+                        icon={Lock}
+                        htmlFor="password"
+                        required
+                        size="md"
+                        rightSlot={
+                            canResetPassword ? (
+                                <Link
+                                    href="/forgot-password"
+                                    className="text-xs font-medium text-emerald-700 hover:underline"
+                                >
+                                    Forgot password?
+                                </Link>
+                            ) : null
+                        }
+                    >
+                        Password
+                    </FieldLabel>
                     <input
                         id="password"
                         type={showPassword ? 'text' : 'password'}

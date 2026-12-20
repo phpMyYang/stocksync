@@ -1,5 +1,7 @@
 import { useForm } from '@inertiajs/react';
+import { KeyRound, User } from 'lucide-react';
 import SignaturePad from './SignaturePad';
+import FieldLabel from '../ui/FieldLabel';
 
 export default function ReleaseRequisitionModal({ requisition, onClose }) {
     const form = useForm({
@@ -58,12 +60,19 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
 
                 <form onSubmit={submit} className="space-y-3.5">
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        <FieldLabel
+                            icon={User}
+                            required
+                            value={form.data.received_by_name}
+                            maxLength={150}
+                        >
                             Name of Person Receiving Supplies
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
                             required
+                            maxLength={150}
+                            placeholder="Enter recipient full name"
                             value={form.data.received_by_name}
                             onChange={(e) => form.setData('received_by_name', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -102,9 +111,14 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
 
                     {form.data.verification_method === 'pin' ? (
                         <div>
-                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                            <FieldLabel
+                                icon={KeyRound}
+                                required
+                                value={form.data.access_pin}
+                                maxLength={6}
+                            >
                                 6-Digit Department Access PIN
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="password"
                                 inputMode="numeric"

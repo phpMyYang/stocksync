@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, router, useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
+import { Building2, FileText, Hash, KeyRound, User } from 'lucide-react';
 import FlashToaster from '../../components/FlashToaster';
 import { triggerInlineSync } from '../../hooks/use-navigation-loading';
 import PortalNavbar from '../../components/public/PortalNavbar';
 import PortalSupplyCatalog from '../../components/public/PortalSupplyCatalog';
 import LegalFooterLinks from '../../components/legal/LegalFooterLinks';
 import TurnstileWidget from '../../components/TurnstileWidget';
+import FieldLabel from '../../components/ui/FieldLabel';
 
 const STATUS_BADGE = {
     pending: 'bg-amber-100 text-amber-800',
@@ -40,7 +42,7 @@ export default function DepartmentPortal({
     const [basket, setBasket] = useState([]);
 
     const form = useForm({
-        department_id: departments[0]?.id || '',
+        department_id: '',
         access_pin: '',
         requester_name: '',
         purpose: '',
@@ -168,15 +170,18 @@ export default function DepartmentPortal({
                             </h2>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                <FieldLabel icon={Building2} required>
                                     Department
-                                </label>
+                                </FieldLabel>
                                 <select
                                     required
                                     value={form.data.department_id}
                                     onChange={(e) => form.setData('department_id', e.target.value)}
                                     className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                                 >
+                                    <option value="" disabled>
+                                        Select your department...
+                                    </option>
                                     {departments.map((d) => (
                                         <option key={d.id} value={d.id}>
                                             {d.code} — {d.name}
@@ -191,9 +196,14 @@ export default function DepartmentPortal({
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                <FieldLabel
+                                    icon={KeyRound}
+                                    required
+                                    value={form.data.access_pin}
+                                    maxLength={6}
+                                >
                                     Department Access PIN (6 Digits)
-                                </label>
+                                </FieldLabel>
                                 <input
                                     type="password"
                                     inputMode="numeric"
@@ -212,12 +222,18 @@ export default function DepartmentPortal({
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                <FieldLabel
+                                    icon={User}
+                                    required
+                                    value={form.data.requester_name}
+                                    maxLength={150}
+                                >
                                     Your Full Name
-                                </label>
+                                </FieldLabel>
                                 <input
                                     type="text"
                                     required
+                                    maxLength={150}
                                     value={form.data.requester_name}
                                     onChange={(e) => form.setData('requester_name', e.target.value)}
                                     placeholder="e.g., Maria Santos"
@@ -231,11 +247,16 @@ export default function DepartmentPortal({
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                    Purpose / Notes (Optional)
-                                </label>
+                                <FieldLabel
+                                    icon={FileText}
+                                    value={form.data.purpose}
+                                    maxLength={500}
+                                >
+                                    Purpose / Notes
+                                </FieldLabel>
                                 <textarea
                                     rows={2}
+                                    maxLength={500}
                                     value={form.data.purpose}
                                     onChange={(e) => form.setData('purpose', e.target.value)}
                                     placeholder="e.g., Quarterly examination printing"
@@ -324,22 +345,27 @@ export default function DepartmentPortal({
                     <div className="max-w-2xl mx-auto space-y-5">
                         <form
                             onSubmit={lookupStatus}
-                            className="rounded-xl bg-white border border-emerald-100 p-5 flex flex-wrap gap-2"
+                            className="rounded-xl bg-white border border-emerald-100 p-5 space-y-2"
                         >
-                            <input
-                                type="text"
-                                required
-                                value={trackInput}
-                                onChange={(e) => setTrackInput(e.target.value)}
-                                placeholder="Enter Reference Number (e.g., REQ-20261218-XXXXXX)"
-                                className="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono uppercase"
-                            />
-                            <button
-                                type="submit"
-                                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                            >
-                                Track Status
-                            </button>
+                            <FieldLabel icon={Hash} required>
+                                Requisition Reference Number
+                            </FieldLabel>
+                            <div className="flex flex-wrap gap-2">
+                                <input
+                                    type="text"
+                                    required
+                                    value={trackInput}
+                                    onChange={(e) => setTrackInput(e.target.value)}
+                                    placeholder="Enter Reference Number (e.g., REQ-20261218-XXXXXX)"
+                                    className="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono uppercase"
+                                />
+                                <button
+                                    type="submit"
+                                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                                >
+                                    Track Status
+                                </button>
+                            </div>
                         </form>
 
                         {trackedReference && !trackedRequisition && (

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
+import { StickyNote } from 'lucide-react';
+import FieldLabel from '../ui/FieldLabel';
 
 export default function CampaignReleaseCard({ campaign, student }) {
     const buildInitialQuantities = () => {
@@ -146,6 +148,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                                         type="number"
                                                         min="0"
                                                         max={maxRelease}
+                                                        placeholder="0"
                                                         value={qtyMap[item.product_id] ?? 0}
                                                         onChange={(e) =>
                                                             setQtyMap((prev) => ({
@@ -164,14 +167,20 @@ export default function CampaignReleaseCard({ campaign, student }) {
                         </table>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                        <input
-                            type="text"
-                            value={remarks}
-                            onChange={(e) => setRemarks(e.target.value)}
-                            placeholder="Release remarks (e.g., Partial release — ID lace pending)..."
-                            className="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-                        />
+                    <div className="flex flex-wrap items-end justify-between gap-3 pt-2 border-t border-slate-100">
+                        <div className="flex-1 min-w-[220px]">
+                            <FieldLabel icon={StickyNote} value={remarks} maxLength={500}>
+                                Release Remarks
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={500}
+                                value={remarks}
+                                onChange={(e) => setRemarks(e.target.value)}
+                                placeholder="e.g., Partial release — ID lace pending..."
+                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                            />
+                        </div>
                         <div className="flex gap-2">
                             <button
                                 type="button"

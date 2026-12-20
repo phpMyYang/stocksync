@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { Building2, Mail, MapPin, Phone, User } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 export default function SuppliersIndex({ suppliers = null }) {
     const [editingId, setEditingId] = useState(null);
@@ -66,12 +68,14 @@ export default function SuppliersIndex({ suppliers = null }) {
                     </h2>
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={Building2} required value={data.name} maxLength={150}>
                             Company / Name
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
                             required
+                            maxLength={150}
+                            placeholder="e.g., National Book Store Supply"
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -80,11 +84,13 @@ export default function SuppliersIndex({ suppliers = null }) {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={User} value={data.contact_person} maxLength={120}>
                             Contact Person
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
+                            maxLength={120}
+                            placeholder="e.g., Roberto Mendoza"
                             value={data.contact_person}
                             onChange={(e) => setData('contact_person', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -93,22 +99,26 @@ export default function SuppliersIndex({ suppliers = null }) {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={Mail} value={data.email} maxLength={150}>
                                 Email
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="email"
+                                maxLength={150}
+                                placeholder="sales@supplier.com"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={Phone} value={data.phone} maxLength={40}>
                                 Phone
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
+                                maxLength={40}
+                                placeholder="+63 917 000 0000"
                                 value={data.phone}
                                 onChange={(e) => setData('phone', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -117,11 +127,13 @@ export default function SuppliersIndex({ suppliers = null }) {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={MapPin} value={data.address} maxLength={500}>
                             Address
-                        </label>
+                        </FieldLabel>
                         <textarea
                             rows={2}
+                            maxLength={500}
+                            placeholder="Street, Barangay, City / Province"
                             value={data.address}
                             onChange={(e) => setData('address', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { Banknote, Building2, Hash, KeyRound, User } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 export default function DepartmentsIndex({ departments = null, revealedPin = null }) {
     const [editingId, setEditingId] = useState(null);
@@ -104,12 +106,18 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                     </h2>
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel
+                            icon={Building2}
+                            required
+                            value={form.data.name}
+                            maxLength={150}
+                        >
                             Department Name
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
                             required
+                            maxLength={150}
                             value={form.data.name}
                             onChange={(e) => form.setData('name', e.target.value)}
                             placeholder="e.g., Registrar Office"
@@ -122,12 +130,13 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
 
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={Hash} required value={form.data.code} maxLength={30}>
                                 Code
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
                                 required
+                                maxLength={30}
                                 value={form.data.code}
                                 onChange={(e) => form.setData('code', e.target.value)}
                                 placeholder="REG"
@@ -138,27 +147,27 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Monthly Quota (₱)
-                            </label>
+                            <FieldLabel icon={Banknote}>Monthly Quota (₱)</FieldLabel>
                             <input
                                 type="number"
                                 step="0.01"
                                 min="0"
                                 value={form.data.monthly_quota}
                                 onChange={(e) => form.setData('monthly_quota', e.target.value)}
-                                placeholder="Optional"
+                                placeholder="e.g., 5000.00"
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
                             />
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={User} value={form.data.contact_person} maxLength={120}>
                             Contact Representative
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
+                            maxLength={120}
+                            placeholder="e.g., Ms. Elena Cruz"
                             value={form.data.contact_person}
                             onChange={(e) => form.setData('contact_person', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -167,16 +176,16 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
 
                     {!editingId && (
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Custom 6-Digit PIN (Auto-generated if blank)
-                            </label>
+                            <FieldLabel icon={KeyRound} value={form.data.custom_pin} maxLength={6}>
+                                Custom 6-Digit PIN
+                            </FieldLabel>
                             <input
                                 type="text"
                                 inputMode="numeric"
                                 maxLength={6}
                                 value={form.data.custom_pin}
                                 onChange={(e) => form.setData('custom_pin', e.target.value)}
-                                placeholder="Auto 6 digits"
+                                placeholder="Auto 6 digits if blank"
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono"
                             />
                             {form.errors.custom_pin && (

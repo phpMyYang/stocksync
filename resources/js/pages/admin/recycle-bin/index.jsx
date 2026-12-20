@@ -1,7 +1,9 @@
 import { router } from '@inertiajs/react';
+import { Filter } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 export default function RecycleBinIndex({
     items = [],
@@ -42,21 +44,24 @@ export default function RecycleBinIndex({
 
     return (
         <AppLayout title="Central Recycle Bin & Data Retention">
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
-                    <select
-                        value={selectedType}
-                        onChange={(e) => changeFilter(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="all">All Record Types</option>
-                        {types.map((t) => (
-                            <option key={t.value} value={t.value}>
-                                {t.label}
-                            </option>
-                        ))}
-                    </select>
-                    <span className="text-xs text-slate-500">
+            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div className="flex flex-wrap items-end gap-3">
+                    <div>
+                        <FieldLabel icon={Filter}>Record Type Filter</FieldLabel>
+                        <select
+                            value={selectedType}
+                            onChange={(e) => changeFilter(e.target.value)}
+                            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+                        >
+                            <option value="all">All Record Types</option>
+                            {types.map((t) => (
+                                <option key={t.value} value={t.value}>
+                                    {t.label}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <span className="text-xs text-slate-500 pb-2">
                         Auto-purge retention policy: <strong>{retentionDays} days</strong>
                     </span>
                 </div>
@@ -64,7 +69,7 @@ export default function RecycleBinIndex({
                 <button
                     type="button"
                     onClick={purgeExpired}
-                    className="rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
+                    className="rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold px-3.5 py-2 cursor-pointer"
                 >
                     Run Expired Purge Now
                 </button>

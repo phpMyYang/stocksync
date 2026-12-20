@@ -1,5 +1,7 @@
 import { useForm } from '@inertiajs/react';
+import { MessageSquareWarning } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
+import FieldLabel from '../../components/ui/FieldLabel';
 
 export default function AdminDashboard({ health }) {
     const env = health?.environment || {};
@@ -125,11 +127,16 @@ export default function AdminDashboard({ health }) {
                         </label>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-600 mb-1">
+                            <FieldLabel
+                                icon={MessageSquareWarning}
+                                value={data.message}
+                                maxLength={300}
+                            >
                                 Maintenance Notice Message
-                            </label>
+                            </FieldLabel>
                             <textarea
                                 rows={2}
+                                maxLength={300}
                                 value={data.message}
                                 onChange={(e) => setData('message', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"

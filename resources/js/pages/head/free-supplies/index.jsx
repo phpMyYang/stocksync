@@ -1,7 +1,18 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
+import {
+    Calendar,
+    CalendarCheck,
+    FileText,
+    Gift,
+    GraduationCap,
+    Hash,
+    Package,
+    Users,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 export default function FreeSupplyCampaignsIndex({
     campaigns = null,
@@ -16,7 +27,7 @@ export default function FreeSupplyCampaignsIndex({
     const [targetSection, setTargetSection] = useState('');
     const [startsAt, setStartsAt] = useState('');
     const [endsAt, setEndsAt] = useState('');
-    const [selectedProdId, setSelectedProdId] = useState(kitProducts[0]?.id || '');
+    const [selectedProdId, setSelectedProdId] = useState('');
     const [qtyPerStudent, setQtyPerStudent] = useState('1');
     const [kitItems, setKitItems] = useState([]);
     const [submitting, setSubmitting] = useState(false);
@@ -84,6 +95,7 @@ export default function FreeSupplyCampaignsIndex({
                     setTargetSection('');
                     setStartsAt('');
                     setEndsAt('');
+                    setSelectedProdId('');
                     setKitItems([]);
                 },
                 onFinish: () => setSubmitting(false),
@@ -118,12 +130,13 @@ export default function FreeSupplyCampaignsIndex({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div className="lg:col-span-2">
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={Gift} required value={name} maxLength={150}>
                             Campaign Name
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
                             required
+                            maxLength={150}
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder="e.g., SY 2026-2027 Grade 11 Starter Kit"
@@ -131,14 +144,15 @@ export default function FreeSupplyCampaignsIndex({
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Target Grade (Blank = All)
-                        </label>
+                        <FieldLabel icon={GraduationCap} value={targetGrade} maxLength={50}>
+                            Target Grade
+                        </FieldLabel>
                         <input
                             list="grade-levels-list"
+                            maxLength={50}
                             value={targetGrade}
                             onChange={(e) => setTargetGrade(e.target.value)}
-                            placeholder="All Grades"
+                            placeholder="All Grades (blank = all)"
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
                         />
                         <datalist id="grade-levels-list">
@@ -148,11 +162,12 @@ export default function FreeSupplyCampaignsIndex({
                         </datalist>
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Target Section (Optional)
-                        </label>
+                        <FieldLabel icon={Users} value={targetSection} maxLength={80}>
+                            Target Section
+                        </FieldLabel>
                         <input
                             type="text"
+                            maxLength={80}
                             value={targetSection}
                             onChange={(e) => setTargetSection(e.target.value)}
                             placeholder="All Sections"
@@ -160,11 +175,12 @@ export default function FreeSupplyCampaignsIndex({
                         />
                     </div>
                     <div className="lg:col-span-2">
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={FileText} value={description} maxLength={500}>
                             Description
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
+                            maxLength={500}
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Brief notes about this distribution kit..."
@@ -172,9 +188,7 @@ export default function FreeSupplyCampaignsIndex({
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Starts At
-                        </label>
+                        <FieldLabel icon={Calendar}>Starts At</FieldLabel>
                         <input
                             type="date"
                             value={startsAt}
@@ -183,9 +197,7 @@ export default function FreeSupplyCampaignsIndex({
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Ends At
-                        </label>
+                        <FieldLabel icon={CalendarCheck}>Ends At</FieldLabel>
                         <input
                             type="date"
                             value={endsAt}
@@ -197,14 +209,17 @@ export default function FreeSupplyCampaignsIndex({
 
                 <div className="flex flex-wrap items-end gap-2 pt-2 border-t border-slate-100">
                     <div className="flex-1 min-w-[220px]">
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={Package} required>
                             Free Student Kit Item (from Master Catalog)
-                        </label>
+                        </FieldLabel>
                         <select
                             value={selectedProdId}
                             onChange={(e) => setSelectedProdId(e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                         >
+                            <option value="" disabled>
+                                Select kit item...
+                            </option>
                             {kitProducts.map((p) => (
                                 <option key={p.id} value={p.id}>
                                     {p.sku} — {p.name} (Stock: {p.stock_quantity}{' '}
@@ -214,13 +229,14 @@ export default function FreeSupplyCampaignsIndex({
                         </select>
                     </div>
                     <div className="w-28">
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={Hash} required>
                             Qty / Student
-                        </label>
+                        </FieldLabel>
                         <input
                             type="number"
                             min="1"
                             max="100"
+                            placeholder="1"
                             value={qtyPerStudent}
                             onChange={(e) => setQtyPerStudent(e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
@@ -228,9 +244,9 @@ export default function FreeSupplyCampaignsIndex({
                     </div>
                     <button
                         type="button"
-                        disabled={kitProducts.length === 0}
+                        disabled={kitProducts.length === 0 || !selectedProdId}
                         onClick={addKitItem}
-                        className="rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                        className="rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 text-emerald-800 text-xs font-semibold px-3.5 py-2 cursor-pointer"
                     >
                         + Add to Kit
                     </button>

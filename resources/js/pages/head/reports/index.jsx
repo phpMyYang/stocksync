@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
+import { BarChart3, Calendar, CalendarCheck, CalendarDays } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 const REPORT_TYPES = [
     { id: 'pos', label: 'POS Sales & Remittance' },
@@ -63,14 +65,18 @@ export default function ReportsIndex({
             >
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={BarChart3} required>
                             Report Type
-                        </label>
+                        </FieldLabel>
                         <select
+                            required
                             value={type}
                             onChange={(e) => setType(e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                         >
+                            <option value="" disabled>
+                                Select report type...
+                            </option>
                             {REPORT_TYPES.map((r) => (
                                 <option key={r.id} value={r.id}>
                                     {r.label}
@@ -79,9 +85,7 @@ export default function ReportsIndex({
                         </select>
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            School Year
-                        </label>
+                        <FieldLabel icon={Calendar}>School Year</FieldLabel>
                         <select
                             value={schoolYearId}
                             onChange={(e) => setSchoolYearId(e.target.value)}
@@ -96,9 +100,7 @@ export default function ReportsIndex({
                         </select>
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Date From
-                        </label>
+                        <FieldLabel icon={CalendarDays}>Date From</FieldLabel>
                         <input
                             type="date"
                             value={dateFrom}
@@ -107,9 +109,7 @@ export default function ReportsIndex({
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Date To
-                        </label>
+                        <FieldLabel icon={CalendarCheck}>Date To</FieldLabel>
                         <input
                             type="date"
                             value={dateTo}

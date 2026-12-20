@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { AlertTriangle, ArrowUpDown, Hash, MessageSquareWarning, Package } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel, { CharCounter } from '../../../components/ui/FieldLabel';
 
 export default function AdjustmentsIndex({
     adjustments,
@@ -11,8 +13,8 @@ export default function AdjustmentsIndex({
 }) {
     const [reviewRemarks, setReviewRemarks] = useState({});
     const form = useForm({
-        product_id: products[0]?.id || '',
-        adjustment_type: 'damaged',
+        product_id: '',
+        adjustment_type: '',
         direction: 'out',
         quantity: '1',
         reason: '',
@@ -45,15 +47,18 @@ export default function AdjustmentsIndex({
                 <h2 className="text-base font-bold text-slate-900">Submit Stock Adjustment</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <div className="lg:col-span-2">
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={Package} required>
                             Product
-                        </label>
+                        </FieldLabel>
                         <select
                             required
                             value={form.data.product_id}
                             onChange={(e) => form.setData('product_id', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                         >
+                            <option value="" disabled>
+                                Select product...
+                            </option>
                             {products.map((p) => (
                                 <option key={p.id} value={p.id}>
                                     {p.sku} — {p.name} (Stock: {p.stock_quantity})
@@ -62,14 +67,18 @@ export default function AdjustmentsIndex({
                         </select>
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={AlertTriangle} required>
                             Type
-                        </label>
+                        </FieldLabel>
                         <select
+                            required
                             value={form.data.adjustment_type}
                             onChange={(e) => form.setData('adjustment_type', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                         >
+                            <option value="" disabled>
+                                Select adjustment type...
+                            </option>
                             {adjustmentTypes.map((t) => (
                                 <option key={t.value} value={t.value}>
                                     {t.label}
@@ -79,27 +88,32 @@ export default function AdjustmentsIndex({
                     </div>
                     {form.data.adjustment_type === 'audit_variance' && (
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={ArrowUpDown} required>
                                 Direction
-                            </label>
+                            </FieldLabel>
                             <select
+                                required
                                 value={form.data.direction}
                                 onChange={(e) => form.setData('direction', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                             >
+                                <option value="" disabled>
+                                    Select direction...
+                                </option>
                                 <option value="out">Deduct (-)</option>
                                 <option value="in">Add (+)</option>
                             </select>
                         </div>
                     )}
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={Hash} required>
                             Quantity
-                        </label>
+                        </FieldLabel>
                         <input
                             type="number"
                             min="1"
                             required
+                            placeholder="1"
                             value={form.data.quantity}
                             onChange={(e) => form.setData('quantity', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -107,16 +121,27 @@ export default function AdjustmentsIndex({
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                    <input
-                        type="text"
-                        required
-                        minLength={5}
-                        value={form.data.reason}
-                        onChange={(e) => form.setData('reason', e.target.value)}
-                        placeholder="Mandatory reason (e.g., Damaged packaging during storage inspection)..."
-                        className="flex-1 min-w-[240px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                    />
+                <div className="flex flex-wrap items-end gap-3">
+                    <div className="flex-1 min-w-[240px]">
+                        <FieldLabel
+                            icon={MessageSquareWarning}
+                            required
+                            value={form.data.reason}
+                            maxLength={500}
+                        >
+                            Adjustment Reason
+                        </FieldLabel>
+                        <input
+                            type="text"
+                            required
+                            minLength={5}
+                            maxLength={500}
+                            value={form.data.reason}
+                            onChange={(e) => form.setData('reason', e.target.value)}
+                            placeholder="Mandatory reason (e.g., Damaged packaging during storage inspection)..."
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        />
+                    </div>
                     <button
                         type="submit"
                         disabled={form.processing || products.length === 0}
@@ -220,18 +245,25 @@ export default function AdjustmentsIndex({
                                     <td className="py-3 pl-3 text-right">
                                         {adj.status === 'pending' ? (
                                             <div className="flex flex-col items-end gap-1.5">
-                                                <input
-                                                    type="text"
-                                                    placeholder="Review remarks..."
-                                                    value={reviewRemarks[adj.id] || ''}
-                                                    onChange={(e) =>
-                                                        setReviewRemarks((prev) => ({
-                                                            ...prev,
-                                                            [adj.id]: e.target.value,
-                                                        }))
-                                                    }
-                                                    className="w-44 rounded border border-slate-300 px-2 py-1 text-xs"
-                                                />
+                                                <div className="flex items-center gap-1.5">
+                                                    <CharCounter
+                                                        value={reviewRemarks[adj.id] || ''}
+                                                        maxLength={500}
+                                                    />
+                                                    <input
+                                                        type="text"
+                                                        maxLength={500}
+                                                        placeholder="Review remarks..."
+                                                        value={reviewRemarks[adj.id] || ''}
+                                                        onChange={(e) =>
+                                                            setReviewRemarks((prev) => ({
+                                                                ...prev,
+                                                                [adj.id]: e.target.value,
+                                                            }))
+                                                        }
+                                                        className="w-44 rounded border border-slate-300 px-2 py-1 text-xs"
+                                                    />
+                                                </div>
                                                 <div className="space-x-1.5">
                                                     <button
                                                         type="button"

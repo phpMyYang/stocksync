@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { sileo } from 'sileo';
+import { Banknote, ScanBarcode, Search, User } from 'lucide-react';
+import FieldLabel from '../../../components/ui/FieldLabel';
 import AppLayout from '../../../layouts/AppLayout';
 import ReceiptModal from '../../../components/pos/ReceiptModal';
 import VoidSaleModal from '../../../components/pos/VoidSaleModal';
@@ -190,28 +192,38 @@ export default function StaffPosIndex({
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
                             <div className="lg:col-span-2 space-y-4">
                                 <div className="rounded-xl bg-white border border-emerald-100 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <form onSubmit={handleBarcodeScan} className="flex gap-2">
+                                    <div>
+                                        <FieldLabel icon={ScanBarcode}>
+                                            Barcode / SKU Scanner
+                                        </FieldLabel>
+                                        <form onSubmit={handleBarcodeScan} className="flex gap-2">
+                                            <input
+                                                type="text"
+                                                value={scanCode}
+                                                onChange={(e) => setScanCode(e.target.value)}
+                                                placeholder="Scan Barcode / SKU + Enter..."
+                                                className="flex-1 rounded-lg border border-emerald-300 bg-emerald-50/40 px-3 py-1.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                                            />
+                                            <button
+                                                type="submit"
+                                                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 cursor-pointer"
+                                            >
+                                                Add
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div>
+                                        <FieldLabel icon={Search}>
+                                            Search School Supplies
+                                        </FieldLabel>
                                         <input
                                             type="text"
-                                            value={scanCode}
-                                            onChange={(e) => setScanCode(e.target.value)}
-                                            placeholder="Scan Barcode / SKU + Enter..."
-                                            className="flex-1 rounded-lg border border-emerald-300 bg-emerald-50/40 px-3 py-1.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                                            value={search}
+                                            onChange={(e) => setSearch(e.target.value)}
+                                            placeholder="Search school supplies..."
+                                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
                                         />
-                                        <button
-                                            type="submit"
-                                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 cursor-pointer"
-                                        >
-                                            Add
-                                        </button>
-                                    </form>
-                                    <input
-                                        type="text"
-                                        value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
-                                        placeholder="Search school supplies..."
-                                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                                    />
+                                    </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -347,11 +359,16 @@ export default function StaffPosIndex({
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-medium text-slate-600 mb-1">
-                                            Student / Buyer Name (Optional)
-                                        </label>
+                                        <FieldLabel
+                                            icon={User}
+                                            value={customerName}
+                                            maxLength={150}
+                                        >
+                                            Student / Buyer Name
+                                        </FieldLabel>
                                         <input
                                             type="text"
+                                            maxLength={150}
                                             value={customerName}
                                             onChange={(e) => setCustomerName(e.target.value)}
                                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
@@ -360,9 +377,9 @@ export default function StaffPosIndex({
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-medium text-slate-600 mb-1">
+                                        <FieldLabel icon={Banknote} required>
                                             Cash Tendered (₱)
-                                        </label>
+                                        </FieldLabel>
                                         <input
                                             type="number"
                                             step="0.01"

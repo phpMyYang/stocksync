@@ -1,9 +1,11 @@
 import { useForm } from '@inertiajs/react';
+import { KeyRound, MessageSquareWarning, UserCheck } from 'lucide-react';
+import FieldLabel from '../ui/FieldLabel';
 
 export default function VoidSaleModal({ sale, heads = [], onClose }) {
     const form = useForm({
         mode: heads.length > 0 ? 'pin' : 'request',
-        head_id: heads[0]?.id || '',
+        head_id: '',
         override_pin: '',
         reason: '',
     });
@@ -63,15 +65,18 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                     {form.data.mode === 'pin' && (
                         <>
                             <div>
-                                <label className="block text-xs font-medium text-slate-700 mb-1">
+                                <FieldLabel icon={UserCheck} required>
                                     Authorizing Head
-                                </label>
+                                </FieldLabel>
                                 <select
                                     required
                                     value={form.data.head_id}
                                     onChange={(e) => form.setData('head_id', e.target.value)}
                                     className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                                 >
+                                    <option value="" disabled>
+                                        Select authorizing head...
+                                    </option>
                                     {heads.map((h) => (
                                         <option key={h.id} value={h.id}>
                                             {h.name}
@@ -80,9 +85,14 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-slate-700 mb-1">
+                                <FieldLabel
+                                    icon={KeyRound}
+                                    required
+                                    value={form.data.override_pin}
+                                    maxLength={6}
+                                >
                                     6-Digit Head Override PIN
-                                </label>
+                                </FieldLabel>
                                 <input
                                     type="password"
                                     inputMode="numeric"
@@ -103,13 +113,19 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                     )}
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel
+                            icon={MessageSquareWarning}
+                            required
+                            value={form.data.reason}
+                            maxLength={500}
+                        >
                             Void Reason
-                        </label>
+                        </FieldLabel>
                         <textarea
                             rows={2}
                             required
                             minLength={5}
+                            maxLength={500}
                             value={form.data.reason}
                             onChange={(e) => form.setData('reason', e.target.value)}
                             placeholder="Explain why this transaction is being voided..."

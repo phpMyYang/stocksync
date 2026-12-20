@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
+import { AlertTriangle } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 export default function BackupsIndex({ backups = [] }) {
     const [creating, setCreating] = useState(false);
@@ -77,14 +79,27 @@ export default function BackupsIndex({ backups = [] }) {
                         This will overwrite the current MariaDB database with the selected verified
                         snapshot. Type <strong>RESTORE</strong> to proceed.
                     </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <input
-                            type="text"
-                            value={confirmText}
-                            onChange={(e) => setConfirmText(e.target.value)}
-                            placeholder="Type RESTORE"
-                            className="rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-mono"
-                        />
+                    <div className="flex flex-wrap items-end gap-2">
+                        <div>
+                            <FieldLabel
+                                icon={AlertTriangle}
+                                required
+                                size="xs"
+                                value={confirmText}
+                                maxLength={7}
+                            >
+                                Type RESTORE to Confirm
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                required
+                                maxLength={7}
+                                value={confirmText}
+                                onChange={(e) => setConfirmText(e.target.value)}
+                                placeholder="Type RESTORE"
+                                className="rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-mono"
+                            />
+                        </div>
                         <button
                             type="submit"
                             disabled={restoring || confirmText !== 'RESTORE'}

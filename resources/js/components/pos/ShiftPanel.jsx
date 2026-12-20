@@ -1,4 +1,6 @@
 import { useForm } from '@inertiajs/react';
+import { Banknote, StickyNote } from 'lucide-react';
+import FieldLabel from '../ui/FieldLabel';
 
 export function OpenShiftCard() {
     const form = useForm({
@@ -20,14 +22,15 @@ export function OpenShiftCard() {
 
             <form onSubmit={submit} className="mt-5 space-y-4">
                 <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    <FieldLabel icon={Banknote} required>
                         Opening Cash Float (₱)
-                    </label>
+                    </FieldLabel>
                     <input
                         type="number"
                         step="0.01"
                         min="0"
                         required
+                        placeholder="0.00"
                         value={form.data.opening_cash}
                         onChange={(e) => form.setData('opening_cash', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-base font-mono font-bold"
@@ -44,11 +47,12 @@ export function OpenShiftCard() {
                 </div>
 
                 <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Shift Notes (Optional)
-                    </label>
+                    <FieldLabel icon={StickyNote} value={form.data.notes} maxLength={300}>
+                        Shift Notes
+                    </FieldLabel>
                     <input
                         type="text"
+                        maxLength={300}
                         value={form.data.notes}
                         onChange={(e) => form.setData('notes', e.target.value)}
                         placeholder="e.g., Morning Counter A"
@@ -104,9 +108,9 @@ export function CloseShiftModal({ shift, onClose }) {
 
                 <form onSubmit={submit} className="mt-4 space-y-3.5">
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        <FieldLabel icon={Banknote} required>
                             Actual Counted Cash (₱)
-                        </label>
+                        </FieldLabel>
                         <input
                             type="number"
                             step="0.01"
@@ -134,11 +138,12 @@ export function CloseShiftModal({ shift, onClose }) {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            Remittance Notes (Optional)
-                        </label>
+                        <FieldLabel icon={StickyNote} value={form.data.notes} maxLength={300}>
+                            Remittance Notes
+                        </FieldLabel>
                         <textarea
                             rows={2}
+                            maxLength={300}
                             value={form.data.notes}
                             onChange={(e) => form.setData('notes', e.target.value)}
                             placeholder="Note any overage/shortage explanation..."

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { Mail } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
 import TurnstileWidget from '../../components/TurnstileWidget';
+import FieldLabel from '../../components/ui/FieldLabel';
 
 export default function ForgotPassword({ status = null }) {
     const [captchaReset, setCaptchaReset] = useState(0);
@@ -32,12 +34,9 @@ export default function ForgotPassword({ status = null }) {
 
             <form onSubmit={submit} className="space-y-4">
                 <div>
-                    <label
-                        htmlFor="email"
-                        className="block text-xs sm:text-sm font-medium text-slate-700 mb-1"
-                    >
+                    <FieldLabel icon={Mail} htmlFor="email" required size="md">
                         Email Address
-                    </label>
+                    </FieldLabel>
                     <input
                         id="email"
                         type="email"

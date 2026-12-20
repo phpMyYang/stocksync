@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { router, useForm, usePage } from '@inertiajs/react';
+import { KeyRound, Lock, Mail, Shield, ShieldCheck, User } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 function AccountRow({ account, isSelf }) {
     const [resetting, setResetting] = useState(false);
@@ -92,12 +94,13 @@ function AccountRow({ account, isSelf }) {
                     <td colSpan={4} className="p-3">
                         <form onSubmit={submitReset} className="flex flex-wrap items-end gap-3">
                             <div>
-                                <label className="block text-xs font-medium text-slate-600 mb-1">
+                                <FieldLabel icon={Lock} required size="xs">
                                     New Password
-                                </label>
+                                </FieldLabel>
                                 <input
                                     type="password"
                                     required
+                                    placeholder="Enter new password"
                                     value={data.password}
                                     onChange={(e) => setData('password', e.target.value)}
                                     className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
@@ -107,12 +110,13 @@ function AccountRow({ account, isSelf }) {
                                 )}
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-slate-600 mb-1">
-                                    Confirm
-                                </label>
+                                <FieldLabel icon={ShieldCheck} required size="xs">
+                                    Confirm Password
+                                </FieldLabel>
                                 <input
                                     type="password"
                                     required
+                                    placeholder="Re-enter new password"
                                     value={data.password_confirmation}
                                     onChange={(e) =>
                                         setData('password_confirmation', e.target.value)
@@ -141,7 +145,7 @@ export default function CoreAccountsIndex({ accounts = null }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
-        role: 'head',
+        role: '',
         password: '',
         password_confirmation: '',
         override_pin: '',
@@ -162,12 +166,14 @@ export default function CoreAccountsIndex({ accounts = null }) {
                 <form onSubmit={submit} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={User} required value={data.name} maxLength={255}>
                                 Full Name
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
                                 required
+                                maxLength={255}
+                                placeholder="e.g., Maria Clara Santos"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -177,12 +183,14 @@ export default function CoreAccountsIndex({ accounts = null }) {
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
                                 Email
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="email"
                                 required
+                                maxLength={255}
+                                placeholder="name@school.edu.ph"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -192,14 +200,18 @@ export default function CoreAccountsIndex({ accounts = null }) {
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={Shield} required>
                                 Role
-                            </label>
+                            </FieldLabel>
                             <select
+                                required
                                 value={data.role}
                                 onChange={(e) => setData('role', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                             >
+                                <option value="" disabled>
+                                    Select account role...
+                                </option>
                                 <option value="head">Operations Head</option>
                                 <option value="admin">System Admin</option>
                             </select>
@@ -208,12 +220,13 @@ export default function CoreAccountsIndex({ accounts = null }) {
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={Lock} required>
                                 Password
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="password"
                                 required
+                                placeholder="Enter strong password"
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -223,12 +236,13 @@ export default function CoreAccountsIndex({ accounts = null }) {
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={ShieldCheck} required>
                                 Confirm Password
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="password"
                                 required
+                                placeholder="Re-enter password"
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -236,17 +250,17 @@ export default function CoreAccountsIndex({ accounts = null }) {
                         </div>
                         {data.role === 'head' && (
                             <div>
-                                <label className="block text-xs font-medium text-slate-700 mb-1">
-                                    Head Override PIN (Optional 6 digits)
-                                </label>
+                                <FieldLabel icon={KeyRound} value={data.override_pin} maxLength={6}>
+                                    Head Override PIN (6 Digits)
+                                </FieldLabel>
                                 <input
                                     type="password"
                                     inputMode="numeric"
                                     maxLength={6}
                                     value={data.override_pin}
                                     onChange={(e) => setData('override_pin', e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                                    placeholder="123456"
+                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono"
+                                    placeholder="••••••"
                                 />
                                 {errors.override_pin && (
                                     <p className="text-xs text-rose-600 mt-1">

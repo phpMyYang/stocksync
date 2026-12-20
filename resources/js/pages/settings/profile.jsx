@@ -1,5 +1,7 @@
 import { useForm, usePage } from '@inertiajs/react';
+import { Image, Mail, User } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
+import FieldLabel from '../../components/ui/FieldLabel';
 
 export default function ProfileSettings({ user }) {
     const { auth } = usePage().props;
@@ -21,28 +23,44 @@ export default function ProfileSettings({ user }) {
             <div className="max-w-xl rounded-xl bg-white border border-emerald-100 p-6">
                 <form onSubmit={submit} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <FieldLabel
+                            icon={User}
+                            required
+                            size="md"
+                            value={data.name}
+                            maxLength={255}
+                        >
                             Full Name
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
                             required
+                            maxLength={255}
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
+                            placeholder="Enter your full name"
                             className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
                         />
                         {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <FieldLabel
+                            icon={Mail}
+                            required
+                            size="md"
+                            value={data.email}
+                            maxLength={255}
+                        >
                             Email Address
-                        </label>
+                        </FieldLabel>
                         <input
                             type="email"
                             required
+                            maxLength={255}
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
+                            placeholder="you@school.edu.ph"
                             className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
                         />
                         {errors.email && (
@@ -51,9 +69,9 @@ export default function ProfileSettings({ user }) {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
-                            Avatar (Optional)
-                        </label>
+                        <FieldLabel icon={Image} size="md">
+                            Profile Avatar
+                        </FieldLabel>
                         <input
                             type="file"
                             accept="image/*"

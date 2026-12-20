@@ -1,24 +1,41 @@
 import { useForm } from '@inertiajs/react';
+import {
+    AlertTriangle,
+    Banknote,
+    Barcode,
+    Boxes,
+    FileText,
+    FolderTree,
+    Hash,
+    Image,
+    Layers,
+    Package,
+    Ruler,
+    Tag,
+} from 'lucide-react';
+import FieldLabel from '../ui/FieldLabel';
 
 export default function ProductForm({
     product = null,
     categories = [],
     productTypes = [],
     onDone,
+    onCancel,
 }) {
     const isEdit = !!product;
-    const { data, setData, post, transform, processing, errors } = useForm({
-        category_id: product?.category_id || categories[0]?.id || '',
+    const { data, setData, post, transform, processing, errors, reset } = useForm({
+        category_id: product?.category_id || '',
         sku: product?.sku || '',
         barcode: product?.barcode || '',
         name: product?.name || '',
         description: product?.description || '',
-        product_type: product?.product_type || productTypes[0]?.value || 'school_supply_sale',
+        product_type: product?.product_type || '',
         unit_of_measure: product?.unit_of_measure || 'pcs',
-        cost_price: product?.cost_price ?? '0',
-        selling_price: product?.selling_price ?? '0',
+        cost_price: product?.cost_price !== undefined ? String(product.cost_price) : '0',
+        selling_price: product?.selling_price !== undefined ? String(product.selling_price) : '0',
         initial_stock: '0',
-        min_stock_level: product?.min_stock_level ?? '10',
+        min_stock_level:
+            product?.min_stock_level !== undefined ? String(product.min_stock_level) : '10',
         is_active: product ? !!product.is_active : true,
         image: null,
     });
@@ -34,50 +51,76 @@ export default function ProductForm({
         post(url, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => onDone?.(),
+            onSuccess: () => {
+                if (!isEdit) reset();
+                onDone?.();
+            },
         });
     };
 
     return (
         <form
             onSubmit={submit}
-            className="rounded-xl bg-white border border-emerald-200 p-5 mb-6 space-y-4"
+            className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-4"
         >
             <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-slate-900">
-                    {isEdit ? `Edit Product: ${product.name}` : 'Add Product to Master Catalog'}
+                    {isEdit ? `Edit Product: ${product.sku}` : 'Add Product to Master Catalog'}
                 </h2>
-                <button
-                    type="button"
-                    onClick={onDone}
-                    className="text-xs font-semibold text-slate-500 hover:underline cursor-pointer"
-                >
-                    Close Form
-                </button>
+                {(isEdit || onCancel) && (
+                    <button
+                        type="button"
+                        onClick={onCancel || onDone}
+                        className="text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
+                    >
+                        {isEdit ? 'Cancel Editing' : 'Close Form'}
+                    </button>
+                )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">SKU</label>
+                <div className="sm:col-span-2">
+                    <FieldLabel icon={Package} required value={data.name} maxLength={180}>
+                        Product Name
+                    </FieldLabel>
                     <input
                         type="text"
                         required
+                        maxLength={180}
+                        value={data.name}
+                        onChange={(e) => setData('name', e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        placeholder="e.g., Composition Notebook 80 Leaves"
+                    />
+                    {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
+                </div>
+
+                <div>
+                    <FieldLabel icon={Hash} required value={data.sku} maxLength={80}>
+                        SKU
+                    </FieldLabel>
+                    <input
+                        type="text"
+                        required
+                        maxLength={80}
                         value={data.sku}
                         onChange={(e) => setData('sku', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm uppercase"
-                        placeholder="NB-001"
+                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono uppercase"
+                        placeholder="NB-100"
                     />
                     {errors.sku && <p className="text-xs text-rose-600 mt-1">{errors.sku}</p>}
                 </div>
 
                 <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                        Barcode (Leave blank to auto)
-                    </label>
+                    <FieldLabel icon={Barcode} value={data.barcode} maxLength={100}>
+                        Barcode
+                    </FieldLabel>
                     <input
                         type="text"
+                        maxLength={100}
                         value={data.barcode}
                         onChange={(e) => setData('barcode', e.target.value)}
+                        placeholder="Auto-generated if blank"
                         className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono"
                     />
                     {errors.barcode && (
@@ -85,32 +128,19 @@ export default function ProductForm({
                     )}
                 </div>
 
-                <div className="sm:col-span-2">
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                        Product Name
-                    </label>
-                    <input
-                        type="text"
-                        required
-                        value={data.name}
-                        onChange={(e) => setData('name', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        placeholder="Composition Notebook 80 Leaves"
-                    />
-                    {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
-                </div>
-
                 <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <FieldLabel icon={FolderTree} required>
                         Category
-                    </label>
+                    </FieldLabel>
                     <select
                         required
                         value={data.category_id}
                         onChange={(e) => setData('category_id', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                     >
-                        <option value="">Select category</option>
+                        <option value="" disabled>
+                            Select category...
+                        </option>
                         {categories.map((cat) => (
                             <option key={cat.id} value={cat.id}>
                                 {cat.name}
@@ -123,15 +153,18 @@ export default function ProductForm({
                 </div>
 
                 <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                        Product Type
-                    </label>
+                    <FieldLabel icon={Layers} required>
+                        Classification
+                    </FieldLabel>
                     <select
                         required
                         value={data.product_type}
                         onChange={(e) => setData('product_type', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                     >
+                        <option value="" disabled>
+                            Select classification...
+                        </option>
                         {productTypes.map((t) => (
                             <option key={t.value} value={t.value}>
                                 {t.label}
@@ -141,27 +174,29 @@ export default function ProductForm({
                 </div>
 
                 <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                        Unit of Measure
-                    </label>
+                    <FieldLabel icon={Ruler} required value={data.unit_of_measure} maxLength={30}>
+                        Unit (UOM)
+                    </FieldLabel>
                     <input
                         type="text"
                         required
+                        maxLength={30}
                         value={data.unit_of_measure}
                         onChange={(e) => setData('unit_of_measure', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        placeholder="pcs / box / ream"
+                        placeholder="pcs, box, ream"
                     />
                 </div>
 
                 <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <FieldLabel icon={AlertTriangle} required>
                         Min Stock Alert
-                    </label>
+                    </FieldLabel>
                     <input
                         type="number"
                         min={0}
                         required
+                        placeholder="10"
                         value={data.min_stock_level}
                         onChange={(e) => setData('min_stock_level', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -169,14 +204,15 @@ export default function ProductForm({
                 </div>
 
                 <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <FieldLabel icon={Banknote} required>
                         Cost Price (₱)
-                    </label>
+                    </FieldLabel>
                     <input
                         type="number"
                         step="0.01"
                         min={0}
                         required
+                        placeholder="0.00"
                         value={data.cost_price}
                         onChange={(e) => setData('cost_price', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -184,14 +220,15 @@ export default function ProductForm({
                 </div>
 
                 <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <FieldLabel icon={Tag} required>
                         Selling Price (₱)
-                    </label>
+                    </FieldLabel>
                     <input
                         type="number"
                         step="0.01"
                         min={0}
                         required
+                        placeholder="0.00"
                         value={data.selling_price}
                         onChange={(e) => setData('selling_price', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -200,12 +237,11 @@ export default function ProductForm({
 
                 {!isEdit && (
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Initial Stock
-                        </label>
+                        <FieldLabel icon={Boxes}>Opening Stock</FieldLabel>
                         <input
                             type="number"
                             min={0}
+                            placeholder="0"
                             value={data.initial_stock}
                             onChange={(e) => setData('initial_stock', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -214,9 +250,7 @@ export default function ProductForm({
                 )}
 
                 <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                        Product Image (Optional)
-                    </label>
+                    <FieldLabel icon={Image}>Product Image</FieldLabel>
                     <input
                         type="file"
                         accept="image/*"
@@ -228,13 +262,15 @@ export default function ProductForm({
             </div>
 
             <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Description (Optional)
-                </label>
+                <FieldLabel icon={FileText} value={data.description} maxLength={1000}>
+                    Description
+                </FieldLabel>
                 <input
                     type="text"
+                    maxLength={1000}
                     value={data.description}
                     onChange={(e) => setData('description', e.target.value)}
+                    placeholder="Short product description or specifications..."
                     className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
                 />
             </div>
@@ -247,7 +283,7 @@ export default function ProductForm({
                         onChange={(e) => setData('is_active', e.target.checked)}
                         className="rounded border-slate-300 text-emerald-600"
                     />
-                    Active in catalog
+                    Active in Catalog
                 </label>
 
                 <button
@@ -255,7 +291,7 @@ export default function ProductForm({
                     disabled={processing}
                     className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
                 >
-                    {processing ? 'Saving...' : isEdit ? 'Update Product' : 'Create Product'}
+                    {processing ? 'Saving...' : isEdit ? 'Save Changes' : '+ Add Product'}
                 </button>
             </div>
         </form>

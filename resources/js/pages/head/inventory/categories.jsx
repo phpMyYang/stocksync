@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { FileText, FolderTree } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 export default function CategoriesIndex({ categories = null }) {
     const [editingId, setEditingId] = useState(null);
@@ -60,12 +62,13 @@ export default function CategoriesIndex({ categories = null }) {
                     </h2>
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={FolderTree} required value={data.name} maxLength={120}>
                             Category Name
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
                             required
+                            maxLength={120}
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -75,13 +78,15 @@ export default function CategoriesIndex({ categories = null }) {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={FileText} value={data.description} maxLength={500}>
                             Description
-                        </label>
+                        </FieldLabel>
                         <textarea
                             rows={3}
+                            maxLength={500}
                             value={data.description}
                             onChange={(e) => setData('description', e.target.value)}
+                            placeholder="Short description of items in this category..."
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
                         />
                     </div>

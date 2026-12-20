@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 const PERMISSION_FIELDS = [
     { key: 'can_access_pos', label: 'POS Counter' },
@@ -117,12 +119,13 @@ export default function StaffIndex({ staffMembers = null }) {
                 <form onSubmit={createStaff} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={User} required value={data.name} maxLength={255}>
                                 Full Name
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
                                 required
+                                maxLength={255}
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -133,12 +136,13 @@ export default function StaffIndex({ staffMembers = null }) {
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
                                 Email
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="email"
                                 required
+                                maxLength={255}
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -149,12 +153,13 @@ export default function StaffIndex({ staffMembers = null }) {
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={Lock} required>
                                 Password
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="password"
                                 required
+                                placeholder="Enter strong password"
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -164,12 +169,13 @@ export default function StaffIndex({ staffMembers = null }) {
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={ShieldCheck} required>
                                 Confirm Password
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="password"
                                 required
+                                placeholder="Re-enter password"
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"

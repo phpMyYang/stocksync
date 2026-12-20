@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { Calendar, GraduationCap, Hash, Search, User, Users } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import StudentCsvImportCard from '../../../components/free-supplies/StudentCsvImportCard';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 export default function StudentsIndex({
     students,
@@ -129,12 +131,18 @@ export default function StudentsIndex({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel
+                                icon={Hash}
+                                required
+                                value={form.data.student_number}
+                                maxLength={50}
+                            >
                                 Student ID / LRN
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
                                 required
+                                maxLength={50}
                                 value={form.data.student_number}
                                 onChange={(e) => form.setData('student_number', e.target.value)}
                                 placeholder="2026-0001"
@@ -147,47 +155,69 @@ export default function StudentsIndex({
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel
+                                icon={User}
+                                required
+                                value={form.data.first_name}
+                                maxLength={100}
+                            >
                                 First Name
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
                                 required
+                                maxLength={100}
+                                placeholder="e.g., Juan"
                                 value={form.data.first_name}
                                 onChange={(e) => form.setData('first_name', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={User} value={form.data.middle_name} maxLength={100}>
                                 Middle Name
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
+                                maxLength={100}
+                                placeholder="e.g., Santos"
                                 value={form.data.middle_name}
                                 onChange={(e) => form.setData('middle_name', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel
+                                icon={User}
+                                required
+                                value={form.data.last_name}
+                                maxLength={100}
+                            >
                                 Last Name
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
                                 required
+                                maxLength={100}
+                                placeholder="e.g., Dela Cruz"
                                 value={form.data.last_name}
                                 onChange={(e) => form.setData('last_name', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel
+                                icon={GraduationCap}
+                                required
+                                value={form.data.grade_level}
+                                maxLength={50}
+                            >
                                 Grade Level
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
                                 required
+                                maxLength={50}
                                 value={form.data.grade_level}
                                 onChange={(e) => form.setData('grade_level', e.target.value)}
                                 placeholder="Grade 11"
@@ -195,12 +225,18 @@ export default function StudentsIndex({
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel
+                                icon={Users}
+                                required
+                                value={form.data.section}
+                                maxLength={80}
+                            >
                                 Section
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
                                 required
+                                maxLength={80}
                                 value={form.data.section}
                                 onChange={(e) => form.setData('section', e.target.value)}
                                 placeholder="STEM-A"
@@ -234,107 +270,118 @@ export default function StudentsIndex({
                 </form>
 
                 <div className="rounded-xl bg-white border border-emerald-100 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <select
-                        value={schoolYearId}
-                        onChange={(e) => setSchoolYearId(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        {schoolYears.map((sy) => (
-                            <option key={sy.id} value={sy.id}>
-                                {sy.name} {sy.is_active ? '(Active)' : ''}
+                    <div>
+                        <FieldLabel icon={Calendar}>School Year</FieldLabel>
+                        <select
+                            value={schoolYearId}
+                            onChange={(e) => setSchoolYearId(e.target.value)}
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+                        >
+                            <option value="" disabled>
+                                Select school year...
                             </option>
-                        ))}
-                    </select>
-                    <select
-                        value={gradeLevel}
-                        onChange={(e) => setGradeLevel(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="">All Grade Levels</option>
-                        {gradeLevels.map((g) => (
-                            <option key={g} value={g}>
-                                {g}
-                            </option>
-                        ))}
-                    </select>
-                    <input
-                        type="text"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search Student ID or name..."
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                    />
+                            {schoolYears.map((sy) => (
+                                <option key={sy.id} value={sy.id}>
+                                    {sy.name} {sy.is_active ? '(Active)' : ''}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div>
+                        <FieldLabel icon={GraduationCap}>Grade Level Filter</FieldLabel>
+                        <select
+                            value={gradeLevel}
+                            onChange={(e) => setGradeLevel(e.target.value)}
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+                        >
+                            <option value="">All Grade Levels</option>
+                            {gradeLevels.map((g) => (
+                                <option key={g} value={g}>
+                                    {g}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div>
+                        <FieldLabel icon={Search}>Search Students</FieldLabel>
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Search Student ID or name..."
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        />
+                    </div>
                 </div>
 
-                <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[660px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Student ID / LRN</th>
-                                <th className="py-2 px-3">Full Name</th>
-                                <th className="py-2 px-3">Grade &amp; Section</th>
-                                <th className="py-2 px-3">Status</th>
-                                <th className="py-2 pl-3 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {rows.map((s) => (
-                                <tr key={s.id} className="border-t border-slate-100">
-                                    <td className="py-2.5 pr-3 font-mono font-bold text-slate-900">
-                                        {s.student_number}
-                                    </td>
-                                    <td className="py-2.5 px-3 font-medium text-slate-900">
-                                        {s.last_name}, {s.first_name} {s.middle_name || ''}
-                                    </td>
-                                    <td className="py-2.5 px-3 text-slate-600">
-                                        {s.grade_level} — {s.section}
-                                    </td>
-                                    <td className="py-2.5 px-3">
-                                        <span
-                                            className={`px-2 py-0.5 rounded-full font-semibold ${
-                                                s.is_active
-                                                    ? 'bg-emerald-100 text-emerald-800'
-                                                    : 'bg-slate-200 text-slate-600'
-                                            }`}
-                                        >
-                                            {s.is_active ? 'Active' : 'Inactive'}
-                                        </span>
-                                    </td>
-                                    <td className="py-2.5 pl-3 text-right whitespace-nowrap space-x-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => startEdit(s)}
-                                            className="rounded border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                        >
-                                            Edit
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => archiveStudent(s)}
-                                            className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                        >
-                                            Archive
-                                        </button>
-                                    </td>
+                <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                    <div className="p-5 overflow-x-auto">
+                        <table className="w-full text-left border-collapse min-w-[660px] text-xs">
+                            <thead>
+                                <tr className="border-b border-slate-200 uppercase text-slate-500">
+                                    <th className="py-2 pr-3">Student ID / LRN</th>
+                                    <th className="py-2 px-3">Full Name</th>
+                                    <th className="py-2 px-3">Grade &amp; Section</th>
+                                    <th className="py-2 px-3">Status</th>
+                                    <th className="py-2 pl-3 text-right">Actions</th>
                                 </tr>
-                            ))}
-                            {rows.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No students registered in this School Year yet. Add one or
-                                        upload a CSV above.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-
-                    <div className="mt-4 rounded-xl border-x border-b border-emerald-100 overflow-hidden">
-                        <ServerPagination paginator={students} itemLabel="students" />
+                            </thead>
+                            <tbody>
+                                {rows.map((s) => (
+                                    <tr key={s.id} className="border-t border-slate-100">
+                                        <td className="py-2.5 pr-3 font-mono font-bold text-slate-900">
+                                            {s.student_number}
+                                        </td>
+                                        <td className="py-2.5 px-3 font-medium text-slate-900">
+                                            {s.last_name}, {s.first_name} {s.middle_name || ''}
+                                        </td>
+                                        <td className="py-2.5 px-3 text-slate-600">
+                                            {s.grade_level} — {s.section}
+                                        </td>
+                                        <td className="py-2.5 px-3">
+                                            <span
+                                                className={`px-2 py-0.5 rounded-full font-semibold ${
+                                                    s.is_active
+                                                        ? 'bg-emerald-100 text-emerald-800'
+                                                        : 'bg-slate-200 text-slate-600'
+                                                }`}
+                                            >
+                                                {s.is_active ? 'Active' : 'Inactive'}
+                                            </span>
+                                        </td>
+                                        <td className="py-2.5 pl-3 text-right whitespace-nowrap space-x-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => startEdit(s)}
+                                                className="rounded border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
+                                            >
+                                                Edit
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => archiveStudent(s)}
+                                                className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
+                                            >
+                                                Archive
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {rows.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={5}
+                                            className="py-6 text-center text-sm text-slate-500"
+                                        >
+                                            No students registered in this School Year yet. Add one
+                                            or upload a CSV above.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
                     </div>
+                    <ServerPagination paginator={students} itemLabel="students" />
                 </div>
             </div>
         </AppLayout>

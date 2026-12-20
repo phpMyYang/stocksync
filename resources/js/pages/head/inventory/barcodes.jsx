@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
+import { Search } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import BarcodeSvg from '../../../components/BarcodeSvg';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 function BarcodeLabelCard({ item }) {
     return (
@@ -66,15 +68,18 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
 
     return (
         <AppLayout title="Printable Barcode Sticker Labels">
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
-                <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-2">
-                    <input
-                        type="text"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Filter by product, SKU, or barcode..."
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm w-64"
-                    />
+            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-wrap items-end justify-between gap-3 print:hidden">
+                <form onSubmit={handleSearch} className="flex flex-wrap items-end gap-2">
+                    <div>
+                        <FieldLabel icon={Search}>Filter Products</FieldLabel>
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Filter by product, SKU, or barcode..."
+                            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm w-64"
+                        />
+                    </div>
                     <button
                         type="submit"
                         className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold px-3 py-2 cursor-pointer"
@@ -129,6 +134,7 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                                     type="number"
                                     min="0"
                                     max="30"
+                                    placeholder="1"
                                     value={copies[p.id] ?? 1}
                                     onChange={(e) =>
                                         setCopies((prev) => ({ ...prev, [p.id]: e.target.value }))

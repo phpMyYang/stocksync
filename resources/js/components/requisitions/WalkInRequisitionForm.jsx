@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
+import { Building2, FileText, Hash, Package, User } from 'lucide-react';
+import FieldLabel from '../ui/FieldLabel';
 
 export default function WalkInRequisitionForm({ departments = [], officeSupplies = [] }) {
-    const [departmentId, setDepartmentId] = useState(departments[0]?.id || '');
+    const [departmentId, setDepartmentId] = useState('');
     const [requesterName, setRequesterName] = useState('');
     const [purpose, setPurpose] = useState('');
-    const [selectedProductId, setSelectedProductId] = useState(officeSupplies[0]?.id || '');
+    const [selectedProductId, setSelectedProductId] = useState('');
     const [qty, setQty] = useState('1');
     const [items, setItems] = useState([]);
     const [submitting, setSubmitting] = useState(false);
@@ -81,15 +83,18 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <FieldLabel icon={Building2} required>
                         Department
-                    </label>
+                    </FieldLabel>
                     <select
                         required
                         value={departmentId}
                         onChange={(e) => setDepartmentId(e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                     >
+                        <option value="" disabled>
+                            Select department...
+                        </option>
                         {departments.map((d) => (
                             <option key={d.id} value={d.id}>
                                 {d.code} — {d.name}
@@ -98,12 +103,13 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                     </select>
                 </div>
                 <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <FieldLabel icon={User} required value={requesterName} maxLength={150}>
                         Requester Name
-                    </label>
+                    </FieldLabel>
                     <input
                         type="text"
                         required
+                        maxLength={150}
                         value={requesterName}
                         onChange={(e) => setRequesterName(e.target.value)}
                         placeholder="Faculty / Office staff name"
@@ -111,11 +117,12 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                     />
                 </div>
                 <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                        Purpose (Optional)
-                    </label>
+                    <FieldLabel icon={FileText} value={purpose} maxLength={500}>
+                        Purpose
+                    </FieldLabel>
                     <input
                         type="text"
+                        maxLength={500}
                         value={purpose}
                         onChange={(e) => setPurpose(e.target.value)}
                         placeholder="e.g., Monthly office restock"
@@ -126,14 +133,17 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
 
             <div className="flex flex-wrap items-end gap-2">
                 <div className="flex-1 min-w-[200px]">
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                    <FieldLabel icon={Package} required>
                         Office Supply
-                    </label>
+                    </FieldLabel>
                     <select
                         value={selectedProductId}
                         onChange={(e) => setSelectedProductId(e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                     >
+                        <option value="" disabled>
+                            Select office supply...
+                        </option>
                         {officeSupplies.map((p) => (
                             <option key={p.id} value={p.id}>
                                 {p.sku} — {p.name} (On-hand: {p.stock_quantity} {p.unit_of_measure})
@@ -142,11 +152,14 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                     </select>
                 </div>
                 <div className="w-24">
-                    <label className="block text-xs font-medium text-slate-700 mb-1">Qty</label>
+                    <FieldLabel icon={Hash} required>
+                        Qty
+                    </FieldLabel>
                     <input
                         type="number"
                         min="1"
                         max="500"
+                        placeholder="1"
                         value={qty}
                         onChange={(e) => setQty(e.target.value)}
                         className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"

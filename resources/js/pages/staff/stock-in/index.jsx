@@ -1,7 +1,18 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import {
+    AlertTriangle,
+    FileText,
+    Hash,
+    MessageSquareWarning,
+    Package,
+    Search,
+    StickyNote,
+    Truck,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 export default function StaffStockInIndex({
     productOptions = [],
@@ -19,7 +30,7 @@ export default function StaffStockInIndex({
     const adjustmentRows = Array.isArray(myAdjustments) ? myAdjustments : myAdjustments?.data || [];
 
     const receiveForm = useForm({
-        product_id: selectProducts[0]?.id || '',
+        product_id: '',
         supplier_id: '',
         quantity: '1',
         unit_cost: '',
@@ -28,8 +39,8 @@ export default function StaffStockInIndex({
     });
 
     const adjForm = useForm({
-        product_id: selectProducts[0]?.id || '',
-        adjustment_type: 'damaged',
+        product_id: '',
+        adjustment_type: '',
         direction: 'out',
         quantity: '1',
         reason: '',
@@ -71,15 +82,18 @@ export default function StaffStockInIndex({
                         Encode Supplier Delivery (Stock-In)
                     </h2>
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={Package} required>
                             Product
-                        </label>
+                        </FieldLabel>
                         <select
                             required
                             value={receiveForm.data.product_id}
                             onChange={(e) => receiveForm.setData('product_id', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                         >
+                            <option value="" disabled>
+                                Select product...
+                            </option>
                             {selectProducts.map((p) => (
                                 <option key={p.id} value={p.id}>
                                     {p.sku} — {p.name} (Stock: {p.stock_quantity})
@@ -89,15 +103,13 @@ export default function StaffStockInIndex({
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Supplier
-                            </label>
+                            <FieldLabel icon={Truck}>Supplier</FieldLabel>
                             <select
                                 value={receiveForm.data.supplier_id}
                                 onChange={(e) => receiveForm.setData('supplier_id', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                             >
-                                <option value="">-- Optional --</option>
+                                <option value="">Select supplier...</option>
                                 {suppliers.map((s) => (
                                     <option key={s.id} value={s.id}>
                                         {s.name}
@@ -106,13 +118,14 @@ export default function StaffStockInIndex({
                             </select>
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={Hash} required>
                                 Quantity (+)
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="number"
                                 min="1"
                                 required
+                                placeholder="e.g., 20"
                                 value={receiveForm.data.quantity}
                                 onChange={(e) => receiveForm.setData('quantity', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -121,11 +134,16 @@ export default function StaffStockInIndex({
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel
+                                icon={FileText}
+                                value={receiveForm.data.reference_number}
+                                maxLength={100}
+                            >
                                 DR / Reference #
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
+                                maxLength={100}
                                 value={receiveForm.data.reference_number}
                                 onChange={(e) =>
                                     receiveForm.setData('reference_number', e.target.value)
@@ -135,11 +153,17 @@ export default function StaffStockInIndex({
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel
+                                icon={StickyNote}
+                                value={receiveForm.data.remarks}
+                                maxLength={500}
+                            >
                                 Remarks
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="text"
+                                maxLength={500}
+                                placeholder="Delivery notes..."
                                 value={receiveForm.data.remarks}
                                 onChange={(e) => receiveForm.setData('remarks', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -163,15 +187,18 @@ export default function StaffStockInIndex({
                         Report Damaged / Missing Item (Head Approval)
                     </h2>
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={Package} required>
                             Product
-                        </label>
+                        </FieldLabel>
                         <select
                             required
                             value={adjForm.data.product_id}
                             onChange={(e) => adjForm.setData('product_id', e.target.value)}
                             className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                         >
+                            <option value="" disabled>
+                                Select product...
+                            </option>
                             {selectProducts.map((p) => (
                                 <option key={p.id} value={p.id}>
                                     {p.sku} — {p.name} (Stock: {p.stock_quantity})
@@ -181,14 +208,18 @@ export default function StaffStockInIndex({
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={AlertTriangle} required>
                                 Issue Type
-                            </label>
+                            </FieldLabel>
                             <select
+                                required
                                 value={adjForm.data.adjustment_type}
                                 onChange={(e) => adjForm.setData('adjustment_type', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
                             >
+                                <option value="" disabled>
+                                    Select issue type...
+                                </option>
                                 {adjustmentTypes.map((t) => (
                                     <option key={t.value} value={t.value}>
                                         {t.label}
@@ -197,13 +228,14 @@ export default function StaffStockInIndex({
                             </select>
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
+                            <FieldLabel icon={Hash} required>
                                 Quantity
-                            </label>
+                            </FieldLabel>
                             <input
                                 type="number"
                                 min="1"
                                 required
+                                placeholder="1"
                                 value={adjForm.data.quantity}
                                 onChange={(e) => adjForm.setData('quantity', e.target.value)}
                                 className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
@@ -211,13 +243,19 @@ export default function StaffStockInIndex({
                         </div>
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
+                        <FieldLabel
+                            icon={MessageSquareWarning}
+                            required
+                            value={adjForm.data.reason}
+                            maxLength={500}
+                        >
                             Reason
-                        </label>
+                        </FieldLabel>
                         <input
                             type="text"
                             required
                             minLength={5}
+                            maxLength={500}
                             value={adjForm.data.reason}
                             onChange={(e) => adjForm.setData('reason', e.target.value)}
                             placeholder="Explain what happened..."
@@ -236,18 +274,23 @@ export default function StaffStockInIndex({
 
             <div className="rounded-xl bg-white border border-emerald-100 mb-6 overflow-hidden">
                 <div className="p-5 overflow-x-auto">
-                    <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
                         <h2 className="text-base font-bold text-slate-900">
                             Current Stock Levels (Low Stock First)
                         </h2>
-                        <form onSubmit={filterCatalog} className="flex gap-2">
-                            <input
-                                type="text"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search SKU or name..."
-                                className="rounded-lg border border-slate-300 px-3 py-1 text-xs"
-                            />
+                        <form onSubmit={filterCatalog} className="flex items-end gap-2">
+                            <div>
+                                <FieldLabel icon={Search} size="xs">
+                                    Filter Catalog
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder="Search SKU or name..."
+                                    className="rounded-lg border border-slate-300 px-3 py-1 text-xs"
+                                />
+                            </div>
                             <button
                                 type="submit"
                                 className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-semibold cursor-pointer"

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useForm } from '@inertiajs/react';
+import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
+import FieldLabel from '../../components/ui/FieldLabel';
 import PasswordStrengthIndicator, {
     evaluatePasswordStrength,
 } from '../../components/auth/PasswordStrengthIndicator';
@@ -30,14 +32,15 @@ export default function PasswordSettings() {
             <div className="max-w-xl rounded-xl bg-white border border-emerald-100 p-6">
                 <form onSubmit={submit} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={Lock} required size="md">
                             Current Password
-                        </label>
+                        </FieldLabel>
                         <input
                             type={showPasswords ? 'text' : 'password'}
                             required
                             value={data.current_password}
                             onChange={(e) => setData('current_password', e.target.value)}
+                            placeholder="Enter your current password"
                             className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
                         />
                         {errors.current_password && (
@@ -46,14 +49,15 @@ export default function PasswordSettings() {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={KeyRound} required size="md">
                             New Password
-                        </label>
+                        </FieldLabel>
                         <input
                             type={showPasswords ? 'text' : 'password'}
                             required
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
+                            placeholder="Enter a strong new password"
                             className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
                         />
                         {errors.password && (
@@ -62,14 +66,15 @@ export default function PasswordSettings() {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <FieldLabel icon={ShieldCheck} required size="md">
                             Confirm New Password
-                        </label>
+                        </FieldLabel>
                         <input
                             type={showPasswords ? 'text' : 'password'}
                             required
                             value={data.password_confirmation}
                             onChange={(e) => setData('password_confirmation', e.target.value)}
+                            placeholder="Re-enter your new password"
                             className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
                         />
                     </div>

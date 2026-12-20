@@ -1,5 +1,7 @@
+import { Search } from 'lucide-react';
 import useClientPagination from '../../hooks/use-client-pagination';
 import { ClientPagination } from '../ui/Pagination';
+import FieldLabel from '../ui/FieldLabel';
 
 export default function PortalSupplyCatalog({
     supplies = [],
@@ -12,11 +14,12 @@ export default function PortalSupplyCatalog({
     return (
         <div className="lg:col-span-2 space-y-4">
             <div className="rounded-xl bg-white border border-emerald-100 p-4">
+                <FieldLabel icon={Search}>Search Available Office Supplies</FieldLabel>
                 <input
                     type="text"
                     value={supplySearch}
                     onChange={(e) => onSearchChange(e.target.value)}
-                    placeholder="Search available office supplies..."
+                    placeholder="Type supply name or category..."
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
             </div>

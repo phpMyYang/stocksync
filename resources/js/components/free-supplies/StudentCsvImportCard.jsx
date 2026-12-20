@@ -1,4 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
+import { FileSpreadsheet } from 'lucide-react';
+import FieldLabel from '../ui/FieldLabel';
 
 export default function StudentCsvImportCard({ schoolYearId, recentImports = [] }) {
     const form = useForm({
@@ -48,21 +50,26 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
                 </div>
             </div>
 
-            <form onSubmit={submit} className="flex flex-wrap items-center gap-3">
-                <input
-                    type="file"
-                    accept=".csv,text/csv"
-                    required
-                    onChange={(e) => form.setData('csv_file', e.target.files?.[0] || null)}
-                    className="flex-1 min-w-[220px] text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700"
-                />
-                <button
-                    type="submit"
-                    disabled={form.processing || !form.data.csv_file}
-                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                >
-                    {form.processing ? 'Uploading...' : 'Queue CSV Import'}
-                </button>
+            <form onSubmit={submit} className="space-y-2">
+                <FieldLabel icon={FileSpreadsheet} required>
+                    Student Roster CSV File
+                </FieldLabel>
+                <div className="flex flex-wrap items-center gap-3">
+                    <input
+                        type="file"
+                        accept=".csv,text/csv"
+                        required
+                        onChange={(e) => form.setData('csv_file', e.target.files?.[0] || null)}
+                        className="flex-1 min-w-[220px] text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700"
+                    />
+                    <button
+                        type="submit"
+                        disabled={form.processing || !form.data.csv_file}
+                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                    >
+                        {form.processing ? 'Uploading...' : 'Queue CSV Import'}
+                    </button>
+                </div>
             </form>
             {form.errors.csv_file && (
                 <p className="text-xs text-rose-600">{form.errors.csv_file}</p>

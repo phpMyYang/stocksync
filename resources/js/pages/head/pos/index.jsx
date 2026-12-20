@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel, { CharCounter } from '../../../components/ui/FieldLabel';
 
 export default function HeadPosOversightIndex({
     activeTab = 'shifts',
@@ -93,12 +95,13 @@ export default function HeadPosOversightIndex({
                     </p>
                 </div>
                 <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    <FieldLabel icon={Lock} required size="xs">
                         Current Password
-                    </label>
+                    </FieldLabel>
                     <input
                         type="password"
                         required
+                        placeholder="Enter password"
                         value={pinForm.data.current_password}
                         onChange={(e) => pinForm.setData('current_password', e.target.value)}
                         className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
@@ -110,36 +113,50 @@ export default function HeadPosOversightIndex({
                     )}
                 </div>
                 <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    <FieldLabel
+                        icon={KeyRound}
+                        required
+                        size="xs"
+                        value={pinForm.data.override_pin}
+                        maxLength={6}
+                    >
                         New 6-Digit PIN
-                    </label>
+                    </FieldLabel>
                     <input
                         type="password"
                         inputMode="numeric"
                         maxLength={6}
                         required
+                        placeholder="••••••"
                         value={pinForm.data.override_pin}
                         onChange={(e) => pinForm.setData('override_pin', e.target.value)}
-                        className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono"
+                        className="w-32 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono"
                     />
                     {pinForm.errors.override_pin && (
                         <p className="text-[11px] text-rose-600">{pinForm.errors.override_pin}</p>
                     )}
                 </div>
                 <div>
-                    <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    <FieldLabel
+                        icon={ShieldCheck}
+                        required
+                        size="xs"
+                        value={pinForm.data.override_pin_confirmation}
+                        maxLength={6}
+                    >
                         Confirm PIN
-                    </label>
+                    </FieldLabel>
                     <input
                         type="password"
                         inputMode="numeric"
                         maxLength={6}
                         required
+                        placeholder="••••••"
                         value={pinForm.data.override_pin_confirmation}
                         onChange={(e) =>
                             pinForm.setData('override_pin_confirmation', e.target.value)
                         }
-                        className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono"
+                        className="w-32 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono"
                     />
                 </div>
                 <button
@@ -228,8 +245,13 @@ export default function HeadPosOversightIndex({
                                         <td className="py-3 pl-3 text-right">
                                             {sh.status === 'closed' ? (
                                                 <div className="flex items-center justify-end gap-1.5">
+                                                    <CharCounter
+                                                        value={verifyNotes[sh.id] || ''}
+                                                        maxLength={300}
+                                                    />
                                                     <input
                                                         type="text"
+                                                        maxLength={300}
                                                         placeholder="Verify note..."
                                                         value={verifyNotes[sh.id] || ''}
                                                         onChange={(e) =>

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
+import { CalendarCheck, CalendarDays, Filter, Search } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
@@ -38,37 +40,49 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
         <AppLayout title="Immutable Audit Trail & System Logs">
             <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <input
-                        type="text"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search action, description, or IP..."
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                    />
-                    <select
-                        value={moduleFilter}
-                        onChange={(e) => setModuleFilter(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="">All Modules</option>
-                        {modules.map((mod) => (
-                            <option key={mod} value={mod}>
-                                {mod}
-                            </option>
-                        ))}
-                    </select>
-                    <input
-                        type="date"
-                        value={dateFrom}
-                        onChange={(e) => setDateFrom(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                    />
-                    <input
-                        type="date"
-                        value={dateTo}
-                        onChange={(e) => setDateTo(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                    />
+                    <div>
+                        <FieldLabel icon={Search}>Search Audit Logs</FieldLabel>
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Search action, description, or IP..."
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel icon={Filter}>Module Filter</FieldLabel>
+                        <select
+                            value={moduleFilter}
+                            onChange={(e) => setModuleFilter(e.target.value)}
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+                        >
+                            <option value="">All Modules</option>
+                            {modules.map((mod) => (
+                                <option key={mod} value={mod}>
+                                    {mod}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div>
+                        <FieldLabel icon={CalendarDays}>Date From</FieldLabel>
+                        <input
+                            type="date"
+                            value={dateFrom}
+                            onChange={(e) => setDateFrom(e.target.value)}
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel icon={CalendarCheck}>Date To</FieldLabel>
+                        <input
+                            type="date"
+                            value={dateTo}
+                            onChange={(e) => setDateTo(e.target.value)}
+                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        />
+                    </div>
                 </div>
             </div>
 

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
+import { Building2, Filter, Search, StickyNote } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
 
 function RequisitionReviewCard({ req }) {
     const [qtyMap, setQtyMap] = useState(() => {
@@ -103,6 +105,7 @@ function RequisitionReviewCard({ req }) {
                                             type="number"
                                             min="0"
                                             max={item.requested_qty}
+                                            placeholder="0"
                                             value={qtyMap[item.id] ?? 0}
                                             onChange={(e) =>
                                                 setQtyMap((prev) => ({
@@ -128,16 +131,22 @@ function RequisitionReviewCard({ req }) {
             </div>
 
             {isPending && (
-                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[240px]">
-                        <input
-                            type="text"
-                            value={remarks}
-                            onChange={(e) => setRemarks(e.target.value)}
-                            placeholder="Approval / rejection remarks (optional)..."
-                            className="flex-1 min-w-[200px] rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-                        />
-                        <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-end justify-between gap-3">
+                    <div className="flex flex-wrap items-end gap-3 flex-1 min-w-[240px]">
+                        <div className="flex-1 min-w-[200px]">
+                            <FieldLabel icon={StickyNote} value={remarks} maxLength={500}>
+                                Review Remarks
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={500}
+                                value={remarks}
+                                onChange={(e) => setRemarks(e.target.value)}
+                                placeholder="Approval or rejection remarks..."
+                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                            />
+                        </div>
+                        <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer pb-1.5">
                             <input
                                 type="checkbox"
                                 checked={markReady}
@@ -253,38 +262,47 @@ export default function HeadRequisitionsIndex({
             </div>
 
             <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                >
-                    <option value="all">All Statuses</option>
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="partially_approved">Partially Approved</option>
-                    <option value="ready_for_pickup">Ready for Pickup</option>
-                    <option value="released">Released</option>
-                    <option value="rejected">Rejected</option>
-                </select>
-                <select
-                    value={departmentId}
-                    onChange={(e) => setDepartmentId(e.target.value)}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                >
-                    <option value="">All Departments</option>
-                    {departments.map((d) => (
-                        <option key={d.id} value={d.id}>
-                            {d.code} — {d.name}
-                        </option>
-                    ))}
-                </select>
-                <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search Ref #, requester, or purpose..."
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                />
+                <div>
+                    <FieldLabel icon={Filter}>Status Filter</FieldLabel>
+                    <select
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+                    >
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="partially_approved">Partially Approved</option>
+                        <option value="ready_for_pickup">Ready for Pickup</option>
+                        <option value="released">Released</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+                <div>
+                    <FieldLabel icon={Building2}>Department Filter</FieldLabel>
+                    <select
+                        value={departmentId}
+                        onChange={(e) => setDepartmentId(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+                    >
+                        <option value="">All Departments</option>
+                        {departments.map((d) => (
+                            <option key={d.id} value={d.id}>
+                                {d.code} — {d.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <FieldLabel icon={Search}>Search Requisitions</FieldLabel>
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search Ref #, requester, or purpose..."
+                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                    />
+                </div>
             </div>
 
             <div className="space-y-4">

@@ -35,7 +35,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                     Department: <strong>{requisition.department?.name}</strong>
                 </p>
 
-                <div className="my-3 rounded-lg bg-emerald-50/60 border border-emerald-100 p-3 text-xs space-y-1">
+                <div className="my-3 rounded-xl bg-emerald-50/60 border border-emerald-100 p-3 text-xs space-y-1">
                     <p className="font-semibold text-emerald-900 mb-1">
                         Approved Items to Release:
                     </p>
@@ -53,12 +53,12 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                 </div>
 
                 {form.errors.items && (
-                    <div className="mb-3 rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700">
+                    <div className="mb-3 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700">
                         {form.errors.items}
                     </div>
                 )}
 
-                <form onSubmit={submit} className="space-y-3.5">
+                <form onSubmit={submit} className="space-y-4">
                     <div>
                         <FieldLabel
                             icon={User}
@@ -75,7 +75,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                             placeholder="Enter recipient full name"
                             value={form.data.received_by_name}
                             onChange={(e) => form.setData('received_by_name', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                         {form.errors.received_by_name && (
                             <p className="text-xs text-rose-600 mt-1">
@@ -88,10 +88,10 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                         <button
                             type="button"
                             onClick={() => form.setData('verification_method', 'pin')}
-                            className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                            className={`ss-btn border ${
                                 form.data.verification_method === 'pin'
                                     ? 'bg-emerald-600 text-white border-emerald-600'
-                                    : 'bg-white text-slate-700 border-slate-300'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                         >
                             Verify via Dept PIN
@@ -99,10 +99,10 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                         <button
                             type="button"
                             onClick={() => form.setData('verification_method', 'signature')}
-                            className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                            className={`ss-btn border ${
                                 form.data.verification_method === 'signature'
                                     ? 'bg-emerald-600 text-white border-emerald-600'
-                                    : 'bg-white text-slate-700 border-slate-300'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                         >
                             Digital Signature Pad
@@ -127,7 +127,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                                 value={form.data.access_pin}
                                 onChange={(e) => form.setData('access_pin', e.target.value)}
                                 placeholder="••••••"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono tracking-widest"
+                                className="ss-input font-mono tracking-widest"
                             />
                             {form.errors.access_pin && (
                                 <p className="text-xs text-rose-600 mt-1">
@@ -150,14 +150,14 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                            className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={form.processing}
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                             {form.processing ? 'Releasing...' : 'Confirm Release & Deduct Stock'}
                         </button>

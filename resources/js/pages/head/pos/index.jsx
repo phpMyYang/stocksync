@@ -83,89 +83,104 @@ export default function HeadPosOversightIndex({
 
             <form
                 onSubmit={savePin}
-                className="rounded-xl bg-white border border-emerald-100 p-4 mb-6 flex flex-wrap items-end gap-3"
+                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-4"
             >
-                <div className="w-full sm:w-auto sm:mr-2">
-                    <p className="text-xs font-bold text-slate-900">Head Override PIN (6 Digits)</p>
-                    <p className="text-[11px] text-slate-500">
-                        Status:{' '}
-                        <strong className={hasOverridePin ? 'text-emerald-700' : 'text-amber-700'}>
-                            {hasOverridePin ? 'Configured' : 'Not Set'}
-                        </strong>
-                    </p>
-                </div>
-                <div>
-                    <FieldLabel icon={Lock} required size="xs">
-                        Current Password
-                    </FieldLabel>
-                    <input
-                        type="password"
-                        required
-                        placeholder="Enter password"
-                        value={pinForm.data.current_password}
-                        onChange={(e) => pinForm.setData('current_password', e.target.value)}
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
-                    />
-                    {pinForm.errors.current_password && (
-                        <p className="text-[11px] text-rose-600">
-                            {pinForm.errors.current_password}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 className="text-sm font-bold text-slate-900">
+                            Head Override PIN (6 Digits)
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                            Used to authorize immediate POS void transactions at the counter.
                         </p>
-                    )}
-                </div>
-                <div>
-                    <FieldLabel
-                        icon={KeyRound}
-                        required
-                        size="xs"
-                        value={pinForm.data.override_pin}
-                        maxLength={6}
+                    </div>
+                    <span
+                        className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                            hasOverridePin
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-amber-100 text-amber-800'
+                        }`}
                     >
-                        New 6-Digit PIN
-                    </FieldLabel>
-                    <input
-                        type="password"
-                        inputMode="numeric"
-                        maxLength={6}
-                        required
-                        placeholder="••••••"
-                        value={pinForm.data.override_pin}
-                        onChange={(e) => pinForm.setData('override_pin', e.target.value)}
-                        className="w-32 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono"
-                    />
-                    {pinForm.errors.override_pin && (
-                        <p className="text-[11px] text-rose-600">{pinForm.errors.override_pin}</p>
-                    )}
+                        {hasOverridePin ? 'PIN Configured' : 'PIN Not Set'}
+                    </span>
                 </div>
-                <div>
-                    <FieldLabel
-                        icon={ShieldCheck}
-                        required
-                        size="xs"
-                        value={pinForm.data.override_pin_confirmation}
-                        maxLength={6}
-                    >
-                        Confirm PIN
-                    </FieldLabel>
-                    <input
-                        type="password"
-                        inputMode="numeric"
-                        maxLength={6}
-                        required
-                        placeholder="••••••"
-                        value={pinForm.data.override_pin_confirmation}
-                        onChange={(e) =>
-                            pinForm.setData('override_pin_confirmation', e.target.value)
-                        }
-                        className="w-32 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono"
-                    />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end">
+                    <div>
+                        <FieldLabel icon={Lock} required>
+                            Current Password
+                        </FieldLabel>
+                        <input
+                            type="password"
+                            required
+                            placeholder="Enter password"
+                            value={pinForm.data.current_password}
+                            onChange={(e) => pinForm.setData('current_password', e.target.value)}
+                            className="ss-input"
+                        />
+                        {pinForm.errors.current_password && (
+                            <p className="text-[11px] text-rose-600 mt-1">
+                                {pinForm.errors.current_password}
+                            </p>
+                        )}
+                    </div>
+                    <div>
+                        <FieldLabel
+                            icon={KeyRound}
+                            required
+                            value={pinForm.data.override_pin}
+                            maxLength={6}
+                        >
+                            New 6-Digit PIN
+                        </FieldLabel>
+                        <input
+                            type="password"
+                            inputMode="numeric"
+                            maxLength={6}
+                            required
+                            placeholder="••••••"
+                            value={pinForm.data.override_pin}
+                            onChange={(e) => pinForm.setData('override_pin', e.target.value)}
+                            className="ss-input font-mono tracking-widest"
+                        />
+                        {pinForm.errors.override_pin && (
+                            <p className="text-[11px] text-rose-600 mt-1">
+                                {pinForm.errors.override_pin}
+                            </p>
+                        )}
+                    </div>
+                    <div>
+                        <FieldLabel
+                            icon={ShieldCheck}
+                            required
+                            value={pinForm.data.override_pin_confirmation}
+                            maxLength={6}
+                        >
+                            Confirm PIN
+                        </FieldLabel>
+                        <input
+                            type="password"
+                            inputMode="numeric"
+                            maxLength={6}
+                            required
+                            placeholder="••••••"
+                            value={pinForm.data.override_pin_confirmation}
+                            onChange={(e) =>
+                                pinForm.setData('override_pin_confirmation', e.target.value)
+                            }
+                            className="ss-input font-mono tracking-widest"
+                        />
+                    </div>
+                    <div>
+                        <button
+                            type="submit"
+                            disabled={pinForm.processing}
+                            className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            {pinForm.processing ? 'Updating...' : 'Update Override PIN'}
+                        </button>
+                    </div>
                 </div>
-                <button
-                    type="submit"
-                    disabled={pinForm.processing}
-                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 cursor-pointer"
-                >
-                    Update PIN
-                </button>
             </form>
 
             <div className="flex flex-wrap gap-2 mb-4">
@@ -178,7 +193,7 @@ export default function HeadPosOversightIndex({
                         key={tab.id}
                         type="button"
                         onClick={() => switchTab(tab.id)}
-                        className={`rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer ${
+                        className={`rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer ${
                             activeTab === tab.id
                                 ? 'bg-emerald-600 text-white'
                                 : 'bg-white border border-emerald-100 text-slate-700'
@@ -260,12 +275,12 @@ export default function HeadPosOversightIndex({
                                                                 [sh.id]: e.target.value,
                                                             }))
                                                         }
-                                                        className="w-36 rounded border border-slate-300 px-2 py-1 text-xs"
+                                                        className="ss-input-sm w-40"
                                                     />
                                                     <button
                                                         type="button"
                                                         onClick={() => verifyShift(sh.id)}
-                                                        className="rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
+                                                        className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
                                                     >
                                                         Verify Cash
                                                     </button>
@@ -327,14 +342,14 @@ export default function HeadPosOversightIndex({
                                                     <button
                                                         type="button"
                                                         onClick={() => reviewVoid(vr.id, 'approve')}
-                                                        className="rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
+                                                        className="rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
                                                     >
                                                         Approve Void
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={() => reviewVoid(vr.id, 'reject')}
-                                                        className="rounded border border-slate-300 bg-white text-slate-700 font-semibold px-2.5 py-1 cursor-pointer"
+                                                        className="rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold px-2.5 py-1 cursor-pointer"
                                                     >
                                                         Reject
                                                     </button>

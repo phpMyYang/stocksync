@@ -89,7 +89,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                     <button
                         type="button"
                         onClick={() => navigator.clipboard?.writeText(revealedPin.pin)}
-                        className="rounded-lg bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-bold px-4 py-2 cursor-pointer"
+                        className="ss-btn bg-white text-emerald-800 hover:bg-emerald-50 font-bold"
                     >
                         Copy PIN
                     </button>
@@ -99,7 +99,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <form
                     onSubmit={submit}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3 h-fit"
+                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4 h-fit"
                 >
                     <h2 className="text-base font-bold text-slate-900">
                         {editingId ? 'Edit Department' : 'Register Department'}
@@ -121,14 +121,14 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                             value={form.data.name}
                             onChange={(e) => form.setData('name', e.target.value)}
                             placeholder="e.g., Registrar Office"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                         {form.errors.name && (
                             <p className="text-xs text-rose-600 mt-1">{form.errors.name}</p>
                         )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
                             <FieldLabel icon={Hash} required value={form.data.code} maxLength={30}>
                                 Code
@@ -140,7 +140,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                 value={form.data.code}
                                 onChange={(e) => form.setData('code', e.target.value)}
                                 placeholder="REG"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono uppercase"
+                                className="ss-input font-mono uppercase"
                             />
                             {form.errors.code && (
                                 <p className="text-xs text-rose-600 mt-1">{form.errors.code}</p>
@@ -155,7 +155,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                 value={form.data.monthly_quota}
                                 onChange={(e) => form.setData('monthly_quota', e.target.value)}
                                 placeholder="e.g., 5000.00"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input font-mono"
                             />
                         </div>
                     </div>
@@ -170,7 +170,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                             placeholder="e.g., Ms. Elena Cruz"
                             value={form.data.contact_person}
                             onChange={(e) => form.setData('contact_person', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                     </div>
 
@@ -186,7 +186,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                 value={form.data.custom_pin}
                                 onChange={(e) => form.setData('custom_pin', e.target.value)}
                                 placeholder="Auto 6 digits if blank"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono"
+                                className="ss-input font-mono tracking-widest"
                             />
                             {form.errors.custom_pin && (
                                 <p className="text-xs text-rose-600 mt-1">
@@ -210,7 +210,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                         <button
                             type="submit"
                             disabled={form.processing}
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                             {form.processing
                                 ? 'Saving...'
@@ -222,7 +222,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                             <button
                                 type="button"
                                 onClick={cancelEdit}
-                                className="rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold px-3 py-2 cursor-pointer"
+                                className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                             >
                                 Cancel
                             </button>

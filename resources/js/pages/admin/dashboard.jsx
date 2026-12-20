@@ -115,7 +115,7 @@ export default function AdminDashboard({ health }) {
                         </span>
                     </div>
 
-                    <form onSubmit={submitMaintenance} className="space-y-3">
+                    <form onSubmit={submitMaintenance} className="space-y-4">
                         <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
                             <input
                                 type="checkbox"
@@ -139,7 +139,7 @@ export default function AdminDashboard({ health }) {
                                 maxLength={300}
                                 value={data.message}
                                 onChange={(e) => setData('message', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                                className="ss-textarea"
                                 placeholder="StockSync is undergoing scheduled maintenance..."
                             />
                         </div>
@@ -147,7 +147,7 @@ export default function AdminDashboard({ health }) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className={`rounded-lg px-4 py-2 text-xs font-semibold text-white cursor-pointer disabled:opacity-60 ${
+                            className={`ss-btn text-white ${
                                 data.enabled
                                     ? 'bg-amber-600 hover:bg-amber-700'
                                     : 'bg-emerald-600 hover:bg-emerald-700'

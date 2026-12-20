@@ -33,7 +33,7 @@ export function OpenShiftCard() {
                         placeholder="0.00"
                         value={form.data.opening_cash}
                         onChange={(e) => form.setData('opening_cash', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-base font-mono font-bold"
+                        className="ss-input text-base font-mono font-bold"
                     />
                     {form.errors.opening_cash && (
                         <p className="text-xs text-rose-600 mt-1">{form.errors.opening_cash}</p>
@@ -56,14 +56,14 @@ export function OpenShiftCard() {
                         value={form.data.notes}
                         onChange={(e) => form.setData('notes', e.target.value)}
                         placeholder="e.g., Morning Counter A"
-                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                        className="ss-input"
                     />
                 </div>
 
                 <button
                     type="submit"
                     disabled={form.processing}
-                    className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold py-2.5 text-sm cursor-pointer"
+                    className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                 >
                     {form.processing ? 'Opening Shift...' : 'Open Shift & Start Selling'}
                 </button>
@@ -106,7 +106,7 @@ export function CloseShiftModal({ shift, onClose }) {
                     </strong>
                 </p>
 
-                <form onSubmit={submit} className="mt-4 space-y-3.5">
+                <form onSubmit={submit} className="mt-4 space-y-4">
                     <div>
                         <FieldLabel icon={Banknote} required>
                             Actual Counted Cash (₱)
@@ -118,7 +118,7 @@ export function CloseShiftModal({ shift, onClose }) {
                             required
                             value={form.data.declared_cash}
                             onChange={(e) => form.setData('declared_cash', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-base font-mono font-bold"
+                            className="ss-input text-base font-mono font-bold"
                             placeholder="0.00"
                         />
                         {form.data.declared_cash !== '' && (
@@ -147,7 +147,7 @@ export function CloseShiftModal({ shift, onClose }) {
                             value={form.data.notes}
                             onChange={(e) => form.setData('notes', e.target.value)}
                             placeholder="Note any overage/shortage explanation..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-textarea"
                         />
                     </div>
 
@@ -155,14 +155,14 @@ export function CloseShiftModal({ shift, onClose }) {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                            className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={form.processing}
-                            className="rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                            className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
                         >
                             {form.processing ? 'Closing...' : 'Close Shift & Submit Remittance'}
                         </button>

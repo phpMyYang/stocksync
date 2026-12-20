@@ -71,7 +71,7 @@ export default function CategoriesIndex({ categories = null }) {
                             maxLength={120}
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                             placeholder="e.g., Art Materials"
                         />
                         {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
@@ -87,7 +87,7 @@ export default function CategoriesIndex({ categories = null }) {
                             value={data.description}
                             onChange={(e) => setData('description', e.target.value)}
                             placeholder="Short description of items in this category..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-textarea"
                         />
                     </div>
 
@@ -105,7 +105,7 @@ export default function CategoriesIndex({ categories = null }) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                             {processing
                                 ? 'Saving...'
@@ -117,7 +117,7 @@ export default function CategoriesIndex({ categories = null }) {
                             <button
                                 type="button"
                                 onClick={cancelEdit}
-                                className="rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold px-3 py-2 cursor-pointer"
+                                className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                             >
                                 Cancel
                             </button>

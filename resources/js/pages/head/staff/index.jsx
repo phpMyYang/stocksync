@@ -73,14 +73,14 @@ function StaffPermissionRow({ member }) {
                     type="button"
                     disabled={saving}
                     onClick={savePermissions}
-                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-3 py-1.5 cursor-pointer"
+                    className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
                     {saving ? 'Saving...' : 'Save Matrix'}
                 </button>
                 <button
                     type="button"
                     onClick={toggleActive}
-                    className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-1.5 cursor-pointer"
+                    className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                 >
                     {member.is_active ? 'Deactivate' : 'Activate'}
                 </button>
@@ -117,7 +117,7 @@ export default function StaffIndex({ staffMembers = null }) {
             <div className="rounded-xl bg-white border border-emerald-100 p-5 mb-6">
                 <h2 className="text-base font-bold text-slate-900 mb-3">Create Staff Account</h2>
                 <form onSubmit={createStaff} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                         <div>
                             <FieldLabel icon={User} required value={data.name} maxLength={255}>
                                 Full Name
@@ -128,7 +128,7 @@ export default function StaffIndex({ staffMembers = null }) {
                                 maxLength={255}
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                                 placeholder="Juan Dela Cruz"
                             />
                             {errors.name && (
@@ -145,7 +145,7 @@ export default function StaffIndex({ staffMembers = null }) {
                                 maxLength={255}
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                                 placeholder="juan@stocksync.local"
                             />
                             {errors.email && (
@@ -162,7 +162,7 @@ export default function StaffIndex({ staffMembers = null }) {
                                 placeholder="Enter strong password"
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                             {errors.password && (
                                 <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
@@ -178,7 +178,7 @@ export default function StaffIndex({ staffMembers = null }) {
                                 placeholder="Re-enter password"
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                         </div>
                     </div>
@@ -208,7 +208,7 @@ export default function StaffIndex({ staffMembers = null }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                         {processing ? 'Creating...' : 'Create Staff'}
                     </button>

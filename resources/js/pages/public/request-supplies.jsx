@@ -8,6 +8,7 @@ import PortalSupplyCatalog from '../../components/public/PortalSupplyCatalog';
 import LegalFooterLinks from '../../components/legal/LegalFooterLinks';
 import TurnstileWidget from '../../components/TurnstileWidget';
 import FieldLabel from '../../components/ui/FieldLabel';
+import PremiumSelect from '../../components/ui/PremiumSelect';
 
 const STATUS_BADGE = {
     pending: 'bg-amber-100 text-amber-800',
@@ -49,6 +50,17 @@ export default function DepartmentPortal({
         items: [],
         cf_turnstile_response: '',
     });
+
+    const departmentOptions = useMemo(
+        () =>
+            departments.map((d) => ({
+                value: d.id,
+                label: d.name,
+                badge: d.code,
+                keywords: d.code,
+            })),
+        [departments]
+    );
 
     const filteredSupplies = useMemo(() => {
         const q = supplySearch.trim().toLowerCase();
@@ -131,7 +143,7 @@ export default function DepartmentPortal({
                     <button
                         type="button"
                         onClick={() => setTab('request')}
-                        className={`rounded-lg px-4 py-2 text-xs font-semibold cursor-pointer ${
+                        className={`rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer ${
                             tab === 'request'
                                 ? 'bg-emerald-600 text-white'
                                 : 'bg-white border border-emerald-100 text-slate-700'
@@ -142,7 +154,7 @@ export default function DepartmentPortal({
                     <button
                         type="button"
                         onClick={() => setTab('track')}
-                        className={`rounded-lg px-4 py-2 text-xs font-semibold cursor-pointer ${
+                        className={`rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer ${
                             tab === 'track'
                                 ? 'bg-emerald-600 text-white'
                                 : 'bg-white border border-emerald-100 text-slate-700'
@@ -163,7 +175,7 @@ export default function DepartmentPortal({
 
                         <form
                             onSubmit={submitRequest}
-                            className="rounded-xl bg-white border border-emerald-100 p-5 h-fit space-y-3.5"
+                            className="rounded-xl bg-white border border-emerald-100 p-5 h-fit space-y-4"
                         >
                             <h2 className="text-base font-bold text-slate-900">
                                 Department Request Form
@@ -173,21 +185,15 @@ export default function DepartmentPortal({
                                 <FieldLabel icon={Building2} required>
                                     Department
                                 </FieldLabel>
-                                <select
+                                <PremiumSelect
                                     required
+                                    searchable
                                     value={form.data.department_id}
-                                    onChange={(e) => form.setData('department_id', e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                                >
-                                    <option value="" disabled>
-                                        Select your department...
-                                    </option>
-                                    {departments.map((d) => (
-                                        <option key={d.id} value={d.id}>
-                                            {d.code} — {d.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => form.setData('department_id', val)}
+                                    options={departmentOptions}
+                                    placeholder="Select your department..."
+                                    searchPlaceholder="Search department or code..."
+                                />
                                 {form.errors.department_id && (
                                     <p className="text-xs text-rose-600 mt-1">
                                         {form.errors.department_id}
@@ -212,7 +218,7 @@ export default function DepartmentPortal({
                                     value={form.data.access_pin}
                                     onChange={(e) => form.setData('access_pin', e.target.value)}
                                     placeholder="••••••"
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono tracking-widest"
+                                    className="ss-input font-mono tracking-widest"
                                 />
                                 {form.errors.access_pin && (
                                     <p className="text-xs text-rose-600 mt-1">
@@ -237,7 +243,7 @@ export default function DepartmentPortal({
                                     value={form.data.requester_name}
                                     onChange={(e) => form.setData('requester_name', e.target.value)}
                                     placeholder="e.g., Maria Santos"
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                    className="ss-input"
                                 />
                                 {form.errors.requester_name && (
                                     <p className="text-xs text-rose-600 mt-1">
@@ -260,7 +266,7 @@ export default function DepartmentPortal({
                                     value={form.data.purpose}
                                     onChange={(e) => form.setData('purpose', e.target.value)}
                                     placeholder="e.g., Quarterly examination printing"
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                                    className="ss-textarea"
                                 />
                             </div>
 
@@ -281,7 +287,7 @@ export default function DepartmentPortal({
                                                 <button
                                                     type="button"
                                                     onClick={() => adjustQty(b.id, -1)}
-                                                    className="h-6 w-6 rounded border border-slate-300 font-bold cursor-pointer"
+                                                    className="h-6 w-6 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold cursor-pointer"
                                                 >
                                                     -
                                                 </button>
@@ -291,7 +297,7 @@ export default function DepartmentPortal({
                                                 <button
                                                     type="button"
                                                     onClick={() => adjustQty(b.id, 1)}
-                                                    className="h-6 w-6 rounded border border-slate-300 font-bold cursor-pointer"
+                                                    className="h-6 w-6 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold cursor-pointer"
                                                 >
                                                     +
                                                 </button>
@@ -333,7 +339,7 @@ export default function DepartmentPortal({
                                     basket.length === 0 ||
                                     departments.length === 0
                                 }
-                                className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold py-2.5 text-xs cursor-pointer"
+                                className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white"
                             >
                                 {form.processing
                                     ? 'Submitting Request...'
@@ -350,18 +356,18 @@ export default function DepartmentPortal({
                             <FieldLabel icon={Hash} required>
                                 Requisition Reference Number
                             </FieldLabel>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-col sm:flex-row gap-2.5">
                                 <input
                                     type="text"
                                     required
                                     value={trackInput}
                                     onChange={(e) => setTrackInput(e.target.value)}
                                     placeholder="Enter Reference Number (e.g., REQ-20261218-XXXXXX)"
-                                    className="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono uppercase"
+                                    className="ss-input flex-1 font-mono uppercase"
                                 />
                                 <button
                                     type="submit"
-                                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                                 >
                                     Track Status
                                 </button>

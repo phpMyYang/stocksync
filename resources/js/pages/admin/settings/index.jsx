@@ -77,7 +77,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                             placeholder="e.g., StockSync Academy"
                             value={configForm.data.school_name}
                             onChange={(e) => configForm.setData('school_name', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                         {configForm.errors.school_name && (
                             <p className="text-xs text-rose-600 mt-1">
@@ -86,7 +86,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                         )}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
                             <FieldLabel
                                 icon={Receipt}
@@ -103,7 +103,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                 onChange={(e) =>
                                     configForm.setData('receipt_header', e.target.value)
                                 }
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                         </div>
                         <div>
@@ -122,7 +122,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                 onChange={(e) =>
                                     configForm.setData('receipt_footer', e.target.value)
                                 }
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                         </div>
                     </div>
@@ -133,7 +133,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                             <img
                                 src={`/storage/${settings.school_logo}`}
                                 alt="School logo"
-                                className="h-12 w-12 rounded-lg object-cover border border-slate-200 mb-2"
+                                className="h-12 w-12 rounded-xl object-cover border border-slate-200 mb-2"
                             />
                         )}
                         <input
@@ -142,18 +142,17 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                             onChange={(e) =>
                                 configForm.setData('school_logo', e.target.files?.[0] || null)
                             }
-                            className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700"
+                            className="ss-file"
                         />
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 space-y-3">
+                    <div className="pt-3 border-t border-slate-100 space-y-3.5">
                         <p className="text-xs font-bold uppercase text-slate-500">
                             Landing Footer Contacts &amp; Social Media
                         </p>
                         <div>
                             <FieldLabel
                                 icon={MapPin}
-                                size="xs"
                                 value={configForm.data.school_address}
                                 maxLength={255}
                             >
@@ -167,10 +166,10 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                     configForm.setData('school_address', e.target.value)
                                 }
                                 placeholder="Supply Office, Main Campus, Rodriguez, Rizal"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                                className="ss-input"
                             />
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <FieldLabel
                                     icon={Smartphone}
@@ -188,7 +187,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         configForm.setData('school_mobile', e.target.value)
                                     }
                                     placeholder="+63 917 000 0000"
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                    className="ss-input"
                                 />
                             </div>
                             <div>
@@ -208,7 +207,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         configForm.setData('school_telephone', e.target.value)
                                     }
                                     placeholder="(02) 8123-4567"
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                    className="ss-input"
                                 />
                             </div>
                             <div>
@@ -228,11 +227,11 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         configForm.setData('school_email', e.target.value)
                                     }
                                     placeholder="supplies@school.edu.ph"
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                    className="ss-input"
                                 />
                             </div>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <FieldLabel
                                     icon={Globe}
@@ -250,7 +249,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         configForm.setData('social_facebook', e.target.value)
                                     }
                                     placeholder="https://facebook.com/..."
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                    className="ss-input"
                                 />
                             </div>
                             <div>
@@ -270,7 +269,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         configForm.setData('social_instagram', e.target.value)
                                     }
                                     placeholder="https://instagram.com/..."
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                    className="ss-input"
                                 />
                             </div>
                             <div>
@@ -290,13 +289,13 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         configForm.setData('social_whatsapp', e.target.value)
                                     }
                                     placeholder="https://wa.me/639..."
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                                    className="ss-input"
                                 />
                             </div>
                         </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 space-y-3">
+                    <div className="pt-3 border-t border-slate-100 space-y-3.5">
                         <p className="text-xs font-bold uppercase text-slate-500">
                             Department Portal Security Controls
                         </p>
@@ -330,7 +329,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                             e.target.value
                                         )
                                     }
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
+                                    className="ss-input font-mono"
                                 />
                             </div>
                             <div>
@@ -347,7 +346,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                     onChange={(e) =>
                                         configForm.setData('portal_lockout_minutes', e.target.value)
                                     }
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
+                                    className="ss-input font-mono"
                                 />
                             </div>
                             <div>
@@ -364,7 +363,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                     onChange={(e) =>
                                         configForm.setData('portal_pin_expiry_days', e.target.value)
                                     }
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
+                                    className="ss-input font-mono"
                                 />
                             </div>
                             <div>
@@ -384,7 +383,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                             e.target.value
                                         )
                                     }
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
+                                    className="ss-input font-mono"
                                 />
                             </div>
                         </div>
@@ -393,7 +392,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                     <button
                         type="submit"
                         disabled={configForm.processing}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                         {configForm.processing ? 'Saving...' : 'Save System Settings'}
                     </button>

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -14,6 +15,7 @@ import {
     Tag,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import PremiumSelect from '../ui/PremiumSelect';
 
 export default function ProductForm({
     product = null,
@@ -39,6 +41,16 @@ export default function ProductForm({
         is_active: product ? !!product.is_active : true,
         image: null,
     });
+
+    const categoryOptions = useMemo(
+        () => categories.map((cat) => ({ value: cat.id, label: cat.name })),
+        [categories]
+    );
+
+    const typeOptions = useMemo(
+        () => productTypes.map((t) => ({ value: t.value, label: t.label })),
+        [productTypes]
+    );
 
     const submit = (e) => {
         e.preventDefault();
@@ -78,7 +90,7 @@ export default function ProductForm({
                 )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div className="sm:col-span-2">
                     <FieldLabel icon={Package} required value={data.name} maxLength={180}>
                         Product Name
@@ -89,7 +101,7 @@ export default function ProductForm({
                         maxLength={180}
                         value={data.name}
                         onChange={(e) => setData('name', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        className="ss-input"
                         placeholder="e.g., Composition Notebook 80 Leaves"
                     />
                     {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
@@ -105,7 +117,7 @@ export default function ProductForm({
                         maxLength={80}
                         value={data.sku}
                         onChange={(e) => setData('sku', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono uppercase"
+                        className="ss-input font-mono uppercase"
                         placeholder="NB-100"
                     />
                     {errors.sku && <p className="text-xs text-rose-600 mt-1">{errors.sku}</p>}
@@ -121,7 +133,7 @@ export default function ProductForm({
                         value={data.barcode}
                         onChange={(e) => setData('barcode', e.target.value)}
                         placeholder="Auto-generated if blank"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono"
+                        className="ss-input font-mono"
                     />
                     {errors.barcode && (
                         <p className="text-xs text-rose-600 mt-1">{errors.barcode}</p>
@@ -132,21 +144,15 @@ export default function ProductForm({
                     <FieldLabel icon={FolderTree} required>
                         Category
                     </FieldLabel>
-                    <select
+                    <PremiumSelect
                         required
+                        searchable
                         value={data.category_id}
-                        onChange={(e) => setData('category_id', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="" disabled>
-                            Select category...
-                        </option>
-                        {categories.map((cat) => (
-                            <option key={cat.id} value={cat.id}>
-                                {cat.name}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(val) => setData('category_id', val)}
+                        options={categoryOptions}
+                        placeholder="Select category..."
+                        searchPlaceholder="Search category..."
+                    />
                     {errors.category_id && (
                         <p className="text-xs text-rose-600 mt-1">{errors.category_id}</p>
                     )}
@@ -156,21 +162,14 @@ export default function ProductForm({
                     <FieldLabel icon={Layers} required>
                         Classification
                     </FieldLabel>
-                    <select
+                    <PremiumSelect
                         required
+                        searchable={false}
                         value={data.product_type}
-                        onChange={(e) => setData('product_type', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="" disabled>
-                            Select classification...
-                        </option>
-                        {productTypes.map((t) => (
-                            <option key={t.value} value={t.value}>
-                                {t.label}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(val) => setData('product_type', val)}
+                        options={typeOptions}
+                        placeholder="Select classification..."
+                    />
                 </div>
 
                 <div>
@@ -183,7 +182,7 @@ export default function ProductForm({
                         maxLength={30}
                         value={data.unit_of_measure}
                         onChange={(e) => setData('unit_of_measure', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        className="ss-input"
                         placeholder="pcs, box, ream"
                     />
                 </div>
@@ -199,7 +198,7 @@ export default function ProductForm({
                         placeholder="10"
                         value={data.min_stock_level}
                         onChange={(e) => setData('min_stock_level', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        className="ss-input font-mono"
                     />
                 </div>
 
@@ -215,7 +214,7 @@ export default function ProductForm({
                         placeholder="0.00"
                         value={data.cost_price}
                         onChange={(e) => setData('cost_price', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        className="ss-input font-mono"
                     />
                 </div>
 
@@ -231,7 +230,7 @@ export default function ProductForm({
                         placeholder="0.00"
                         value={data.selling_price}
                         onChange={(e) => setData('selling_price', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        className="ss-input font-mono"
                     />
                 </div>
 
@@ -244,18 +243,18 @@ export default function ProductForm({
                             placeholder="0"
                             value={data.initial_stock}
                             onChange={(e) => setData('initial_stock', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input font-mono"
                         />
                     </div>
                 )}
 
-                <div>
+                <div className={isEdit ? 'sm:col-span-2' : ''}>
                     <FieldLabel icon={Image}>Product Image</FieldLabel>
                     <input
                         type="file"
                         accept="image/*"
                         onChange={(e) => setData('image', e.target.files?.[0] || null)}
-                        className="block w-full text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-2.5 file:py-1.5 file:font-semibold file:text-emerald-700"
+                        className="ss-file"
                     />
                     {errors.image && <p className="text-xs text-rose-600 mt-1">{errors.image}</p>}
                 </div>
@@ -271,11 +270,11 @@ export default function ProductForm({
                     value={data.description}
                     onChange={(e) => setData('description', e.target.value)}
                     placeholder="Short product description or specifications..."
-                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                    className="ss-input"
                 />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
                     <input
                         type="checkbox"
@@ -289,7 +288,7 @@ export default function ProductForm({
                 <button
                     type="submit"
                     disabled={processing}
-                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
                     {processing ? 'Saving...' : isEdit ? 'Save Changes' : '+ Add Product'}
                 </button>

@@ -36,14 +36,14 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
                 <div className="flex items-center gap-2">
                     <a
                         href="/head/students/template"
-                        className="rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1.5"
+                        className="ss-btn-sm border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                     >
                         Download CSV Template
                     </a>
                     <button
                         type="button"
                         onClick={refreshStatus}
-                        className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-1.5 cursor-pointer"
+                        className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     >
                         Refresh Status
                     </button>
@@ -54,18 +54,18 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
                 <FieldLabel icon={FileSpreadsheet} required>
                     Student Roster CSV File
                 </FieldLabel>
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                     <input
                         type="file"
                         accept=".csv,text/csv"
                         required
                         onChange={(e) => form.setData('csv_file', e.target.files?.[0] || null)}
-                        className="flex-1 min-w-[220px] text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700"
+                        className="ss-file flex-1"
                     />
                     <button
                         type="submit"
                         disabled={form.processing || !form.data.csv_file}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                     >
                         {form.processing ? 'Uploading...' : 'Queue CSV Import'}
                     </button>

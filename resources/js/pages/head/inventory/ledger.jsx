@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import {
     ArrowLeftRight,
@@ -13,6 +13,7 @@ import {
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
 
 export default function StockLedgerIndex({
     movements,
@@ -34,6 +35,39 @@ export default function StockLedgerIndex({
         reference_number: '',
         remarks: '',
     });
+
+    const productOptions = useMemo(
+        () =>
+            products.map((p) => ({
+                value: p.id,
+                label: p.name,
+                sublabel: `SKU: ${p.sku}`,
+                badge: `Stock: ${p.stock_quantity}`,
+                keywords: p.sku,
+            })),
+        [products]
+    );
+
+    const productFilterOptions = useMemo(
+        () => [{ value: '', label: 'All Products' }, ...productOptions],
+        [productOptions]
+    );
+
+    const supplierOptions = useMemo(
+        () => [
+            { value: '', label: 'Direct / No Supplier' },
+            ...suppliers.map((s) => ({ value: s.id, label: s.name })),
+        ],
+        [suppliers]
+    );
+
+    const movementTypeOptions = useMemo(
+        () => [
+            { value: '', label: 'All Movement Types' },
+            ...movementTypes.map((m) => ({ value: m.value, label: m.label })),
+        ],
+        [movementTypes]
+    );
 
     useEffect(() => {
         if (firstRender.current) {
@@ -69,46 +103,37 @@ export default function StockLedgerIndex({
         <AppLayout title="Digital Stock Card & Stock-In Receiving">
             <form
                 onSubmit={submitStockIn}
-                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-3"
+                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-4"
             >
                 <h2 className="text-base font-bold text-slate-900">Record Stock-In Delivery</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-                    <div className="lg:col-span-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+                    <div className="sm:col-span-2 lg:col-span-5">
                         <FieldLabel icon={Package} required>
                             Product
                         </FieldLabel>
-                        <select
+                        <PremiumSelect
                             required
+                            searchable
                             value={stockInForm.data.product_id}
-                            onChange={(e) => stockInForm.setData('product_id', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="" disabled>
-                                Select product...
-                            </option>
-                            {products.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                    {p.sku} — {p.name} (Stock: {p.stock_quantity})
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => stockInForm.setData('product_id', val)}
+                            options={productOptions}
+                            placeholder="Select product..."
+                            searchPlaceholder="Search product name or SKU..."
+                        />
                     </div>
-                    <div>
+                    <div className="lg:col-span-3">
                         <FieldLabel icon={Truck}>Supplier</FieldLabel>
-                        <select
+                        <PremiumSelect
+                            searchable
+                            clearable
                             value={stockInForm.data.supplier_id}
-                            onChange={(e) => stockInForm.setData('supplier_id', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="">Select supplier (Direct / None)</option>
-                            {suppliers.map((s) => (
-                                <option key={s.id} value={s.id}>
-                                    {s.name}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => stockInForm.setData('supplier_id', val)}
+                            options={supplierOptions}
+                            placeholder="Select supplier..."
+                            searchPlaceholder="Search supplier..."
+                        />
                     </div>
-                    <div>
+                    <div className="lg:col-span-2">
                         <FieldLabel icon={Hash} required>
                             Quantity (+)
                         </FieldLabel>
@@ -119,10 +144,10 @@ export default function StockLedgerIndex({
                             placeholder="e.g., 50"
                             value={stockInForm.data.quantity}
                             onChange={(e) => stockInForm.setData('quantity', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input font-mono"
                         />
                     </div>
-                    <div>
+                    <div className="lg:col-span-2">
                         <FieldLabel icon={Banknote}>Unit Cost (₱)</FieldLabel>
                         <input
                             type="number"
@@ -131,10 +156,13 @@ export default function StockLedgerIndex({
                             value={stockInForm.data.unit_cost}
                             onChange={(e) => stockInForm.setData('unit_cost', e.target.value)}
                             placeholder="0.00"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input font-mono"
                         />
                     </div>
-                    <div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
+                    <div className="sm:col-span-3">
                         <FieldLabel
                             icon={FileText}
                             value={stockInForm.data.reference_number}
@@ -150,13 +178,10 @@ export default function StockLedgerIndex({
                                 stockInForm.setData('reference_number', e.target.value)
                             }
                             placeholder="Auto if blank"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono"
+                            className="ss-input font-mono"
                         />
                     </div>
-                </div>
-
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div className="flex-1 min-w-[220px]">
+                    <div className="sm:col-span-6">
                         <FieldLabel
                             icon={StickyNote}
                             value={stockInForm.data.remarks}
@@ -170,49 +195,44 @@ export default function StockLedgerIndex({
                             value={stockInForm.data.remarks}
                             onChange={(e) => stockInForm.setData('remarks', e.target.value)}
                             placeholder="Delivery remarks..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                     </div>
-                    <button
-                        type="submit"
-                        disabled={stockInForm.processing || products.length === 0}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                    >
-                        {stockInForm.processing ? 'Recording...' : '+ Record Stock-In'}
-                    </button>
+                    <div className="sm:col-span-3">
+                        <button
+                            type="submit"
+                            disabled={stockInForm.processing || products.length === 0}
+                            className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            {stockInForm.processing ? 'Recording...' : '+ Record Stock-In'}
+                        </button>
+                    </div>
                 </div>
             </form>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                     <FieldLabel icon={Package}>Product Filter</FieldLabel>
-                    <select
+                    <PremiumSelect
+                        searchable
+                        clearable
                         value={productId}
-                        onChange={(e) => setProductId(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="">All Products</option>
-                        {products.map((p) => (
-                            <option key={p.id} value={p.id}>
-                                {p.sku} — {p.name}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setProductId}
+                        options={productFilterOptions}
+                        placeholder="All Products"
+                        searchPlaceholder="Search product or SKU..."
+                    />
                 </div>
                 <div>
                     <FieldLabel icon={ArrowLeftRight}>Movement Type Filter</FieldLabel>
-                    <select
+                    <PremiumSelect
+                        searchable={false}
+                        clearable
                         value={movementType}
-                        onChange={(e) => setMovementType(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="">All Movement Types</option>
-                        {movementTypes.map((m) => (
-                            <option key={m.value} value={m.value}>
-                                {m.label}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setMovementType}
+                        options={movementTypeOptions}
+                        placeholder="All Movement Types"
+                    />
                 </div>
                 <div>
                     <FieldLabel icon={Search}>Search Ledger</FieldLabel>
@@ -221,7 +241,7 @@ export default function StockLedgerIndex({
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search Ref # or remarks..."
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        className="ss-input"
                     />
                 </div>
             </div>

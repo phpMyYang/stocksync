@@ -20,7 +20,7 @@ export default function PortalSupplyCatalog({
                     value={supplySearch}
                     onChange={(e) => onSearchChange(e.target.value)}
                     placeholder="Type supply name or category..."
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="ss-input"
                 />
             </div>
 
@@ -54,7 +54,7 @@ export default function PortalSupplyCatalog({
                             type="button"
                             disabled={item.availability === 'out_of_stock'}
                             onClick={() => onAddSupply(item)}
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs font-semibold px-3 py-1.5 shrink-0 cursor-pointer"
+                            className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                         >
                             + Add
                         </button>

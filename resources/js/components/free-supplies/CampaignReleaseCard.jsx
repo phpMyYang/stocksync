@@ -81,14 +81,14 @@ export default function CampaignReleaseCard({ campaign, student }) {
             </div>
 
             {isLocked ? (
-                <div className="rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-800">
+                <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-800">
                     <strong>DOUBLE-CLAIM LOCK ACTIVE:</strong> This student already received the
                     complete kit under reference{' '}
                     <strong className="font-mono">{campaign.claim_reference}</strong> on{' '}
                     <strong>{campaign.claimed_at}</strong>. Further release is blocked.
                 </div>
             ) : (
-                <form onSubmit={submitRelease} className="space-y-3">
+                <form onSubmit={submitRelease} className="space-y-4">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse min-w-[540px] text-xs">
                             <thead>
@@ -156,7 +156,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                                                 [item.product_id]: e.target.value,
                                                             }))
                                                         }
-                                                        className="w-20 rounded border border-slate-300 px-2 py-1 text-right font-mono"
+                                                        className="ss-input-sm w-20 text-right font-mono"
                                                     />
                                                 )}
                                             </td>
@@ -167,7 +167,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                         </table>
                     </div>
 
-                    <div className="flex flex-wrap items-end justify-between gap-3 pt-2 border-t border-slate-100">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-3 border-t border-slate-100">
                         <div className="flex-1 min-w-[220px]">
                             <FieldLabel icon={StickyNote} value={remarks} maxLength={500}>
                                 Release Remarks
@@ -178,21 +178,21 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                 value={remarks}
                                 onChange={(e) => setRemarks(e.target.value)}
                                 placeholder="e.g., Partial release — ID lace pending..."
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                                className="ss-input"
                             />
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2 shrink-0">
                             <button
                                 type="button"
                                 onClick={() => setQtyMap(buildInitialQuantities())}
-                                className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2 cursor-pointer"
+                                className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                             >
                                 Fill Max Available
                             </button>
                             <button
                                 type="submit"
                                 disabled={submitting || totalToRelease <= 0}
-                                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                             >
                                 {submitting ? 'Releasing...' : 'Confirm Release & Print Slip'}
                             </button>

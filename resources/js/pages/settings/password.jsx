@@ -41,7 +41,7 @@ export default function PasswordSettings() {
                             value={data.current_password}
                             onChange={(e) => setData('current_password', e.target.value)}
                             placeholder="Enter your current password"
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                            className="ss-input"
                         />
                         {errors.current_password && (
                             <p className="text-xs text-rose-600 mt-1">{errors.current_password}</p>
@@ -58,7 +58,7 @@ export default function PasswordSettings() {
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
                             placeholder="Enter a strong new password"
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                            className="ss-input"
                         />
                         {errors.password && (
                             <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
@@ -75,7 +75,7 @@ export default function PasswordSettings() {
                             value={data.password_confirmation}
                             onChange={(e) => setData('password_confirmation', e.target.value)}
                             placeholder="Re-enter your new password"
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                            className="ss-input"
                         />
                     </div>
 
@@ -97,7 +97,7 @@ export default function PasswordSettings() {
                     <button
                         type="submit"
                         disabled={processing || !isStrong || !passwordsMatch}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                     >
                         {processing ? 'Updating...' : 'Update Password'}
                     </button>

@@ -202,11 +202,11 @@ export default function StaffPosIndex({
                                                 value={scanCode}
                                                 onChange={(e) => setScanCode(e.target.value)}
                                                 placeholder="Scan Barcode / SKU + Enter..."
-                                                className="flex-1 rounded-lg border border-emerald-300 bg-emerald-50/40 px-3 py-1.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                                                className="ss-input flex-1 border-emerald-300 bg-emerald-50/40 font-mono"
                                             />
                                             <button
                                                 type="submit"
-                                                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 cursor-pointer"
+                                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                                             >
                                                 Add
                                             </button>
@@ -221,7 +221,7 @@ export default function StaffPosIndex({
                                             value={search}
                                             onChange={(e) => setSearch(e.target.value)}
                                             placeholder="Search school supplies..."
-                                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                            className="ss-input"
                                         />
                                     </div>
                                 </div>
@@ -371,7 +371,7 @@ export default function StaffPosIndex({
                                             maxLength={150}
                                             value={customerName}
                                             onChange={(e) => setCustomerName(e.target.value)}
-                                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                                            className="ss-input"
                                             placeholder="Walk-in student"
                                         />
                                     </div>
@@ -387,7 +387,7 @@ export default function StaffPosIndex({
                                             required
                                             value={amountTendered}
                                             onChange={(e) => setAmountTendered(e.target.value)}
-                                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-base font-mono font-bold"
+                                            className="ss-input text-base font-mono font-bold"
                                             placeholder="0.00"
                                         />
                                         <div className="mt-2 flex flex-wrap gap-1.5">

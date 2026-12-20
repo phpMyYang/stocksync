@@ -39,7 +39,7 @@ export default function ProfileSettings({ user }) {
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
                             placeholder="Enter your full name"
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                            className="ss-input"
                         />
                         {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
                     </div>
@@ -61,7 +61,7 @@ export default function ProfileSettings({ user }) {
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
                             placeholder="you@school.edu.ph"
-                            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+                            className="ss-input"
                         />
                         {errors.email && (
                             <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
@@ -76,7 +76,7 @@ export default function ProfileSettings({ user }) {
                             type="file"
                             accept="image/*"
                             onChange={(e) => setData('avatar', e.target.files?.[0] || null)}
-                            className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700"
+                            className="ss-file"
                         />
                         {errors.avatar && (
                             <p className="text-xs text-rose-600 mt-1">{errors.avatar}</p>
@@ -86,7 +86,7 @@ export default function ProfileSettings({ user }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                     >
                         {processing ? 'Saving...' : 'Save Profile'}
                     </button>

@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { CalendarCheck, CalendarDays, Filter, Search } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
 
 export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
@@ -11,6 +13,14 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
     const [dateFrom, setDateFrom] = useState(filters.date_from || '');
     const [dateTo, setDateTo] = useState(filters.date_to || '');
     const firstRender = useRef(true);
+
+    const moduleOptions = useMemo(
+        () => [
+            { value: '', label: 'All Modules' },
+            ...modules.map((mod) => ({ value: mod, label: mod })),
+        ],
+        [modules]
+    );
 
     useEffect(() => {
         if (firstRender.current) {
@@ -39,7 +49,7 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
     return (
         <AppLayout title="Immutable Audit Trail & System Logs">
             <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div>
                         <FieldLabel icon={Search}>Search Audit Logs</FieldLabel>
                         <input
@@ -47,40 +57,37 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search action, description, or IP..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                     </div>
                     <div>
                         <FieldLabel icon={Filter}>Module Filter</FieldLabel>
-                        <select
+                        <PremiumSelect
+                            searchable
+                            clearable
                             value={moduleFilter}
-                            onChange={(e) => setModuleFilter(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="">All Modules</option>
-                            {modules.map((mod) => (
-                                <option key={mod} value={mod}>
-                                    {mod}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setModuleFilter}
+                            options={moduleOptions}
+                            placeholder="All Modules"
+                            searchPlaceholder="Search module..."
+                        />
                     </div>
                     <div>
                         <FieldLabel icon={CalendarDays}>Date From</FieldLabel>
-                        <input
-                            type="date"
+                        <PremiumDatePicker
                             value={dateFrom}
-                            onChange={(e) => setDateFrom(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            onChange={setDateFrom}
+                            max={dateTo || ''}
+                            placeholder="Select start date..."
                         />
                     </div>
                     <div>
                         <FieldLabel icon={CalendarCheck}>Date To</FieldLabel>
-                        <input
-                            type="date"
+                        <PremiumDatePicker
                             value={dateTo}
-                            onChange={(e) => setDateTo(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            onChange={setDateTo}
+                            min={dateFrom || ''}
+                            placeholder="Select end date..."
                         />
                     </div>
                 </div>

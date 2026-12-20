@@ -1,17 +1,19 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { BarChart3, Calendar, CalendarCheck, CalendarDays } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
 
 const REPORT_TYPES = [
-    { id: 'pos', label: 'POS Sales & Remittance' },
-    { id: 'inventory', label: 'Inventory Valuation' },
-    { id: 'ledger', label: 'Stock Movement Ledger' },
-    { id: 'requisitions', label: 'Department Requisitions' },
-    { id: 'free_supplies', label: 'Free Student Supplies' },
+    { value: 'pos', label: 'POS Sales & Remittance' },
+    { value: 'inventory', label: 'Inventory Valuation' },
+    { value: 'ledger', label: 'Stock Movement Ledger' },
+    { value: 'requisitions', label: 'Department Requisitions' },
+    { value: 'free_supplies', label: 'Free Student Supplies' },
 ];
 
 export default function ReportsIndex({
@@ -25,6 +27,18 @@ export default function ReportsIndex({
     const [dateFrom, setDateFrom] = useState(filters.date_from || '');
     const [dateTo, setDateTo] = useState(filters.date_to || '');
     const [schoolYearId, setSchoolYearId] = useState(filters.school_year_id || '');
+
+    const schoolYearOptions = useMemo(
+        () => [
+            { value: '', label: 'All School Years' },
+            ...schoolYears.map((sy) => ({
+                value: sy.id,
+                label: sy.name,
+                badge: sy.is_active ? 'Active' : '',
+            })),
+        ],
+        [schoolYears]
+    );
 
     const applyFilters = (e) => {
         e.preventDefault();
@@ -61,60 +75,50 @@ export default function ReportsIndex({
         <AppLayout title="Reports & Analytics Center">
             <form
                 onSubmit={applyFilters}
-                className="rounded-xl bg-white border border-emerald-100 p-4 mb-6 space-y-3 print:hidden"
+                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-4 print:hidden"
             >
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div>
                         <FieldLabel icon={BarChart3} required>
                             Report Type
                         </FieldLabel>
-                        <select
+                        <PremiumSelect
                             required
+                            searchable={false}
                             value={type}
-                            onChange={(e) => setType(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="" disabled>
-                                Select report type...
-                            </option>
-                            {REPORT_TYPES.map((r) => (
-                                <option key={r.id} value={r.id}>
-                                    {r.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setType}
+                            options={REPORT_TYPES}
+                            placeholder="Select report type..."
+                        />
                     </div>
                     <div>
                         <FieldLabel icon={Calendar}>School Year</FieldLabel>
-                        <select
+                        <PremiumSelect
+                            searchable
+                            clearable
                             value={schoolYearId}
-                            onChange={(e) => setSchoolYearId(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="">All School Years</option>
-                            {schoolYears.map((sy) => (
-                                <option key={sy.id} value={sy.id}>
-                                    {sy.name} {sy.is_active ? '(Active)' : ''}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setSchoolYearId}
+                            options={schoolYearOptions}
+                            placeholder="All School Years"
+                            searchPlaceholder="Search school year..."
+                        />
                     </div>
                     <div>
                         <FieldLabel icon={CalendarDays}>Date From</FieldLabel>
-                        <input
-                            type="date"
+                        <PremiumDatePicker
                             value={dateFrom}
-                            onChange={(e) => setDateFrom(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            onChange={setDateFrom}
+                            max={dateTo || ''}
+                            placeholder="Select start date..."
                         />
                     </div>
                     <div>
                         <FieldLabel icon={CalendarCheck}>Date To</FieldLabel>
-                        <input
-                            type="date"
+                        <PremiumDatePicker
                             value={dateTo}
-                            onChange={(e) => setDateTo(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            onChange={setDateTo}
+                            min={dateFrom || ''}
+                            placeholder="Select end date..."
                         />
                     </div>
                 </div>
@@ -122,7 +126,7 @@ export default function ReportsIndex({
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <button
                         type="submit"
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                         Generate Report
                     </button>
@@ -130,14 +134,14 @@ export default function ReportsIndex({
                     <div className="flex flex-wrap gap-2">
                         <a
                             href={`/head/reports/export-csv?${csvParams}`}
-                            className="rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold px-3.5 py-2"
+                            className="ss-btn border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                         >
                             Export CSV
                         </a>
                         <button
                             type="button"
                             onClick={() => window.print()}
-                            className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                            className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             Print / Save PDF
                         </button>

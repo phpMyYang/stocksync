@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Building2, FileText, Hash, Package, User } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import PremiumSelect from '../ui/PremiumSelect';
 
 export default function WalkInRequisitionForm({ departments = [], officeSupplies = [] }) {
     const [departmentId, setDepartmentId] = useState('');
@@ -11,6 +12,29 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
     const [qty, setQty] = useState('1');
     const [items, setItems] = useState([]);
     const [submitting, setSubmitting] = useState(false);
+
+    const departmentOptions = useMemo(
+        () =>
+            departments.map((d) => ({
+                value: d.id,
+                label: d.name,
+                badge: d.code,
+                keywords: d.code,
+            })),
+        [departments]
+    );
+
+    const supplyOptions = useMemo(
+        () =>
+            officeSupplies.map((p) => ({
+                value: p.id,
+                label: p.name,
+                sublabel: `SKU: ${p.sku}`,
+                badge: `${p.stock_quantity} ${p.unit_of_measure}`,
+                keywords: `${p.sku} ${p.unit_of_measure}`,
+            })),
+        [officeSupplies]
+    );
 
     const addItem = () => {
         if (!selectedProductId || Number(qty) < 1) return;
@@ -57,6 +81,8 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
             {
                 preserveScroll: true,
                 onSuccess: () => {
+                    setDepartmentId('');
+                    setSelectedProductId('');
                     setRequesterName('');
                     setPurpose('');
                     setItems([]);
@@ -81,26 +107,20 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                 </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                     <FieldLabel icon={Building2} required>
                         Department
                     </FieldLabel>
-                    <select
+                    <PremiumSelect
                         required
+                        searchable
                         value={departmentId}
-                        onChange={(e) => setDepartmentId(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="" disabled>
-                            Select department...
-                        </option>
-                        {departments.map((d) => (
-                            <option key={d.id} value={d.id}>
-                                {d.code} — {d.name}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setDepartmentId}
+                        options={departmentOptions}
+                        placeholder="Select department..."
+                        searchPlaceholder="Search department or code..."
+                    />
                 </div>
                 <div>
                     <FieldLabel icon={User} required value={requesterName} maxLength={150}>
@@ -113,7 +133,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                         value={requesterName}
                         onChange={(e) => setRequesterName(e.target.value)}
                         placeholder="Faculty / Office staff name"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        className="ss-input"
                     />
                 </div>
                 <div>
@@ -126,32 +146,26 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                         value={purpose}
                         onChange={(e) => setPurpose(e.target.value)}
                         placeholder="e.g., Monthly office restock"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        className="ss-input"
                     />
                 </div>
             </div>
 
-            <div className="flex flex-wrap items-end gap-2">
-                <div className="flex-1 min-w-[200px]">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div className="sm:col-span-7">
                     <FieldLabel icon={Package} required>
                         Office Supply
                     </FieldLabel>
-                    <select
+                    <PremiumSelect
+                        searchable
                         value={selectedProductId}
-                        onChange={(e) => setSelectedProductId(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="" disabled>
-                            Select office supply...
-                        </option>
-                        {officeSupplies.map((p) => (
-                            <option key={p.id} value={p.id}>
-                                {p.sku} — {p.name} (On-hand: {p.stock_quantity} {p.unit_of_measure})
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setSelectedProductId}
+                        options={supplyOptions}
+                        placeholder="Select office supply..."
+                        searchPlaceholder="Search supply name or SKU..."
+                    />
                 </div>
-                <div className="w-24">
+                <div className="sm:col-span-2">
                     <FieldLabel icon={Hash} required>
                         Qty
                     </FieldLabel>
@@ -162,24 +176,27 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                         placeholder="1"
                         value={qty}
                         onChange={(e) => setQty(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
+                        className="ss-input font-mono"
                     />
                 </div>
-                <button
-                    type="button"
-                    onClick={addItem}
-                    className="rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold px-3.5 py-2 cursor-pointer"
-                >
-                    + Add Item
-                </button>
+                <div className="sm:col-span-3">
+                    <button
+                        type="button"
+                        disabled={!selectedProductId}
+                        onClick={addItem}
+                        className="ss-btn w-full border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+                    >
+                        + Add Item
+                    </button>
+                </div>
             </div>
 
             {items.length > 0 && (
-                <div className="rounded-lg border border-slate-200 divide-y divide-slate-100 text-xs">
+                <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs">
                     {items.map((i) => (
                         <div
                             key={i.product_id}
-                            className="px-3 py-2 flex items-center justify-between"
+                            className="px-3.5 py-2.5 flex items-center justify-between"
                         >
                             <span>
                                 <strong>{i.name}</strong> — {i.quantity} {i.unit}
@@ -187,7 +204,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                             <button
                                 type="button"
                                 onClick={() => removeItem(i.product_id)}
-                                className="text-rose-600 font-semibold cursor-pointer"
+                                className="text-rose-600 font-semibold hover:underline cursor-pointer"
                             >
                                 Remove
                             </button>
@@ -199,7 +216,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
             <button
                 type="submit"
                 disabled={submitting || items.length === 0 || departments.length === 0}
-                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
             >
                 {submitting ? 'Submitting...' : 'Submit Walk-In Request for Head Approval'}
             </button>

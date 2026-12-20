@@ -3,6 +3,7 @@ import { Calendar, CalendarCheck, CalendarDays } from 'lucide-react';
 import { ClientPagination } from '../ui/Pagination';
 import useClientPagination from '../../hooks/use-client-pagination';
 import FieldLabel from '../ui/FieldLabel';
+import PremiumDatePicker from '../ui/PremiumDatePicker';
 
 export default function SchoolYearManagerCard({ schoolYears = [] }) {
     const syPagination = useClientPagination(schoolYears, 5, String(schoolYears.length));
@@ -26,7 +27,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
         <div className="rounded-xl bg-white border border-emerald-100 p-5 space-y-5 h-fit">
             <div>
                 <h2 className="text-base font-bold text-slate-900 mb-3">Add School Year</h2>
-                <form onSubmit={createSchoolYear} className="space-y-3">
+                <form onSubmit={createSchoolYear} className="space-y-4">
                     <div>
                         <FieldLabel
                             icon={Calendar}
@@ -43,36 +44,36 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                             placeholder="SY 2027-2028"
                             value={syForm.data.name}
                             onChange={(e) => syForm.setData('name', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                         {syForm.errors.name && (
                             <p className="text-xs text-rose-600 mt-1">{syForm.errors.name}</p>
                         )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
                             <FieldLabel icon={CalendarDays} required>
                                 Starts At
                             </FieldLabel>
-                            <input
-                                type="date"
+                            <PremiumDatePicker
                                 required
                                 value={syForm.data.starts_at}
-                                onChange={(e) => syForm.setData('starts_at', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                onChange={(val) => syForm.setData('starts_at', val)}
+                                max={syForm.data.ends_at || ''}
+                                placeholder="Select start date..."
                             />
                         </div>
                         <div>
                             <FieldLabel icon={CalendarCheck} required>
                                 Ends At
                             </FieldLabel>
-                            <input
-                                type="date"
+                            <PremiumDatePicker
                                 required
                                 value={syForm.data.ends_at}
-                                onChange={(e) => syForm.setData('ends_at', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                onChange={(val) => syForm.setData('ends_at', val)}
+                                min={syForm.data.starts_at || ''}
+                                placeholder="Select end date..."
                             />
                             {syForm.errors.ends_at && (
                                 <p className="text-xs text-rose-600 mt-1">
@@ -96,7 +97,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                         <button
                             type="submit"
                             disabled={syForm.processing}
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                             {syForm.processing ? 'Creating...' : 'Create School Year'}
                         </button>
@@ -112,7 +113,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                     {syPagination.paginatedItems.map((sy) => (
                         <div
                             key={sy.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-xs"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs"
                         >
                             <div>
                                 <span className="font-bold text-slate-900">{sy.name}</span>
@@ -141,7 +142,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                                     { preserveScroll: true }
                                                 )
                                             }
-                                            className="rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
+                                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
                                         >
                                             Activate
                                         </button>
@@ -154,7 +155,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                                     { preserveScroll: true }
                                                 )
                                             }
-                                            className="rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-2.5 py-1 cursor-pointer"
+                                            className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-2.5 py-1 cursor-pointer"
                                         >
                                             Archive
                                         </button>

@@ -1,10 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { AlertTriangle, FolderTree, Layers, Search } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import ProductForm from '../../../components/inventory/ProductForm';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+
+const STOCK_LEVEL_OPTIONS = [
+    { value: '', label: 'All Stock Levels' },
+    { value: 'low', label: 'Low Stock' },
+    { value: 'out', label: 'Out of Stock' },
+];
 
 export default function ProductsIndex({
     products,
@@ -19,6 +26,22 @@ export default function ProductsIndex({
     const [stockState, setStockState] = useState(filters.stock_state || '');
     const [editingProduct, setEditingProduct] = useState(null);
     const firstRender = useRef(true);
+
+    const categoryFilterOptions = useMemo(
+        () => [
+            { value: '', label: 'All Categories' },
+            ...categories.map((c) => ({ value: c.id, label: c.name })),
+        ],
+        [categories]
+    );
+
+    const typeFilterOptions = useMemo(
+        () => [
+            { value: '', label: 'All Classifications' },
+            ...productTypes.map((t) => ({ value: t.value, label: t.label })),
+        ],
+        [productTypes]
+    );
 
     useEffect(() => {
         if (firstRender.current) {
@@ -80,7 +103,7 @@ export default function ProductsIndex({
                 onCancel={editingProduct ? () => setEditingProduct(null) : undefined}
             />
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
                     <FieldLabel icon={Search}>Search Catalog</FieldLabel>
                     <input
@@ -88,50 +111,42 @@ export default function ProductsIndex({
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search name, SKU, or barcode..."
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        className="ss-input"
                     />
                 </div>
                 <div>
                     <FieldLabel icon={FolderTree}>Category Filter</FieldLabel>
-                    <select
+                    <PremiumSelect
+                        searchable
+                        clearable
                         value={categoryId}
-                        onChange={(e) => setCategoryId(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="">All Categories</option>
-                        {categories.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                {c.name}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setCategoryId}
+                        options={categoryFilterOptions}
+                        placeholder="All Categories"
+                        searchPlaceholder="Search category..."
+                    />
                 </div>
                 <div>
                     <FieldLabel icon={Layers}>Classification Filter</FieldLabel>
-                    <select
+                    <PremiumSelect
+                        searchable={false}
+                        clearable
                         value={productType}
-                        onChange={(e) => setProductType(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="">All Classifications</option>
-                        {productTypes.map((t) => (
-                            <option key={t.value} value={t.value}>
-                                {t.label}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setProductType}
+                        options={typeFilterOptions}
+                        placeholder="All Classifications"
+                    />
                 </div>
                 <div>
                     <FieldLabel icon={AlertTriangle}>Stock Level Filter</FieldLabel>
-                    <select
+                    <PremiumSelect
+                        searchable={false}
+                        clearable
                         value={stockState}
-                        onChange={(e) => setStockState(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="">All Stock Levels</option>
-                        <option value="low">Low Stock</option>
-                        <option value="out">Out of Stock</option>
-                    </select>
+                        onChange={setStockState}
+                        options={STOCK_LEVEL_OPTIONS}
+                        placeholder="All Stock Levels"
+                    />
                 </div>
             </div>
 

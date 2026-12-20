@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { Calendar, GraduationCap, Hash, Search, User, Users } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import StudentCsvImportCard from '../../../components/free-supplies/StudentCsvImportCard';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
 
 export default function StudentsIndex({
     students,
@@ -21,6 +22,24 @@ export default function StudentsIndex({
     const [gradeLevel, setGradeLevel] = useState(filters.grade_level || '');
     const [editingId, setEditingId] = useState(null);
     const firstRender = useRef(true);
+
+    const schoolYearOptions = useMemo(
+        () =>
+            schoolYears.map((sy) => ({
+                value: sy.id,
+                label: sy.name,
+                badge: sy.is_active ? 'Active' : '',
+            })),
+        [schoolYears]
+    );
+
+    const gradeFilterOptions = useMemo(
+        () => [
+            { value: '', label: 'All Grade Levels' },
+            ...gradeLevels.map((g) => ({ value: g, label: g })),
+        ],
+        [gradeLevels]
+    );
 
     const form = useForm({
         school_year_id: schoolYearId,
@@ -112,7 +131,7 @@ export default function StudentsIndex({
 
                 <form
                     onSubmit={submit}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3"
+                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4"
                 >
                     <div className="flex items-center justify-between">
                         <h2 className="text-base font-bold text-slate-900">
@@ -129,7 +148,7 @@ export default function StudentsIndex({
                         )}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                         <div>
                             <FieldLabel
                                 icon={Hash}
@@ -146,64 +165,13 @@ export default function StudentsIndex({
                                 value={form.data.student_number}
                                 onChange={(e) => form.setData('student_number', e.target.value)}
                                 placeholder="2026-0001"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono uppercase"
+                                className="ss-input font-mono uppercase"
                             />
                             {form.errors.student_number && (
                                 <p className="text-xs text-rose-600 mt-1">
                                     {form.errors.student_number}
                                 </p>
                             )}
-                        </div>
-                        <div>
-                            <FieldLabel
-                                icon={User}
-                                required
-                                value={form.data.first_name}
-                                maxLength={100}
-                            >
-                                First Name
-                            </FieldLabel>
-                            <input
-                                type="text"
-                                required
-                                maxLength={100}
-                                placeholder="e.g., Juan"
-                                value={form.data.first_name}
-                                onChange={(e) => form.setData('first_name', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
-                        </div>
-                        <div>
-                            <FieldLabel icon={User} value={form.data.middle_name} maxLength={100}>
-                                Middle Name
-                            </FieldLabel>
-                            <input
-                                type="text"
-                                maxLength={100}
-                                placeholder="e.g., Santos"
-                                value={form.data.middle_name}
-                                onChange={(e) => form.setData('middle_name', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
-                        </div>
-                        <div>
-                            <FieldLabel
-                                icon={User}
-                                required
-                                value={form.data.last_name}
-                                maxLength={100}
-                            >
-                                Last Name
-                            </FieldLabel>
-                            <input
-                                type="text"
-                                required
-                                maxLength={100}
-                                placeholder="e.g., Dela Cruz"
-                                value={form.data.last_name}
-                                onChange={(e) => form.setData('last_name', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
                         </div>
                         <div>
                             <FieldLabel
@@ -221,7 +189,7 @@ export default function StudentsIndex({
                                 value={form.data.grade_level}
                                 onChange={(e) => form.setData('grade_level', e.target.value)}
                                 placeholder="Grade 11"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                         </div>
                         <div>
@@ -240,12 +208,63 @@ export default function StudentsIndex({
                                 value={form.data.section}
                                 onChange={(e) => form.setData('section', e.target.value)}
                                 placeholder="STEM-A"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
+                            />
+                        </div>
+                        <div>
+                            <FieldLabel
+                                icon={User}
+                                required
+                                value={form.data.first_name}
+                                maxLength={100}
+                            >
+                                First Name
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                required
+                                maxLength={100}
+                                placeholder="e.g., Juan"
+                                value={form.data.first_name}
+                                onChange={(e) => form.setData('first_name', e.target.value)}
+                                className="ss-input"
+                            />
+                        </div>
+                        <div>
+                            <FieldLabel icon={User} value={form.data.middle_name} maxLength={100}>
+                                Middle Name
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={100}
+                                placeholder="e.g., Santos"
+                                value={form.data.middle_name}
+                                onChange={(e) => form.setData('middle_name', e.target.value)}
+                                className="ss-input"
+                            />
+                        </div>
+                        <div>
+                            <FieldLabel
+                                icon={User}
+                                required
+                                value={form.data.last_name}
+                                maxLength={100}
+                            >
+                                Last Name
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                required
+                                maxLength={100}
+                                placeholder="e.g., Dela Cruz"
+                                value={form.data.last_name}
+                                onChange={(e) => form.setData('last_name', e.target.value)}
+                                className="ss-input"
                             />
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                         <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
                             <input
                                 type="checkbox"
@@ -258,7 +277,7 @@ export default function StudentsIndex({
                         <button
                             type="submit"
                             disabled={form.processing}
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                             {form.processing
                                 ? 'Saving...'
@@ -269,38 +288,29 @@ export default function StudentsIndex({
                     </div>
                 </form>
 
-                <div className="rounded-xl bg-white border border-emerald-100 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="rounded-xl bg-white border border-emerald-100 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
                         <FieldLabel icon={Calendar}>School Year</FieldLabel>
-                        <select
+                        <PremiumSelect
+                            searchable
                             value={schoolYearId}
-                            onChange={(e) => setSchoolYearId(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="" disabled>
-                                Select school year...
-                            </option>
-                            {schoolYears.map((sy) => (
-                                <option key={sy.id} value={sy.id}>
-                                    {sy.name} {sy.is_active ? '(Active)' : ''}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setSchoolYearId}
+                            options={schoolYearOptions}
+                            placeholder="Select school year..."
+                            searchPlaceholder="Search school year..."
+                        />
                     </div>
                     <div>
                         <FieldLabel icon={GraduationCap}>Grade Level Filter</FieldLabel>
-                        <select
+                        <PremiumSelect
+                            searchable
+                            clearable
                             value={gradeLevel}
-                            onChange={(e) => setGradeLevel(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="">All Grade Levels</option>
-                            {gradeLevels.map((g) => (
-                                <option key={g} value={g}>
-                                    {g}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setGradeLevel}
+                            options={gradeFilterOptions}
+                            placeholder="All Grade Levels"
+                            searchPlaceholder="Search grade level..."
+                        />
                     </div>
                     <div>
                         <FieldLabel icon={Search}>Search Students</FieldLabel>
@@ -309,7 +319,7 @@ export default function StudentsIndex({
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search Student ID or name..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                     </div>
                 </div>

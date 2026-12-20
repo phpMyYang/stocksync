@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
 import {
     Calendar,
@@ -13,6 +13,8 @@ import {
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
 
 export default function FreeSupplyCampaignsIndex({
     campaigns = null,
@@ -31,6 +33,18 @@ export default function FreeSupplyCampaignsIndex({
     const [qtyPerStudent, setQtyPerStudent] = useState('1');
     const [kitItems, setKitItems] = useState([]);
     const [submitting, setSubmitting] = useState(false);
+
+    const kitProductOptions = useMemo(
+        () =>
+            kitProducts.map((p) => ({
+                value: p.id,
+                label: p.name,
+                sublabel: `SKU: ${p.sku}`,
+                badge: `${p.stock_quantity} ${p.unit_of_measure}`,
+                keywords: `${p.sku} ${p.unit_of_measure}`,
+            })),
+        [kitProducts]
+    );
 
     const addKitItem = () => {
         if (!selectedProdId || Number(qtyPerStudent) < 1) return;
@@ -128,7 +142,7 @@ export default function FreeSupplyCampaignsIndex({
                     </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div className="lg:col-span-2">
                         <FieldLabel icon={Gift} required value={name} maxLength={150}>
                             Campaign Name
@@ -140,7 +154,7 @@ export default function FreeSupplyCampaignsIndex({
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder="e.g., SY 2026-2027 Grade 11 Starter Kit"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                     </div>
                     <div>
@@ -153,7 +167,7 @@ export default function FreeSupplyCampaignsIndex({
                             value={targetGrade}
                             onChange={(e) => setTargetGrade(e.target.value)}
                             placeholder="All Grades (blank = all)"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                         <datalist id="grade-levels-list">
                             {gradeLevels.map((g) => (
@@ -171,7 +185,7 @@ export default function FreeSupplyCampaignsIndex({
                             value={targetSection}
                             onChange={(e) => setTargetSection(e.target.value)}
                             placeholder="All Sections"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                     </div>
                     <div className="lg:col-span-2">
@@ -184,51 +198,44 @@ export default function FreeSupplyCampaignsIndex({
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Brief notes about this distribution kit..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                     </div>
                     <div>
                         <FieldLabel icon={Calendar}>Starts At</FieldLabel>
-                        <input
-                            type="date"
+                        <PremiumDatePicker
                             value={startsAt}
-                            onChange={(e) => setStartsAt(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            onChange={setStartsAt}
+                            max={endsAt || ''}
+                            placeholder="Select start date..."
                         />
                     </div>
                     <div>
                         <FieldLabel icon={CalendarCheck}>Ends At</FieldLabel>
-                        <input
-                            type="date"
+                        <PremiumDatePicker
                             value={endsAt}
-                            onChange={(e) => setEndsAt(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            onChange={setEndsAt}
+                            min={startsAt || ''}
+                            placeholder="Select end date..."
                         />
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-end gap-2 pt-2 border-t border-slate-100">
-                    <div className="flex-1 min-w-[220px]">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end pt-3 border-t border-slate-100">
+                    <div className="sm:col-span-7">
                         <FieldLabel icon={Package} required>
                             Free Student Kit Item (from Master Catalog)
                         </FieldLabel>
-                        <select
+                        <PremiumSelect
+                            searchable
                             value={selectedProdId}
-                            onChange={(e) => setSelectedProdId(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="" disabled>
-                                Select kit item...
-                            </option>
-                            {kitProducts.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                    {p.sku} — {p.name} (Stock: {p.stock_quantity}{' '}
-                                    {p.unit_of_measure})
-                                </option>
-                            ))}
-                        </select>
+                            onChange={setSelectedProdId}
+                            options={kitProductOptions}
+                            placeholder="Select kit item..."
+                            searchPlaceholder="Search kit item or SKU..."
+                        />
                     </div>
-                    <div className="w-28">
+                    <div className="sm:col-span-2">
                         <FieldLabel icon={Hash} required>
                             Qty / Student
                         </FieldLabel>
@@ -239,25 +246,27 @@ export default function FreeSupplyCampaignsIndex({
                             placeholder="1"
                             value={qtyPerStudent}
                             onChange={(e) => setQtyPerStudent(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
+                            className="ss-input font-mono"
                         />
                     </div>
-                    <button
-                        type="button"
-                        disabled={kitProducts.length === 0 || !selectedProdId}
-                        onClick={addKitItem}
-                        className="rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 text-emerald-800 text-xs font-semibold px-3.5 py-2 cursor-pointer"
-                    >
-                        + Add to Kit
-                    </button>
+                    <div className="sm:col-span-3">
+                        <button
+                            type="button"
+                            disabled={kitProducts.length === 0 || !selectedProdId}
+                            onClick={addKitItem}
+                            className="ss-btn w-full border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+                        >
+                            + Add to Kit
+                        </button>
+                    </div>
                 </div>
 
                 {kitItems.length > 0 && (
-                    <div className="rounded-lg border border-slate-200 divide-y divide-slate-100 text-xs">
+                    <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs">
                         {kitItems.map((item) => (
                             <div
                                 key={item.product_id}
-                                className="px-3 py-2 flex items-center justify-between"
+                                className="px-3.5 py-2.5 flex items-center justify-between"
                             >
                                 <span>
                                     <strong>{item.name}</strong> — {item.quantity_per_student}{' '}
@@ -266,7 +275,7 @@ export default function FreeSupplyCampaignsIndex({
                                 <button
                                     type="button"
                                     onClick={() => removeKitItem(item.product_id)}
-                                    className="text-rose-600 font-semibold cursor-pointer"
+                                    className="text-rose-600 font-semibold hover:underline cursor-pointer"
                                 >
                                     Remove
                                 </button>
@@ -278,7 +287,7 @@ export default function FreeSupplyCampaignsIndex({
                 <button
                     type="submit"
                     disabled={submitting || kitItems.length === 0 || !name.trim()}
-                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
                     {submitting ? 'Creating Campaign...' : 'Launch Free Supplies Campaign'}
                 </button>

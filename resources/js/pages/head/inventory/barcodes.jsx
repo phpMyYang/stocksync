@@ -68,21 +68,24 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
 
     return (
         <AppLayout title="Printable Barcode Sticker Labels">
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-wrap items-end justify-between gap-3 print:hidden">
-                <form onSubmit={handleSearch} className="flex flex-wrap items-end gap-2">
-                    <div>
+            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 print:hidden">
+                <form
+                    onSubmit={handleSearch}
+                    className="flex flex-col sm:flex-row sm:items-end gap-2.5 flex-1 max-w-lg"
+                >
+                    <div className="flex-1">
                         <FieldLabel icon={Search}>Filter Products</FieldLabel>
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Filter by product, SKU, or barcode..."
-                            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm w-64"
+                            className="ss-input"
                         />
                     </div>
                     <button
                         type="submit"
-                        className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold px-3 py-2 cursor-pointer"
+                        className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shrink-0"
                     >
                         Filter
                     </button>
@@ -92,7 +95,7 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                     type="button"
                     onClick={() => window.print()}
                     disabled={labels.length === 0}
-                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                 >
                     Print {labels.length} Sticker Label(s)
                 </button>
@@ -125,7 +128,7 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                         {productPickerPagination.paginatedItems.map((p) => (
                             <label
                                 key={p.id}
-                                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-1.5 text-xs"
                             >
                                 <span className="font-medium text-slate-700 max-w-[160px] truncate">
                                     {p.name}
@@ -139,7 +142,7 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                                     onChange={(e) =>
                                         setCopies((prev) => ({ ...prev, [p.id]: e.target.value }))
                                     }
-                                    className="w-14 rounded border border-slate-300 px-1.5 py-0.5 text-center font-mono"
+                                    className="ss-input-sm w-16 text-center font-mono"
                                 />
                             </label>
                         ))}

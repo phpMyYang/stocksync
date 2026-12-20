@@ -61,7 +61,7 @@ export default function BackupsIndex({ backups = [] }) {
                     type="button"
                     disabled={creating}
                     onClick={createBackup}
-                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
                     {creating ? 'Generating Dump...' : '+ Create Database Backup'}
                 </button>
@@ -79,8 +79,8 @@ export default function BackupsIndex({ backups = [] }) {
                         This will overwrite the current MariaDB database with the selected verified
                         snapshot. Type <strong>RESTORE</strong> to proceed.
                     </p>
-                    <div className="flex flex-wrap items-end gap-2">
-                        <div>
+                    <div className="flex flex-col sm:flex-row sm:items-end gap-2.5">
+                        <div className="w-full sm:w-60">
                             <FieldLabel
                                 icon={AlertTriangle}
                                 required
@@ -97,13 +97,13 @@ export default function BackupsIndex({ backups = [] }) {
                                 value={confirmText}
                                 onChange={(e) => setConfirmText(e.target.value)}
                                 placeholder="Type RESTORE"
-                                className="rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-mono"
+                                className="ss-input border-amber-400 font-mono uppercase"
                             />
                         </div>
                         <button
                             type="submit"
                             disabled={restoring || confirmText !== 'RESTORE'}
-                            className="rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
+                            className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
                         >
                             {restoring ? 'Restoring...' : 'Execute Restore'}
                         </button>
@@ -113,7 +113,7 @@ export default function BackupsIndex({ backups = [] }) {
                                 setRestoreTarget(null);
                                 setConfirmText('');
                             }}
-                            className="rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold px-3 py-1.5 cursor-pointer"
+                            className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             Cancel
                         </button>
@@ -164,7 +164,7 @@ export default function BackupsIndex({ backups = [] }) {
                                     <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
                                         <a
                                             href={`/admin/backups/${encodeURIComponent(b.filename)}/download`}
-                                            className="inline-block rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1.5 font-semibold text-slate-700"
+                                            className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                                         >
                                             Download
                                         </a>
@@ -172,7 +172,7 @@ export default function BackupsIndex({ backups = [] }) {
                                             <button
                                                 type="button"
                                                 onClick={() => setRestoreTarget(b.filename)}
-                                                className="rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 font-semibold text-amber-800 cursor-pointer"
+                                                className="ss-btn-sm border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800"
                                             >
                                                 Restore
                                             </button>
@@ -180,7 +180,7 @@ export default function BackupsIndex({ backups = [] }) {
                                         <button
                                             type="button"
                                             onClick={() => deleteBackup(b.filename)}
-                                            className="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 font-semibold text-rose-700 cursor-pointer"
+                                            className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
                                         >
                                             Delete
                                         </button>

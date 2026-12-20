@@ -72,11 +72,11 @@ export default function StaffFreeSuppliesIndex({
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Scan LRN / Student ID or type name + Enter..."
-                            className="flex-1 min-w-[240px] rounded-lg border border-emerald-300 bg-emerald-50/40 px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                            className="ss-input flex-1 min-w-[240px] border-emerald-300 bg-emerald-50/40 font-mono"
                         />
                         <button
                             type="submit"
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                         >
                             Find Student
                         </button>

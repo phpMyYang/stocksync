@@ -1,9 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Building2, Filter, Search, StickyNote } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+
+const STATUS_OPTIONS = [
+    { value: 'all', label: 'All Statuses' },
+    { value: 'pending', label: 'Pending' },
+    { value: 'approved', label: 'Approved' },
+    { value: 'partially_approved', label: 'Partially Approved' },
+    { value: 'ready_for_pickup', label: 'Ready for Pickup' },
+    { value: 'released', label: 'Released' },
+    { value: 'rejected', label: 'Rejected' },
+];
 
 function RequisitionReviewCard({ req }) {
     const [qtyMap, setQtyMap] = useState(() => {
@@ -113,7 +124,7 @@ function RequisitionReviewCard({ req }) {
                                                     [item.id]: e.target.value,
                                                 }))
                                             }
-                                            className="w-20 rounded border border-slate-300 px-2 py-1 text-right font-mono"
+                                            className="ss-input-sm w-20 text-right font-mono"
                                         />
                                     ) : (
                                         <span className="font-mono font-semibold">
@@ -131,8 +142,8 @@ function RequisitionReviewCard({ req }) {
             </div>
 
             {isPending && (
-                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-end justify-between gap-3">
-                    <div className="flex flex-wrap items-end gap-3 flex-1 min-w-[240px]">
+                <div className="pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1">
                         <div className="flex-1 min-w-[200px]">
                             <FieldLabel icon={StickyNote} value={remarks} maxLength={500}>
                                 Review Remarks
@@ -143,10 +154,10 @@ function RequisitionReviewCard({ req }) {
                                 value={remarks}
                                 onChange={(e) => setRemarks(e.target.value)}
                                 placeholder="Approval or rejection remarks..."
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                                className="ss-input"
                             />
                         </div>
-                        <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer pb-1.5">
+                        <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer pb-2.5 shrink-0">
                             <input
                                 type="checkbox"
                                 checked={markReady}
@@ -156,12 +167,12 @@ function RequisitionReviewCard({ req }) {
                             Ready for Pickup immediately
                         </label>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 shrink-0">
                         <button
                             type="button"
                             disabled={submitting}
                             onClick={() => submitDecision('approve')}
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                             Approve Request
                         </button>
@@ -169,7 +180,7 @@ function RequisitionReviewCard({ req }) {
                             type="button"
                             disabled={submitting}
                             onClick={() => submitDecision('reject')}
-                            className="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                            className="ss-btn border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
                         >
                             Reject
                         </button>
@@ -183,7 +194,7 @@ function RequisitionReviewCard({ req }) {
                         type="button"
                         disabled={submitting}
                         onClick={() => submitDecision('ready_for_pickup')}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
+                        className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                         Mark Ready for Pickup
                     </button>
@@ -214,6 +225,19 @@ export default function HeadRequisitionsIndex({
     const [departmentId, setDepartmentId] = useState(filters.department_id || '');
     const [search, setSearch] = useState(filters.search || '');
     const firstRender = useRef(true);
+
+    const departmentFilterOptions = useMemo(
+        () => [
+            { value: '', label: 'All Departments' },
+            ...departments.map((d) => ({
+                value: d.id,
+                label: d.name,
+                badge: d.code,
+                keywords: d.code,
+            })),
+        ],
+        [departments]
+    );
 
     useEffect(() => {
         if (firstRender.current) {
@@ -261,37 +285,28 @@ export default function HeadRequisitionsIndex({
                 </div>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                     <FieldLabel icon={Filter}>Status Filter</FieldLabel>
-                    <select
+                    <PremiumSelect
+                        searchable={false}
                         value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="all">All Statuses</option>
-                        <option value="pending">Pending</option>
-                        <option value="approved">Approved</option>
-                        <option value="partially_approved">Partially Approved</option>
-                        <option value="ready_for_pickup">Ready for Pickup</option>
-                        <option value="released">Released</option>
-                        <option value="rejected">Rejected</option>
-                    </select>
+                        onChange={(val) => setStatus(val || 'all')}
+                        options={STATUS_OPTIONS}
+                        placeholder="All Statuses"
+                    />
                 </div>
                 <div>
                     <FieldLabel icon={Building2}>Department Filter</FieldLabel>
-                    <select
+                    <PremiumSelect
+                        searchable
+                        clearable
                         value={departmentId}
-                        onChange={(e) => setDepartmentId(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="">All Departments</option>
-                        {departments.map((d) => (
-                            <option key={d.id} value={d.id}>
-                                {d.code} — {d.name}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setDepartmentId}
+                        options={departmentFilterOptions}
+                        placeholder="All Departments"
+                        searchPlaceholder="Search department or code..."
+                    />
                 </div>
                 <div>
                     <FieldLabel icon={Search}>Search Requisitions</FieldLabel>
@@ -300,7 +315,7 @@ export default function HeadRequisitionsIndex({
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search Ref #, requester, or purpose..."
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        className="ss-input"
                     />
                 </div>
             </div>

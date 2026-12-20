@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import { router } from '@inertiajs/react';
 import { Filter } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
 
 export default function RecycleBinIndex({
     items = [],
@@ -13,8 +15,17 @@ export default function RecycleBinIndex({
 }) {
     const itemPagination = useClientPagination(items, 10, `${selectedType}|${items.length}`);
 
+    const typeOptions = useMemo(
+        () => [
+            { value: 'all', label: 'All Record Types' },
+            ...types.map((t) => ({ value: t.value, label: t.label })),
+        ],
+        [types]
+    );
+
     const changeFilter = (value) => {
-        router.get('/admin/recycle-bin', value === 'all' ? {} : { type: value }, {
+        const next = value || 'all';
+        router.get('/admin/recycle-bin', next === 'all' ? {} : { type: next }, {
             preserveState: true,
             replace: true,
         });
@@ -44,24 +55,20 @@ export default function RecycleBinIndex({
 
     return (
         <AppLayout title="Central Recycle Bin & Data Retention">
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div className="flex flex-wrap items-end gap-3">
-                    <div>
+            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1">
+                    <div className="w-full sm:w-64">
                         <FieldLabel icon={Filter}>Record Type Filter</FieldLabel>
-                        <select
+                        <PremiumSelect
+                            searchable
                             value={selectedType}
-                            onChange={(e) => changeFilter(e.target.value)}
-                            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="all">All Record Types</option>
-                            {types.map((t) => (
-                                <option key={t.value} value={t.value}>
-                                    {t.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={changeFilter}
+                            options={typeOptions}
+                            placeholder="All Record Types"
+                            searchPlaceholder="Search record type..."
+                        />
                     </div>
-                    <span className="text-xs text-slate-500 pb-2">
+                    <span className="text-xs text-slate-500 sm:pb-2.5">
                         Auto-purge retention policy: <strong>{retentionDays} days</strong>
                     </span>
                 </div>
@@ -69,7 +76,7 @@ export default function RecycleBinIndex({
                 <button
                     type="button"
                     onClick={purgeExpired}
-                    className="rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                    className="ss-btn border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 shrink-0"
                 >
                     Run Expired Purge Now
                 </button>
@@ -107,14 +114,14 @@ export default function RecycleBinIndex({
                                         <button
                                             type="button"
                                             onClick={() => restoreItem(item)}
-                                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1.5 cursor-pointer"
+                                            className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
                                         >
                                             Restore
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => purgeItem(item)}
-                                            className="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2.5 py-1.5 cursor-pointer"
+                                            className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
                                         >
                                             Purge Permanently
                                         </button>

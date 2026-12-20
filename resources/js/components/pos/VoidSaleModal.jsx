@@ -1,6 +1,8 @@
+import { useMemo } from 'react';
 import { useForm } from '@inertiajs/react';
 import { KeyRound, MessageSquareWarning, UserCheck } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import PremiumSelect from '../ui/PremiumSelect';
 
 export default function VoidSaleModal({ sale, heads = [], onClose }) {
     const form = useForm({
@@ -9,6 +11,8 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
         override_pin: '',
         reason: '',
     });
+
+    const headOptions = useMemo(() => heads.map((h) => ({ value: h.id, label: h.name })), [heads]);
 
     if (!sale) return null;
 
@@ -35,16 +39,16 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                     cash.
                 </p>
 
-                <form onSubmit={submit} className="mt-4 space-y-3.5">
+                <form onSubmit={submit} className="mt-4 space-y-4">
                     <div className="grid grid-cols-2 gap-2">
                         <button
                             type="button"
                             disabled={heads.length === 0}
                             onClick={() => form.setData('mode', 'pin')}
-                            className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer disabled:opacity-40 ${
+                            className={`ss-btn border ${
                                 form.data.mode === 'pin'
                                     ? 'bg-emerald-600 text-white border-emerald-600'
-                                    : 'bg-white text-slate-700 border-slate-300'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                         >
                             Head Override PIN
@@ -52,10 +56,10 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                         <button
                             type="button"
                             onClick={() => form.setData('mode', 'request')}
-                            className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                            className={`ss-btn border ${
                                 form.data.mode === 'request'
                                     ? 'bg-amber-600 text-white border-amber-600'
-                                    : 'bg-white text-slate-700 border-slate-300'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                         >
                             Send Approval Request
@@ -68,21 +72,15 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                 <FieldLabel icon={UserCheck} required>
                                     Authorizing Head
                                 </FieldLabel>
-                                <select
+                                <PremiumSelect
                                     required
+                                    searchable
                                     value={form.data.head_id}
-                                    onChange={(e) => form.setData('head_id', e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                                >
-                                    <option value="" disabled>
-                                        Select authorizing head...
-                                    </option>
-                                    {heads.map((h) => (
-                                        <option key={h.id} value={h.id}>
-                                            {h.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => form.setData('head_id', val)}
+                                    options={headOptions}
+                                    placeholder="Select authorizing head..."
+                                    searchPlaceholder="Search head name..."
+                                />
                             </div>
                             <div>
                                 <FieldLabel
@@ -101,7 +99,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                     value={form.data.override_pin}
                                     onChange={(e) => form.setData('override_pin', e.target.value)}
                                     placeholder="••••••"
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono tracking-widest"
+                                    className="ss-input font-mono tracking-widest"
                                 />
                                 {form.errors.override_pin && (
                                     <p className="text-xs text-rose-600 mt-1">
@@ -129,7 +127,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                             value={form.data.reason}
                             onChange={(e) => form.setData('reason', e.target.value)}
                             placeholder="Explain why this transaction is being voided..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-textarea"
                         />
                         {form.errors.reason && (
                             <p className="text-xs text-rose-600 mt-1">{form.errors.reason}</p>
@@ -140,14 +138,14 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                            className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={form.processing}
-                            className="rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                            className="ss-btn bg-rose-600 hover:bg-rose-700 text-white"
                         >
                             {form.processing
                                 ? 'Processing...'

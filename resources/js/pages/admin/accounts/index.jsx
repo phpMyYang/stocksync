@@ -4,6 +4,12 @@ import { KeyRound, Lock, Mail, Shield, ShieldCheck, User } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+
+const ROLE_OPTIONS = [
+    { value: 'head', label: 'Operations Head' },
+    { value: 'admin', label: 'System Admin' },
+];
 
 function AccountRow({ account, isSelf }) {
     const [resetting, setResetting] = useState(false);
@@ -65,7 +71,7 @@ function AccountRow({ account, isSelf }) {
                     <button
                         type="button"
                         onClick={() => setResetting((prev) => !prev)}
-                        className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold px-2.5 py-1.5 text-slate-700 cursor-pointer"
+                        className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     >
                         {resetting ? 'Cancel Reset' : 'Reset Password'}
                     </button>
@@ -74,14 +80,14 @@ function AccountRow({ account, isSelf }) {
                             <button
                                 type="button"
                                 onClick={toggleStatus}
-                                className="rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold px-2.5 py-1.5 text-emerald-800 cursor-pointer"
+                                className="ss-btn-sm border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                             >
                                 {account.is_active ? 'Deactivate' : 'Activate'}
                             </button>
                             <button
                                 type="button"
                                 onClick={softDelete}
-                                className="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold px-2.5 py-1.5 text-rose-700 cursor-pointer"
+                                className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
                             >
                                 Recycle Bin
                             </button>
@@ -91,8 +97,11 @@ function AccountRow({ account, isSelf }) {
             </tr>
             {resetting && (
                 <tr className="bg-slate-50/70">
-                    <td colSpan={4} className="p-3">
-                        <form onSubmit={submitReset} className="flex flex-wrap items-end gap-3">
+                    <td colSpan={4} className="p-3.5">
+                        <form
+                            onSubmit={submitReset}
+                            className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
+                        >
                             <div>
                                 <FieldLabel icon={Lock} required size="xs">
                                     New Password
@@ -103,7 +112,7 @@ function AccountRow({ account, isSelf }) {
                                     placeholder="Enter new password"
                                     value={data.password}
                                     onChange={(e) => setData('password', e.target.value)}
-                                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                                    className="ss-input-sm w-full"
                                 />
                                 {errors.password && (
                                     <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
@@ -121,16 +130,18 @@ function AccountRow({ account, isSelf }) {
                                     onChange={(e) =>
                                         setData('password_confirmation', e.target.value)
                                     }
-                                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                                    className="ss-input-sm w-full"
                                 />
                             </div>
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
-                            >
-                                {processing ? 'Saving...' : 'Save New Password'}
-                            </button>
+                            <div>
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="ss-btn-sm w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white"
+                                >
+                                    {processing ? 'Saving...' : 'Save New Password'}
+                                </button>
+                            </div>
                         </form>
                     </td>
                 </tr>
@@ -164,7 +175,7 @@ export default function CoreAccountsIndex({ accounts = null }) {
             <div className="rounded-xl bg-white border border-emerald-100 p-5 mb-6">
                 <h2 className="text-base font-bold text-slate-900 mb-3">Create Core Account</h2>
                 <form onSubmit={submit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                         <div>
                             <FieldLabel icon={User} required value={data.name} maxLength={255}>
                                 Full Name
@@ -176,7 +187,7 @@ export default function CoreAccountsIndex({ accounts = null }) {
                                 placeholder="e.g., Maria Clara Santos"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                             {errors.name && (
                                 <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
@@ -193,7 +204,7 @@ export default function CoreAccountsIndex({ accounts = null }) {
                                 placeholder="name@school.edu.ph"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                             {errors.email && (
                                 <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
@@ -203,18 +214,14 @@ export default function CoreAccountsIndex({ accounts = null }) {
                             <FieldLabel icon={Shield} required>
                                 Role
                             </FieldLabel>
-                            <select
+                            <PremiumSelect
                                 required
+                                searchable={false}
                                 value={data.role}
-                                onChange={(e) => setData('role', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                            >
-                                <option value="" disabled>
-                                    Select account role...
-                                </option>
-                                <option value="head">Operations Head</option>
-                                <option value="admin">System Admin</option>
-                            </select>
+                                onChange={(val) => setData('role', val)}
+                                options={ROLE_OPTIONS}
+                                placeholder="Select account role..."
+                            />
                             {errors.role && (
                                 <p className="text-xs text-rose-600 mt-1">{errors.role}</p>
                             )}
@@ -229,7 +236,7 @@ export default function CoreAccountsIndex({ accounts = null }) {
                                 placeholder="Enter strong password"
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                             {errors.password && (
                                 <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
@@ -245,7 +252,7 @@ export default function CoreAccountsIndex({ accounts = null }) {
                                 placeholder="Re-enter password"
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                         </div>
                         {data.role === 'head' && (
@@ -259,7 +266,7 @@ export default function CoreAccountsIndex({ accounts = null }) {
                                     maxLength={6}
                                     value={data.override_pin}
                                     onChange={(e) => setData('override_pin', e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono"
+                                    className="ss-input font-mono tracking-widest"
                                     placeholder="••••••"
                                 />
                                 {errors.override_pin && (
@@ -274,7 +281,7 @@ export default function CoreAccountsIndex({ accounts = null }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                         {processing ? 'Creating...' : 'Create Account'}
                     </button>

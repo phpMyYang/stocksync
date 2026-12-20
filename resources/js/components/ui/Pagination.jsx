@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import PremiumSelect from './PremiumSelect';
 
 function buildPageWindow(current, last) {
     if (last <= 7) {
@@ -54,6 +55,10 @@ function PaginationBar({
     if (total === 0) return null;
 
     const pages = buildPageWindow(currentPage, lastPage);
+    const selectOptions = perPageOptions.map((opt) => ({
+        value: String(opt),
+        label: String(opt),
+    }));
 
     return (
         <div
@@ -63,21 +68,19 @@ function PaginationBar({
         >
             <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 text-slate-600">
                 {onPerPageChange && perPageOptions.length > 0 && (
-                    <label className="inline-flex items-center gap-1.5 text-slate-500">
+                    <div className="inline-flex items-center gap-1.5 text-slate-500">
                         <span>Show</span>
-                        <select
-                            value={perPage}
-                            onChange={(e) => onPerPageChange(Number(e.target.value))}
-                            aria-label={`Items per page (${itemLabel})`}
-                            className="rounded-lg border border-emerald-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200 cursor-pointer"
-                        >
-                            {perPageOptions.map((opt) => (
-                                <option key={opt} value={opt}>
-                                    {opt}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                        <div className="w-[74px]">
+                            <PremiumSelect
+                                size="sm"
+                                searchable={false}
+                                value={String(perPage)}
+                                onChange={(val) => onPerPageChange(Number(val))}
+                                options={selectOptions}
+                                ariaLabel={`Items per page (${itemLabel})`}
+                            />
+                        </div>
+                    </div>
                 )}
 
                 <span>
@@ -98,7 +101,7 @@ function PaginationBar({
                         onClick={() => onPageChange(1)}
                         title="First page"
                         aria-label="First page"
-                        className="hidden sm:inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-200 bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                        className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                     >
                         <ChevronsLeft className="h-3.5 w-3.5" />
                     </button>
@@ -109,7 +112,7 @@ function PaginationBar({
                         onClick={() => onPageChange(currentPage - 1)}
                         title="Previous page"
                         aria-label="Previous page"
-                        className="inline-flex h-7 items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed font-semibold transition cursor-pointer"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed font-semibold transition cursor-pointer"
                     >
                         <ChevronLeft className="h-3.5 w-3.5" />
                         <span className="sm:hidden">Prev</span>
@@ -127,7 +130,7 @@ function PaginationBar({
                                     type="button"
                                     onClick={() => onPageChange(entry)}
                                     aria-current={entry === currentPage ? 'page' : undefined}
-                                    className={`min-w-[28px] h-7 px-2 rounded-lg font-semibold transition cursor-pointer ${
+                                    className={`min-w-[32px] h-8 px-2 rounded-lg font-semibold transition cursor-pointer ${
                                         entry === currentPage
                                             ? 'bg-emerald-600 text-white shadow-2xs'
                                             : 'border border-emerald-200/80 bg-white text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
@@ -149,7 +152,7 @@ function PaginationBar({
                         onClick={() => onPageChange(currentPage + 1)}
                         title="Next page"
                         aria-label="Next page"
-                        className="inline-flex h-7 items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed font-semibold transition cursor-pointer"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed font-semibold transition cursor-pointer"
                     >
                         <span className="sm:hidden">Next</span>
                         <ChevronRight className="h-3.5 w-3.5" />
@@ -161,7 +164,7 @@ function PaginationBar({
                         onClick={() => onPageChange(lastPage)}
                         title="Last page"
                         aria-label="Last page"
-                        className="hidden sm:inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-200 bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                        className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-200 bg-white text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                     >
                         <ChevronsRight className="h-3.5 w-3.5" />
                     </button>

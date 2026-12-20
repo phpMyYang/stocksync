@@ -1,9 +1,15 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import { AlertTriangle, ArrowUpDown, Hash, MessageSquareWarning, Package } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel, { CharCounter } from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+
+const DIRECTION_OPTIONS = [
+    { value: 'out', label: 'Deduct (-)' },
+    { value: 'in', label: 'Add (+)' },
+];
 
 export default function AdjustmentsIndex({
     adjustments,
@@ -19,6 +25,25 @@ export default function AdjustmentsIndex({
         quantity: '1',
         reason: '',
     });
+
+    const productOptions = useMemo(
+        () =>
+            products.map((p) => ({
+                value: p.id,
+                label: p.name,
+                sublabel: `SKU: ${p.sku}`,
+                badge: `Stock: ${p.stock_quantity}`,
+                keywords: p.sku,
+            })),
+        [products]
+    );
+
+    const typeOptions = useMemo(
+        () => adjustmentTypes.map((t) => ({ value: t.value, label: t.label })),
+        [adjustmentTypes]
+    );
+
+    const isAuditVariance = form.data.adjustment_type === 'audit_variance';
 
     const submit = (e) => {
         e.preventDefault();
@@ -42,70 +67,59 @@ export default function AdjustmentsIndex({
         <AppLayout title="Stock Adjustments & Approval Queue">
             <form
                 onSubmit={submit}
-                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-3"
+                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-4"
             >
                 <h2 className="text-base font-bold text-slate-900">Submit Stock Adjustment</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div className="lg:col-span-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+                    <div
+                        className={
+                            isAuditVariance
+                                ? 'sm:col-span-2 lg:col-span-5'
+                                : 'sm:col-span-2 lg:col-span-6'
+                        }
+                    >
                         <FieldLabel icon={Package} required>
                             Product
                         </FieldLabel>
-                        <select
+                        <PremiumSelect
                             required
+                            searchable
                             value={form.data.product_id}
-                            onChange={(e) => form.setData('product_id', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="" disabled>
-                                Select product...
-                            </option>
-                            {products.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                    {p.sku} — {p.name} (Stock: {p.stock_quantity})
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => form.setData('product_id', val)}
+                            options={productOptions}
+                            placeholder="Select product..."
+                            searchPlaceholder="Search product name or SKU..."
+                        />
                     </div>
-                    <div>
+                    <div className={isAuditVariance ? 'lg:col-span-3' : 'lg:col-span-4'}>
                         <FieldLabel icon={AlertTriangle} required>
                             Type
                         </FieldLabel>
-                        <select
+                        <PremiumSelect
                             required
+                            searchable={false}
                             value={form.data.adjustment_type}
-                            onChange={(e) => form.setData('adjustment_type', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="" disabled>
-                                Select adjustment type...
-                            </option>
-                            {adjustmentTypes.map((t) => (
-                                <option key={t.value} value={t.value}>
-                                    {t.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(val) => form.setData('adjustment_type', val)}
+                            options={typeOptions}
+                            placeholder="Select adjustment type..."
+                        />
                     </div>
-                    {form.data.adjustment_type === 'audit_variance' && (
-                        <div>
+                    {isAuditVariance && (
+                        <div className="lg:col-span-2">
                             <FieldLabel icon={ArrowUpDown} required>
                                 Direction
                             </FieldLabel>
-                            <select
+                            <PremiumSelect
                                 required
+                                searchable={false}
                                 value={form.data.direction}
-                                onChange={(e) => form.setData('direction', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                            >
-                                <option value="" disabled>
-                                    Select direction...
-                                </option>
-                                <option value="out">Deduct (-)</option>
-                                <option value="in">Add (+)</option>
-                            </select>
+                                onChange={(val) => form.setData('direction', val)}
+                                options={DIRECTION_OPTIONS}
+                                placeholder="Select direction..."
+                            />
                         </div>
                     )}
-                    <div>
+                    <div className="lg:col-span-2">
                         <FieldLabel icon={Hash} required>
                             Quantity
                         </FieldLabel>
@@ -116,12 +130,12 @@ export default function AdjustmentsIndex({
                             placeholder="1"
                             value={form.data.quantity}
                             onChange={(e) => form.setData('quantity', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input font-mono"
                         />
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-end gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-end gap-3">
                     <div className="flex-1 min-w-[240px]">
                         <FieldLabel
                             icon={MessageSquareWarning}
@@ -139,13 +153,13 @@ export default function AdjustmentsIndex({
                             value={form.data.reason}
                             onChange={(e) => form.setData('reason', e.target.value)}
                             placeholder="Mandatory reason (e.g., Damaged packaging during storage inspection)..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            className="ss-input"
                         />
                     </div>
                     <button
                         type="submit"
                         disabled={form.processing || products.length === 0}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                     >
                         Submit Adjustment
                     </button>
@@ -170,7 +184,7 @@ export default function AdjustmentsIndex({
                                 }
                             )
                         }
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold uppercase cursor-pointer ${
+                        className={`rounded-xl px-3.5 py-2 text-xs font-semibold uppercase cursor-pointer ${
                             selectedStatus === st
                                 ? 'bg-emerald-600 text-white'
                                 : 'bg-white border border-emerald-100 text-slate-700'
@@ -261,21 +275,21 @@ export default function AdjustmentsIndex({
                                                                 [adj.id]: e.target.value,
                                                             }))
                                                         }
-                                                        className="w-44 rounded border border-slate-300 px-2 py-1 text-xs"
+                                                        className="ss-input-sm w-44"
                                                     />
                                                 </div>
                                                 <div className="space-x-1.5">
                                                     <button
                                                         type="button"
                                                         onClick={() => review(adj.id, 'approve')}
-                                                        className="rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
+                                                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
                                                     >
                                                         Approve
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={() => review(adj.id, 'reject')}
-                                                        className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2.5 py-1 cursor-pointer"
+                                                        className="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2.5 py-1 cursor-pointer"
                                                     >
                                                         Reject
                                                     </button>

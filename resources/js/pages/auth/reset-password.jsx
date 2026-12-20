@@ -44,7 +44,7 @@ export default function ResetPassword({ token, email }) {
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
                         placeholder="you@school.edu.ph"
-                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                        className="ss-input"
                     />
                     {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email}</p>}
                 </div>
@@ -60,7 +60,7 @@ export default function ResetPassword({ token, email }) {
                         required
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                        className="ss-input"
                         placeholder="Enter a strong password"
                     />
                     {errors.password && (
@@ -79,7 +79,7 @@ export default function ResetPassword({ token, email }) {
                         required
                         value={data.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                        className="ss-input"
                         placeholder="Re-enter your new password"
                     />
                 </div>
@@ -102,7 +102,7 @@ export default function ResetPassword({ token, email }) {
                 <button
                     type="submit"
                     disabled={processing || !isStrong || !passwordsMatch}
-                    className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 text-sm transition cursor-pointer"
+                    className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                 >
                     {processing ? 'Updating...' : 'Reset Password'}
                 </button>

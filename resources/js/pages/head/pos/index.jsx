@@ -4,6 +4,7 @@ import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel, { CharCounter } from '../../../components/ui/FieldLabel';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function HeadPosOversightIndex({
     activeTab = 'shifts',
@@ -14,6 +15,7 @@ export default function HeadPosOversightIndex({
     stats = {},
 }) {
     const [verifyNotes, setVerifyNotes] = useState({});
+    const confirm = useConfirm();
     const shiftRows = Array.isArray(shifts) ? shifts : shifts?.data || [];
     const voidRows = Array.isArray(voidRequests) ? voidRequests : voidRequests?.data || [];
     const saleRows = Array.isArray(recentSales) ? recentSales : recentSales?.data || [];
@@ -28,7 +30,25 @@ export default function HeadPosOversightIndex({
         router.get('/head/pos', { tab }, { preserveState: true, replace: true });
     };
 
-    const verifyShift = (shiftId) => {
+    const verifyShift = async (shiftId) => {
+        const sh = shiftRows.find((s) => s.id === shiftId);
+        const ok = await confirm({
+            title: 'Verify Closed Shift Cash Remittance?',
+            message: 'Mark this cashier shift remittance as counted and verified.',
+            confirmLabel: 'Verify Cash',
+            tone: 'emerald',
+            details: [
+                { label: 'Shift', value: sh?.shift_number || '-' },
+                {
+                    label: 'Declared Cash',
+                    value:
+                        sh?.declared_cash !== null
+                            ? `₱${Number(sh.declared_cash).toFixed(2)}`
+                            : '-',
+                },
+            ],
+        });
+        if (!ok) return;
         router.post(
             `/head/pos/shifts/${shiftId}/verify`,
             { notes: verifyNotes[shiftId] || '' },
@@ -36,7 +56,22 @@ export default function HeadPosOversightIndex({
         );
     };
 
-    const reviewVoid = (voidId, decision) => {
+    const reviewVoid = async (voidId, decision) => {
+        const vr = voidRows.find((v) => v.id === voidId);
+        const isApprove = decision === 'approve';
+        const ok = await confirm({
+            title: isApprove ? 'Approve POS Sale Void?' : 'Reject Void Request?',
+            message: isApprove
+                ? 'Approving immediately voids the receipt, returns stock, and updates shift cash.'
+                : 'Rejecting keeps the sale valid and closes this void request.',
+            confirmLabel: isApprove ? 'Approve Void' : 'Reject Request',
+            tone: isApprove ? 'rose' : 'amber',
+            details: [
+                { label: 'Receipt #', value: vr?.sale?.receipt_number || '-' },
+                { label: 'Amount', value: `₱${Number(vr?.sale?.total_amount || 0).toFixed(2)}` },
+            ],
+        });
+        if (!ok) return;
         router.post(
             `/head/pos/void-requests/${voidId}/review`,
             { decision },
@@ -44,8 +79,16 @@ export default function HeadPosOversightIndex({
         );
     };
 
-    const savePin = (e) => {
+    const savePin = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: 'Update Head Override PIN?',
+            message:
+                'Your new 6-digit Override PIN will replace the previous PIN for POS void approvals.',
+            confirmLabel: 'Update PIN',
+            tone: 'amber',
+        });
+        if (!ok) return;
         pinForm.put('/head/pos/override-pin', {
             preserveScroll: true,
             onSuccess: () => pinForm.reset(),

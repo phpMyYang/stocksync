@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { StickyNote } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function CampaignReleaseCard({ campaign, student }) {
     const buildInitialQuantities = () => {
@@ -15,6 +16,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
     const [qtyMap, setQtyMap] = useState(buildInitialQuantities);
     const [remarks, setRemarks] = useState('');
     const [submitting, setSubmitting] = useState(false);
+    const confirm = useConfirm();
 
     useEffect(() => {
         setQtyMap(buildInitialQuantities());
@@ -27,9 +29,26 @@ export default function CampaignReleaseCard({ campaign, student }) {
         0
     );
 
-    const submitRelease = (e) => {
+    const submitRelease = async (e) => {
         e.preventDefault();
         if (isLocked || totalToRelease <= 0) return;
+
+        const studentName =
+            student.full_name ||
+            [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' ');
+        const ok = await confirm({
+            title: 'Confirm Free Kit Release?',
+            message:
+                'Selected kit items will be deducted from inventory and recorded for this student.',
+            confirmLabel: 'Release & Print Slip',
+            tone: 'emerald',
+            details: [
+                { label: 'Campaign', value: campaign.name },
+                { label: 'Student', value: `${student.student_number} — ${studentName}` },
+                { label: 'Total Units', value: `${totalToRelease} item(s)` },
+            ],
+        });
+        if (!ok) return;
 
         setSubmitting(true);
         router.post(

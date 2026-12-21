@@ -5,16 +5,41 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function BackupsIndex({ backups = [] }) {
     const [creating, setCreating] = useState(false);
     const [restoreTarget, setRestoreTarget] = useState(null);
     const [confirmText, setConfirmText] = useState('');
     const [restoring, setRestoring] = useState(false);
+    const confirm = useConfirm();
 
     const backupPagination = useClientPagination(backups, 10, String(backups.length));
 
-    const createBackup = () => {
+    const downloadBackup = async (b) => {
+        const ok = await confirm({
+            title: 'Download Database Backup File?',
+            message: 'Download this MariaDB SQL snapshot to your local machine.',
+            confirmLabel: 'Download Snapshot',
+            tone: 'amber',
+            details: [
+                { label: 'Filename', value: b.filename },
+                { label: 'Size', value: `${b.size_kb} KB` },
+                { label: 'Integrity', value: b.integrity_ok ? 'SHA-256 Verified' : 'Unverified' },
+            ],
+        });
+        if (!ok) return;
+        window.location.assign(`/admin/backups/${encodeURIComponent(b.filename)}/download`);
+    };
+
+    const createBackup = async () => {
+        const ok = await confirm({
+            title: 'Create Database Backup Snapshot?',
+            message: 'Generate a new SHA-256 verified MariaDB dump snapshot now?',
+            confirmLabel: 'Create Backup',
+            tone: 'emerald',
+        });
+        if (!ok) return;
         setCreating(true);
         router.post(
             '/admin/backups',
@@ -23,9 +48,18 @@ export default function BackupsIndex({ backups = [] }) {
         );
     };
 
-    const runRestore = (e) => {
+    const runRestore = async (e) => {
         e.preventDefault();
         if (!restoreTarget) return;
+        const ok = await confirm({
+            title: 'Execute Full Database Restore?',
+            message:
+                'WARNING: This will permanently overwrite the live MariaDB database with the selected backup.',
+            confirmLabel: 'Execute Restore',
+            tone: 'rose',
+            details: [{ label: 'Backup File', value: restoreTarget }],
+        });
+        if (!ok) return;
         setRestoring(true);
         router.post(
             `/admin/backups/${encodeURIComponent(restoreTarget)}/restore`,
@@ -41,12 +75,18 @@ export default function BackupsIndex({ backups = [] }) {
         );
     };
 
-    const deleteBackup = (filename) => {
-        if (window.confirm(`Permanently delete backup file ${filename}?`)) {
-            router.delete(`/admin/backups/${encodeURIComponent(filename)}`, {
-                preserveScroll: true,
-            });
-        }
+    const deleteBackup = async (filename) => {
+        const ok = await confirm({
+            title: 'Permanently Delete Backup File?',
+            message: 'This snapshot and its checksum file will be permanently removed from disk.',
+            confirmLabel: 'Delete Backup',
+            tone: 'rose',
+            details: [{ label: 'Filename', value: filename }],
+        });
+        if (!ok) return;
+        router.delete(`/admin/backups/${encodeURIComponent(filename)}`, {
+            preserveScroll: true,
+        });
     };
 
     return (
@@ -162,12 +202,13 @@ export default function BackupsIndex({ backups = [] }) {
                                         </span>
                                     </td>
                                     <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                                        <a
-                                            href={`/admin/backups/${encodeURIComponent(b.filename)}/download`}
+                                        <button
+                                            type="button"
+                                            onClick={() => downloadBackup(b)}
                                             className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                                         >
                                             Download
-                                        </a>
+                                        </button>
                                         {b.integrity_ok && (
                                             <button
                                                 type="button"

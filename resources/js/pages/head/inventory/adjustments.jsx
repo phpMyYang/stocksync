@@ -5,6 +5,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel, { CharCounter } from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 const DIRECTION_OPTIONS = [
     { value: 'out', label: 'Deduct (-)' },
@@ -18,6 +19,7 @@ export default function AdjustmentsIndex({
     selectedStatus = 'all',
 }) {
     const [reviewRemarks, setReviewRemarks] = useState({});
+    const confirm = useConfirm();
     const form = useForm({
         product_id: '',
         adjustment_type: '',
@@ -45,15 +47,48 @@ export default function AdjustmentsIndex({
 
     const isAuditVariance = form.data.adjustment_type === 'audit_variance';
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const prod = products.find((p) => String(p.id) === String(form.data.product_id));
+        const sign = isAuditVariance && form.data.direction === 'in' ? '+' : '-';
+        const ok = await confirm({
+            title: 'Submit Stock Adjustment?',
+            message: 'Confirm the stock adjustment details before recording.',
+            confirmLabel: 'Submit Adjustment',
+            tone: 'amber',
+            details: [
+                { label: 'Product', value: prod ? `${prod.sku} — ${prod.name}` : '-' },
+                { label: 'Type', value: form.data.adjustment_type },
+                { label: 'Delta', value: `${sign}${form.data.quantity}` },
+            ],
+        });
+        if (!ok) return;
         form.post('/head/inventory/adjustments', {
             preserveScroll: true,
             onSuccess: () => form.reset('quantity', 'reason'),
         });
     };
 
-    const review = (id, decision) => {
+    const review = async (id, decision) => {
+        const adj = rows.find((r) => r.id === id);
+        const isApprove = decision === 'approve';
+        const ok = await confirm({
+            title: isApprove ? 'Approve Stock Adjustment?' : 'Reject Stock Adjustment?',
+            message: isApprove
+                ? 'Approving will immediately update inventory stock levels and post a ledger entry.'
+                : 'Rejecting will close this request without changing inventory stock.',
+            confirmLabel: isApprove ? 'Approve' : 'Reject',
+            tone: isApprove ? 'emerald' : 'rose',
+            details: [
+                { label: 'Reference', value: adj?.reference_number || '-' },
+                { label: 'Product', value: adj?.product?.name || '-' },
+                {
+                    label: 'Delta',
+                    value: adj ? `${adj.quantity_delta > 0 ? '+' : ''}${adj.quantity_delta}` : '-',
+                },
+            ],
+        });
+        if (!ok) return;
         router.post(
             `/head/inventory/adjustments/${id}/review`,
             { decision, review_remarks: reviewRemarks[id] || '' },

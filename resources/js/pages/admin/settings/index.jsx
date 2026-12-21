@@ -17,8 +17,10 @@ import {
 import AppLayout from '../../../layouts/AppLayout';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import SchoolYearManagerCard from '../../../components/admin/SchoolYearManagerCard';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
+    const confirm = useConfirm();
     const configForm = useForm({
         school_name: settings?.school_name || 'StockSync Academy',
         receipt_header: settings?.receipt_header || '',
@@ -38,8 +40,27 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
         recycle_bin_retention_days: settings?.recycle_bin_retention_days ?? 30,
     });
 
-    const saveSettings = (e) => {
+    const saveSettings = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: 'Save System Settings?',
+            message:
+                'Updated branding, contacts, and security policies will apply system-wide immediately.',
+            confirmLabel: 'Save Settings',
+            tone: 'emerald',
+            details: [
+                { label: 'School Name', value: configForm.data.school_name },
+                {
+                    label: 'Turnstile Portal',
+                    value: configForm.data.portal_turnstile_enabled ? 'Enabled' : 'Disabled',
+                },
+                {
+                    label: 'Bin Retention',
+                    value: `${configForm.data.recycle_bin_retention_days} day(s)`,
+                },
+            ],
+        });
+        if (!ok) return;
         configForm.transform((data) => ({
             ...data,
             portal_turnstile_enabled: data.portal_turnstile_enabled ? 1 : 0,

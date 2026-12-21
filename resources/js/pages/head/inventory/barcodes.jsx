@@ -6,6 +6,7 @@ import BarcodeSvg from '../../../components/BarcodeSvg';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 function BarcodeLabelCard({ item }) {
     return (
@@ -24,6 +25,7 @@ function BarcodeLabelCard({ item }) {
 
 export default function BarcodesIndex({ products = [], search: initialSearch = '' }) {
     const [search, setSearch] = useState(initialSearch);
+    const confirm = useConfirm();
     const [copies, setCopies] = useState(() => {
         const init = {};
         products.forEach((p) => {
@@ -66,6 +68,22 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
     );
     const labelPagination = useClientPagination(labels, 12, `${initialSearch}|${labels.length}`);
 
+    const handlePrintLabels = async () => {
+        if (labels.length === 0) return;
+        const ok = await confirm({
+            title: 'Print Barcode Sticker Labels?',
+            message: 'Open the print dialog for the selected barcode sticker sheet.',
+            confirmLabel: 'Print Stickers',
+            tone: 'emerald',
+            details: [
+                { label: 'Total Stickers', value: `${labels.length} label(s)` },
+                { label: 'Products Listed', value: `${products.length} product(s)` },
+            ],
+        });
+        if (!ok) return;
+        setTimeout(() => window.print(), 80);
+    };
+
     return (
         <AppLayout title="Printable Barcode Sticker Labels">
             <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 print:hidden">
@@ -93,7 +111,7 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
 
                 <button
                     type="button"
-                    onClick={() => window.print()}
+                    onClick={handlePrintLabels}
                     disabled={labels.length === 0}
                     className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                 >

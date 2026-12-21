@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import PremiumSelect from '../ui/PremiumSelect';
+import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function ProductForm({
     product = null,
@@ -25,6 +26,7 @@ export default function ProductForm({
     onCancel,
 }) {
     const isEdit = !!product;
+    const confirm = useConfirm();
     const { data, setData, post, transform, processing, errors, reset } = useForm({
         category_id: product?.category_id || '',
         sku: product?.sku || '',
@@ -52,8 +54,25 @@ export default function ProductForm({
         [productTypes]
     );
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: isEdit ? 'Save Product Changes?' : 'Add Product to Master Catalog?',
+            message: isEdit
+                ? 'Updated product details and pricing will apply immediately across inventory and POS.'
+                : 'This product will be added to the Master Catalog and made available in its classification.',
+            confirmLabel: isEdit ? 'Save Changes' : 'Add Product',
+            tone: 'emerald',
+            details: [
+                { label: 'SKU', value: data.sku },
+                { label: 'Product Name', value: data.name },
+                {
+                    label: 'Cost / Sell',
+                    value: `₱${Number(data.cost_price || 0).toFixed(2)} / ₱${Number(data.selling_price || 0).toFixed(2)}`,
+                },
+            ],
+        });
+        if (!ok) return;
         transform((form) => ({
             ...form,
             is_active: form.is_active ? 1 : 0,

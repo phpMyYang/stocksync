@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { Building2, FileText, Hash, Package, User } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import PremiumSelect from '../ui/PremiumSelect';
+import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function WalkInRequisitionForm({ departments = [], officeSupplies = [] }) {
     const [departmentId, setDepartmentId] = useState('');
@@ -12,6 +13,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
     const [qty, setQty] = useState('1');
     const [items, setItems] = useState([]);
     const [submitting, setSubmitting] = useState(false);
+    const confirm = useConfirm();
 
     const departmentOptions = useMemo(
         () =>
@@ -65,9 +67,23 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
         setItems((prev) => prev.filter((i) => i.product_id !== productId));
     };
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
         if (!departmentId || !requesterName.trim() || items.length === 0) return;
+        const dept = departments.find((d) => String(d.id) === String(departmentId));
+        const totalQty = items.reduce((s, i) => s + Number(i.quantity || 0), 0);
+        const ok = await confirm({
+            title: 'Submit Walk-In Requisition?',
+            message: 'This request will enter the Operations Head approval queue as Pending.',
+            confirmLabel: 'Submit Request',
+            tone: 'emerald',
+            details: [
+                { label: 'Department', value: dept ? `${dept.code} — ${dept.name}` : '-' },
+                { label: 'Requester', value: requesterName },
+                { label: 'Items', value: `${items.length} line(s) · ${totalQty} total qty` },
+            ],
+        });
+        if (!ok) return;
         setSubmitting(true);
 
         router.post(

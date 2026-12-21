@@ -6,6 +6,7 @@ import { ServerPagination } from '../../../components/ui/Pagination';
 import StudentCsvImportCard from '../../../components/free-supplies/StudentCsvImportCard';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function StudentsIndex({
     students,
@@ -22,6 +23,7 @@ export default function StudentsIndex({
     const [gradeLevel, setGradeLevel] = useState(filters.grade_level || '');
     const [editingId, setEditingId] = useState(null);
     const firstRender = useRef(true);
+    const confirm = useConfirm();
 
     const schoolYearOptions = useMemo(
         () =>
@@ -91,8 +93,26 @@ export default function StudentsIndex({
         form.setData('school_year_id', schoolYearId);
     };
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const fullName = `${form.data.last_name}, ${form.data.first_name}`;
+        const ok = await confirm({
+            title: editingId ? 'Update Student Record?' : 'Add Student to Masterlist?',
+            message: editingId
+                ? 'Save these updates to the student masterlist entry?'
+                : 'Enroll this student in the selected School Year roster?',
+            confirmLabel: editingId ? 'Update Student' : 'Add Student',
+            tone: 'emerald',
+            details: [
+                { label: 'Student ID / LRN', value: form.data.student_number },
+                { label: 'Student Name', value: fullName },
+                {
+                    label: 'Grade & Section',
+                    value: `${form.data.grade_level} — ${form.data.section}`,
+                },
+            ],
+        });
+        if (!ok) return;
         form.transform((d) => ({ ...d, school_year_id: schoolYearId || d.school_year_id }));
         if (editingId) {
             form.put(`/head/students/${editingId}`, {
@@ -116,10 +136,20 @@ export default function StudentsIndex({
         }
     };
 
-    const archiveStudent = (s) => {
-        if (window.confirm(`Move student ${s.student_number} to Recycle Bin?`)) {
-            router.delete(`/head/students/${s.id}`, { preserveScroll: true });
-        }
+    const archiveStudent = async (s) => {
+        const ok = await confirm({
+            title: 'Archive Student to Recycle Bin?',
+            message:
+                'This student record will be archived and can be restored from the Recycle Bin.',
+            confirmLabel: 'Move to Recycle Bin',
+            tone: 'rose',
+            details: [
+                { label: 'Student ID / LRN', value: s.student_number },
+                { label: 'Name', value: `${s.last_name}, ${s.first_name}` },
+            ],
+        });
+        if (!ok) return;
+        router.delete(`/head/students/${s.id}`, { preserveScroll: true });
     };
 
     const rows = students?.data || [];

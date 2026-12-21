@@ -14,6 +14,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function StockLedgerIndex({
     movements,
@@ -26,6 +27,7 @@ export default function StockLedgerIndex({
     const [movementType, setMovementType] = useState(filters.movement_type || '');
     const [search, setSearch] = useState(filters.search || '');
     const firstRender = useRef(true);
+    const confirm = useConfirm();
 
     const stockInForm = useForm({
         product_id: '',
@@ -88,8 +90,25 @@ export default function StockLedgerIndex({
         return () => clearTimeout(t);
     }, [productId, movementType, search]);
 
-    const submitStockIn = (e) => {
+    const submitStockIn = async (e) => {
         e.preventDefault();
+        const prod = products.find((p) => String(p.id) === String(stockInForm.data.product_id));
+        const ok = await confirm({
+            title: 'Record Stock-In Delivery?',
+            message:
+                'This will immediately increase product inventory and append a permanent Stock Card ledger entry.',
+            confirmLabel: 'Record Stock-In',
+            tone: 'emerald',
+            details: [
+                { label: 'Product', value: prod ? `${prod.sku} — ${prod.name}` : '-' },
+                { label: 'Quantity', value: `+${stockInForm.data.quantity}` },
+                {
+                    label: 'DR / Invoice #',
+                    value: stockInForm.data.reference_number || 'Auto-generated',
+                },
+            ],
+        });
+        if (!ok) return;
         stockInForm.post('/head/inventory/stock-in', {
             preserveScroll: true,
             onSuccess: () =>

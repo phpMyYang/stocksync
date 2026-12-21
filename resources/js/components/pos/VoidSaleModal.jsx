@@ -3,8 +3,10 @@ import { useForm } from '@inertiajs/react';
 import { KeyRound, MessageSquareWarning, UserCheck } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import PremiumSelect from '../ui/PremiumSelect';
+import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function VoidSaleModal({ sale, heads = [], onClose }) {
+    const confirm = useConfirm();
     const form = useForm({
         mode: heads.length > 0 ? 'pin' : 'request',
         head_id: '',
@@ -16,8 +18,23 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
 
     if (!sale) return null;
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const isPin = form.data.mode === 'pin';
+        const ok = await confirm({
+            title: isPin ? 'Authorize & Void This Sale Now?' : 'Submit Void Approval Request?',
+            message: isPin
+                ? 'Voiding immediately restores all sold items to inventory and adjusts your shift drawer.'
+                : 'This void request will be queued for Operations Head approval.',
+            confirmLabel: isPin ? 'Void Sale Now' : 'Submit Request',
+            tone: isPin ? 'rose' : 'amber',
+            details: [
+                { label: 'Receipt #', value: sale.receipt_number },
+                { label: 'Amount', value: `₱${Number(sale.total_amount).toFixed(2)}` },
+                { label: 'Reason', value: form.data.reason },
+            ],
+        });
+        if (!ok) return;
         form.post(`/staff/pos/sales/${sale.id}/void`, {
             preserveScroll: true,
             onSuccess: () => {

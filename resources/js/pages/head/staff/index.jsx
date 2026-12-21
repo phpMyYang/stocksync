@@ -4,6 +4,7 @@ import { Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 const PERMISSION_FIELDS = [
     { key: 'can_access_pos', label: 'POS Counter' },
@@ -14,6 +15,7 @@ const PERMISSION_FIELDS = [
 ];
 
 function StaffPermissionRow({ member }) {
+    const confirm = useConfirm();
     const [perms, setPerms] = useState({ ...member.permissions });
     const [saving, setSaving] = useState(false);
 
@@ -21,7 +23,19 @@ function StaffPermissionRow({ member }) {
         setPerms((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
-    const savePermissions = () => {
+    const savePermissions = async () => {
+        const enabled = PERMISSION_FIELDS.filter((f) => perms[f.key]).map((f) => f.label);
+        const ok = await confirm({
+            title: 'Save Staff Module Permissions?',
+            message: 'Updated module access toggles will apply immediately for this staff member.',
+            confirmLabel: 'Save Matrix',
+            tone: 'emerald',
+            details: [
+                { label: 'Staff Member', value: member.name },
+                { label: 'Enabled Modules', value: enabled.length ? enabled.join(', ') : 'None' },
+            ],
+        });
+        if (!ok) return;
         setSaving(true);
         router.put(`/head/staff/${member.id}/permissions`, perms, {
             preserveScroll: true,
@@ -29,7 +43,17 @@ function StaffPermissionRow({ member }) {
         });
     };
 
-    const toggleActive = () => {
+    const toggleActive = async () => {
+        const ok = await confirm({
+            title: member.is_active ? 'Deactivate Staff Account?' : 'Activate Staff Account?',
+            message: member.is_active
+                ? 'Deactivated staff members cannot sign in until reactivated.'
+                : 'This staff account will be allowed to sign in again.',
+            confirmLabel: member.is_active ? 'Deactivate' : 'Activate',
+            tone: member.is_active ? 'rose' : 'emerald',
+            details: [{ label: 'Staff Member', value: member.name }],
+        });
+        if (!ok) return;
         router.patch(`/head/staff/${member.id}/toggle-status`, {}, { preserveScroll: true });
     };
 
@@ -90,6 +114,7 @@ function StaffPermissionRow({ member }) {
 }
 
 export default function StaffIndex({ staffMembers = null }) {
+    const confirm = useConfirm();
     const staffRows = Array.isArray(staffMembers) ? staffMembers : staffMembers?.data || [];
 
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -104,8 +129,19 @@ export default function StaffIndex({ staffMembers = null }) {
         can_stock_in: false,
     });
 
-    const createStaff = (e) => {
+    const createStaff = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: 'Create New Staff Account?',
+            message: 'Provision this staff account with the selected module permissions?',
+            confirmLabel: 'Create Staff',
+            tone: 'emerald',
+            details: [
+                { label: 'Full Name', value: data.name },
+                { label: 'Email', value: data.email },
+            ],
+        });
+        if (!ok) return;
         post('/head/staff', {
             preserveScroll: true,
             onSuccess: () => reset(),

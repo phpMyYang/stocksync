@@ -14,6 +14,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function StaffStockInIndex({
     productOptions = [],
@@ -25,6 +26,7 @@ export default function StaffStockInIndex({
     search: initialSearch = '',
 }) {
     const [search, setSearch] = useState(initialSearch);
+    const confirm = useConfirm();
     const productRows = Array.isArray(products) ? products : products?.data || [];
     const selectProducts = productOptions.length > 0 ? productOptions : productRows;
     const movementRows = Array.isArray(myMovements) ? myMovements : myMovements?.data || [];
@@ -80,8 +82,27 @@ export default function StaffStockInIndex({
         });
     };
 
-    const submitReceive = (e) => {
+    const submitReceive = async (e) => {
         e.preventDefault();
+        const prod = selectProducts.find(
+            (p) => String(p.id) === String(receiveForm.data.product_id)
+        );
+        const ok = await confirm({
+            title: 'Encode Supplier Delivery (Stock-In)?',
+            message:
+                'This will immediately add the received quantity to product stock and log a ledger entry.',
+            confirmLabel: 'Encode Delivery',
+            tone: 'emerald',
+            details: [
+                { label: 'Product', value: prod ? `${prod.sku} — ${prod.name}` : '-' },
+                { label: 'Quantity', value: `+${receiveForm.data.quantity}` },
+                {
+                    label: 'Reference #',
+                    value: receiveForm.data.reference_number || 'Auto-generated',
+                },
+            ],
+        });
+        if (!ok) return;
         receiveForm.post('/staff/stock-in/receive', {
             preserveScroll: true,
             onSuccess: () =>
@@ -89,8 +110,22 @@ export default function StaffStockInIndex({
         });
     };
 
-    const submitAdjustment = (e) => {
+    const submitAdjustment = async (e) => {
         e.preventDefault();
+        const prod = selectProducts.find((p) => String(p.id) === String(adjForm.data.product_id));
+        const ok = await confirm({
+            title: 'Submit Stock Adjustment for Head Approval?',
+            message:
+                'This damage/missing item report will be sent to the Operations Head for review.',
+            confirmLabel: 'Submit Report',
+            tone: 'amber',
+            details: [
+                { label: 'Product', value: prod ? `${prod.sku} — ${prod.name}` : '-' },
+                { label: 'Issue Type', value: adjForm.data.adjustment_type },
+                { label: 'Quantity', value: `-${adjForm.data.quantity}` },
+            ],
+        });
+        if (!ok) return;
         adjForm.post('/staff/stock-in/adjustments', {
             preserveScroll: true,
             onSuccess: () => adjForm.reset('quantity', 'reason'),

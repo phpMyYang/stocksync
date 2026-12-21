@@ -4,8 +4,10 @@ import { ClientPagination } from '../ui/Pagination';
 import useClientPagination from '../../hooks/use-client-pagination';
 import FieldLabel from '../ui/FieldLabel';
 import PremiumDatePicker from '../ui/PremiumDatePicker';
+import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function SchoolYearManagerCard({ schoolYears = [] }) {
+    const confirm = useConfirm();
     const syPagination = useClientPagination(schoolYears, 5, String(schoolYears.length));
 
     const syForm = useForm({
@@ -15,12 +17,50 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
         set_active: false,
     });
 
-    const createSchoolYear = (e) => {
+    const createSchoolYear = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: 'Create New School Year?',
+            message: syForm.data.set_active
+                ? 'This School Year will be created and immediately set as the active operational term.'
+                : 'Add this School Year to the system calendar?',
+            confirmLabel: 'Create School Year',
+            tone: syForm.data.set_active ? 'amber' : 'emerald',
+            details: [
+                { label: 'School Year', value: syForm.data.name },
+                { label: 'Period', value: `${syForm.data.starts_at} → ${syForm.data.ends_at}` },
+            ],
+        });
+        if (!ok) return;
         syForm.post('/admin/school-years', {
             preserveScroll: true,
             onSuccess: () => syForm.reset(),
         });
+    };
+
+    const activateSchoolYear = async (sy) => {
+        const ok = await confirm({
+            title: 'Activate School Year?',
+            message:
+                'All new POS shifts, student rosters, and free supply campaigns will use this School Year.',
+            confirmLabel: 'Activate Term',
+            tone: 'amber',
+            details: [{ label: 'School Year', value: sy.name }],
+        });
+        if (!ok) return;
+        router.patch(`/admin/school-years/${sy.id}/activate`, {}, { preserveScroll: true });
+    };
+
+    const archiveSchoolYear = async (sy) => {
+        const ok = await confirm({
+            title: 'Archive School Year?',
+            message: 'Archived School Years become read-only historical records.',
+            confirmLabel: 'Archive Term',
+            tone: 'rose',
+            details: [{ label: 'School Year', value: sy.name }],
+        });
+        if (!ok) return;
+        router.patch(`/admin/school-years/${sy.id}/archive`, {}, { preserveScroll: true });
     };
 
     return (
@@ -135,26 +175,14 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                     <>
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                router.patch(
-                                                    `/admin/school-years/${sy.id}/activate`,
-                                                    {},
-                                                    { preserveScroll: true }
-                                                )
-                                            }
+                                            onClick={() => activateSchoolYear(sy)}
                                             className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
                                         >
                                             Activate
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                router.patch(
-                                                    `/admin/school-years/${sy.id}/archive`,
-                                                    {},
-                                                    { preserveScroll: true }
-                                                )
-                                            }
+                                            onClick={() => archiveSchoolYear(sy)}
                                             className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-2.5 py-1 cursor-pointer"
                                         >
                                             Archive

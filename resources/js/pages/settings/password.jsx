@@ -3,12 +3,14 @@ import { useForm } from '@inertiajs/react';
 import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
+import { useConfirm } from '../../components/ui/ConfirmationModal';
 import PasswordStrengthIndicator, {
     evaluatePasswordStrength,
 } from '../../components/auth/PasswordStrengthIndicator';
 
 export default function PasswordSettings() {
     const [showPasswords, setShowPasswords] = useState(false);
+    const confirm = useConfirm();
     const { data, setData, put, processing, errors, reset } = useForm({
         current_password: '',
         password: '',
@@ -19,8 +21,15 @@ export default function PasswordSettings() {
     const passwordsMatch =
         data.password_confirmation.length > 0 && data.password === data.password_confirmation;
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: 'Update Account Password?',
+            message: 'Your current password will be replaced with your new password immediately.',
+            confirmLabel: 'Update Password',
+            tone: 'amber',
+        });
+        if (!ok) return;
         put('/settings/password', {
             preserveScroll: true,
             onSuccess: () => reset(),

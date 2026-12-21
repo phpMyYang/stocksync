@@ -5,6 +5,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 const ROLE_OPTIONS = [
     { value: 'head', label: 'Operations Head' },
@@ -12,14 +13,26 @@ const ROLE_OPTIONS = [
 ];
 
 function AccountRow({ account, isSelf }) {
+    const confirm = useConfirm();
     const [resetting, setResetting] = useState(false);
     const { data, setData, put, processing, errors, reset } = useForm({
         password: '',
         password_confirmation: '',
     });
 
-    const submitReset = (e) => {
+    const submitReset = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: 'Reset Core Account Password?',
+            message: 'The user will need to sign in with this newly assigned password.',
+            confirmLabel: 'Reset Password',
+            tone: 'amber',
+            details: [
+                { label: 'Account', value: account.name },
+                { label: 'Email', value: account.email },
+            ],
+        });
+        if (!ok) return;
         put(`/admin/accounts/${account.id}/reset-password`, {
             preserveScroll: true,
             onSuccess: () => {
@@ -29,14 +42,36 @@ function AccountRow({ account, isSelf }) {
         });
     };
 
-    const toggleStatus = () => {
+    const toggleStatus = async () => {
+        const ok = await confirm({
+            title: account.is_active ? 'Deactivate Core Account?' : 'Activate Core Account?',
+            message: account.is_active
+                ? 'This user will be blocked from signing in until reactivated.'
+                : 'This user will regain access to their assigned workspace.',
+            confirmLabel: account.is_active ? 'Deactivate' : 'Activate',
+            tone: account.is_active ? 'rose' : 'emerald',
+            details: [
+                { label: 'Account', value: account.name },
+                { label: 'Role', value: account.role },
+            ],
+        });
+        if (!ok) return;
         router.patch(`/admin/accounts/${account.id}/toggle-status`, {}, { preserveScroll: true });
     };
 
-    const softDelete = () => {
-        if (window.confirm(`Move ${account.name} to the Recycle Bin?`)) {
-            router.delete(`/admin/accounts/${account.id}`, { preserveScroll: true });
-        }
+    const softDelete = async () => {
+        const ok = await confirm({
+            title: 'Move Core Account to Recycle Bin?',
+            message: 'This account will be archived and can be restored from the Recycle Bin.',
+            confirmLabel: 'Move to Recycle Bin',
+            tone: 'rose',
+            details: [
+                { label: 'Account', value: account.name },
+                { label: 'Email', value: account.email },
+            ],
+        });
+        if (!ok) return;
+        router.delete(`/admin/accounts/${account.id}`, { preserveScroll: true });
     };
 
     return (
@@ -151,6 +186,7 @@ function AccountRow({ account, isSelf }) {
 }
 
 export default function CoreAccountsIndex({ accounts = null }) {
+    const confirm = useConfirm();
     const accountRows = Array.isArray(accounts) ? accounts : accounts?.data || [];
     const currentUserId = usePage().props.auth?.user?.id;
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -162,8 +198,20 @@ export default function CoreAccountsIndex({ accounts = null }) {
         override_pin: '',
     });
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: 'Create Core Account?',
+            message: 'Provision this privileged Admin or Operations Head account?',
+            confirmLabel: 'Create Account',
+            tone: 'emerald',
+            details: [
+                { label: 'Full Name', value: data.name },
+                { label: 'Email', value: data.email },
+                { label: 'Role', value: data.role },
+            ],
+        });
+        if (!ok) return;
         post('/admin/accounts', {
             preserveScroll: true,
             onSuccess: () => reset(),

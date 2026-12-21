@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
+import { useConfirm } from '../ui/ConfirmationModal';
 import { BookOpen, ChevronsUpDown, KeyRound, LogOut, User } from 'lucide-react';
 
 const ROLE_LABELS = {
@@ -19,6 +20,7 @@ export default function SidebarUserMenu({ user, currentUrl = '', collapsed = fal
     const [open, setOpen] = useState(false);
     const [avatarFailed, setAvatarFailed] = useState(false);
     const menuRef = useRef(null);
+    const confirm = useConfirm();
 
     useEffect(() => {
         if (!open) return;
@@ -49,8 +51,19 @@ export default function SidebarUserMenu({ user, currentUrl = '', collapsed = fal
         currentUrl.startsWith(`${href}?`) ||
         currentUrl.startsWith(`${href}/`);
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
         setOpen(false);
+        const ok = await confirm({
+            title: 'Sign Out of StockSync?',
+            message: 'You will be logged out of your current workspace session.',
+            confirmLabel: 'Yes, Sign Out',
+            tone: 'rose',
+            details: [
+                { label: 'Account', value: user.name },
+                { label: 'Role', value: roleLabel },
+            ],
+        });
+        if (!ok) return;
         onNavigate?.();
         router.post('/logout');
     };

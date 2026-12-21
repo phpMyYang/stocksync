@@ -7,6 +7,7 @@ import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 const REPORT_TYPES = [
     { value: 'pos', label: 'POS Sales & Remittance' },
@@ -27,6 +28,7 @@ export default function ReportsIndex({
     const [dateFrom, setDateFrom] = useState(filters.date_from || '');
     const [dateTo, setDateTo] = useState(filters.date_to || '');
     const [schoolYearId, setSchoolYearId] = useState(filters.school_year_id || '');
+    const confirm = useConfirm();
 
     const schoolYearOptions = useMemo(
         () => [
@@ -60,6 +62,40 @@ export default function ReportsIndex({
         date_to: dateTo,
         ...(schoolYearId ? { school_year_id: schoolYearId } : {}),
     }).toString();
+
+    const selectedReportLabel =
+        REPORT_TYPES.find((r) => r.value === type)?.label || report.title || type;
+
+    const handleExportCsv = async () => {
+        const ok = await confirm({
+            title: 'Export Report to CSV?',
+            message: 'Download a CSV file containing the current filtered report rows.',
+            confirmLabel: 'Export CSV',
+            tone: 'emerald',
+            details: [
+                { label: 'Report Type', value: selectedReportLabel },
+                { label: 'Period', value: `${dateFrom || 'Start'} to ${dateTo || 'Latest'}` },
+                { label: 'Rows', value: `${rows.length} row(s)` },
+            ],
+        });
+        if (!ok) return;
+        window.location.assign(`/head/reports/export-csv?${csvParams}`);
+    };
+
+    const handlePrintReport = async () => {
+        const ok = await confirm({
+            title: 'Print or Save Report as PDF?',
+            message: 'Open the print dialog for the full report table.',
+            confirmLabel: 'Print / Save PDF',
+            tone: 'emerald',
+            details: [
+                { label: 'Report Type', value: selectedReportLabel },
+                { label: 'Period', value: `${dateFrom || 'Start'} to ${dateTo || 'Latest'}` },
+            ],
+        });
+        if (!ok) return;
+        setTimeout(() => window.print(), 80);
+    };
 
     const summaryEntries = Object.entries(report.summary || {});
     const columns = report.columns || [];
@@ -132,15 +168,16 @@ export default function ReportsIndex({
                     </button>
 
                     <div className="flex flex-wrap gap-2">
-                        <a
-                            href={`/head/reports/export-csv?${csvParams}`}
+                        <button
+                            type="button"
+                            onClick={handleExportCsv}
                             className="ss-btn border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                         >
                             Export CSV
-                        </a>
+                        </button>
                         <button
                             type="button"
-                            onClick={() => window.print()}
+                            onClick={handlePrintReport}
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             Print / Save PDF

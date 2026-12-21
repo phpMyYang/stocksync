@@ -15,6 +15,7 @@ import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function FreeSupplyCampaignsIndex({
     campaigns = null,
@@ -33,6 +34,7 @@ export default function FreeSupplyCampaignsIndex({
     const [qtyPerStudent, setQtyPerStudent] = useState('1');
     const [kitItems, setKitItems] = useState([]);
     const [submitting, setSubmitting] = useState(false);
+    const confirm = useConfirm();
 
     const kitProductOptions = useMemo(
         () =>
@@ -80,9 +82,22 @@ export default function FreeSupplyCampaignsIndex({
         setKitItems((prev) => prev.filter((i) => i.product_id !== productId));
     };
 
-    const createCampaign = (e) => {
+    const createCampaign = async (e) => {
         e.preventDefault();
         if (!name.trim() || kitItems.length === 0) return;
+
+        const ok = await confirm({
+            title: 'Launch Free Supplies Campaign?',
+            message: 'Eligible students in the active School Year will be able to claim this kit.',
+            confirmLabel: 'Launch Campaign',
+            tone: 'emerald',
+            details: [
+                { label: 'Campaign', value: name },
+                { label: 'Target', value: targetGrade || 'All Grades' },
+                { label: 'Kit Items', value: `${kitItems.length} product(s)` },
+            ],
+        });
+        if (!ok) return;
 
         setSubmitting(true);
         router.post(
@@ -117,14 +132,30 @@ export default function FreeSupplyCampaignsIndex({
         );
     };
 
-    const toggleCampaign = (c) => {
+    const toggleCampaign = async (c) => {
+        const ok = await confirm({
+            title: c.is_active ? 'Pause Free Supply Campaign?' : 'Resume Free Supply Campaign?',
+            message: c.is_active
+                ? 'Staff will no longer see this campaign for new releases while paused.'
+                : 'This campaign will become active again for eligible student releases.',
+            confirmLabel: c.is_active ? 'Pause Campaign' : 'Resume Campaign',
+            tone: c.is_active ? 'amber' : 'emerald',
+            details: [{ label: 'Campaign', value: c.name }],
+        });
+        if (!ok) return;
         router.patch(`/head/free-supplies/${c.id}/toggle`, {}, { preserveScroll: true });
     };
 
-    const archiveCampaign = (c) => {
-        if (window.confirm(`Move campaign "${c.name}" to Recycle Bin?`)) {
-            router.delete(`/head/free-supplies/${c.id}`, { preserveScroll: true });
-        }
+    const archiveCampaign = async (c) => {
+        const ok = await confirm({
+            title: 'Archive Campaign to Recycle Bin?',
+            message: 'This campaign will be moved to the Recycle Bin.',
+            confirmLabel: 'Move to Recycle Bin',
+            tone: 'rose',
+            details: [{ label: 'Campaign', value: c.name }],
+        });
+        if (!ok) return;
+        router.delete(`/head/free-supplies/${c.id}`, { preserveScroll: true });
     };
 
     return (

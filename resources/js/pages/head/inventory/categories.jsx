@@ -4,9 +4,11 @@ import { FileText, FolderTree } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function CategoriesIndex({ categories = null }) {
     const [editingId, setEditingId] = useState(null);
+    const confirm = useConfirm();
     const categoryRows = Array.isArray(categories) ? categories : categories?.data || [];
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
@@ -29,8 +31,18 @@ export default function CategoriesIndex({ categories = null }) {
         reset();
     };
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: editingId ? 'Update Category?' : 'Create Inventory Category?',
+            message: editingId
+                ? 'Apply these updates to this inventory category?'
+                : 'Add this new category to organize catalog products?',
+            confirmLabel: editingId ? 'Update Category' : 'Create Category',
+            tone: 'emerald',
+            details: [{ label: 'Category', value: data.name }],
+        });
+        if (!ok) return;
         if (editingId) {
             put(`/head/inventory/categories/${editingId}`, {
                 preserveScroll: true,
@@ -44,10 +56,16 @@ export default function CategoriesIndex({ categories = null }) {
         }
     };
 
-    const archive = (cat) => {
-        if (window.confirm(`Move category "${cat.name}" to Recycle Bin?`)) {
-            router.delete(`/head/inventory/categories/${cat.id}`, { preserveScroll: true });
-        }
+    const archive = async (cat) => {
+        const ok = await confirm({
+            title: 'Archive Category to Recycle Bin?',
+            message: 'This category will be archived and can be restored from the Recycle Bin.',
+            confirmLabel: 'Move to Recycle Bin',
+            tone: 'rose',
+            details: [{ label: 'Category', value: cat.name }],
+        });
+        if (!ok) return;
+        router.delete(`/head/inventory/categories/${cat.id}`, { preserveScroll: true });
     };
 
     return (

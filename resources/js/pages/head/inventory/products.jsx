@@ -6,6 +6,7 @@ import ProductForm from '../../../components/inventory/ProductForm';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 const STOCK_LEVEL_OPTIONS = [
     { value: '', label: 'All Stock Levels' },
@@ -26,6 +27,7 @@ export default function ProductsIndex({
     const [stockState, setStockState] = useState(filters.stock_state || '');
     const [editingProduct, setEditingProduct] = useState(null);
     const firstRender = useRef(true);
+    const confirm = useConfirm();
 
     const categoryFilterOptions = useMemo(
         () => [
@@ -63,10 +65,21 @@ export default function ProductsIndex({
         return () => clearTimeout(t);
     }, [search, categoryId, productType, stockState]);
 
-    const archive = (p) => {
-        if (window.confirm(`Move "${p.name}" to Recycle Bin?`)) {
-            router.delete(`/head/inventory/products/${p.id}`, { preserveScroll: true });
-        }
+    const archive = async (p) => {
+        const ok = await confirm({
+            title: 'Archive Product to Recycle Bin?',
+            message:
+                'The product will be removed from active catalog lists and can be restored from the Recycle Bin.',
+            confirmLabel: 'Move to Recycle Bin',
+            tone: 'rose',
+            details: [
+                { label: 'SKU', value: p.sku },
+                { label: 'Product', value: p.name },
+                { label: 'Current Stock', value: `${p.stock_quantity} ${p.unit_of_measure}` },
+            ],
+        });
+        if (!ok) return;
+        router.delete(`/head/inventory/products/${p.id}`, { preserveScroll: true });
     };
 
     const rows = products?.data || [];

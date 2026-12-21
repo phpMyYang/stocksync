@@ -9,6 +9,7 @@ import LegalFooterLinks from '../../components/legal/LegalFooterLinks';
 import TurnstileWidget from '../../components/TurnstileWidget';
 import FieldLabel from '../../components/ui/FieldLabel';
 import PremiumSelect from '../../components/ui/PremiumSelect';
+import { useConfirm } from '../../components/ui/ConfirmationModal';
 
 const STATUS_BADGE = {
     pending: 'bg-amber-100 text-amber-800',
@@ -41,6 +42,7 @@ export default function DepartmentPortal({
     }, [supplySearch]);
     const [trackInput, setTrackInput] = useState(trackedReference || '');
     const [basket, setBasket] = useState([]);
+    const confirm = useConfirm();
 
     const form = useForm({
         department_id: '',
@@ -88,9 +90,24 @@ export default function DepartmentPortal({
         );
     };
 
-    const submitRequest = (e) => {
+    const submitRequest = async (e) => {
         e.preventDefault();
         if (basket.length === 0) return;
+
+        const dept = departments.find((d) => String(d.id) === String(form.data.department_id));
+        const totalUnits = basket.reduce((sum, b) => sum + Number(b.quantity || 0), 0);
+        const ok = await confirm({
+            title: 'Submit Department Supply Request?',
+            message: 'Your request will be sent to the Operations Head approval queue.',
+            confirmLabel: 'Submit Request',
+            tone: 'emerald',
+            details: [
+                { label: 'Department', value: dept ? `${dept.code} — ${dept.name}` : '-' },
+                { label: 'Requester', value: form.data.requester_name },
+                { label: 'Items', value: `${basket.length} line(s) · ${totalUnits} total qty` },
+            ],
+        });
+        if (!ok) return;
 
         form.transform((data) => ({
             ...data,

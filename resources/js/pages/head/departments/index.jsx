@@ -4,9 +4,11 @@ import { Banknote, Building2, Hash, KeyRound, User } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function DepartmentsIndex({ departments = null, revealedPin = null }) {
     const [editingId, setEditingId] = useState(null);
+    const confirm = useConfirm();
     const departmentRows = Array.isArray(departments) ? departments : departments?.data || [];
 
     const form = useForm({
@@ -35,8 +37,21 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
         form.reset();
     };
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: editingId ? 'Update Department Details?' : 'Register New Department?',
+            message: editingId
+                ? 'Save these changes to the department record?'
+                : 'A 6-digit Portal Access PIN will be generated for this department.',
+            confirmLabel: editingId ? 'Update Department' : 'Create & Generate PIN',
+            tone: 'emerald',
+            details: [
+                { label: 'Department', value: form.data.name },
+                { label: 'Code', value: form.data.code },
+            ],
+        });
+        if (!ok) return;
         if (editingId) {
             form.put(`/head/departments/${editingId}`, {
                 preserveScroll: true,
@@ -50,24 +65,41 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
         }
     };
 
-    const rotatePin = (dept) => {
-        if (
-            window.confirm(
-                `Generate a new 6-digit Access PIN for ${dept.name}? The old PIN will stop working.`
-            )
-        ) {
-            router.post(`/head/departments/${dept.id}/rotate-pin`, {}, { preserveScroll: true });
-        }
+    const rotatePin = async (dept) => {
+        const ok = await confirm({
+            title: 'Rotate Department Access PIN?',
+            message:
+                'A new 6-digit PIN will be generated and the old PIN will stop working immediately.',
+            confirmLabel: 'Rotate PIN',
+            tone: 'amber',
+            details: [{ label: 'Department', value: `${dept.code} — ${dept.name}` }],
+        });
+        if (!ok) return;
+        router.post(`/head/departments/${dept.id}/rotate-pin`, {}, { preserveScroll: true });
     };
 
-    const unlockPin = (dept) => {
+    const unlockPin = async (dept) => {
+        const ok = await confirm({
+            title: 'Unlock Department PIN?',
+            message: 'This clears the current lockout and resets failed PIN attempts.',
+            confirmLabel: 'Unlock PIN',
+            tone: 'amber',
+            details: [{ label: 'Department', value: `${dept.code} — ${dept.name}` }],
+        });
+        if (!ok) return;
         router.post(`/head/departments/${dept.id}/unlock-pin`, {}, { preserveScroll: true });
     };
 
-    const archiveDept = (dept) => {
-        if (window.confirm(`Move department "${dept.name}" to Recycle Bin?`)) {
-            router.delete(`/head/departments/${dept.id}`, { preserveScroll: true });
-        }
+    const archiveDept = async (dept) => {
+        const ok = await confirm({
+            title: 'Archive Department to Recycle Bin?',
+            message: 'This department will be archived and removed from active portal selection.',
+            confirmLabel: 'Move to Recycle Bin',
+            tone: 'rose',
+            details: [{ label: 'Department', value: `${dept.code} — ${dept.name}` }],
+        });
+        if (!ok) return;
+        router.delete(`/head/departments/${dept.id}`, { preserveScroll: true });
     };
 
     return (

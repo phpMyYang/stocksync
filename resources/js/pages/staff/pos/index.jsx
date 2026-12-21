@@ -3,6 +3,7 @@ import { router, usePage } from '@inertiajs/react';
 import { sileo } from 'sileo';
 import { Banknote, ScanBarcode, Search, User } from 'lucide-react';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import AppLayout from '../../../layouts/AppLayout';
 import ReceiptModal from '../../../components/pos/ReceiptModal';
 import VoidSaleModal from '../../../components/pos/VoidSaleModal';
@@ -31,6 +32,7 @@ export default function StaffPosIndex({
     const [receiptSale, setReceiptSale] = useState(lastReceipt);
     const [voidTarget, setVoidTarget] = useState(null);
     const firstRender = useRef(true);
+    const confirm = useConfirm();
     const productPagination = useClientPagination(products, 12, `${search}|${products.length}`);
 
     useEffect(() => {
@@ -121,9 +123,27 @@ export default function StaffPosIndex({
     const tenderedNum = Number(amountTendered || 0);
     const changeAmount = Math.max(0, tenderedNum - cartTotal);
 
-    const submitCheckout = (e) => {
+    const submitCheckout = async (e) => {
         e.preventDefault();
         if (cart.length === 0 || tenderedNum < cartTotal) return;
+
+        const itemCount = cart.reduce((sum, i) => sum + i.quantity, 0);
+        const ok = await confirm({
+            title: 'Complete POS Sale & Print Receipt?',
+            message: 'Items will be deducted from inventory and added to your active shift cash.',
+            confirmLabel: 'Complete Sale',
+            tone: 'emerald',
+            details: [
+                { label: 'Buyer', value: customerName.trim() || 'Walk-in student' },
+                { label: 'Items', value: `${itemCount} pc(s) across ${cart.length} line(s)` },
+                { label: 'Total Due', value: `₱${cartTotal.toFixed(2)}` },
+                {
+                    label: 'Cash / Change',
+                    value: `₱${tenderedNum.toFixed(2)} / ₱${changeAmount.toFixed(2)}`,
+                },
+            ],
+        });
+        if (!ok) return;
 
         setCheckingOut(true);
         router.post(

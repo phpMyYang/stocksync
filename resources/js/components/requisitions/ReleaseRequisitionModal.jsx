@@ -2,8 +2,10 @@ import { useForm } from '@inertiajs/react';
 import { KeyRound, User } from 'lucide-react';
 import SignaturePad from './SignaturePad';
 import FieldLabel from '../ui/FieldLabel';
+import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function ReleaseRequisitionModal({ requisition, onClose }) {
+    const confirm = useConfirm();
     const form = useForm({
         received_by_name: requisition?.requester_name || '',
         verification_method: 'pin',
@@ -13,8 +15,27 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
 
     if (!requisition) return null;
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: 'Confirm Supply Release & Deduct Stock?',
+            message: 'Approved quantities will be deducted from inventory and logged as released.',
+            confirmLabel: 'Confirm Release',
+            tone: 'emerald',
+            details: [
+                { label: 'Reference #', value: requisition.reference_number },
+                { label: 'Department', value: requisition.department?.name || '-' },
+                { label: 'Recipient', value: form.data.received_by_name },
+                {
+                    label: 'Verification',
+                    value:
+                        form.data.verification_method === 'pin'
+                            ? 'Department PIN'
+                            : 'Digital Signature',
+                },
+            ],
+        });
+        if (!ok) return;
         form.post(`/staff/requisitions/${requisition.id}/release`, {
             preserveScroll: true,
             onSuccess: () => {

@@ -1,15 +1,31 @@
 import { useForm } from '@inertiajs/react';
 import { Banknote, StickyNote } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import { useConfirm } from '../ui/ConfirmationModal';
 
 export function OpenShiftCard() {
+    const confirm = useConfirm();
     const form = useForm({
         opening_cash: '0',
         notes: '',
     });
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: 'Open POS Shift?',
+            message: 'Confirm your starting cash drawer float to open a new POS shift.',
+            confirmLabel: 'Open Shift',
+            tone: 'emerald',
+            details: [
+                {
+                    label: 'Opening Float',
+                    value: `₱${Number(form.data.opening_cash || 0).toFixed(2)}`,
+                },
+                ...(form.data.notes ? [{ label: 'Notes', value: form.data.notes }] : []),
+            ],
+        });
+        if (!ok) return;
         form.post('/staff/pos/shifts/open', { preserveScroll: true });
     };
 
@@ -73,6 +89,7 @@ export function OpenShiftCard() {
 }
 
 export function CloseShiftModal({ shift, onClose }) {
+    const confirm = useConfirm();
     const form = useForm({
         declared_cash: '',
         notes: '',
@@ -84,8 +101,24 @@ export function CloseShiftModal({ shift, onClose }) {
     const expectedNum = Number(shift.expected_cash || 0);
     const previewVariance = declaredNum - expectedNum;
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: 'Close POS Shift & Submit Remittance?',
+            message: 'Closing your shift locks further sales until a new shift is opened.',
+            confirmLabel: 'Close Shift',
+            tone: 'amber',
+            details: [
+                { label: 'Shift', value: shift.shift_number },
+                { label: 'Expected Cash', value: `₱${expectedNum.toFixed(2)}` },
+                { label: 'Counted Cash', value: `₱${declaredNum.toFixed(2)}` },
+                {
+                    label: 'Variance',
+                    value: `${previewVariance >= 0 ? '+' : ''}₱${previewVariance.toFixed(2)}`,
+                },
+            ],
+        });
+        if (!ok) return;
         form.post('/staff/pos/shifts/close', {
             preserveScroll: true,
             onSuccess: () => onClose(),

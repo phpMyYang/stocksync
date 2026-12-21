@@ -1,16 +1,27 @@
 import { router, useForm } from '@inertiajs/react';
 import { FileSpreadsheet } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function StudentCsvImportCard({ schoolYearId, recentImports = [] }) {
+    const confirm = useConfirm();
     const form = useForm({
         csv_file: null,
         school_year_id: schoolYearId || '',
     });
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
         if (!form.data.csv_file) return;
+        const ok = await confirm({
+            title: 'Queue Bulk Student CSV Import?',
+            message:
+                'Rows will be processed in the background with duplicate Student ID/LRN checks.',
+            confirmLabel: 'Start Import',
+            tone: 'emerald',
+            details: [{ label: 'CSV File', value: form.data.csv_file.name }],
+        });
+        if (!ok) return;
         form.transform((d) => ({ ...d, school_year_id: schoolYearId || d.school_year_id }));
         form.post('/head/students/import', {
             forceFormData: true,
@@ -21,6 +32,34 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
 
     const refreshStatus = () => {
         router.reload({ only: ['students', 'recentImports', 'gradeLevels'] });
+    };
+
+    const downloadTemplate = async () => {
+        const ok = await confirm({
+            title: 'Download Student CSV Template?',
+            message: 'Download the formatted CSV template for bulk student roster imports.',
+            confirmLabel: 'Download Template',
+            tone: 'emerald',
+        });
+        if (!ok) return;
+        window.location.assign('/head/students/template');
+    };
+
+    const downloadErrorReport = async (batch) => {
+        const ok = await confirm({
+            title: 'Download Import Error Report CSV?',
+            message: 'Download the skipped rows and validation error details for this batch.',
+            confirmLabel: 'Download Error CSV',
+            tone: 'amber',
+            details: [
+                { label: 'Batch ID', value: batch.batch_id },
+                { label: 'Skipped Rows', value: `${batch.failed ?? 0} row(s)` },
+            ],
+        });
+        if (!ok) return;
+        window.location.assign(
+            `/head/students/error-report/${encodeURIComponent(batch.error_report)}`
+        );
     };
 
     return (
@@ -34,12 +73,13 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <a
-                        href="/head/students/template"
+                    <button
+                        type="button"
+                        onClick={downloadTemplate}
                         className="ss-btn-sm border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                     >
                         Download CSV Template
-                    </a>
+                    </button>
                     <button
                         type="button"
                         onClick={refreshStatus}
@@ -111,12 +151,13 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
                             </div>
 
                             {batch.error_report && (
-                                <a
-                                    href={`/head/students/error-report/${encodeURIComponent(batch.error_report)}`}
-                                    className="text-rose-700 font-semibold hover:underline"
+                                <button
+                                    type="button"
+                                    onClick={() => downloadErrorReport(batch)}
+                                    className="text-rose-700 font-semibold hover:underline cursor-pointer"
                                 >
                                     Download Error CSV
-                                </a>
+                                </button>
                             )}
                         </div>
                     ))}

@@ -4,9 +4,11 @@ import { Building2, Mail, MapPin, Phone, User } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function SuppliersIndex({ suppliers = null }) {
     const [editingId, setEditingId] = useState(null);
+    const confirm = useConfirm();
     const supplierRows = Array.isArray(suppliers) ? suppliers : suppliers?.data || [];
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
@@ -35,8 +37,21 @@ export default function SuppliersIndex({ suppliers = null }) {
         reset();
     };
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: editingId ? 'Update Supplier Details?' : 'Add New Supplier?',
+            message: editingId
+                ? 'Save these changes to the supplier directory record?'
+                : 'Register this supplier for future stock-in deliveries?',
+            confirmLabel: editingId ? 'Update Supplier' : 'Add Supplier',
+            tone: 'emerald',
+            details: [
+                { label: 'Supplier', value: data.name },
+                ...(data.contact_person ? [{ label: 'Contact', value: data.contact_person }] : []),
+            ],
+        });
+        if (!ok) return;
         if (editingId) {
             put(`/head/inventory/suppliers/${editingId}`, {
                 preserveScroll: true,
@@ -50,10 +65,16 @@ export default function SuppliersIndex({ suppliers = null }) {
         }
     };
 
-    const archive = (sup) => {
-        if (window.confirm(`Move supplier "${sup.name}" to Recycle Bin?`)) {
-            router.delete(`/head/inventory/suppliers/${sup.id}`, { preserveScroll: true });
-        }
+    const archive = async (sup) => {
+        const ok = await confirm({
+            title: 'Archive Supplier to Recycle Bin?',
+            message: 'This supplier will be moved to the Recycle Bin.',
+            confirmLabel: 'Move to Recycle Bin',
+            tone: 'rose',
+            details: [{ label: 'Supplier', value: sup.name }],
+        });
+        if (!ok) return;
+        router.delete(`/head/inventory/suppliers/${sup.id}`, { preserveScroll: true });
     };
 
     return (

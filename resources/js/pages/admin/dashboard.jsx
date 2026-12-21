@@ -2,8 +2,10 @@ import { useForm } from '@inertiajs/react';
 import { MessageSquareWarning } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
+import { useConfirm } from '../../components/ui/ConfirmationModal';
 
 export default function AdminDashboard({ health }) {
+    const confirm = useConfirm();
     const env = health?.environment || {};
     const db = health?.database || {};
     const storage = health?.storage || {};
@@ -17,8 +19,23 @@ export default function AdminDashboard({ health }) {
         message: env.maintenance_message || '',
     });
 
-    const submitMaintenance = (e) => {
+    const submitMaintenance = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: data.enabled ? 'Enable Maintenance Mode?' : 'Disable Maintenance Mode?',
+            message: data.enabled
+                ? 'Head, Staff, and Department Portal access will be locked immediately. Admin bypass stays active.'
+                : 'Normal access for Head, Staff, and the Department Portal will resume immediately.',
+            confirmLabel: data.enabled ? 'Lock System' : 'Go Live',
+            tone: data.enabled ? 'amber' : 'emerald',
+            details: [
+                {
+                    label: 'Target State',
+                    value: data.enabled ? 'MAINTENANCE ACTIVE' : 'SYSTEM LIVE',
+                },
+            ],
+        });
+        if (!ok) return;
         post('/admin/maintenance', { preserveScroll: true });
     };
 

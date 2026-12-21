@@ -1,16 +1,33 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { AlertTriangle, LogOut, MailCheck, Send } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
+import { useConfirm } from '../../components/ui/ConfirmationModal';
 
 export default function VerifyEmail({ email = '', isActive = true }) {
+    const confirm = useConfirm();
     const { post, processing } = useForm({});
 
-    const resend = (e) => {
+    const resend = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: 'Resend Verification Email?',
+            message: 'Send a fresh verification link to your registered email address?',
+            confirmLabel: 'Resend Email',
+            tone: 'emerald',
+            details: email ? [{ label: 'Email', value: email }] : [],
+        });
+        if (!ok) return;
         post('/email/verification-notification', { preserveScroll: true });
     };
 
-    const signOut = () => {
+    const signOut = async () => {
+        const ok = await confirm({
+            title: 'Sign Out?',
+            message: 'Return to the sign-in screen now?',
+            confirmLabel: 'Yes, Sign Out',
+            tone: 'rose',
+        });
+        if (!ok) return;
         router.post('/logout');
     };
 

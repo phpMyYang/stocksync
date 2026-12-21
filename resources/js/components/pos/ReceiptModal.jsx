@@ -1,3 +1,5 @@
+import { useConfirm } from '../ui/ConfirmationModal';
+
 export default function ReceiptModal({
     sale,
     branding = {},
@@ -5,7 +7,24 @@ export default function ReceiptModal({
     fallbackShift = '',
     onClose,
 }) {
+    const confirm = useConfirm();
+
     if (!sale) return null;
+
+    const handlePrint = async () => {
+        const ok = await confirm({
+            title: 'Print POS Sales Receipt?',
+            message: 'Open the print dialog for this customer receipt.',
+            confirmLabel: 'Print Receipt',
+            tone: 'emerald',
+            details: [
+                { label: 'Receipt #', value: sale.receipt_number },
+                { label: 'Total', value: `₱${Number(sale.total_amount).toFixed(2)}` },
+            ],
+        });
+        if (!ok) return;
+        setTimeout(() => window.print(), 80);
+    };
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 print:static print:bg-white print:p-0">
@@ -116,7 +135,7 @@ export default function ReceiptModal({
                 <div className="mt-5 flex gap-2 print:hidden">
                     <button
                         type="button"
-                        onClick={() => window.print()}
+                        onClick={handlePrint}
                         className="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 cursor-pointer"
                     >
                         Print Receipt

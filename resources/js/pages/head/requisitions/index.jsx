@@ -5,6 +5,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 const STATUS_OPTIONS = [
     { value: 'all', label: 'All Statuses' },
@@ -27,8 +28,43 @@ function RequisitionReviewCard({ req }) {
     const [remarks, setRemarks] = useState(req.review_remarks || '');
     const [markReady, setMarkReady] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const confirm = useConfirm();
 
-    const submitDecision = (decision) => {
+    const submitDecision = async (decision) => {
+        const meta =
+            decision === 'reject'
+                ? {
+                      title: 'Reject Department Requisition?',
+                      message: 'This requisition will be marked Rejected and cannot be released.',
+                      confirmLabel: 'Reject Request',
+                      tone: 'rose',
+                  }
+                : decision === 'ready_for_pickup'
+                  ? {
+                        title: 'Mark Requisition Ready for Pickup?',
+                        message:
+                            'Staff will be able to verify pickup and release approved supplies.',
+                        confirmLabel: 'Mark Ready',
+                        tone: 'emerald',
+                    }
+                  : {
+                        title: 'Approve Department Requisition?',
+                        message: markReady
+                            ? 'Approved quantities will be finalized and immediately marked Ready for Pickup.'
+                            : 'Approved quantities will be saved as Approved.',
+                        confirmLabel: 'Approve Request',
+                        tone: 'emerald',
+                    };
+
+        const ok = await confirm({
+            ...meta,
+            details: [
+                { label: 'Reference #', value: req.reference_number },
+                { label: 'Department', value: req.department?.name || '-' },
+                { label: 'Requester', value: req.requester_name },
+            ],
+        });
+        if (!ok) return;
         setSubmitting(true);
         router.post(
             `/head/requisitions/${req.id}/review`,

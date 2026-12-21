@@ -6,6 +6,7 @@ import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function RecycleBinIndex({
     items = [],
@@ -13,6 +14,7 @@ export default function RecycleBinIndex({
     selectedType = 'all',
     types = [],
 }) {
+    const confirm = useConfirm();
     const itemPagination = useClientPagination(items, 10, `${selectedType}|${items.length}`);
 
     const typeOptions = useMemo(
@@ -31,7 +33,18 @@ export default function RecycleBinIndex({
         });
     };
 
-    const restoreItem = (item) => {
+    const restoreItem = async (item) => {
+        const ok = await confirm({
+            title: 'Restore Archived Record?',
+            message: 'This record will be restored back to active system tables.',
+            confirmLabel: 'Restore Record',
+            tone: 'emerald',
+            details: [
+                { label: 'Type', value: item.type_label },
+                { label: 'Record', value: item.display_name },
+            ],
+        });
+        if (!ok) return;
         router.post(
             `/admin/recycle-bin/${item.type}/${item.id}/restore`,
             {},
@@ -39,17 +52,29 @@ export default function RecycleBinIndex({
         );
     };
 
-    const purgeItem = (item) => {
-        if (
-            window.confirm(
-                `Permanently delete ${item.type_label}: ${item.display_name}? This cannot be undone.`
-            )
-        ) {
-            router.delete(`/admin/recycle-bin/${item.type}/${item.id}`, { preserveScroll: true });
-        }
+    const purgeItem = async (item) => {
+        const ok = await confirm({
+            title: 'Permanently Purge Record?',
+            message: 'This permanently erases the record from the database and cannot be undone.',
+            confirmLabel: 'Purge Permanently',
+            tone: 'rose',
+            details: [
+                { label: 'Type', value: item.type_label },
+                { label: 'Record', value: item.display_name },
+            ],
+        });
+        if (!ok) return;
+        router.delete(`/admin/recycle-bin/${item.type}/${item.id}`, { preserveScroll: true });
     };
 
-    const purgeExpired = () => {
+    const purgeExpired = async () => {
+        const ok = await confirm({
+            title: 'Purge All Expired Recycle Bin Records?',
+            message: `Records older than the ${retentionDays}-day retention policy will be permanently erased.`,
+            confirmLabel: 'Run Expired Purge',
+            tone: 'rose',
+        });
+        if (!ok) return;
         router.post('/admin/recycle-bin/purge-expired', {}, { preserveScroll: true });
     };
 

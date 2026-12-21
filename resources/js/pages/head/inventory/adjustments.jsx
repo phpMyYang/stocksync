@@ -252,7 +252,7 @@ export default function AdjustmentsIndex({
                                 <th className="py-2 px-3">Type &amp; Delta</th>
                                 <th className="py-2 px-3">Reason &amp; Requester</th>
                                 <th className="py-2 px-3">Status</th>
-                                <th className="py-2 pl-3 text-right">Head Review</th>
+                                <th className="py-2 ss-sticky-action-th">Head Review</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -304,7 +304,7 @@ export default function AdjustmentsIndex({
                                             </div>
                                         )}
                                     </td>
-                                    <td className="py-3 pl-3 text-right">
+                                    <td className="py-3 ss-sticky-action-td">
                                         {adj.status === 'pending' ? (
                                             <div className="flex flex-col items-end gap-1.5">
                                                 <div className="flex items-center gap-1.5">

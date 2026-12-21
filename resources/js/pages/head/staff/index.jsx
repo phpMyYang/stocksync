@@ -93,7 +93,7 @@ function StaffPermissionRow({ member }) {
                     ))}
                 </div>
             </td>
-            <td className="py-3.5 pl-3 text-right whitespace-nowrap">
+            <td className="py-3.5 ss-sticky-action-td">
                 <ActionButtons
                     actions={[
                         {
@@ -267,7 +267,7 @@ export default function StaffIndex({ staffMembers = null }) {
                             <tr className="border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
                                 <th className="py-2.5 pr-4">Staff Member</th>
                                 <th className="py-2.5 px-3">Module Access Toggles</th>
-                                <th className="py-2.5 pl-3 text-right">Actions</th>
+                                <th className="py-2.5 ss-sticky-action-th">Actions</th>
                             </tr>
                         </thead>
                         <tbody>

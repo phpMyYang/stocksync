@@ -213,7 +213,7 @@ export default function SuppliersIndex({ suppliers = null }) {
                                     <th className="py-2 pr-3">Supplier</th>
                                     <th className="py-2 px-3">Contact</th>
                                     <th className="py-2 px-3">Deliveries</th>
-                                    <th className="py-2 pl-3 text-right">Actions</th>
+                                    <th className="py-2 ss-sticky-action-th">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -241,7 +241,7 @@ export default function SuppliersIndex({ suppliers = null }) {
                                         <td className="py-3 px-3 font-mono">
                                             {sup.stock_movements_count ?? 0}
                                         </td>
-                                        <td className="py-3 pl-3 text-right whitespace-nowrap">
+                                        <td className="py-3 ss-sticky-action-td">
                                             <ActionButtons
                                                 actions={[
                                                     {

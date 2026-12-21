@@ -117,7 +117,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                     <th className="py-1.5 px-2 text-right">Claimed</th>
                                     <th className="py-1.5 px-2 text-right">Remaining</th>
                                     <th className="py-1.5 px-2 text-right">Stock</th>
-                                    <th className="py-1.5 pl-2 text-right">Release Now</th>
+                                    <th className="py-1.5 ss-sticky-action-th">Release Now</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -157,7 +157,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                                     {item.stock_quantity}
                                                 </span>
                                             </td>
-                                            <td className="py-2 pl-2 text-right">
+                                            <td className="py-2 ss-sticky-action-td">
                                                 {item.remaining_qty === 0 ? (
                                                     <span className="text-[11px] font-semibold text-emerald-700">
                                                         Done

@@ -18,7 +18,7 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
                             <th className="py-2 px-3">Time</th>
                             <th className="py-2 px-3">Status</th>
                             <th className="py-2 px-3 text-right">Total</th>
-                            <th className="py-2 pl-3 text-right">Actions</th>
+                            <th className="py-2 ss-sticky-action-th">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -52,7 +52,7 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
                                     <td className="py-2.5 px-3 text-right font-mono font-bold">
                                         ₱{Number(s.total_amount).toFixed(2)}
                                     </td>
-                                    <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                                    <td className="py-2.5 ss-sticky-action-td">
                                         <ActionButtons
                                             actions={[
                                                 {

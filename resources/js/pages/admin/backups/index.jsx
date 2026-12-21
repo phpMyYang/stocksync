@@ -174,7 +174,7 @@ export default function BackupsIndex({ backups = [] }) {
                                 <th className="py-2.5 px-3">Size</th>
                                 <th className="py-2.5 px-3">Created</th>
                                 <th className="py-2.5 px-3">Integrity</th>
-                                <th className="py-2.5 pl-3 text-right">Actions</th>
+                                <th className="py-2.5 ss-sticky-action-th">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -205,7 +205,7 @@ export default function BackupsIndex({ backups = [] }) {
                                                 : 'Checksum Missing/Mismatch'}
                                         </span>
                                     </td>
-                                    <td className="py-3 pl-3 text-right whitespace-nowrap">
+                                    <td className="py-3 ss-sticky-action-td">
                                         <ActionButtons
                                             actions={[
                                                 {

@@ -118,7 +118,7 @@ export default function RecycleBinIndex({
                                 <th className="py-2.5 px-3">Record</th>
                                 <th className="py-2.5 px-3">Deleted At</th>
                                 <th className="py-2.5 px-3">Scheduled Purge</th>
-                                <th className="py-2.5 pl-3 text-right">Actions</th>
+                                <th className="py-2.5 ss-sticky-action-th">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -137,7 +137,7 @@ export default function RecycleBinIndex({
                                     </td>
                                     <td className="py-3 px-3 text-slate-500">{item.deleted_at}</td>
                                     <td className="py-3 px-3 text-slate-500">{item.purge_at}</td>
-                                    <td className="py-3 pl-3 text-right whitespace-nowrap">
+                                    <td className="py-3 ss-sticky-action-td">
                                         <ActionButtons
                                             actions={[
                                                 {

@@ -174,7 +174,7 @@ export default function ProductsIndex({
                                 <th className="py-2 px-3">Type</th>
                                 <th className="py-2 px-3 text-right">Cost / Sell</th>
                                 <th className="py-2 px-3 text-right">Stock</th>
-                                <th className="py-2 pl-3 text-right">Actions</th>
+                                <th className="py-2 ss-sticky-action-th">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -233,7 +233,7 @@ export default function ProductsIndex({
                                                 {p.stock_quantity} / {p.min_stock_level}
                                             </span>
                                         </td>
-                                        <td className="py-3 pl-3 text-right whitespace-nowrap">
+                                        <td className="py-3 ss-sticky-action-td">
                                             <ActionButtons
                                                 actions={[
                                                     {

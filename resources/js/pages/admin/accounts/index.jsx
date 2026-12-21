@@ -116,7 +116,7 @@ function AccountRow({ account, isSelf }) {
                         {account.is_active ? 'Active' : 'Inactive'}
                     </span>
                 </td>
-                <td className="py-3 pl-3 text-right whitespace-nowrap">
+                <td className="py-3 ss-sticky-action-td">
                     <ActionButtons
                         actions={[
                             {
@@ -367,7 +367,7 @@ export default function CoreAccountsIndex({ accounts = null }) {
                                 <th className="py-2.5 pr-4">Account</th>
                                 <th className="py-2.5 px-3">Role</th>
                                 <th className="py-2.5 px-3">Status</th>
-                                <th className="py-2.5 pl-3 text-right">Actions</th>
+                                <th className="py-2.5 ss-sticky-action-th">Actions</th>
                             </tr>
                         </thead>
                         <tbody>

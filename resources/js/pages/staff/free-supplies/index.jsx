@@ -174,7 +174,7 @@ export default function StaffFreeSuppliesIndex({
                                     <th className="py-2 px-3">Student</th>
                                     <th className="py-2 px-3">Campaign</th>
                                     <th className="py-2 px-3">Status</th>
-                                    <th className="py-2 pl-3 text-right">Claim Slip</th>
+                                    <th className="py-2 ss-sticky-action-th">Claim Slip</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -204,7 +204,7 @@ export default function StaffFreeSuppliesIndex({
                                                 {clm.status}
                                             </span>
                                         </td>
-                                        <td className="py-2.5 pl-3 text-right">
+                                        <td className="py-2.5 ss-sticky-action-td">
                                             <ActionButtons
                                                 actions={[
                                                     {

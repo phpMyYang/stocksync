@@ -295,7 +295,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                     <th className="py-2 pr-3">Department</th>
                                     <th className="py-2 px-3">PIN Security</th>
                                     <th className="py-2 px-3 text-right">Requests</th>
-                                    <th className="py-2 pl-3 text-right">Actions</th>
+                                    <th className="py-2 ss-sticky-action-th">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -333,7 +333,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                         <td className="py-3 px-3 text-right font-mono">
                                             {d.requisitions_count}
                                         </td>
-                                        <td className="py-3 pl-3 text-right whitespace-nowrap">
+                                        <td className="py-3 ss-sticky-action-td">
                                             <ActionButtons
                                                 actions={[
                                                     {

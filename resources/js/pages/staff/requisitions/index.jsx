@@ -53,7 +53,7 @@ export default function StaffRequisitionsIndex({
                                         <th className="py-2 px-3">Requester</th>
                                         <th className="py-2 px-3">Approved Items</th>
                                         <th className="py-2 px-3">Status</th>
-                                        <th className="py-2 pl-3 text-right">Action</th>
+                                        <th className="py-2 ss-sticky-action-th">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -92,7 +92,7 @@ export default function StaffRequisitionsIndex({
                                             <td className="py-3 px-3 uppercase font-semibold text-emerald-700">
                                                 {String(req.status).replaceAll('_', ' ')}
                                             </td>
-                                            <td className="py-3 pl-3 text-right">
+                                            <td className="py-3 ss-sticky-action-td">
                                                 <ActionButtons
                                                     actions={[
                                                         {
@@ -141,7 +141,7 @@ export default function StaffRequisitionsIndex({
                                     <th className="py-2 px-3">Department</th>
                                     <th className="py-2 px-3">Received By</th>
                                     <th className="py-2 px-3">Verified Via</th>
-                                    <th className="py-2 pl-3 text-right">Slip</th>
+                                    <th className="py-2 ss-sticky-action-th">Slip</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -155,7 +155,7 @@ export default function StaffRequisitionsIndex({
                                         <td className="py-2.5 px-3 uppercase font-semibold text-emerald-700">
                                             {req.pickup_verified_via}
                                         </td>
-                                        <td className="py-2.5 pl-3 text-right">
+                                        <td className="py-2.5 ss-sticky-action-td">
                                             <ActionButtons
                                                 actions={[
                                                     {

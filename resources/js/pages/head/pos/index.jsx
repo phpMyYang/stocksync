@@ -146,7 +146,7 @@ export default function HeadPosOversightIndex({
                                     <th className="py-2 px-3 text-right">Declared</th>
                                     <th className="py-2 px-3 text-right">Variance</th>
                                     <th className="py-2 px-3">Status</th>
-                                    <th className="py-2 pl-3 text-right">Remittance Action</th>
+                                    <th className="py-2 ss-sticky-action-th">Remittance Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -188,7 +188,7 @@ export default function HeadPosOversightIndex({
                                         <td className="py-3 px-3 uppercase font-semibold">
                                             {sh.status}
                                         </td>
-                                        <td className="py-3 pl-3 text-right">
+                                        <td className="py-3 ss-sticky-action-td">
                                             {sh.status === 'closed' ? (
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     <CharCounter
@@ -252,7 +252,7 @@ export default function HeadPosOversightIndex({
                                     <th className="py-2 px-3">Requester</th>
                                     <th className="py-2 px-3">Reason</th>
                                     <th className="py-2 px-3">Status</th>
-                                    <th className="py-2 pl-3 text-right">Decision</th>
+                                    <th className="py-2 ss-sticky-action-th">Decision</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -271,7 +271,7 @@ export default function HeadPosOversightIndex({
                                         <td className="py-3 px-3 uppercase font-semibold">
                                             {vr.status}
                                         </td>
-                                        <td className="py-3 pl-3 text-right whitespace-nowrap">
+                                        <td className="py-3 ss-sticky-action-td">
                                             {vr.status === 'pending' ? (
                                                 <ActionButtons
                                                     actions={[

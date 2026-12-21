@@ -382,7 +382,7 @@ export default function StudentsIndex({
                                     <th className="py-2 px-3">Full Name</th>
                                     <th className="py-2 px-3">Grade &amp; Section</th>
                                     <th className="py-2 px-3">Status</th>
-                                    <th className="py-2 pl-3 text-right">Actions</th>
+                                    <th className="py-2 ss-sticky-action-th">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -408,7 +408,7 @@ export default function StudentsIndex({
                                                 {s.is_active ? 'Active' : 'Inactive'}
                                             </span>
                                         </td>
-                                        <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                                        <td className="py-2.5 ss-sticky-action-td">
                                             <ActionButtons
                                                 actions={[
                                                     {

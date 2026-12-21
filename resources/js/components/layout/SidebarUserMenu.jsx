@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { ChevronsUpDown, KeyRound, LogOut, User } from 'lucide-react';
+import { BookOpen, ChevronsUpDown, KeyRound, LogOut, User } from 'lucide-react';
 
 const ROLE_LABELS = {
     admin: 'System Admin',
@@ -15,7 +15,7 @@ function getInitials(name = '') {
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-export default function SidebarUserMenu({ user, currentUrl = '', onNavigate }) {
+export default function SidebarUserMenu({ user, currentUrl = '', collapsed = false, onNavigate }) {
     const [open, setOpen] = useState(false);
     const [avatarFailed, setAvatarFailed] = useState(false);
     const menuRef = useRef(null);
@@ -65,7 +65,11 @@ export default function SidebarUserMenu({ user, currentUrl = '', onNavigate }) {
             {open && (
                 <div
                     role="menu"
-                    className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-emerald-100 bg-white p-1.5 shadow-xl ring-1 ring-slate-900/5 z-40"
+                    className={`absolute rounded-xl border border-emerald-100 bg-white p-1.5 shadow-xl ring-1 ring-slate-900/5 z-40 ${
+                        collapsed
+                            ? 'bottom-0 left-full ml-3 w-56'
+                            : 'bottom-full left-0 right-0 mb-2'
+                    }`}
                 >
                     <div className="px-2.5 py-2 border-b border-slate-100 mb-1">
                         <p className="text-xs font-bold text-slate-900 truncate">{user.name}</p>
@@ -100,6 +104,20 @@ export default function SidebarUserMenu({ user, currentUrl = '', onNavigate }) {
                         Change Password
                     </Link>
 
+                    <Link
+                        href="/help-center"
+                        role="menuitem"
+                        onClick={handleLinkClick}
+                        className={`mt-0.5 flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold transition ${
+                            isActive('/help-center')
+                                ? 'bg-emerald-600 text-white'
+                                : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
+                        }`}
+                    >
+                        <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                        Help Center &amp; Docs
+                    </Link>
+
                     <div className="my-1 border-t border-slate-100" />
 
                     <button
@@ -118,8 +136,11 @@ export default function SidebarUserMenu({ user, currentUrl = '', onNavigate }) {
                 type="button"
                 aria-haspopup="menu"
                 aria-expanded={open}
+                title={collapsed ? `${user.name} (${roleLabel})` : undefined}
                 onClick={() => setOpen((prev) => !prev)}
-                className={`w-full flex items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition cursor-pointer ${
+                className={`w-full flex items-center rounded-xl border transition cursor-pointer ${
+                    collapsed ? 'justify-center p-1.5' : 'gap-2.5 px-2.5 py-2 text-left'
+                } ${
                     open
                         ? 'border-emerald-300 bg-emerald-50/70 ring-2 ring-emerald-100'
                         : 'border-emerald-100/80 bg-[#f4faf5]/60 hover:border-emerald-200 hover:bg-emerald-50/60'
@@ -138,14 +159,18 @@ export default function SidebarUserMenu({ user, currentUrl = '', onNavigate }) {
                     </span>
                 )}
 
-                <div className="min-w-0 flex-1 leading-tight">
-                    <p className="text-xs font-bold text-slate-900 truncate">{user.name}</p>
-                    <p className="text-[11px] font-medium text-emerald-700 truncate mt-0.5">
-                        {roleLabel}
-                    </p>
-                </div>
+                {!collapsed && (
+                    <>
+                        <div className="min-w-0 flex-1 leading-tight">
+                            <p className="text-xs font-bold text-slate-900 truncate">{user.name}</p>
+                            <p className="text-[11px] font-medium text-emerald-700 truncate mt-0.5">
+                                {roleLabel}
+                            </p>
+                        </div>
 
-                <ChevronsUpDown className="h-4 w-4 text-slate-400 shrink-0" />
+                        <ChevronsUpDown className="h-4 w-4 text-slate-400 shrink-0" />
+                    </>
+                )}
             </button>
         </div>
     );

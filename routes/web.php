@@ -47,6 +47,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/settings/profile', [ProfileController::class, 'update'])->name('settings.profile.update');
     Route::get('/settings/password', [ProfileController::class, 'editPassword'])->name('settings.password');
     Route::put('/settings/password', [ProfileController::class, 'updatePassword'])->name('settings.password.update');
+    Route::get('/help-center', fn () => Inertia::render('help-center/index'))->name('help-center');
 
     // ADMIN ONLY (System Maintainer — Technical Maintenance, Security & Recovery)
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {

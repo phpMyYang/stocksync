@@ -7,6 +7,8 @@ import {
     Barcode,
     BookOpen,
     Building2,
+    ChevronsLeft,
+    ChevronsRight,
     ClipboardList,
     Clock,
     Database,
@@ -34,8 +36,15 @@ import { useRealtimeEvents } from '../hooks/use-realtime-events';
 import { useNavigationLoading } from '../hooks/use-navigation-loading';
 import { WorkspacePageSkeleton } from '../components/ui/Skeleton';
 
+const SIDEBAR_STORAGE_KEY = 'stocksync_sidebar_collapsed';
+
 export default function AppLayout({ title = 'Dashboard', children }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+        if (typeof window === 'undefined') return false;
+        return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
+    });
+
     const { url, props } = usePage();
     const user = props.auth?.user;
     const perms = props.auth?.permissions || {};
@@ -63,6 +72,14 @@ export default function AppLayout({ title = 'Dashboard', children }) {
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, []);
+
+    const toggleSidebarCollapsed = () => {
+        setSidebarCollapsed((prev) => {
+            const next = !prev;
+            window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? '1' : '0');
+            return next;
+        });
+    };
 
     const navItems = [];
 
@@ -132,6 +149,8 @@ export default function AppLayout({ title = 'Dashboard', children }) {
     const isActive = (href) =>
         url === href || url.startsWith(`${href}?`) || url.startsWith(`${href}/`);
 
+    const isCollapsed = sidebarCollapsed && !mobileMenuOpen;
+
     return (
         <div className="min-h-screen flex flex-col bg-[#f4faf5] text-slate-900 print:bg-white">
             <FlashToaster />
@@ -148,12 +167,35 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                 <aside
                     className={`${
                         mobileMenuOpen ? 'flex' : 'hidden'
-                    } md:flex flex-col justify-between w-full md:w-64 shrink-0 rounded-2xl bg-white border border-emerald-100 p-4 md:sticky md:top-20 md:max-h-[calc(100vh-6.5rem)] print:hidden`}
+                    } relative md:flex flex-col justify-between w-full shrink-0 rounded-2xl bg-white border border-emerald-100 md:sticky md:top-20 md:max-h-[calc(100vh-6.5rem)] transition-[width,padding] duration-200 ease-in-out print:hidden ${
+                        isCollapsed ? 'md:w-[76px] p-3' : 'md:w-64 p-4'
+                    }`}
                 >
+                    <button
+                        type="button"
+                        onClick={toggleSidebarCollapsed}
+                        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                        title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                        className="hidden md:inline-flex items-center justify-center h-7 w-7 rounded-full border border-emerald-200 bg-white text-emerald-700 shadow-sm hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800 transition cursor-pointer absolute -right-3.5 top-4 z-20"
+                    >
+                        {isCollapsed ? (
+                            <ChevronsRight className="h-3.5 w-3.5" />
+                        ) : (
+                            <ChevronsLeft className="h-3.5 w-3.5" />
+                        )}
+                    </button>
+
                     <div className="min-h-0 flex-1 overflow-y-auto pr-0.5 pb-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-2">
-                            Workspace
-                        </p>
+                        {isCollapsed ? (
+                            <div
+                                className="mx-auto my-2 h-px w-7 bg-emerald-100"
+                                aria-hidden="true"
+                            />
+                        ) : (
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-2">
+                                Workspace
+                            </p>
+                        )}
                         <nav className="space-y-1">
                             {navItems.map((item) => {
                                 const Icon = item.icon;
@@ -162,8 +204,14 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                                     <Link
                                         key={item.href}
                                         href={item.href}
+                                        title={isCollapsed ? item.label : undefined}
+                                        aria-label={isCollapsed ? item.label : undefined}
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition ${
+                                        className={`flex items-center rounded-xl text-xs sm:text-sm font-medium transition ${
+                                            isCollapsed
+                                                ? 'justify-center px-2 py-2.5'
+                                                : 'gap-2.5 px-3 py-2'
+                                        } ${
                                             active
                                                 ? 'bg-emerald-600 text-white shadow-xs'
                                                 : 'text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
@@ -174,7 +222,9 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                                                 active ? 'text-white' : 'text-emerald-600/80'
                                             }`}
                                         />
-                                        <span className="truncate">{item.label}</span>
+                                        {!isCollapsed && (
+                                            <span className="truncate">{item.label}</span>
+                                        )}
                                     </Link>
                                 );
                             })}
@@ -184,6 +234,7 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                     <SidebarUserMenu
                         user={user}
                         currentUrl={url}
+                        collapsed={isCollapsed}
                         onNavigate={() => setMobileMenuOpen(false)}
                     />
                 </aside>

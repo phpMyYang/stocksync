@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { PackageCheck, RotateCcw, StickyNote } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import { TableCheckbox } from '../ui/TableUtils';
 import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function CampaignReleaseCard({ campaign, student }) {
@@ -24,6 +25,37 @@ export default function CampaignReleaseCard({ campaign, student }) {
     }, [campaign.id, student.id, campaign.claim_status]);
 
     const isLocked = campaign.claim_status === 'claimed';
+    const selectableItems = (campaign.items || []).filter(
+        (item) => Math.min(item.remaining_qty, item.stock_quantity) > 0
+    );
+    const selectedItemCount = selectableItems.filter(
+        (item) => Number(qtyMap[item.product_id] || 0) > 0
+    ).length;
+    const allItemsSelected =
+        selectableItems.length > 0 && selectedItemCount === selectableItems.length;
+    const someItemsSelected = selectedItemCount > 0 && !allItemsSelected;
+
+    const toggleItemSelect = (item) => {
+        const maxRelease = Math.min(item.remaining_qty, item.stock_quantity);
+        if (maxRelease <= 0) return;
+        setQtyMap((prev) => ({
+            ...prev,
+            [item.product_id]: Number(prev[item.product_id] || 0) > 0 ? 0 : maxRelease,
+        }));
+    };
+
+    const toggleAllItems = () => {
+        setQtyMap((prev) => {
+            const next = { ...prev };
+            selectableItems.forEach((item) => {
+                next[item.product_id] = allItemsSelected
+                    ? 0
+                    : Math.min(item.remaining_qty, item.stock_quantity);
+            });
+            return next;
+        });
+    };
+
     const totalToRelease = Object.values(qtyMap).reduce(
         (sum, val) => sum + Math.max(0, Number(val || 0)),
         0
@@ -108,16 +140,25 @@ export default function CampaignReleaseCard({ campaign, student }) {
                 </div>
             ) : (
                 <form onSubmit={submitRelease} className="space-y-4">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse min-w-[540px] text-xs">
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[580px]">
                             <thead>
-                                <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                    <th className="py-1.5 pr-3">Kit Item</th>
-                                    <th className="py-1.5 px-2 text-right">Entitled</th>
-                                    <th className="py-1.5 px-2 text-right">Claimed</th>
-                                    <th className="py-1.5 px-2 text-right">Remaining</th>
-                                    <th className="py-1.5 px-2 text-right">Stock</th>
-                                    <th className="py-1.5 ss-sticky-action-th">Release Now</th>
+                                <tr>
+                                    <th className="ss-th-check">
+                                        <TableCheckbox
+                                            checked={allItemsSelected}
+                                            indeterminate={someItemsSelected}
+                                            disabled={selectableItems.length === 0}
+                                            onChange={toggleAllItems}
+                                            ariaLabel="Select all kit items to release"
+                                        />
+                                    </th>
+                                    <th>Kit Item</th>
+                                    <th className="text-right">Entitled</th>
+                                    <th className="text-right">Claimed</th>
+                                    <th className="text-right">Remaining</th>
+                                    <th className="text-right">Stock</th>
+                                    <th className="ss-sticky-action-th">Release Now</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -126,11 +167,20 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                         item.remaining_qty,
                                         item.stock_quantity
                                     );
+                                    const isChecked = Number(qtyMap[item.product_id] || 0) > 0;
                                     return (
                                         <tr
                                             key={item.product_id}
-                                            className="border-t border-slate-100"
+                                            className={isChecked ? 'ss-row-selected' : ''}
                                         >
+                                            <td className="ss-td-check">
+                                                <TableCheckbox
+                                                    checked={isChecked}
+                                                    disabled={maxRelease <= 0}
+                                                    onChange={() => toggleItemSelect(item)}
+                                                    ariaLabel={`Select ${item.name} for release`}
+                                                />
+                                            </td>
                                             <td className="py-2 pr-3 font-medium text-slate-900">
                                                 {item.name}{' '}
                                                 <span className="text-[11px] text-slate-400">

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
@@ -118,6 +119,7 @@ export default function StockLedgerIndex({
     };
 
     const rows = movements?.data || [];
+    const rowOffset = getRowOffset(movements);
 
     return (
         <AppLayout title="Digital Stock Card & Stock-In Receiving">
@@ -268,81 +270,82 @@ export default function StockLedgerIndex({
             </div>
 
             <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                <div className="p-5 overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[780px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Date</th>
-                                <th className="py-2 px-3">Product</th>
-                                <th className="py-2 px-3">Type / Ref</th>
-                                <th className="py-2 px-3 text-right">Change</th>
-                                <th className="py-2 px-3 text-right">Balance</th>
-                                <th className="py-2 pl-3">Actor / Remarks</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {rows.map((m) => (
-                                <tr key={m.id} className="border-t border-slate-100 align-top">
-                                    <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
-                                        {String(m.created_at).replace('T', ' ').slice(0, 19)}
-                                    </td>
-                                    <td className="py-2.5 px-3">
-                                        <div className="font-semibold text-slate-900">
-                                            {m.product?.name}
-                                        </div>
-                                        <div className="font-mono text-[11px] text-slate-400">
-                                            {m.product?.sku}
-                                        </div>
-                                    </td>
-                                    <td className="py-2.5 px-3">
-                                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold uppercase">
-                                            {String(m.movement_type).replaceAll('_', ' ')}
-                                        </span>
-                                        <div className="font-mono text-[11px] text-slate-500 mt-0.5">
-                                            {m.reference_number || '-'}
-                                        </div>
-                                    </td>
-                                    <td className="py-2.5 px-3 text-right font-mono font-bold">
-                                        <span
-                                            className={
-                                                m.quantity_change > 0
-                                                    ? 'text-emerald-700'
-                                                    : 'text-rose-700'
-                                            }
-                                        >
-                                            {m.quantity_change > 0
-                                                ? `+${m.quantity_change}`
-                                                : m.quantity_change}
-                                        </span>
-                                    </td>
-                                    <td className="py-2.5 px-3 text-right font-mono text-slate-600">
-                                        {m.balance_before} → <strong>{m.balance_after}</strong>
-                                    </td>
-                                    <td className="py-2.5 pl-3 text-slate-600">
-                                        <div className="font-medium text-slate-800">
-                                            {m.performer?.name || 'System'}
-                                            {m.supplier?.name ? ` · ${m.supplier.name}` : ''}
-                                        </div>
-                                        {m.remarks && (
-                                            <div className="text-[11px] text-slate-500">
-                                                {m.remarks}
-                                            </div>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))}
-                            {rows.length === 0 && (
+                <div className="p-5">
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[820px]">
+                            <thead>
                                 <tr>
-                                    <td
-                                        colSpan={6}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No stock ledger entries yet.
-                                    </td>
+                                    <th className="ss-th-num">#</th>
+                                    <th>Date</th>
+                                    <th>Product</th>
+                                    <th>Type / Ref</th>
+                                    <th className="text-right">Change</th>
+                                    <th className="text-right">Balance</th>
+                                    <th>Actor / Remarks</th>
                                 </tr>
-                            )}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {rows.map((m, idx) => (
+                                    <tr key={m.id} className="align-top">
+                                        <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                        <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
+                                            {String(m.created_at).replace('T', ' ').slice(0, 19)}
+                                        </td>
+                                        <td className="py-2.5 px-3">
+                                            <div className="font-semibold text-slate-900">
+                                                {m.product?.name}
+                                            </div>
+                                            <div className="font-mono text-[11px] text-slate-400">
+                                                {m.product?.sku}
+                                            </div>
+                                        </td>
+                                        <td className="py-2.5 px-3">
+                                            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold uppercase">
+                                                {String(m.movement_type).replaceAll('_', ' ')}
+                                            </span>
+                                            <div className="font-mono text-[11px] text-slate-500 mt-0.5">
+                                                {m.reference_number || '-'}
+                                            </div>
+                                        </td>
+                                        <td className="py-2.5 px-3 text-right font-mono font-bold">
+                                            <span
+                                                className={
+                                                    m.quantity_change > 0
+                                                        ? 'text-emerald-700'
+                                                        : 'text-rose-700'
+                                                }
+                                            >
+                                                {m.quantity_change > 0
+                                                    ? `+${m.quantity_change}`
+                                                    : m.quantity_change}
+                                            </span>
+                                        </td>
+                                        <td className="py-2.5 px-3 text-right font-mono text-slate-600">
+                                            {m.balance_before} → <strong>{m.balance_after}</strong>
+                                        </td>
+                                        <td className="py-2.5 pl-3 text-slate-600">
+                                            <div className="font-medium text-slate-800">
+                                                {m.performer?.name || 'System'}
+                                                {m.supplier?.name ? ` · ${m.supplier.name}` : ''}
+                                            </div>
+                                            {m.remarks && (
+                                                <div className="text-[11px] text-slate-500">
+                                                    {m.remarks}
+                                                </div>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                                {rows.length === 0 && (
+                                    <tr>
+                                        <td colSpan={7} className="ss-td-empty">
+                                            No stock ledger entries yet.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 <ServerPagination paginator={movements} itemLabel="movements" />
             </div>

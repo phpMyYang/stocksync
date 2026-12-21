@@ -422,27 +422,27 @@ export default function FreeSupplyCampaignsIndex({
                             </div>
 
                             {(prog.by_grade_section || []).length > 0 && (
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-left border-collapse min-w-[500px] text-xs">
+                                <div className="ss-table-wrap">
+                                    <table className="ss-table min-w-[540px]">
                                         <thead>
-                                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                                <th className="py-1.5 pr-3">Grade / Section</th>
-                                                <th className="py-1.5 px-2 text-right">Eligible</th>
-                                                <th className="py-1.5 px-2 text-right text-emerald-700">
+                                            <tr>
+                                                <th className="ss-th-num">#</th>
+                                                <th>Grade / Section</th>
+                                                <th className="text-right">Eligible</th>
+                                                <th className="text-right text-emerald-700">
                                                     Claimed
                                                 </th>
-                                                <th className="py-1.5 px-2 text-right text-amber-700">
+                                                <th className="text-right text-amber-700">
                                                     Partial
                                                 </th>
-                                                <th className="py-1.5 pl-2 text-right text-slate-500">
-                                                    Unclaimed
-                                                </th>
+                                                <th className="text-right">Unclaimed</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {prog.by_grade_section.map((row, idx) => (
-                                                <tr key={idx} className="border-t border-slate-100">
-                                                    <td className="py-1.5 pr-3 font-medium text-slate-800">
+                                                <tr key={idx}>
+                                                    <td className="ss-td-num">{idx + 1}</td>
+                                                    <td className="font-medium text-slate-800">
                                                         {row.grade_level} — {row.section}
                                                     </td>
                                                     <td className="py-1.5 px-2 text-right font-mono">

@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { Lock, Mail, Save, ShieldCheck, User, UserCheck, UserPlus, UserX } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
@@ -15,7 +16,7 @@ const PERMISSION_FIELDS = [
     { key: 'can_stock_in', label: 'Stock-In' },
 ];
 
-function StaffPermissionRow({ member }) {
+function StaffPermissionRow({ member, rowNumber }) {
     const confirm = useConfirm();
     const [perms, setPerms] = useState({ ...member.permissions });
     const [saving, setSaving] = useState(false);
@@ -59,7 +60,8 @@ function StaffPermissionRow({ member }) {
     };
 
     return (
-        <tr className="border-t border-slate-100 align-top">
+        <tr className="align-top">
+            <td className="ss-td-num">{rowNumber}</td>
             <td className="py-3.5 pr-4">
                 <div className="font-semibold text-slate-900">{member.name}</div>
                 <div className="text-xs text-slate-500">{member.email}</div>
@@ -121,6 +123,7 @@ function StaffPermissionRow({ member }) {
 export default function StaffIndex({ staffMembers = null }) {
     const confirm = useConfirm();
     const staffRows = Array.isArray(staffMembers) ? staffMembers : staffMembers?.data || [];
+    const rowOffset = getRowOffset(staffMembers);
 
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
@@ -258,34 +261,38 @@ export default function StaffIndex({ staffMembers = null }) {
             </div>
 
             <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                <div className="p-5 overflow-x-auto">
+                <div className="p-5">
                     <h2 className="text-base font-bold text-slate-900 mb-3">
                         Staff Permission Matrix
                     </h2>
-                    <table className="w-full text-left border-collapse min-w-[640px]">
-                        <thead>
-                            <tr className="border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
-                                <th className="py-2.5 pr-4">Staff Member</th>
-                                <th className="py-2.5 px-3">Module Access Toggles</th>
-                                <th className="py-2.5 ss-sticky-action-th">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {staffRows.map((member) => (
-                                <StaffPermissionRow key={member.id} member={member} />
-                            ))}
-                            {staffRows.length === 0 && (
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[680px]">
+                            <thead>
                                 <tr>
-                                    <td
-                                        colSpan={3}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No staff accounts found yet.
-                                    </td>
+                                    <th className="ss-th-num">#</th>
+                                    <th>Staff Member</th>
+                                    <th>Module Access Toggles</th>
+                                    <th className="ss-sticky-action-th">Actions</th>
                                 </tr>
-                            )}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {staffRows.map((member, idx) => (
+                                    <StaffPermissionRow
+                                        key={member.id}
+                                        member={member}
+                                        rowNumber={rowOffset + idx + 1}
+                                    />
+                                ))}
+                                {staffRows.length === 0 && (
+                                    <tr>
+                                        <td colSpan={4} className="ss-td-empty">
+                                            No staff accounts found yet.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 <ServerPagination paginator={staffMembers} itemLabel="staff members" />
             </div>

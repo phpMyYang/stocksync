@@ -82,33 +82,37 @@ export default function ReceiptModal({
                     )}
                 </div>
 
-                <table className="w-full text-xs mb-3">
-                    <thead>
-                        <tr className="border-b border-slate-200 text-slate-500">
-                            <th className="py-1 text-left">Item</th>
-                            <th className="py-1 text-center">Qty</th>
-                            <th className="py-1 text-right">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {(sale.items || []).map((item) => (
-                            <tr key={item.id} className="border-b border-slate-100">
-                                <td className="py-1.5 pr-2">
-                                    <div className="font-medium text-slate-900">
-                                        {item.product?.name || 'Item'}
-                                    </div>
-                                    <div className="text-[10px] text-slate-400">
-                                        ₱{Number(item.unit_price).toFixed(2)} ea
-                                    </div>
-                                </td>
-                                <td className="py-1.5 text-center font-mono">{item.quantity}</td>
-                                <td className="py-1.5 text-right font-mono font-semibold">
-                                    ₱{Number(item.line_total).toFixed(2)}
-                                </td>
+                <div className="ss-table-wrap mb-3">
+                    <table className="ss-table">
+                        <thead>
+                            <tr>
+                                <th className="ss-th-num">#</th>
+                                <th>Item</th>
+                                <th className="text-center">Qty</th>
+                                <th className="text-right">Total</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {(sale.items || []).map((item, idx) => (
+                                <tr key={item.id}>
+                                    <td className="ss-td-num">{idx + 1}</td>
+                                    <td>
+                                        <div className="font-medium text-slate-900">
+                                            {item.product?.name || 'Item'}
+                                        </div>
+                                        <div className="text-[10px] text-slate-400">
+                                            ₱{Number(item.unit_price).toFixed(2)} ea
+                                        </div>
+                                    </td>
+                                    <td className="text-center font-mono">{item.quantity}</td>
+                                    <td className="text-right font-mono font-semibold">
+                                        ₱{Number(item.line_total).toFixed(2)}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
 
                 <div className="text-xs space-y-1 border-t border-dashed border-slate-300 pt-3">
                     <div className="flex justify-between text-sm font-bold text-slate-900">

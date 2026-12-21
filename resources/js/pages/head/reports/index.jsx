@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { BarChart3, Calendar, CalendarCheck, CalendarDays, Download, Printer } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
@@ -240,32 +241,32 @@ export default function ReportsIndex({
                         </div>
                     )}
 
-                    <div className="overflow-x-auto print:hidden">
-                        <table className="w-full text-left border-collapse min-w-[680px] text-xs">
+                    <div className="ss-table-wrap print:hidden">
+                        <table className="ss-table min-w-[720px]">
                             <thead>
-                                <tr className="border-b-2 border-slate-200 uppercase text-slate-500">
+                                <tr>
+                                    <th className="ss-th-num">#</th>
                                     {columns.map((col) => (
-                                        <th key={col} className="py-2 pr-3">
-                                            {col}
-                                        </th>
+                                        <th key={col}>{col}</th>
                                     ))}
                                 </tr>
                             </thead>
                             <tbody>
                                 {rowPagination.paginatedItems.map((row, rIdx) => (
-                                    <tr key={rIdx} className="border-t border-slate-100">
+                                    <tr key={rIdx}>
+                                        <td className="ss-td-num">
+                                            {getRowOffset(rowPagination) + rIdx + 1}
+                                        </td>
                                         {row.map((cell, cIdx) => (
-                                            <td key={cIdx} className="py-2 pr-3 text-slate-700">
-                                                {cell}
-                                            </td>
+                                            <td key={cIdx}>{cell}</td>
                                         ))}
                                     </tr>
                                 ))}
                                 {rows.length === 0 && (
                                     <tr>
                                         <td
-                                            colSpan={Math.max(1, columns.length)}
-                                            className="py-6 text-center text-slate-500"
+                                            colSpan={Math.max(1, columns.length) + 1}
+                                            className="ss-td-empty"
                                         >
                                             No records found for this report period.
                                         </td>
@@ -276,9 +277,10 @@ export default function ReportsIndex({
                     </div>
 
                     <div className="hidden print:block">
-                        <table className="w-full text-left border-collapse text-xs">
+                        <table className="ss-table">
                             <thead>
                                 <tr className="border-b-2 border-slate-200 uppercase text-slate-500">
+                                    <th className="py-2 pr-2 text-center w-8">#</th>
                                     {columns.map((col) => (
                                         <th key={col} className="py-2 pr-3">
                                             {col}
@@ -289,6 +291,9 @@ export default function ReportsIndex({
                             <tbody>
                                 {rows.map((row, rIdx) => (
                                     <tr key={rIdx} className="border-t border-slate-100">
+                                        <td className="py-2 pr-2 text-center font-mono text-slate-500">
+                                            {rIdx + 1}
+                                        </td>
                                         {row.map((cell, cIdx) => (
                                             <td key={cIdx} className="py-2 pr-3 text-slate-700">
                                                 {cell}

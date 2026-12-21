@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { Building2, Check, Filter, PackageCheck, Search, StickyNote, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { TableCheckbox } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
@@ -86,6 +87,27 @@ function RequisitionReviewCard({ req }) {
 
     const isPending = req.status === 'pending';
     const canMarkReady = req.status === 'approved' || req.status === 'partially_approved';
+    const lineItems = req.items || [];
+    const selectedLineCount = lineItems.filter((i) => Number(qtyMap[i.id] ?? 0) > 0).length;
+    const allLinesSelected = lineItems.length > 0 && selectedLineCount === lineItems.length;
+    const someLinesSelected = selectedLineCount > 0 && !allLinesSelected;
+
+    const toggleLineItem = (item) => {
+        setQtyMap((prev) => ({
+            ...prev,
+            [item.id]: Number(prev[item.id] ?? 0) > 0 ? 0 : item.requested_qty,
+        }));
+    };
+
+    const toggleAllLines = () => {
+        setQtyMap((prev) => {
+            const next = { ...prev };
+            lineItems.forEach((item) => {
+                next[item.id] = allLinesSelected ? 0 : item.requested_qty;
+            });
+            return next;
+        });
+    };
 
     return (
         <div className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3">
@@ -120,59 +142,89 @@ function RequisitionReviewCard({ req }) {
                 </div>
             </div>
 
-            <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[540px] text-xs">
+            <div className="ss-table-wrap">
+                <table className="ss-table min-w-[580px]">
                     <thead>
-                        <tr className="border-b border-slate-200 uppercase text-slate-500">
-                            <th className="py-1.5 pr-3">Office Supply</th>
-                            <th className="py-1.5 px-3 text-right">On-Hand</th>
-                            <th className="py-1.5 px-3 text-right">Requested</th>
-                            <th className="py-1.5 px-3 text-right">Approved Qty</th>
-                            <th className="py-1.5 pl-3 text-right">Released</th>
+                        <tr>
+                            {isPending ? (
+                                <th className="ss-th-check">
+                                    <TableCheckbox
+                                        checked={allLinesSelected}
+                                        indeterminate={someLinesSelected}
+                                        disabled={lineItems.length === 0}
+                                        onChange={toggleAllLines}
+                                        ariaLabel="Select all requested supplies"
+                                    />
+                                </th>
+                            ) : (
+                                <th className="ss-th-num">#</th>
+                            )}
+                            <th>Office Supply</th>
+                            <th className="text-right">On-Hand</th>
+                            <th className="text-right">Requested</th>
+                            <th className="text-right">Approved Qty</th>
+                            <th className="text-right">Released</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {(req.items || []).map((item) => (
-                            <tr key={item.id} className="border-t border-slate-100">
-                                <td className="py-2 pr-3 font-medium text-slate-900">
-                                    {item.product?.name}{' '}
-                                    <span className="text-[11px] text-slate-400">
-                                        ({item.product?.unit_of_measure})
-                                    </span>
-                                </td>
-                                <td className="py-2 px-3 text-right font-mono text-slate-600">
-                                    {item.product?.stock_quantity ?? 0}
-                                </td>
-                                <td className="py-2 px-3 text-right font-mono">
-                                    {item.requested_qty}
-                                </td>
-                                <td className="py-2 px-3 text-right">
+                        {lineItems.map((item, idx) => {
+                            const isChecked = Number(qtyMap[item.id] ?? 0) > 0;
+                            return (
+                                <tr
+                                    key={item.id}
+                                    className={isPending && isChecked ? 'ss-row-selected' : ''}
+                                >
                                     {isPending ? (
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            max={item.requested_qty}
-                                            placeholder="0"
-                                            value={qtyMap[item.id] ?? 0}
-                                            onChange={(e) =>
-                                                setQtyMap((prev) => ({
-                                                    ...prev,
-                                                    [item.id]: e.target.value,
-                                                }))
-                                            }
-                                            className="ss-input-sm w-20 text-right font-mono"
-                                        />
+                                        <td className="ss-td-check">
+                                            <TableCheckbox
+                                                checked={isChecked}
+                                                onChange={() => toggleLineItem(item)}
+                                                ariaLabel={`Approve ${item.product?.name || 'item'}`}
+                                            />
+                                        </td>
                                     ) : (
-                                        <span className="font-mono font-semibold">
-                                            {item.approved_qty ?? 0}
-                                        </span>
+                                        <td className="ss-td-num">{idx + 1}</td>
                                     )}
-                                </td>
-                                <td className="py-2 pl-3 text-right font-mono font-bold text-emerald-700">
-                                    {item.released_qty}
-                                </td>
-                            </tr>
-                        ))}
+                                    <td className="py-2 pr-3 font-medium text-slate-900">
+                                        {item.product?.name}{' '}
+                                        <span className="text-[11px] text-slate-400">
+                                            ({item.product?.unit_of_measure})
+                                        </span>
+                                    </td>
+                                    <td className="py-2 px-3 text-right font-mono text-slate-600">
+                                        {item.product?.stock_quantity ?? 0}
+                                    </td>
+                                    <td className="py-2 px-3 text-right font-mono">
+                                        {item.requested_qty}
+                                    </td>
+                                    <td className="py-2 px-3 text-right">
+                                        {isPending ? (
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                max={item.requested_qty}
+                                                placeholder="0"
+                                                value={qtyMap[item.id] ?? 0}
+                                                onChange={(e) =>
+                                                    setQtyMap((prev) => ({
+                                                        ...prev,
+                                                        [item.id]: e.target.value,
+                                                    }))
+                                                }
+                                                className="ss-input-sm w-20 text-right font-mono"
+                                            />
+                                        ) : (
+                                            <span className="font-mono font-semibold">
+                                                {item.approved_qty ?? 0}
+                                            </span>
+                                        )}
+                                    </td>
+                                    <td className="text-right font-mono font-bold text-emerald-700">
+                                        {item.released_qty}
+                                    </td>
+                                </tr>
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>

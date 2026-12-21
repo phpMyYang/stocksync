@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel, { CharCounter } from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
@@ -108,6 +109,7 @@ export default function AdjustmentsIndex({
     };
 
     const rows = adjustments?.data || [];
+    const rowOffset = getRowOffset(adjustments);
 
     return (
         <AppLayout title="Stock Adjustments & Approval Queue">
@@ -244,128 +246,132 @@ export default function AdjustmentsIndex({
             </div>
 
             <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                <div className="p-5 overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[760px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Ref / Product</th>
-                                <th className="py-2 px-3">Type &amp; Delta</th>
-                                <th className="py-2 px-3">Reason &amp; Requester</th>
-                                <th className="py-2 px-3">Status</th>
-                                <th className="py-2 ss-sticky-action-th">Head Review</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {rows.map((adj) => (
-                                <tr key={adj.id} className="border-t border-slate-100 align-top">
-                                    <td className="py-3 pr-3">
-                                        <div className="font-mono font-semibold text-slate-900">
-                                            {adj.reference_number}
-                                        </div>
-                                        <div className="text-slate-700">{adj.product?.name}</div>
-                                    </td>
-                                    <td className="py-3 px-3">
-                                        <div className="uppercase font-semibold text-slate-700">
-                                            {String(adj.adjustment_type).replaceAll('_', ' ')}
-                                        </div>
-                                        <div
-                                            className={`font-mono font-bold ${
-                                                adj.quantity_delta > 0
-                                                    ? 'text-emerald-700'
-                                                    : 'text-rose-700'
-                                            }`}
-                                        >
-                                            {adj.quantity_delta > 0
-                                                ? `+${adj.quantity_delta}`
-                                                : adj.quantity_delta}
-                                        </div>
-                                    </td>
-                                    <td className="py-3 px-3 text-slate-700">
-                                        <div>{adj.reason}</div>
-                                        <div className="text-[11px] text-slate-400 mt-0.5">
-                                            By {adj.requester?.name} ({adj.requester?.role})
-                                        </div>
-                                    </td>
-                                    <td className="py-3 px-3">
-                                        <span
-                                            className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
-                                                adj.status === 'approved'
-                                                    ? 'bg-emerald-100 text-emerald-800'
-                                                    : adj.status === 'rejected'
-                                                      ? 'bg-rose-100 text-rose-700'
-                                                      : 'bg-amber-100 text-amber-800'
-                                            }`}
-                                        >
-                                            {adj.status}
-                                        </span>
-                                        {adj.reviewer && (
-                                            <div className="text-[11px] text-slate-400 mt-0.5">
-                                                {adj.reviewer.name}
+                <div className="p-5">
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[800px]">
+                            <thead>
+                                <tr>
+                                    <th className="ss-th-num">#</th>
+                                    <th>Ref / Product</th>
+                                    <th>Type &amp; Delta</th>
+                                    <th>Reason &amp; Requester</th>
+                                    <th>Status</th>
+                                    <th className="ss-sticky-action-th">Head Review</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.map((adj, idx) => (
+                                    <tr key={adj.id} className="align-top">
+                                        <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                        <td className="py-3 pr-3">
+                                            <div className="font-mono font-semibold text-slate-900">
+                                                {adj.reference_number}
                                             </div>
-                                        )}
-                                    </td>
-                                    <td className="py-3 ss-sticky-action-td">
-                                        {adj.status === 'pending' ? (
-                                            <div className="flex flex-col items-end gap-1.5">
-                                                <div className="flex items-center gap-1.5">
-                                                    <CharCounter
-                                                        value={reviewRemarks[adj.id] || ''}
-                                                        maxLength={500}
-                                                    />
-                                                    <input
-                                                        type="text"
-                                                        maxLength={500}
-                                                        placeholder="Review remarks..."
-                                                        value={reviewRemarks[adj.id] || ''}
-                                                        onChange={(e) =>
-                                                            setReviewRemarks((prev) => ({
-                                                                ...prev,
-                                                                [adj.id]: e.target.value,
-                                                            }))
-                                                        }
-                                                        className="ss-input-sm w-44"
+                                            <div className="text-slate-700">
+                                                {adj.product?.name}
+                                            </div>
+                                        </td>
+                                        <td className="py-3 px-3">
+                                            <div className="uppercase font-semibold text-slate-700">
+                                                {String(adj.adjustment_type).replaceAll('_', ' ')}
+                                            </div>
+                                            <div
+                                                className={`font-mono font-bold ${
+                                                    adj.quantity_delta > 0
+                                                        ? 'text-emerald-700'
+                                                        : 'text-rose-700'
+                                                }`}
+                                            >
+                                                {adj.quantity_delta > 0
+                                                    ? `+${adj.quantity_delta}`
+                                                    : adj.quantity_delta}
+                                            </div>
+                                        </td>
+                                        <td className="py-3 px-3 text-slate-700">
+                                            <div>{adj.reason}</div>
+                                            <div className="text-[11px] text-slate-400 mt-0.5">
+                                                By {adj.requester?.name} ({adj.requester?.role})
+                                            </div>
+                                        </td>
+                                        <td className="py-3 px-3">
+                                            <span
+                                                className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
+                                                    adj.status === 'approved'
+                                                        ? 'bg-emerald-100 text-emerald-800'
+                                                        : adj.status === 'rejected'
+                                                          ? 'bg-rose-100 text-rose-700'
+                                                          : 'bg-amber-100 text-amber-800'
+                                                }`}
+                                            >
+                                                {adj.status}
+                                            </span>
+                                            {adj.reviewer && (
+                                                <div className="text-[11px] text-slate-400 mt-0.5">
+                                                    {adj.reviewer.name}
+                                                </div>
+                                            )}
+                                        </td>
+                                        <td className="py-3 ss-sticky-action-td">
+                                            {adj.status === 'pending' ? (
+                                                <div className="flex flex-col items-end gap-1.5">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <CharCounter
+                                                            value={reviewRemarks[adj.id] || ''}
+                                                            maxLength={500}
+                                                        />
+                                                        <input
+                                                            type="text"
+                                                            maxLength={500}
+                                                            placeholder="Review remarks..."
+                                                            value={reviewRemarks[adj.id] || ''}
+                                                            onChange={(e) =>
+                                                                setReviewRemarks((prev) => ({
+                                                                    ...prev,
+                                                                    [adj.id]: e.target.value,
+                                                                }))
+                                                            }
+                                                            className="ss-input-sm w-44"
+                                                        />
+                                                    </div>
+                                                    <ActionButtons
+                                                        actions={[
+                                                            {
+                                                                key: 'approve',
+                                                                label: 'Approve Adjustment',
+                                                                icon: Check,
+                                                                tone: 'solidEmerald',
+                                                                onClick: () =>
+                                                                    review(adj.id, 'approve'),
+                                                            },
+                                                            {
+                                                                key: 'reject',
+                                                                label: 'Reject Adjustment',
+                                                                icon: X,
+                                                                tone: 'rose',
+                                                                onClick: () =>
+                                                                    review(adj.id, 'reject'),
+                                                            },
+                                                        ]}
                                                     />
                                                 </div>
-                                                <ActionButtons
-                                                    actions={[
-                                                        {
-                                                            key: 'approve',
-                                                            label: 'Approve Adjustment',
-                                                            icon: Check,
-                                                            tone: 'solidEmerald',
-                                                            onClick: () =>
-                                                                review(adj.id, 'approve'),
-                                                        },
-                                                        {
-                                                            key: 'reject',
-                                                            label: 'Reject Adjustment',
-                                                            icon: X,
-                                                            tone: 'rose',
-                                                            onClick: () => review(adj.id, 'reject'),
-                                                        },
-                                                    ]}
-                                                />
-                                            </div>
-                                        ) : (
-                                            <span className="text-[11px] text-slate-400">
-                                                {adj.review_remarks || 'Reviewed'}
-                                            </span>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))}
-                            {rows.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No adjustment requests found.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+                                            ) : (
+                                                <span className="text-[11px] text-slate-400">
+                                                    {adj.review_remarks || 'Reviewed'}
+                                                </span>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                                {rows.length === 0 && (
+                                    <tr>
+                                        <td colSpan={6} className="ss-td-empty">
+                                            No adjustment requests found.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 <ServerPagination paginator={adjustments} itemLabel="adjustments" />
             </div>

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
@@ -25,6 +26,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
     const [editingId, setEditingId] = useState(null);
     const confirm = useConfirm();
     const departmentRows = Array.isArray(departments) ? departments : departments?.data || [];
+    const rowOffset = getRowOffset(departments);
 
     const form = useForm({
         name: '',
@@ -285,104 +287,105 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                 </form>
 
                 <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 overflow-hidden h-fit">
-                    <div className="p-5 overflow-x-auto">
+                    <div className="p-5">
                         <h2 className="text-base font-bold text-slate-900 mb-3">
                             Registered Departments
                         </h2>
-                        <table className="w-full text-left border-collapse min-w-[640px] text-xs">
-                            <thead>
-                                <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                    <th className="py-2 pr-3">Department</th>
-                                    <th className="py-2 px-3">PIN Security</th>
-                                    <th className="py-2 px-3 text-right">Requests</th>
-                                    <th className="py-2 ss-sticky-action-th">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {departmentRows.map((d) => (
-                                    <tr key={d.id} className="border-t border-slate-100 align-top">
-                                        <td className="py-3 pr-3">
-                                            <div className="font-semibold text-slate-900">
-                                                {d.name}{' '}
-                                                <span className="font-mono text-[11px] text-emerald-700">
-                                                    ({d.code})
-                                                </span>
-                                            </div>
-                                            <div className="text-[11px] text-slate-500">
-                                                {d.contact_person || 'No contact'}
-                                                {d.monthly_quota
-                                                    ? ` · Quota: ₱${Number(d.monthly_quota).toFixed(2)}`
-                                                    : ''}
-                                            </div>
-                                        </td>
-                                        <td className="py-3 px-3">
-                                            {d.is_locked ? (
-                                                <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">
-                                                    Locked until {d.pin_locked_until}
-                                                </span>
-                                            ) : d.is_pin_expired ? (
-                                                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
-                                                    PIN Expired
-                                                </span>
-                                            ) : (
-                                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-                                                    Valid until {d.pin_expires_at || '-'}
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td className="py-3 px-3 text-right font-mono">
-                                            {d.requisitions_count}
-                                        </td>
-                                        <td className="py-3 ss-sticky-action-td">
-                                            <ActionButtons
-                                                actions={[
-                                                    {
-                                                        key: 'rotate',
-                                                        label: 'Rotate PIN',
-                                                        icon: RefreshCw,
-                                                        tone: 'emerald',
-                                                        onClick: () => rotatePin(d),
-                                                    },
-                                                    {
-                                                        key: 'unlock',
-                                                        label: 'Unlock PIN',
-                                                        icon: Unlock,
-                                                        tone: 'amber',
-                                                        hidden: !d.is_locked,
-                                                        onClick: () => unlockPin(d),
-                                                    },
-                                                    {
-                                                        key: 'edit',
-                                                        label: 'Edit Department',
-                                                        icon: Pencil,
-                                                        tone: 'default',
-                                                        onClick: () => startEdit(d),
-                                                    },
-                                                    {
-                                                        key: 'archive',
-                                                        label: 'Archive to Recycle Bin',
-                                                        icon: Archive,
-                                                        tone: 'rose',
-                                                        onClick: () => archiveDept(d),
-                                                    },
-                                                ]}
-                                            />
-                                        </td>
-                                    </tr>
-                                ))}
-                                {departmentRows.length === 0 && (
+                        <div className="ss-table-wrap">
+                            <table className="ss-table min-w-[680px]">
+                                <thead>
                                     <tr>
-                                        <td
-                                            colSpan={4}
-                                            className="py-6 text-center text-sm text-slate-500"
-                                        >
-                                            No departments registered yet. Add one on the left to
-                                            generate its Portal PIN.
-                                        </td>
+                                        <th className="ss-th-num">#</th>
+                                        <th>Department</th>
+                                        <th>PIN Security</th>
+                                        <th className="text-right">Requests</th>
+                                        <th className="ss-sticky-action-th">Actions</th>
                                     </tr>
-                                )}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {departmentRows.map((d, idx) => (
+                                        <tr key={d.id} className="align-top">
+                                            <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                            <td className="py-3 pr-3">
+                                                <div className="font-semibold text-slate-900">
+                                                    {d.name}{' '}
+                                                    <span className="font-mono text-[11px] text-emerald-700">
+                                                        ({d.code})
+                                                    </span>
+                                                </div>
+                                                <div className="text-[11px] text-slate-500">
+                                                    {d.contact_person || 'No contact'}
+                                                    {d.monthly_quota
+                                                        ? ` · Quota: ₱${Number(d.monthly_quota).toFixed(2)}`
+                                                        : ''}
+                                                </div>
+                                            </td>
+                                            <td className="py-3 px-3">
+                                                {d.is_locked ? (
+                                                    <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">
+                                                        Locked until {d.pin_locked_until}
+                                                    </span>
+                                                ) : d.is_pin_expired ? (
+                                                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
+                                                        PIN Expired
+                                                    </span>
+                                                ) : (
+                                                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                                                        Valid until {d.pin_expires_at || '-'}
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="py-3 px-3 text-right font-mono">
+                                                {d.requisitions_count}
+                                            </td>
+                                            <td className="py-3 ss-sticky-action-td">
+                                                <ActionButtons
+                                                    actions={[
+                                                        {
+                                                            key: 'rotate',
+                                                            label: 'Rotate PIN',
+                                                            icon: RefreshCw,
+                                                            tone: 'emerald',
+                                                            onClick: () => rotatePin(d),
+                                                        },
+                                                        {
+                                                            key: 'unlock',
+                                                            label: 'Unlock PIN',
+                                                            icon: Unlock,
+                                                            tone: 'amber',
+                                                            hidden: !d.is_locked,
+                                                            onClick: () => unlockPin(d),
+                                                        },
+                                                        {
+                                                            key: 'edit',
+                                                            label: 'Edit Department',
+                                                            icon: Pencil,
+                                                            tone: 'default',
+                                                            onClick: () => startEdit(d),
+                                                        },
+                                                        {
+                                                            key: 'archive',
+                                                            label: 'Archive to Recycle Bin',
+                                                            icon: Archive,
+                                                            tone: 'rose',
+                                                            onClick: () => archiveDept(d),
+                                                        },
+                                                    ]}
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {departmentRows.length === 0 && (
+                                        <tr>
+                                            <td colSpan={5} className="ss-td-empty">
+                                                No departments registered yet. Add one on the left
+                                                to generate its Portal PIN.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                     <ServerPagination paginator={departments} itemLabel="departments" />
                 </div>

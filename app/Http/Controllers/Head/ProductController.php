@@ -145,6 +145,27 @@ class ProductController extends Controller
         return back()->with('warning', "Product '{$product->name}' moved to Recycle Bin.");
     }
 
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['uuid', 'exists:products,id'],
+        ]);
+
+        $count = DB::transaction(function () use ($validated) {
+            $items = Product::query()->whereIn('id', $validated['ids'])->get();
+            foreach ($items as $item) {
+                $item->delete();
+            }
+
+            return $items->count();
+        });
+
+        AuditLogger::log('inventory', 'bulk_deleted_products', "Moved {$count} product(s) to Recycle Bin.", null, ['count' => $count]);
+
+        return back()->with('warning', "{$count} product(s) moved to Recycle Bin.");
+    }
+
     public function barcodes(Request $request): Response
     {
         $search = trim($request->string('search')->toString());

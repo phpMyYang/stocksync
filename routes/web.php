@@ -75,6 +75,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/backups/{filename}', [BackupController::class, 'destroy'])->name('backups.destroy');
 
         Route::get('/recycle-bin', [RecycleBinController::class, 'index'])->name('recycle-bin.index');
+        Route::post('/recycle-bin/bulk-restore', [RecycleBinController::class, 'bulkRestore'])->name('recycle-bin.bulk-restore');
+        Route::post('/recycle-bin/bulk-purge', [RecycleBinController::class, 'bulkForceDelete'])->name('recycle-bin.bulk-purge');
         Route::post('/recycle-bin/{type}/{id}/restore', [RecycleBinController::class, 'restore'])->name('recycle-bin.restore');
         Route::delete('/recycle-bin/{type}/{id}', [RecycleBinController::class, 'forceDelete'])->name('recycle-bin.force-delete');
         Route::post('/recycle-bin/purge-expired', [RecycleBinController::class, 'purgeExpired'])->name('recycle-bin.purge-expired');
@@ -109,6 +111,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::get('/products', [ProductController::class, 'index'])->name('products.index');
             Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+            Route::post('/products/bulk-archive', [ProductController::class, 'bulkDestroy'])->name('products.bulk-destroy');
             Route::post('/products/{product}', [ProductController::class, 'update'])->name('products.update');
             Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
             Route::get('/barcodes', [ProductController::class, 'barcodes'])->name('barcodes.index');
@@ -145,6 +148,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::prefix('students')->name('students.')->group(function () {
             Route::get('/', [StudentController::class, 'index'])->name('index');
             Route::post('/', [StudentController::class, 'store'])->name('store');
+            Route::post('/bulk-archive', [StudentController::class, 'bulkDestroy'])->name('bulk-destroy');
             Route::put('/{student}', [StudentController::class, 'update'])->name('update');
             Route::delete('/{student}', [StudentController::class, 'destroy'])->name('destroy');
             Route::post('/import', [StudentController::class, 'importCsv'])->name('import');

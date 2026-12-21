@@ -99,43 +99,47 @@ export default function ClaimSlipModal({ slip, branding = {}, onClose }) {
                     </div>
                 </div>
 
-                <table className="w-full text-xs mb-4 border-collapse">
-                    <thead>
-                        <tr className="border-b border-slate-200 uppercase text-slate-500">
-                            <th className="py-1.5 text-left">Kit Item</th>
-                            <th className="py-1.5 text-right">Entitled</th>
-                            <th className="py-1.5 text-right">Claimed</th>
-                            <th className="py-1.5 text-right">Balance</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {(slip.items || []).map((item) => {
-                            const balance = Math.max(
-                                0,
-                                Number(item.required_qty) - Number(item.claimed_qty)
-                            );
-                            return (
-                                <tr key={item.id} className="border-b border-slate-100">
-                                    <td className="py-1.5 pr-2 font-medium text-slate-900">
-                                        {item.product?.name}{' '}
-                                        <span className="text-[10px] text-slate-400">
-                                            ({item.product?.unit_of_measure})
-                                        </span>
-                                    </td>
-                                    <td className="py-1.5 text-right font-mono">
-                                        {item.required_qty}
-                                    </td>
-                                    <td className="py-1.5 text-right font-mono font-bold text-emerald-700">
-                                        {item.claimed_qty}
-                                    </td>
-                                    <td className="py-1.5 text-right font-mono text-amber-700">
-                                        {balance}
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
+                <div className="ss-table-wrap mb-4">
+                    <table className="ss-table">
+                        <thead>
+                            <tr>
+                                <th className="ss-th-num">#</th>
+                                <th>Kit Item</th>
+                                <th className="text-right">Entitled</th>
+                                <th className="text-right">Claimed</th>
+                                <th className="text-right">Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {(slip.items || []).map((item, idx) => {
+                                const balance = Math.max(
+                                    0,
+                                    Number(item.required_qty) - Number(item.claimed_qty)
+                                );
+                                return (
+                                    <tr key={item.id}>
+                                        <td className="ss-td-num">{idx + 1}</td>
+                                        <td className="font-medium text-slate-900">
+                                            {item.product?.name}{' '}
+                                            <span className="text-[10px] text-slate-400">
+                                                ({item.product?.unit_of_measure})
+                                            </span>
+                                        </td>
+                                        <td className="text-right font-mono">
+                                            {item.required_qty}
+                                        </td>
+                                        <td className="text-right font-mono font-bold text-emerald-700">
+                                            {item.claimed_qty}
+                                        </td>
+                                        <td className="text-right font-mono text-amber-700">
+                                            {balance}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
 
                 {slip.remarks && (
                     <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-4">

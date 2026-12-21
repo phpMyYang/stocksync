@@ -113,6 +113,24 @@ class StudentController extends Controller
         return back()->with('warning', "Student {$student->student_number} moved to Recycle Bin.");
     }
 
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['uuid', 'exists:students,id'],
+        ]);
+
+        $items = Student::query()->whereIn('id', $validated['ids'])->get();
+        foreach ($items as $item) {
+            $item->delete();
+        }
+        $count = $items->count();
+
+        AuditLogger::log('students', 'bulk_deleted_students', "Moved {$count} student record(s) to Recycle Bin.", null, ['count' => $count]);
+
+        return back()->with('warning', "{$count} student(s) moved to Recycle Bin.");
+    }
+
     public function importCsv(Request $request): RedirectResponse
     {
         $validated = $request->validate([

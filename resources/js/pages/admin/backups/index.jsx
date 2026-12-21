@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { AlertTriangle, DatabaseBackup, Download, RotateCcw, Trash2, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import ActionButtons from '../../../components/ui/ActionButtons';
@@ -166,88 +167,93 @@ export default function BackupsIndex({ backups = [] }) {
             )}
 
             <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                <div className="p-5 overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[680px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2.5 pr-3">Filename</th>
-                                <th className="py-2.5 px-3">Size</th>
-                                <th className="py-2.5 px-3">Created</th>
-                                <th className="py-2.5 px-3">Integrity</th>
-                                <th className="py-2.5 ss-sticky-action-th">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {backupPagination.paginatedItems.map((b) => (
-                                <tr key={b.filename} className="border-t border-slate-100">
-                                    <td className="py-3 pr-3">
-                                        <div className="font-mono font-semibold text-slate-900">
-                                            {b.filename}
-                                        </div>
-                                        <div className="font-mono text-[10px] text-slate-400 truncate max-w-xs">
-                                            SHA-256: {b.sha256}
-                                        </div>
-                                    </td>
-                                    <td className="py-3 px-3 whitespace-nowrap">{b.size_kb} KB</td>
-                                    <td className="py-3 px-3 whitespace-nowrap text-slate-500">
-                                        {b.created_at}
-                                    </td>
-                                    <td className="py-3 px-3 whitespace-nowrap">
-                                        <span
-                                            className={`px-2 py-0.5 rounded-full font-semibold ${
-                                                b.integrity_ok
-                                                    ? 'bg-emerald-100 text-emerald-800'
-                                                    : 'bg-rose-100 text-rose-700'
-                                            }`}
-                                        >
-                                            {b.integrity_ok
-                                                ? 'Verified'
-                                                : 'Checksum Missing/Mismatch'}
-                                        </span>
-                                    </td>
-                                    <td className="py-3 ss-sticky-action-td">
-                                        <ActionButtons
-                                            actions={[
-                                                {
-                                                    key: 'download',
-                                                    label: 'Download Snapshot',
-                                                    icon: Download,
-                                                    tone: 'default',
-                                                    onClick: () => downloadBackup(b),
-                                                },
-                                                {
-                                                    key: 'restore',
-                                                    label: 'Restore Database',
-                                                    icon: RotateCcw,
-                                                    tone: 'amber',
-                                                    hidden: !b.integrity_ok,
-                                                    onClick: () => setRestoreTarget(b.filename),
-                                                },
-                                                {
-                                                    key: 'delete',
-                                                    label: 'Delete Backup',
-                                                    icon: Trash2,
-                                                    tone: 'rose',
-                                                    onClick: () => deleteBackup(b.filename),
-                                                },
-                                            ]}
-                                        />
-                                    </td>
-                                </tr>
-                            ))}
-                            {backups.length === 0 && (
+                <div className="p-5">
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[720px]">
+                            <thead>
                                 <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No backup files stored yet. Click &ldquo;Create Database
-                                        Backup&rdquo; to take a snapshot.
-                                    </td>
+                                    <th className="ss-th-num">#</th>
+                                    <th>Filename</th>
+                                    <th>Size</th>
+                                    <th>Created</th>
+                                    <th>Integrity</th>
+                                    <th className="ss-sticky-action-th">Actions</th>
                                 </tr>
-                            )}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {backupPagination.paginatedItems.map((b, idx) => (
+                                    <tr key={b.filename}>
+                                        <td className="ss-td-num">
+                                            {getRowOffset(backupPagination) + idx + 1}
+                                        </td>
+                                        <td className="py-3 pr-3">
+                                            <div className="font-mono font-semibold text-slate-900">
+                                                {b.filename}
+                                            </div>
+                                            <div className="font-mono text-[10px] text-slate-400 truncate max-w-xs">
+                                                SHA-256: {b.sha256}
+                                            </div>
+                                        </td>
+                                        <td className="py-3 px-3 whitespace-nowrap">
+                                            {b.size_kb} KB
+                                        </td>
+                                        <td className="py-3 px-3 whitespace-nowrap text-slate-500">
+                                            {b.created_at}
+                                        </td>
+                                        <td className="py-3 px-3 whitespace-nowrap">
+                                            <span
+                                                className={`px-2 py-0.5 rounded-full font-semibold ${
+                                                    b.integrity_ok
+                                                        ? 'bg-emerald-100 text-emerald-800'
+                                                        : 'bg-rose-100 text-rose-700'
+                                                }`}
+                                            >
+                                                {b.integrity_ok
+                                                    ? 'Verified'
+                                                    : 'Checksum Missing/Mismatch'}
+                                            </span>
+                                        </td>
+                                        <td className="py-3 ss-sticky-action-td">
+                                            <ActionButtons
+                                                actions={[
+                                                    {
+                                                        key: 'download',
+                                                        label: 'Download Snapshot',
+                                                        icon: Download,
+                                                        tone: 'default',
+                                                        onClick: () => downloadBackup(b),
+                                                    },
+                                                    {
+                                                        key: 'restore',
+                                                        label: 'Restore Database',
+                                                        icon: RotateCcw,
+                                                        tone: 'amber',
+                                                        hidden: !b.integrity_ok,
+                                                        onClick: () => setRestoreTarget(b.filename),
+                                                    },
+                                                    {
+                                                        key: 'delete',
+                                                        label: 'Delete Backup',
+                                                        icon: Trash2,
+                                                        tone: 'rose',
+                                                        onClick: () => deleteBackup(b.filename),
+                                                    },
+                                                ]}
+                                            />
+                                        </td>
+                                    </tr>
+                                ))}
+                                {backups.length === 0 && (
+                                    <tr>
+                                        <td colSpan={6} className="ss-td-empty">
+                                            No backup files stored yet. Click &ldquo;Create Database
+                                            Backup&rdquo; to take a snapshot.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 <ClientPagination
                     pagination={backupPagination}

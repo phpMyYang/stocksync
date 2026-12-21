@@ -3,6 +3,11 @@ import { router } from '@inertiajs/react';
 import { Filter, Flame, RotateCcw, Trash2 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
+import {
+    TableCheckbox,
+    TableSelectionBar,
+    useTableSelection,
+} from '../../../components/ui/TableUtils';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
@@ -17,6 +22,49 @@ export default function RecycleBinIndex({
 }) {
     const confirm = useConfirm();
     const itemPagination = useClientPagination(items, 10, `${selectedType}|${items.length}`);
+    const pageItems = itemPagination.paginatedItems;
+    const selection = useTableSelection(pageItems.map((item) => `${item.type}:${item.id}`));
+
+    const selectedEntries = () =>
+        selection.selected.map((key) => {
+            const [type, id] = key.split(':');
+            return { type, id };
+        });
+
+    const bulkRestore = async () => {
+        if (selection.selectedCount === 0) return;
+        const ok = await confirm({
+            title: 'Restore Selected Records?',
+            message: 'All selected archived records will be restored back to active tables.',
+            confirmLabel: `Restore ${selection.selectedCount} Record(s)`,
+            tone: 'emerald',
+            details: [{ label: 'Selected Records', value: `${selection.selectedCount} item(s)` }],
+        });
+        if (!ok) return;
+        router.post(
+            '/admin/recycle-bin/bulk-restore',
+            { items: selectedEntries() },
+            { preserveScroll: true, onSuccess: () => selection.clear() }
+        );
+    };
+
+    const bulkPurge = async () => {
+        if (selection.selectedCount === 0) return;
+        const ok = await confirm({
+            title: 'Permanently Purge Selected Records?',
+            message:
+                'WARNING: Selected records will be permanently erased and cannot be recovered.',
+            confirmLabel: `Purge ${selection.selectedCount} Record(s)`,
+            tone: 'rose',
+            details: [{ label: 'Selected Records', value: `${selection.selectedCount} item(s)` }],
+        });
+        if (!ok) return;
+        router.post(
+            '/admin/recycle-bin/bulk-purge',
+            { items: selectedEntries() },
+            { preserveScroll: true, onSuccess: () => selection.clear() }
+        );
+    };
 
     const typeOptions = useMemo(
         () => [
@@ -110,67 +158,113 @@ export default function RecycleBinIndex({
             </div>
 
             <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                <div className="p-5 overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[640px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2.5 pr-3">Type</th>
-                                <th className="py-2.5 px-3">Record</th>
-                                <th className="py-2.5 px-3">Deleted At</th>
-                                <th className="py-2.5 px-3">Scheduled Purge</th>
-                                <th className="py-2.5 ss-sticky-action-th">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {itemPagination.paginatedItems.map((item) => (
-                                <tr
-                                    key={`${item.type}-${item.id}`}
-                                    className="border-t border-slate-100"
-                                >
-                                    <td className="py-3 pr-3">
-                                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
-                                            {item.type_label}
-                                        </span>
-                                    </td>
-                                    <td className="py-3 px-3 font-semibold text-slate-900">
-                                        {item.display_name}
-                                    </td>
-                                    <td className="py-3 px-3 text-slate-500">{item.deleted_at}</td>
-                                    <td className="py-3 px-3 text-slate-500">{item.purge_at}</td>
-                                    <td className="py-3 ss-sticky-action-td">
-                                        <ActionButtons
-                                            actions={[
-                                                {
-                                                    key: 'restore',
-                                                    label: 'Restore Record',
-                                                    icon: RotateCcw,
-                                                    tone: 'solidEmerald',
-                                                    onClick: () => restoreItem(item),
-                                                },
-                                                {
-                                                    key: 'purge',
-                                                    label: 'Purge Permanently',
-                                                    icon: Trash2,
-                                                    tone: 'rose',
-                                                    onClick: () => purgeItem(item),
-                                                },
-                                            ]}
-                                        />
-                                    </td>
-                                </tr>
-                            ))}
-                            {items.length === 0 && (
+                <div className="p-5">
+                    <TableSelectionBar
+                        count={selection.selectedCount}
+                        itemLabel="trashed record(s)"
+                        onClear={selection.clear}
+                    >
+                        <button
+                            type="button"
+                            onClick={bulkRestore}
+                            className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            Restore Selected
+                        </button>
+                        <button
+                            type="button"
+                            onClick={bulkPurge}
+                            className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
+                        >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Purge Selected
+                        </button>
+                    </TableSelectionBar>
+
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[680px]">
+                            <thead>
                                 <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        Recycle Bin is currently empty.
-                                    </td>
+                                    <th className="ss-th-check">
+                                        <TableCheckbox
+                                            checked={selection.allSelected}
+                                            indeterminate={selection.someSelected}
+                                            disabled={pageItems.length === 0}
+                                            onChange={selection.toggleAll}
+                                            ariaLabel="Select all trashed records on this page"
+                                        />
+                                    </th>
+                                    <th>Type</th>
+                                    <th>Record</th>
+                                    <th>Deleted At</th>
+                                    <th>Scheduled Purge</th>
+                                    <th className="ss-sticky-action-th">Actions</th>
                                 </tr>
-                            )}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {pageItems.map((item) => {
+                                    const rowKey = `${item.type}:${item.id}`;
+                                    const checked = selection.isSelected(rowKey);
+                                    return (
+                                        <tr
+                                            key={rowKey}
+                                            className={checked ? 'ss-row-selected' : ''}
+                                        >
+                                            <td className="ss-td-check">
+                                                <TableCheckbox
+                                                    checked={checked}
+                                                    onChange={() => selection.toggle(rowKey)}
+                                                    ariaLabel={`Select ${item.display_name}`}
+                                                />
+                                            </td>
+                                            <td className="py-3 pr-3">
+                                                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                                                    {item.type_label}
+                                                </span>
+                                            </td>
+                                            <td className="py-3 px-3 font-semibold text-slate-900">
+                                                {item.display_name}
+                                            </td>
+                                            <td className="py-3 px-3 text-slate-500">
+                                                {item.deleted_at}
+                                            </td>
+                                            <td className="py-3 px-3 text-slate-500">
+                                                {item.purge_at}
+                                            </td>
+                                            <td className="py-3 ss-sticky-action-td">
+                                                <ActionButtons
+                                                    actions={[
+                                                        {
+                                                            key: 'restore',
+                                                            label: 'Restore Record',
+                                                            icon: RotateCcw,
+                                                            tone: 'solidEmerald',
+                                                            onClick: () => restoreItem(item),
+                                                        },
+                                                        {
+                                                            key: 'purge',
+                                                            label: 'Purge Permanently',
+                                                            icon: Trash2,
+                                                            tone: 'rose',
+                                                            onClick: () => purgeItem(item),
+                                                        },
+                                                    ]}
+                                                />
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                                {items.length === 0 && (
+                                    <tr>
+                                        <td colSpan={6} className="ss-td-empty">
+                                            Recycle Bin is currently empty.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 <ClientPagination
                     pagination={itemPagination}

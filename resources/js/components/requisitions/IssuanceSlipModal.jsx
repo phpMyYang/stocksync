@@ -75,39 +75,41 @@ export default function IssuanceSlipModal({ slip, branding = {}, onClose }) {
                     </div>
                 </div>
 
-                <table className="w-full text-xs mb-4 border-collapse">
-                    <thead>
-                        <tr className="border-b border-slate-200 text-slate-500 uppercase">
-                            <th className="py-1.5 text-left">Supply Item</th>
-                            <th className="py-1.5 text-right">Req</th>
-                            <th className="py-1.5 text-right">Appr</th>
-                            <th className="py-1.5 text-right">Released</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {(slip.items || []).map((item) => (
-                            <tr key={item.id} className="border-b border-slate-100">
-                                <td className="py-1.5 pr-2">
-                                    <span className="font-semibold text-slate-900">
-                                        {item.product?.name}
-                                    </span>
-                                    <span className="text-[11px] text-slate-400 ml-1">
-                                        ({item.product?.unit_of_measure})
-                                    </span>
-                                </td>
-                                <td className="py-1.5 text-right font-mono">
-                                    {item.requested_qty}
-                                </td>
-                                <td className="py-1.5 text-right font-mono">
-                                    {item.approved_qty ?? 0}
-                                </td>
-                                <td className="py-1.5 text-right font-mono font-bold text-emerald-700">
-                                    {item.released_qty}
-                                </td>
+                <div className="ss-table-wrap mb-4">
+                    <table className="ss-table">
+                        <thead>
+                            <tr>
+                                <th className="ss-th-num">#</th>
+                                <th>Supply Item</th>
+                                <th className="text-right">Req</th>
+                                <th className="text-right">Appr</th>
+                                <th className="text-right">Released</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {(slip.items || []).map((item, idx) => (
+                                <tr key={item.id}>
+                                    <td className="ss-td-num">{idx + 1}</td>
+                                    <td>
+                                        <span className="font-semibold text-slate-900">
+                                            {item.product?.name}
+                                        </span>
+                                        <span className="text-[11px] text-slate-400 ml-1">
+                                            ({item.product?.unit_of_measure})
+                                        </span>
+                                    </td>
+                                    <td className="text-right font-mono">{item.requested_qty}</td>
+                                    <td className="text-right font-mono">
+                                        {item.approved_qty ?? 0}
+                                    </td>
+                                    <td className="text-right font-mono font-bold text-emerald-700">
+                                        {item.released_qty}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
 
                 <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs space-y-2">
                     <div className="flex justify-between">

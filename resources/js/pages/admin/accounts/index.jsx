@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
@@ -26,7 +27,7 @@ const ROLE_OPTIONS = [
     { value: 'admin', label: 'System Admin' },
 ];
 
-function AccountRow({ account, isSelf }) {
+function AccountRow({ account, isSelf, rowNumber }) {
     const confirm = useConfirm();
     const [resetting, setResetting] = useState(false);
     const { data, setData, put, processing, errors, reset } = useForm({
@@ -90,8 +91,9 @@ function AccountRow({ account, isSelf }) {
 
     return (
         <>
-            <tr className="border-t border-slate-100">
-                <td className="py-3 pr-4">
+            <tr>
+                <td className="ss-td-num">{rowNumber}</td>
+                <td>
                     <div className="font-semibold text-slate-900">
                         {account.name}{' '}
                         {isSelf && (
@@ -100,12 +102,12 @@ function AccountRow({ account, isSelf }) {
                     </div>
                     <div className="text-xs text-slate-500">{account.email}</div>
                 </td>
-                <td className="py-3 px-3">
+                <td>
                     <span className="uppercase text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
                         {account.role}
                     </span>
                 </td>
-                <td className="py-3 px-3">
+                <td>
                     <span
                         className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                             account.is_active
@@ -116,7 +118,7 @@ function AccountRow({ account, isSelf }) {
                         {account.is_active ? 'Active' : 'Inactive'}
                     </span>
                 </td>
-                <td className="py-3 ss-sticky-action-td">
+                <td className="ss-sticky-action-td">
                     <ActionButtons
                         actions={[
                             {
@@ -150,7 +152,7 @@ function AccountRow({ account, isSelf }) {
             </tr>
             {resetting && (
                 <tr className="bg-slate-50/70">
-                    <td colSpan={4} className="p-3.5">
+                    <td colSpan={5} className="p-3.5">
                         <form
                             onSubmit={submitReset}
                             className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
@@ -208,6 +210,8 @@ export default function CoreAccountsIndex({ accounts = null }) {
     const confirm = useConfirm();
     const accountRows = Array.isArray(accounts) ? accounts : accounts?.data || [];
     const currentUserId = usePage().props.auth?.user?.id;
+    const rowOffset = getRowOffset(accounts);
+
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
@@ -357,29 +361,40 @@ export default function CoreAccountsIndex({ accounts = null }) {
             </div>
 
             <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                <div className="p-5 overflow-x-auto">
+                <div className="p-5">
                     <h2 className="text-base font-bold text-slate-900 mb-3">
                         Registered Core Accounts
                     </h2>
-                    <table className="w-full text-left border-collapse min-w-[640px]">
-                        <thead>
-                            <tr className="border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
-                                <th className="py-2.5 pr-4">Account</th>
-                                <th className="py-2.5 px-3">Role</th>
-                                <th className="py-2.5 px-3">Status</th>
-                                <th className="py-2.5 ss-sticky-action-th">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {accountRows.map((acc) => (
-                                <AccountRow
-                                    key={acc.id}
-                                    account={acc}
-                                    isSelf={acc.id === currentUserId}
-                                />
-                            ))}
-                        </tbody>
-                    </table>
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[680px]">
+                            <thead>
+                                <tr>
+                                    <th className="ss-th-num">#</th>
+                                    <th>Account</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th className="ss-sticky-action-th">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {accountRows.map((acc, idx) => (
+                                    <AccountRow
+                                        key={acc.id}
+                                        account={acc}
+                                        isSelf={acc.id === currentUserId}
+                                        rowNumber={rowOffset + idx + 1}
+                                    />
+                                ))}
+                                {accountRows.length === 0 && (
+                                    <tr>
+                                        <td colSpan={5} className="ss-td-empty">
+                                            No core accounts found.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 <ServerPagination paginator={accounts} itemLabel="accounts" />
             </div>

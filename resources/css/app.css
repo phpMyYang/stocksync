@@ -90,18 +90,83 @@ body::-webkit-scrollbar-track {
         @apply inline-flex items-center justify-center gap-1.5 h-8 rounded-lg px-3 text-xs font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
     }
 
+    .ss-table-wrap {
+        @apply w-full overflow-x-auto rounded-xl border border-emerald-100/90 bg-white shadow-2xs print:overflow-visible print:border-0 print:shadow-none;
+    }
+
+    .ss-table {
+        @apply w-full text-left border-separate border-spacing-0 text-xs;
+    }
+
+    .ss-table thead th {
+        @apply bg-[#f2faf5] px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900/75 border-b border-emerald-200/80 whitespace-nowrap;
+    }
+
+    .ss-table tbody td {
+        @apply px-3 py-3 text-slate-700 border-b border-slate-100 transition-colors;
+    }
+
+    .ss-table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .ss-table tbody tr:nth-child(even) td {
+        background-color: #fafdfb;
+    }
+
+    .ss-table tbody tr:hover td {
+        background-color: #eefaf2;
+    }
+
+    .ss-table tbody tr.ss-row-selected td {
+        background-color: #e4f6ec;
+    }
+
+    .ss-th-num {
+        @apply w-11 text-center font-mono;
+    }
+
+    .ss-td-num {
+        @apply w-11 text-center font-mono text-[11px] font-semibold text-slate-400 tabular-nums select-none;
+    }
+
+    .ss-th-check,
+    .ss-td-check {
+        @apply w-11 text-center;
+    }
+
+    .ss-td-empty {
+        @apply py-8 text-center text-sm text-slate-500 bg-white;
+    }
+
+    .ss-checkbox {
+        @apply h-4 w-4 rounded border-slate-300 text-emerald-600 accent-emerald-600 focus:ring-2 focus:ring-emerald-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    }
+
     .ss-sticky-action-th {
-        @apply sticky right-0 z-20 bg-white pl-3 pr-2 text-right whitespace-nowrap print:static print:shadow-none;
+        @apply sticky right-0 z-20 bg-[#f2faf5] pl-3 pr-3 text-right whitespace-nowrap print:static print:shadow-none;
         box-shadow:
-            inset 1px 0 0 rgba(226, 232, 240, 0.9),
+            inset 1px 0 0 rgba(167, 243, 208, 0.7),
             -8px 0 12px -10px rgba(15, 23, 42, 0.14);
     }
 
     .ss-sticky-action-td {
-        @apply sticky right-0 z-10 bg-white pl-3 pr-2 text-right whitespace-nowrap print:static print:shadow-none;
+        @apply sticky right-0 z-10 bg-white pl-3 pr-3 text-right whitespace-nowrap print:static print:shadow-none;
         box-shadow:
             inset 1px 0 0 rgba(241, 245, 249, 1),
             -8px 0 12px -10px rgba(15, 23, 42, 0.14);
+    }
+
+    .ss-table tbody tr:nth-child(even) .ss-sticky-action-td {
+        background-color: #fafdfb;
+    }
+
+    .ss-table tbody tr:hover .ss-sticky-action-td {
+        background-color: #eefaf2;
+    }
+
+    .ss-table tbody tr.ss-row-selected .ss-sticky-action-td {
+        background-color: #e4f6ec;
     }
 }
 

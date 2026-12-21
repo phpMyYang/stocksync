@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 import { CalendarCheck, CalendarDays, Filter, Search } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
@@ -45,6 +46,7 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
     }, [search, moduleFilter, dateFrom, dateTo]);
 
     const rows = logs?.data || [];
+    const rowOffset = getRowOffset(logs);
 
     return (
         <AppLayout title="Immutable Audit Trail & System Logs">
@@ -94,59 +96,60 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
             </div>
 
             <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                <div className="p-5 overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[720px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2.5 pr-3">Timestamp</th>
-                                <th className="py-2.5 px-3">Actor</th>
-                                <th className="py-2.5 px-3">Module / Action</th>
-                                <th className="py-2.5 px-3">Description</th>
-                                <th className="py-2.5 pl-3">IP</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {rows.map((log) => (
-                                <tr key={log.id} className="border-t border-slate-100 align-top">
-                                    <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
-                                        {String(log.created_at).replace('T', ' ').slice(0, 19)}
-                                    </td>
-                                    <td className="py-2.5 px-3 whitespace-nowrap">
-                                        <div className="font-semibold text-slate-900">
-                                            {log.user?.name || 'System'}
-                                        </div>
-                                        <div className="text-[11px] text-slate-400 uppercase">
-                                            {log.user?.role || '-'}
-                                        </div>
-                                    </td>
-                                    <td className="py-2.5 px-3 whitespace-nowrap">
-                                        <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold">
-                                            {log.module}
-                                        </span>
-                                        <div className="text-[11px] text-slate-500 mt-0.5 font-mono">
-                                            {log.action}
-                                        </div>
-                                    </td>
-                                    <td className="py-2.5 px-3 text-slate-700">
-                                        {log.description}
-                                    </td>
-                                    <td className="py-2.5 pl-3 font-mono text-slate-500">
-                                        {log.ip_address || '-'}
-                                    </td>
-                                </tr>
-                            ))}
-                            {rows.length === 0 && (
+                <div className="p-5">
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[760px]">
+                            <thead>
                                 <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No audit entries match the current filters.
-                                    </td>
+                                    <th className="ss-th-num">#</th>
+                                    <th>Timestamp</th>
+                                    <th>Actor</th>
+                                    <th>Module / Action</th>
+                                    <th>Description</th>
+                                    <th>IP</th>
                                 </tr>
-                            )}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {rows.map((log, idx) => (
+                                    <tr key={log.id} className="align-top">
+                                        <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                        <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
+                                            {String(log.created_at).replace('T', ' ').slice(0, 19)}
+                                        </td>
+                                        <td className="py-2.5 px-3 whitespace-nowrap">
+                                            <div className="font-semibold text-slate-900">
+                                                {log.user?.name || 'System'}
+                                            </div>
+                                            <div className="text-[11px] text-slate-400 uppercase">
+                                                {log.user?.role || '-'}
+                                            </div>
+                                        </td>
+                                        <td className="py-2.5 px-3 whitespace-nowrap">
+                                            <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold">
+                                                {log.module}
+                                            </span>
+                                            <div className="text-[11px] text-slate-500 mt-0.5 font-mono">
+                                                {log.action}
+                                            </div>
+                                        </td>
+                                        <td className="py-2.5 px-3 text-slate-700">
+                                            {log.description}
+                                        </td>
+                                        <td className="py-2.5 pl-3 font-mono text-slate-500">
+                                            {log.ip_address || '-'}
+                                        </td>
+                                    </tr>
+                                ))}
+                                {rows.length === 0 && (
+                                    <tr>
+                                        <td colSpan={6} className="ss-td-empty">
+                                            No audit entries match the current filters.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 <ServerPagination paginator={logs} itemLabel="audit logs" />
             </div>

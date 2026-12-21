@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { Archive, Building2, Mail, MapPin, Pencil, Phone, Plus, Save, User, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
@@ -11,6 +12,7 @@ export default function SuppliersIndex({ suppliers = null }) {
     const [editingId, setEditingId] = useState(null);
     const confirm = useConfirm();
     const supplierRows = Array.isArray(suppliers) ? suppliers : suppliers?.data || [];
+    const rowOffset = getRowOffset(suppliers);
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
         name: '',
@@ -203,78 +205,78 @@ export default function SuppliersIndex({ suppliers = null }) {
                 </form>
 
                 <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 overflow-hidden h-fit">
-                    <div className="p-5 overflow-x-auto">
+                    <div className="p-5">
                         <h2 className="text-base font-bold text-slate-900 mb-3">
                             Registered Suppliers
                         </h2>
-                        <table className="w-full text-left border-collapse min-w-[560px] text-xs">
-                            <thead>
-                                <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                    <th className="py-2 pr-3">Supplier</th>
-                                    <th className="py-2 px-3">Contact</th>
-                                    <th className="py-2 px-3">Deliveries</th>
-                                    <th className="py-2 ss-sticky-action-th">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {supplierRows.map((sup) => (
-                                    <tr
-                                        key={sup.id}
-                                        className="border-t border-slate-100 align-top"
-                                    >
-                                        <td className="py-3 pr-3">
-                                            <div className="font-semibold text-slate-900">
-                                                {sup.name}
-                                            </div>
-                                            {sup.address && (
-                                                <div className="text-[11px] text-slate-500">
-                                                    {sup.address}
-                                                </div>
-                                            )}
-                                        </td>
-                                        <td className="py-3 px-3 text-slate-600">
-                                            <div>{sup.contact_person || '-'}</div>
-                                            <div className="text-[11px] text-slate-400">
-                                                {[sup.phone, sup.email].filter(Boolean).join(' · ')}
-                                            </div>
-                                        </td>
-                                        <td className="py-3 px-3 font-mono">
-                                            {sup.stock_movements_count ?? 0}
-                                        </td>
-                                        <td className="py-3 ss-sticky-action-td">
-                                            <ActionButtons
-                                                actions={[
-                                                    {
-                                                        key: 'edit',
-                                                        label: 'Edit Supplier',
-                                                        icon: Pencil,
-                                                        tone: 'default',
-                                                        onClick: () => startEdit(sup),
-                                                    },
-                                                    {
-                                                        key: 'archive',
-                                                        label: 'Archive to Recycle Bin',
-                                                        icon: Archive,
-                                                        tone: 'rose',
-                                                        onClick: () => archive(sup),
-                                                    },
-                                                ]}
-                                            />
-                                        </td>
-                                    </tr>
-                                ))}
-                                {supplierRows.length === 0 && (
+                        <div className="ss-table-wrap">
+                            <table className="ss-table min-w-[600px]">
+                                <thead>
                                     <tr>
-                                        <td
-                                            colSpan={4}
-                                            className="py-6 text-center text-sm text-slate-500"
-                                        >
-                                            No suppliers registered yet.
-                                        </td>
+                                        <th className="ss-th-num">#</th>
+                                        <th>Supplier</th>
+                                        <th>Contact</th>
+                                        <th>Deliveries</th>
+                                        <th className="ss-sticky-action-th">Actions</th>
                                     </tr>
-                                )}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {supplierRows.map((sup, idx) => (
+                                        <tr key={sup.id} className="align-top">
+                                            <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                            <td className="py-3 pr-3">
+                                                <div className="font-semibold text-slate-900">
+                                                    {sup.name}
+                                                </div>
+                                                {sup.address && (
+                                                    <div className="text-[11px] text-slate-500">
+                                                        {sup.address}
+                                                    </div>
+                                                )}
+                                            </td>
+                                            <td className="py-3 px-3 text-slate-600">
+                                                <div>{sup.contact_person || '-'}</div>
+                                                <div className="text-[11px] text-slate-400">
+                                                    {[sup.phone, sup.email]
+                                                        .filter(Boolean)
+                                                        .join(' · ')}
+                                                </div>
+                                            </td>
+                                            <td className="py-3 px-3 font-mono">
+                                                {sup.stock_movements_count ?? 0}
+                                            </td>
+                                            <td className="py-3 ss-sticky-action-td">
+                                                <ActionButtons
+                                                    actions={[
+                                                        {
+                                                            key: 'edit',
+                                                            label: 'Edit Supplier',
+                                                            icon: Pencil,
+                                                            tone: 'default',
+                                                            onClick: () => startEdit(sup),
+                                                        },
+                                                        {
+                                                            key: 'archive',
+                                                            label: 'Archive to Recycle Bin',
+                                                            icon: Archive,
+                                                            tone: 'rose',
+                                                            onClick: () => archive(sup),
+                                                        },
+                                                    ]}
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {supplierRows.length === 0 && (
+                                        <tr>
+                                            <td colSpan={5} className="ss-td-empty">
+                                                No suppliers registered yet.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                     <ServerPagination paginator={suppliers} itemLabel="suppliers" />
                 </div>

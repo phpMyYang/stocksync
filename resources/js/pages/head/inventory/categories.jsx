@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/react';
 import { Archive, FileText, FolderTree, Pencil, Plus, Save, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
@@ -11,6 +12,7 @@ export default function CategoriesIndex({ categories = null }) {
     const [editingId, setEditingId] = useState(null);
     const confirm = useConfirm();
     const categoryRows = Array.isArray(categories) ? categories : categories?.data || [];
+    const rowOffset = getRowOffset(categories);
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
         name: '',
@@ -151,80 +153,81 @@ export default function CategoriesIndex({ categories = null }) {
                 </form>
 
                 <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 overflow-hidden h-fit">
-                    <div className="p-5 overflow-x-auto">
+                    <div className="p-5">
                         <h2 className="text-base font-bold text-slate-900 mb-3">
                             Registered Categories
                         </h2>
-                        <table className="w-full text-left border-collapse min-w-[520px] text-xs">
-                            <thead>
-                                <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                    <th className="py-2 pr-3">Name</th>
-                                    <th className="py-2 px-3">Products</th>
-                                    <th className="py-2 px-3">Status</th>
-                                    <th className="py-2 ss-sticky-action-th">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {categoryRows.map((cat) => (
-                                    <tr key={cat.id} className="border-t border-slate-100">
-                                        <td className="py-3 pr-3">
-                                            <div className="font-semibold text-slate-900">
-                                                {cat.name}
-                                            </div>
-                                            {cat.description && (
-                                                <div className="text-[11px] text-slate-500">
-                                                    {cat.description}
-                                                </div>
-                                            )}
-                                        </td>
-                                        <td className="py-3 px-3 font-mono">
-                                            {cat.products_count ?? 0}
-                                        </td>
-                                        <td className="py-3 px-3">
-                                            <span
-                                                className={`px-2 py-0.5 rounded-full font-semibold ${
-                                                    cat.is_active
-                                                        ? 'bg-emerald-100 text-emerald-800'
-                                                        : 'bg-slate-200 text-slate-600'
-                                                }`}
-                                            >
-                                                {cat.is_active ? 'Active' : 'Inactive'}
-                                            </span>
-                                        </td>
-                                        <td className="py-3 ss-sticky-action-td">
-                                            <ActionButtons
-                                                actions={[
-                                                    {
-                                                        key: 'edit',
-                                                        label: 'Edit Category',
-                                                        icon: Pencil,
-                                                        tone: 'default',
-                                                        onClick: () => startEdit(cat),
-                                                    },
-                                                    {
-                                                        key: 'archive',
-                                                        label: 'Archive to Recycle Bin',
-                                                        icon: Archive,
-                                                        tone: 'rose',
-                                                        onClick: () => archive(cat),
-                                                    },
-                                                ]}
-                                            />
-                                        </td>
-                                    </tr>
-                                ))}
-                                {categoryRows.length === 0 && (
+                        <div className="ss-table-wrap">
+                            <table className="ss-table min-w-[560px]">
+                                <thead>
                                     <tr>
-                                        <td
-                                            colSpan={4}
-                                            className="py-6 text-center text-sm text-slate-500"
-                                        >
-                                            No categories registered yet.
-                                        </td>
+                                        <th className="ss-th-num">#</th>
+                                        <th>Name</th>
+                                        <th>Products</th>
+                                        <th>Status</th>
+                                        <th className="ss-sticky-action-th">Actions</th>
                                     </tr>
-                                )}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {categoryRows.map((cat, idx) => (
+                                        <tr key={cat.id}>
+                                            <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                            <td className="py-3 pr-3">
+                                                <div className="font-semibold text-slate-900">
+                                                    {cat.name}
+                                                </div>
+                                                {cat.description && (
+                                                    <div className="text-[11px] text-slate-500">
+                                                        {cat.description}
+                                                    </div>
+                                                )}
+                                            </td>
+                                            <td className="py-3 px-3 font-mono">
+                                                {cat.products_count ?? 0}
+                                            </td>
+                                            <td className="py-3 px-3">
+                                                <span
+                                                    className={`px-2 py-0.5 rounded-full font-semibold ${
+                                                        cat.is_active
+                                                            ? 'bg-emerald-100 text-emerald-800'
+                                                            : 'bg-slate-200 text-slate-600'
+                                                    }`}
+                                                >
+                                                    {cat.is_active ? 'Active' : 'Inactive'}
+                                                </span>
+                                            </td>
+                                            <td className="py-3 ss-sticky-action-td">
+                                                <ActionButtons
+                                                    actions={[
+                                                        {
+                                                            key: 'edit',
+                                                            label: 'Edit Category',
+                                                            icon: Pencil,
+                                                            tone: 'default',
+                                                            onClick: () => startEdit(cat),
+                                                        },
+                                                        {
+                                                            key: 'archive',
+                                                            label: 'Archive to Recycle Bin',
+                                                            icon: Archive,
+                                                            tone: 'rose',
+                                                            onClick: () => archive(cat),
+                                                        },
+                                                    ]}
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {categoryRows.length === 0 && (
+                                        <tr>
+                                            <td colSpan={5} className="ss-td-empty">
+                                                No categories registered yet.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                     <ServerPagination paginator={categories} itemLabel="categories" />
                 </div>

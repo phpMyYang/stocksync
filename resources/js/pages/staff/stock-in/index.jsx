@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
@@ -30,6 +31,7 @@ export default function StaffStockInIndex({
     const [search, setSearch] = useState(initialSearch);
     const confirm = useConfirm();
     const productRows = Array.isArray(products) ? products : products?.data || [];
+    const productRowOffset = getRowOffset(products);
     const selectProducts = productOptions.length > 0 ? productOptions : productRows;
     const movementRows = Array.isArray(myMovements) ? myMovements : myMovements?.data || [];
     const adjustmentRows = Array.isArray(myAdjustments) ? myAdjustments : myAdjustments?.data || [];
@@ -316,7 +318,7 @@ export default function StaffStockInIndex({
             </div>
 
             <div className="rounded-xl bg-white border border-emerald-100 mb-6 overflow-hidden">
-                <div className="p-5 overflow-x-auto">
+                <div className="p-5">
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
                         <h2 className="text-base font-bold text-slate-900">
                             Current Stock Levels (Low Stock First)
@@ -346,50 +348,51 @@ export default function StaffStockInIndex({
                             </button>
                         </form>
                     </div>
-                    <table className="w-full text-left border-collapse min-w-[600px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">SKU</th>
-                                <th className="py-2 px-3">Product</th>
-                                <th className="py-2 px-3">Category</th>
-                                <th className="py-2 pl-3 text-right">On-Hand / Min</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {productRows.map((p) => (
-                                <tr key={p.id} className="border-t border-slate-100">
-                                    <td className="py-2.5 pr-3 font-mono">{p.sku}</td>
-                                    <td className="py-2.5 px-3 font-semibold text-slate-900">
-                                        {p.name}
-                                    </td>
-                                    <td className="py-2.5 px-3 text-slate-500">
-                                        {p.category?.name}
-                                    </td>
-                                    <td className="py-2.5 pl-3 text-right font-mono">
-                                        <span
-                                            className={`px-2 py-0.5 rounded-full font-bold ${
-                                                p.stock_quantity <= p.min_stock_level
-                                                    ? 'bg-rose-100 text-rose-700'
-                                                    : 'bg-emerald-100 text-emerald-800'
-                                            }`}
-                                        >
-                                            {p.stock_quantity} / {p.min_stock_level}
-                                        </span>
-                                    </td>
-                                </tr>
-                            ))}
-                            {productRows.length === 0 && (
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[640px]">
+                            <thead>
                                 <tr>
-                                    <td
-                                        colSpan={4}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No matching products found.
-                                    </td>
+                                    <th className="ss-th-num">#</th>
+                                    <th>SKU</th>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th className="text-right">On-Hand / Min</th>
                                 </tr>
-                            )}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {productRows.map((p, idx) => (
+                                    <tr key={p.id}>
+                                        <td className="ss-td-num">{productRowOffset + idx + 1}</td>
+                                        <td className="py-2.5 pr-3 font-mono">{p.sku}</td>
+                                        <td className="py-2.5 px-3 font-semibold text-slate-900">
+                                            {p.name}
+                                        </td>
+                                        <td className="py-2.5 px-3 text-slate-500">
+                                            {p.category?.name}
+                                        </td>
+                                        <td className="py-2.5 pl-3 text-right font-mono">
+                                            <span
+                                                className={`px-2 py-0.5 rounded-full font-bold ${
+                                                    p.stock_quantity <= p.min_stock_level
+                                                        ? 'bg-rose-100 text-rose-700'
+                                                        : 'bg-emerald-100 text-emerald-800'
+                                                }`}
+                                            >
+                                                {p.stock_quantity} / {p.min_stock_level}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {productRows.length === 0 && (
+                                    <tr>
+                                        <td colSpan={5} className="ss-td-empty">
+                                            No matching products found.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 <ServerPagination
                     paginator={products}

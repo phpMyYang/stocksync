@@ -452,34 +452,38 @@ export default function DepartmentPortal({
                                     </div>
                                 )}
 
-                                <table className="w-full text-xs border-collapse">
-                                    <thead>
-                                        <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                            <th className="py-1.5 text-left">Supply Item</th>
-                                            <th className="py-1.5 text-right">Requested</th>
-                                            <th className="py-1.5 text-right">Approved</th>
-                                            <th className="py-1.5 text-right">Released</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {trackedRequisition.items.map((item) => (
-                                            <tr key={item.id} className="border-b border-slate-100">
-                                                <td className="py-2 font-medium text-slate-900">
-                                                    {item.name} ({item.unit})
-                                                </td>
-                                                <td className="py-2 text-right font-mono">
-                                                    {item.requested_qty}
-                                                </td>
-                                                <td className="py-2 text-right font-mono">
-                                                    {item.approved_qty ?? '-'}
-                                                </td>
-                                                <td className="py-2 text-right font-mono font-bold text-emerald-700">
-                                                    {item.released_qty}
-                                                </td>
+                                <div className="ss-table-wrap">
+                                    <table className="ss-table">
+                                        <thead>
+                                            <tr>
+                                                <th className="ss-th-num">#</th>
+                                                <th>Supply Item</th>
+                                                <th className="text-right">Requested</th>
+                                                <th className="text-right">Approved</th>
+                                                <th className="text-right">Released</th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            {trackedRequisition.items.map((item, idx) => (
+                                                <tr key={item.id}>
+                                                    <td className="ss-td-num">{idx + 1}</td>
+                                                    <td className="font-medium text-slate-900">
+                                                        {item.name} ({item.unit})
+                                                    </td>
+                                                    <td className="text-right font-mono">
+                                                        {item.requested_qty}
+                                                    </td>
+                                                    <td className="text-right font-mono">
+                                                        {item.approved_qty ?? '-'}
+                                                    </td>
+                                                    <td className="text-right font-mono font-bold text-emerald-700">
+                                                        {item.released_qty}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         )}
                     </div>

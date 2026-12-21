@@ -7,6 +7,7 @@ import ActionButtons from '../../../components/ui/ActionButtons';
 import CampaignReleaseCard from '../../../components/free-supplies/CampaignReleaseCard';
 import ClaimSlipModal from '../../../components/free-supplies/ClaimSlipModal';
 import { ClientPagination, ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
 import useClientPagination from '../../../hooks/use-client-pagination';
 
 function formatStudentName(student) {
@@ -27,6 +28,7 @@ export default function StaffFreeSuppliesIndex({
     const [search, setSearch] = useState(initialSearch);
     const [slipTarget, setSlipTarget] = useState(lastSlip);
     const claimRows = Array.isArray(myClaims) ? myClaims : myClaims?.data || [];
+    const claimOffset = getRowOffset(myClaims);
 
     const campaignPagination = useClientPagination(
         eligibleCampaigns,
@@ -163,74 +165,76 @@ export default function StaffFreeSuppliesIndex({
                 )}
 
                 <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                    <div className="p-5 overflow-x-auto">
+                    <div className="p-5">
                         <h2 className="text-base font-bold text-slate-900 mb-3">
                             My Recent Free Kit Releases
                         </h2>
-                        <table className="w-full text-left border-collapse min-w-[660px] text-xs">
-                            <thead>
-                                <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                    <th className="py-2 pr-3">Claim Ref #</th>
-                                    <th className="py-2 px-3">Student</th>
-                                    <th className="py-2 px-3">Campaign</th>
-                                    <th className="py-2 px-3">Status</th>
-                                    <th className="py-2 ss-sticky-action-th">Claim Slip</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {claimRows.map((clm) => (
-                                    <tr key={clm.id} className="border-t border-slate-100">
-                                        <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
-                                            {clm.reference_number}
-                                        </td>
-                                        <td className="py-2.5 px-3">
-                                            <div className="font-semibold text-slate-900">
-                                                {formatStudentName(clm.student)}
-                                            </div>
-                                            <div className="font-mono text-[11px] text-slate-400">
-                                                {clm.student?.student_number} ·{' '}
-                                                {clm.student?.grade_level} {clm.student?.section}
-                                            </div>
-                                        </td>
-                                        <td className="py-2.5 px-3">{clm.campaign?.name}</td>
-                                        <td className="py-2.5 px-3">
-                                            <span
-                                                className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
-                                                    clm.status === 'claimed'
-                                                        ? 'bg-emerald-100 text-emerald-800'
-                                                        : 'bg-amber-100 text-amber-800'
-                                                }`}
-                                            >
-                                                {clm.status}
-                                            </span>
-                                        </td>
-                                        <td className="py-2.5 ss-sticky-action-td">
-                                            <ActionButtons
-                                                actions={[
-                                                    {
-                                                        key: 'print',
-                                                        label: 'Print Claim Slip',
-                                                        icon: Printer,
-                                                        tone: 'default',
-                                                        onClick: () => setSlipTarget(clm),
-                                                    },
-                                                ]}
-                                            />
-                                        </td>
-                                    </tr>
-                                ))}
-                                {claimRows.length === 0 && (
+                        <div className="ss-table-wrap">
+                            <table className="ss-table min-w-[700px]">
+                                <thead>
                                     <tr>
-                                        <td
-                                            colSpan={5}
-                                            className="py-6 text-center text-sm text-slate-500"
-                                        >
-                                            No student kits released yet.
-                                        </td>
+                                        <th className="ss-th-num">#</th>
+                                        <th>Claim Ref #</th>
+                                        <th>Student</th>
+                                        <th>Campaign</th>
+                                        <th>Status</th>
+                                        <th className="ss-sticky-action-th">Claim Slip</th>
                                     </tr>
-                                )}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {claimRows.map((clm, idx) => (
+                                        <tr key={clm.id}>
+                                            <td className="ss-td-num">{claimOffset + idx + 1}</td>
+                                            <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
+                                                {clm.reference_number}
+                                            </td>
+                                            <td className="py-2.5 px-3">
+                                                <div className="font-semibold text-slate-900">
+                                                    {formatStudentName(clm.student)}
+                                                </div>
+                                                <div className="font-mono text-[11px] text-slate-400">
+                                                    {clm.student?.student_number} ·{' '}
+                                                    {clm.student?.grade_level}{' '}
+                                                    {clm.student?.section}
+                                                </div>
+                                            </td>
+                                            <td className="py-2.5 px-3">{clm.campaign?.name}</td>
+                                            <td className="py-2.5 px-3">
+                                                <span
+                                                    className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
+                                                        clm.status === 'claimed'
+                                                            ? 'bg-emerald-100 text-emerald-800'
+                                                            : 'bg-amber-100 text-amber-800'
+                                                    }`}
+                                                >
+                                                    {clm.status}
+                                                </span>
+                                            </td>
+                                            <td className="py-2.5 ss-sticky-action-td">
+                                                <ActionButtons
+                                                    actions={[
+                                                        {
+                                                            key: 'print',
+                                                            label: 'Print Claim Slip',
+                                                            icon: Printer,
+                                                            tone: 'default',
+                                                            onClick: () => setSlipTarget(clm),
+                                                        },
+                                                    ]}
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {claimRows.length === 0 && (
+                                        <tr>
+                                            <td colSpan={6} className="ss-td-empty">
+                                                No student kits released yet.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                     <ServerPagination
                         paginator={myClaims}

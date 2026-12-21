@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { router } from '@inertiajs/react';
-import { Filter } from 'lucide-react';
+import { Filter, Flame, RotateCcw, Trash2 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function RecycleBinIndex({
@@ -103,6 +104,7 @@ export default function RecycleBinIndex({
                     onClick={purgeExpired}
                     className="ss-btn border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 shrink-0"
                 >
+                    <Flame className="h-3.5 w-3.5" />
                     Run Expired Purge Now
                 </button>
             </div>
@@ -135,21 +137,25 @@ export default function RecycleBinIndex({
                                     </td>
                                     <td className="py-3 px-3 text-slate-500">{item.deleted_at}</td>
                                     <td className="py-3 px-3 text-slate-500">{item.purge_at}</td>
-                                    <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => restoreItem(item)}
-                                            className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
-                                        >
-                                            Restore
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => purgeItem(item)}
-                                            className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
-                                        >
-                                            Purge Permanently
-                                        </button>
+                                    <td className="py-3 pl-3 text-right whitespace-nowrap">
+                                        <ActionButtons
+                                            actions={[
+                                                {
+                                                    key: 'restore',
+                                                    label: 'Restore Record',
+                                                    icon: RotateCcw,
+                                                    tone: 'solidEmerald',
+                                                    onClick: () => restoreItem(item),
+                                                },
+                                                {
+                                                    key: 'purge',
+                                                    label: 'Purge Permanently',
+                                                    icon: Trash2,
+                                                    tone: 'rose',
+                                                    onClick: () => purgeItem(item),
+                                                },
+                                            ]}
+                                        />
                                     </td>
                                 </tr>
                             ))}

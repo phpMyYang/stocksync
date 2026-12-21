@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, Lock, LogIn, Mail } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
 import TurnstileWidget from '../../components/TurnstileWidget';
 import FieldLabel from '../../components/ui/FieldLabel';
@@ -122,6 +122,7 @@ export default function Login({ canResetPassword = true, status = null }) {
                     disabled={processing}
                     className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                 >
+                    <LogIn className="h-4 w-4" />
                     {processing ? 'Signing in...' : 'Sign In'}
                 </button>
 

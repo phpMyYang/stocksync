@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { FileText, FolderTree } from 'lucide-react';
+import { Archive, FileText, FolderTree, Pencil, Plus, Save, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function CategoriesIndex({ categories = null }) {
@@ -125,6 +126,11 @@ export default function CategoriesIndex({ categories = null }) {
                             disabled={processing}
                             className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
+                            {editingId ? (
+                                <Save className="h-3.5 w-3.5" />
+                            ) : (
+                                <Plus className="h-3.5 w-3.5" />
+                            )}
                             {processing
                                 ? 'Saving...'
                                 : editingId
@@ -137,6 +143,7 @@ export default function CategoriesIndex({ categories = null }) {
                                 onClick={cancelEdit}
                                 className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                             >
+                                <X className="h-3.5 w-3.5" />
                                 Cancel
                             </button>
                         )}
@@ -184,21 +191,25 @@ export default function CategoriesIndex({ categories = null }) {
                                                 {cat.is_active ? 'Active' : 'Inactive'}
                                             </span>
                                         </td>
-                                        <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => startEdit(cat)}
-                                                className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                            >
-                                                Edit
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => archive(cat)}
-                                                className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                            >
-                                                Archive
-                                            </button>
+                                        <td className="py-3 pl-3 text-right whitespace-nowrap">
+                                            <ActionButtons
+                                                actions={[
+                                                    {
+                                                        key: 'edit',
+                                                        label: 'Edit Category',
+                                                        icon: Pencil,
+                                                        tone: 'default',
+                                                        onClick: () => startEdit(cat),
+                                                    },
+                                                    {
+                                                        key: 'archive',
+                                                        label: 'Archive to Recycle Bin',
+                                                        icon: Archive,
+                                                        tone: 'rose',
+                                                        onClick: () => archive(cat),
+                                                    },
+                                                ]}
+                                            />
                                         </td>
                                     </tr>
                                 ))}

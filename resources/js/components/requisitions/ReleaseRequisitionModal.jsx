@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { KeyRound, User } from 'lucide-react';
+import { CheckCircle2, KeyRound, PenTool, User, X } from 'lucide-react';
 import SignaturePad from './SignaturePad';
 import FieldLabel from '../ui/FieldLabel';
 import { useConfirm } from '../ui/ConfirmationModal';
@@ -115,6 +115,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                         >
+                            <KeyRound className="h-3.5 w-3.5" />
                             Verify via Dept PIN
                         </button>
                         <button
@@ -126,6 +127,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                         >
+                            <PenTool className="h-3.5 w-3.5" />
                             Digital Signature Pad
                         </button>
                     </div>
@@ -173,6 +175,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                             onClick={onClose}
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
+                            <X className="h-3.5 w-3.5" />
                             Cancel
                         </button>
                         <button
@@ -180,6 +183,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                             disabled={form.processing}
                             className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
                             {form.processing ? 'Releasing...' : 'Confirm Release & Deduct Stock'}
                         </button>
                     </div>

@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Banknote, StickyNote } from 'lucide-react';
+import { Banknote, Lock, PlayCircle, StickyNote, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import { useConfirm } from '../ui/ConfirmationModal';
 
@@ -81,6 +81,7 @@ export function OpenShiftCard() {
                     disabled={form.processing}
                     className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                 >
+                    <PlayCircle className="h-4 w-4" />
                     {form.processing ? 'Opening Shift...' : 'Open Shift & Start Selling'}
                 </button>
             </form>
@@ -190,6 +191,7 @@ export function CloseShiftModal({ shift, onClose }) {
                             onClick={onClose}
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
+                            <X className="h-3.5 w-3.5" />
                             Cancel
                         </button>
                         <button
@@ -197,6 +199,7 @@ export function CloseShiftModal({ shift, onClose }) {
                             disabled={form.processing}
                             className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
                         >
+                            <Lock className="h-3.5 w-3.5" />
                             {form.processing ? 'Closing...' : 'Close Shift & Submit Remittance'}
                         </button>
                     </div>

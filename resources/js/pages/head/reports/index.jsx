@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { BarChart3, Calendar, CalendarCheck, CalendarDays } from 'lucide-react';
+import { BarChart3, Calendar, CalendarCheck, CalendarDays, Download, Printer } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
@@ -164,6 +164,7 @@ export default function ReportsIndex({
                         type="submit"
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
+                        <BarChart3 className="h-3.5 w-3.5" />
                         Generate Report
                     </button>
 
@@ -173,6 +174,7 @@ export default function ReportsIndex({
                             onClick={handleExportCsv}
                             className="ss-btn border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                         >
+                            <Download className="h-3.5 w-3.5" />
                             Export CSV
                         </button>
                         <button
@@ -180,6 +182,7 @@ export default function ReportsIndex({
                             onClick={handlePrintReport}
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
+                            <Printer className="h-3.5 w-3.5" />
                             Print / Save PDF
                         </button>
                     </div>

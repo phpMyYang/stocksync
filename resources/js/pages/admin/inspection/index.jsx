@@ -1,12 +1,13 @@
 import { router } from '@inertiajs/react';
+import { ClipboardList, Gift, Package, ShoppingCart } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 
 const TABS = [
-    { id: 'inventory', label: 'Inventory Catalog' },
-    { id: 'pos', label: 'POS Sales' },
-    { id: 'requisitions', label: 'Dept Requisitions' },
-    { id: 'free_supplies', label: 'Free Supply Campaigns' },
+    { id: 'inventory', label: 'Inventory Catalog', icon: Package },
+    { id: 'pos', label: 'POS Sales', icon: ShoppingCart },
+    { id: 'requisitions', label: 'Dept Requisitions', icon: ClipboardList },
+    { id: 'free_supplies', label: 'Free Supply Campaigns', icon: Gift },
 ];
 
 export default function SupportInspectionIndex({ activeTab = 'inventory', records = null }) {
@@ -25,20 +26,24 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
             </div>
 
             <div className="flex flex-wrap gap-2 mb-5">
-                {TABS.map((t) => (
-                    <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => switchTab(t.id)}
-                        className={`rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer transition ${
-                            activeTab === t.id
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-white border border-emerald-100 text-slate-700 hover:bg-emerald-50'
-                        }`}
-                    >
-                        {t.label}
-                    </button>
-                ))}
+                {TABS.map((t) => {
+                    const Icon = t.icon;
+                    return (
+                        <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => switchTab(t.id)}
+                            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer transition ${
+                                activeTab === t.id
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-white border border-emerald-100 text-slate-700 hover:bg-emerald-50'
+                            }`}
+                        >
+                            <Icon className="h-3.5 w-3.5" />
+                            {t.label}
+                        </button>
+                    );
+                })}
             </div>
 
             <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">

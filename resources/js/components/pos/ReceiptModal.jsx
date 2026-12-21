@@ -1,3 +1,4 @@
+import { Printer, X } from 'lucide-react';
 import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function ReceiptModal({
@@ -136,15 +137,17 @@ export default function ReceiptModal({
                     <button
                         type="button"
                         onClick={handlePrint}
-                        className="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 cursor-pointer"
+                        className="ss-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
+                        <Printer className="h-3.5 w-3.5" />
                         Print Receipt
                     </button>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     >
+                        <X className="h-3.5 w-3.5" />
                         Close
                     </button>
                 </div>

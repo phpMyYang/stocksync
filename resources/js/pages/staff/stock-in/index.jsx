@@ -8,6 +8,8 @@ import {
     Package,
     Search,
     StickyNote,
+    PackagePlus,
+    Send,
     Truck,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -227,7 +229,8 @@ export default function StaffStockInIndex({
                         disabled={receiveForm.processing || selectProducts.length === 0}
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
-                        {receiveForm.processing ? 'Saving...' : '+ Encode Delivery'}
+                        <PackagePlus className="h-3.5 w-3.5" />
+                        {receiveForm.processing ? 'Saving...' : 'Encode Delivery'}
                     </button>
                 </form>
 
@@ -306,6 +309,7 @@ export default function StaffStockInIndex({
                         disabled={adjForm.processing || selectProducts.length === 0}
                         className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
                     >
+                        <Send className="h-3.5 w-3.5" />
                         Submit for Head Approval
                     </button>
                 </form>
@@ -337,6 +341,7 @@ export default function StaffStockInIndex({
                                 type="submit"
                                 className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shrink-0"
                             >
+                                <Search className="h-3.5 w-3.5" />
                                 Find
                             </button>
                         </form>

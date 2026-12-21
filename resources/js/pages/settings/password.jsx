@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useForm } from '@inertiajs/react';
-import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
+import { KeyRound, Lock, Save, ShieldCheck } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
@@ -108,6 +108,7 @@ export default function PasswordSettings() {
                         disabled={processing || !isStrong || !passwordsMatch}
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                     >
+                        <Save className="h-4 w-4" />
                         {processing ? 'Updating...' : 'Update Password'}
                     </button>
                 </form>

@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Building2, FileText, Hash, KeyRound, User } from 'lucide-react';
+import {
+    Building2,
+    ClipboardList,
+    FileText,
+    Hash,
+    KeyRound,
+    Search,
+    Send,
+    User,
+} from 'lucide-react';
 import FlashToaster from '../../components/FlashToaster';
 import { triggerInlineSync } from '../../hooks/use-navigation-loading';
 import PortalNavbar from '../../components/public/PortalNavbar';
@@ -160,23 +169,25 @@ export default function DepartmentPortal({
                     <button
                         type="button"
                         onClick={() => setTab('request')}
-                        className={`rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer ${
                             tab === 'request'
                                 ? 'bg-emerald-600 text-white'
                                 : 'bg-white border border-emerald-100 text-slate-700'
                         }`}
                     >
+                        <ClipboardList className="h-3.5 w-3.5" />
                         Request Office Supplies
                     </button>
                     <button
                         type="button"
                         onClick={() => setTab('track')}
-                        className={`rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer ${
                             tab === 'track'
                                 ? 'bg-emerald-600 text-white'
                                 : 'bg-white border border-emerald-100 text-slate-700'
                         }`}
                     >
+                        <Search className="h-3.5 w-3.5" />
                         Track Request Status
                     </button>
                 </div>
@@ -351,13 +362,10 @@ export default function DepartmentPortal({
 
                             <button
                                 type="submit"
-                                disabled={
-                                    form.processing ||
-                                    basket.length === 0 ||
-                                    departments.length === 0
-                                }
+                                disabled={form.processing || !basket.length || !departments.length}
                                 className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white"
                             >
+                                <Send className="h-3.5 w-3.5" />
                                 {form.processing
                                     ? 'Submitting Request...'
                                     : 'Submit Supply Request'}
@@ -386,6 +394,7 @@ export default function DepartmentPortal({
                                     type="submit"
                                     className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                                 >
+                                    <Search className="h-3.5 w-3.5" />
                                     Track Status
                                 </button>
                             </div>

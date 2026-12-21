@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Building2, FileText, Hash, Package, User } from 'lucide-react';
+import { Building2, FileText, Hash, Package, Plus, Send, Trash2, User } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import PremiumSelect from '../ui/PremiumSelect';
 import { useConfirm } from '../ui/ConfirmationModal';
@@ -202,7 +202,8 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                         onClick={addItem}
                         className="ss-btn w-full border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                     >
-                        + Add Item
+                        <Plus className="h-3.5 w-3.5" />
+                        Add Item
                     </button>
                 </div>
             </div>
@@ -220,9 +221,11 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                             <button
                                 type="button"
                                 onClick={() => removeItem(i.product_id)}
-                                className="text-rose-600 font-semibold hover:underline cursor-pointer"
+                                title="Remove item"
+                                aria-label={`Remove ${i.name}`}
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition cursor-pointer"
                             >
-                                Remove
+                                <Trash2 className="h-3.5 w-3.5" />
                             </button>
                         </div>
                     ))}
@@ -234,6 +237,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                 disabled={submitting || items.length === 0 || departments.length === 0}
                 className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
             >
+                <Send className="h-3.5 w-3.5" />
                 {submitting ? 'Submitting...' : 'Submit Walk-In Request for Head Approval'}
             </button>
         </form>

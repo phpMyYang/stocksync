@@ -8,6 +8,7 @@ import {
     Package,
     Search,
     StickyNote,
+    PackagePlus,
     Truck,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -223,7 +224,8 @@ export default function StockLedgerIndex({
                             disabled={stockInForm.processing || products.length === 0}
                             className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
-                            {stockInForm.processing ? 'Recording...' : '+ Record Stock-In'}
+                            <PackagePlus className="h-3.5 w-3.5" />
+                            {stockInForm.processing ? 'Recording...' : 'Record Stock-In'}
                         </button>
                     </div>
                 </div>

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useForm } from '@inertiajs/react';
-import { KeyRound, MessageSquareWarning, UserCheck } from 'lucide-react';
+import { Ban, KeyRound, MessageSquareWarning, Send, UserCheck, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import PremiumSelect from '../ui/PremiumSelect';
 import { useConfirm } from '../ui/ConfirmationModal';
@@ -68,6 +68,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                         >
+                            <KeyRound className="h-3.5 w-3.5" />
                             Head Override PIN
                         </button>
                         <button
@@ -79,6 +80,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                         >
+                            <Send className="h-3.5 w-3.5" />
                             Send Approval Request
                         </button>
                     </div>
@@ -157,6 +159,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                             onClick={onClose}
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
+                            <X className="h-3.5 w-3.5" />
                             Cancel
                         </button>
                         <button
@@ -164,6 +167,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                             disabled={form.processing}
                             className="ss-btn bg-rose-600 hover:bg-rose-700 text-white"
                         >
+                            <Ban className="h-3.5 w-3.5" />
                             {form.processing
                                 ? 'Processing...'
                                 : form.data.mode === 'pin'

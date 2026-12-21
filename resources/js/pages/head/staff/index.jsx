@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { Lock, Mail, Save, ShieldCheck, User, UserCheck, UserPlus, UserX } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 const PERMISSION_FIELDS = [
@@ -92,22 +93,26 @@ function StaffPermissionRow({ member }) {
                     ))}
                 </div>
             </td>
-            <td className="py-3.5 pl-3 text-right whitespace-nowrap space-x-2">
-                <button
-                    type="button"
-                    disabled={saving}
-                    onClick={savePermissions}
-                    className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
-                >
-                    {saving ? 'Saving...' : 'Save Matrix'}
-                </button>
-                <button
-                    type="button"
-                    onClick={toggleActive}
-                    className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                >
-                    {member.is_active ? 'Deactivate' : 'Activate'}
-                </button>
+            <td className="py-3.5 pl-3 text-right whitespace-nowrap">
+                <ActionButtons
+                    actions={[
+                        {
+                            key: 'save',
+                            label: saving ? 'Saving Matrix...' : 'Save Permission Matrix',
+                            icon: Save,
+                            tone: 'solidEmerald',
+                            disabled: saving,
+                            onClick: savePermissions,
+                        },
+                        {
+                            key: 'status',
+                            label: member.is_active ? 'Deactivate Staff' : 'Activate Staff',
+                            icon: member.is_active ? UserX : UserCheck,
+                            tone: member.is_active ? 'amber' : 'emerald',
+                            onClick: toggleActive,
+                        },
+                    ]}
+                />
             </td>
         </tr>
     );
@@ -246,6 +251,7 @@ export default function StaffIndex({ staffMembers = null }) {
                         disabled={processing}
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
+                        <UserPlus className="h-3.5 w-3.5" />
                         {processing ? 'Creating...' : 'Create Staff'}
                     </button>
                 </form>

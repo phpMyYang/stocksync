@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Search } from 'lucide-react';
+import { Filter, Printer, RotateCcw, Search, Trash2 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import BarcodeSvg from '../../../components/BarcodeSvg';
 import { ClientPagination } from '../../../components/ui/Pagination';
@@ -105,6 +105,7 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                         type="submit"
                         className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shrink-0"
                     >
+                        <Filter className="h-3.5 w-3.5" />
                         Filter
                     </button>
                 </form>
@@ -115,6 +116,7 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                     disabled={labels.length === 0}
                     className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                 >
+                    <Printer className="h-3.5 w-3.5" />
                     Print {labels.length} Sticker Label(s)
                 </button>
             </div>
@@ -129,15 +131,17 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                             <button
                                 type="button"
                                 onClick={() => setAllCopies(1)}
-                                className="rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 cursor-pointer"
                             >
+                                <RotateCcw className="h-3 w-3" />
                                 Reset All to 1
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setAllCopies(0)}
-                                className="rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 cursor-pointer"
                             >
+                                <Trash2 className="h-3 w-3" />
                                 Clear All (0)
                             </button>
                         </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Mail } from 'lucide-react';
+import { Mail, Send } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
 import TurnstileWidget from '../../components/TurnstileWidget';
 import FieldLabel from '../../components/ui/FieldLabel';
@@ -62,6 +62,7 @@ export default function ForgotPassword({ status = null }) {
                     disabled={processing}
                     className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                 >
+                    <Send className="h-4 w-4" />
                     {processing ? 'Sending link...' : 'Email Password Reset Link'}
                 </button>
 

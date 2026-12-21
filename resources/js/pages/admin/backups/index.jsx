@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, DatabaseBackup, Download, RotateCcw, Trash2, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function BackupsIndex({ backups = [] }) {
@@ -103,7 +104,8 @@ export default function BackupsIndex({ backups = [] }) {
                     onClick={createBackup}
                     className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
-                    {creating ? 'Generating Dump...' : '+ Create Database Backup'}
+                    <DatabaseBackup className="h-3.5 w-3.5" />
+                    {creating ? 'Generating Dump...' : 'Create Database Backup'}
                 </button>
             </div>
 
@@ -145,6 +147,7 @@ export default function BackupsIndex({ backups = [] }) {
                             disabled={restoring || confirmText !== 'RESTORE'}
                             className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
                         >
+                            <RotateCcw className="h-3.5 w-3.5" />
                             {restoring ? 'Restoring...' : 'Execute Restore'}
                         </button>
                         <button
@@ -155,6 +158,7 @@ export default function BackupsIndex({ backups = [] }) {
                             }}
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
+                            <X className="h-3.5 w-3.5" />
                             Cancel
                         </button>
                     </div>
@@ -201,30 +205,33 @@ export default function BackupsIndex({ backups = [] }) {
                                                 : 'Checksum Missing/Mismatch'}
                                         </span>
                                     </td>
-                                    <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => downloadBackup(b)}
-                                            className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                                        >
-                                            Download
-                                        </button>
-                                        {b.integrity_ok && (
-                                            <button
-                                                type="button"
-                                                onClick={() => setRestoreTarget(b.filename)}
-                                                className="ss-btn-sm border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800"
-                                            >
-                                                Restore
-                                            </button>
-                                        )}
-                                        <button
-                                            type="button"
-                                            onClick={() => deleteBackup(b.filename)}
-                                            className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
-                                        >
-                                            Delete
-                                        </button>
+                                    <td className="py-3 pl-3 text-right whitespace-nowrap">
+                                        <ActionButtons
+                                            actions={[
+                                                {
+                                                    key: 'download',
+                                                    label: 'Download Snapshot',
+                                                    icon: Download,
+                                                    tone: 'default',
+                                                    onClick: () => downloadBackup(b),
+                                                },
+                                                {
+                                                    key: 'restore',
+                                                    label: 'Restore Database',
+                                                    icon: RotateCcw,
+                                                    tone: 'amber',
+                                                    hidden: !b.integrity_ok,
+                                                    onClick: () => setRestoreTarget(b.filename),
+                                                },
+                                                {
+                                                    key: 'delete',
+                                                    label: 'Delete Backup',
+                                                    icon: Trash2,
+                                                    tone: 'rose',
+                                                    onClick: () => deleteBackup(b.filename),
+                                                },
+                                            ]}
+                                        />
                                     </td>
                                 </tr>
                             ))}

@@ -12,6 +12,7 @@ import {
     Phone,
     Receipt,
     Smartphone,
+    Save,
     Trash2,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -415,6 +416,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                         disabled={configForm.processing}
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
+                        <Save className="h-3.5 w-3.5" />
                         {configForm.processing ? 'Saving...' : 'Save System Settings'}
                     </button>
                 </form>

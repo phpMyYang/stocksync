@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { RotateCcw } from 'lucide-react';
 
 export default function SignaturePad({ onChange }) {
     const canvasRef = useRef(null);
@@ -71,8 +72,9 @@ export default function SignaturePad({ onChange }) {
                 <button
                     type="button"
                     onClick={clear}
-                    className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
                 >
+                    <RotateCcw className="h-3 w-3" />
                     Clear Pad
                 </button>
             </div>

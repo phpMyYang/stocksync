@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { StickyNote } from 'lucide-react';
+import { PackageCheck, RotateCcw, StickyNote } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import { useConfirm } from '../ui/ConfirmationModal';
 
@@ -206,6 +206,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                 onClick={() => setQtyMap(buildInitialQuantities())}
                                 className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                             >
+                                <RotateCcw className="h-3.5 w-3.5" />
                                 Fill Max Available
                             </button>
                             <button
@@ -213,6 +214,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                 disabled={submitting || totalToRelease <= 0}
                                 className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                             >
+                                <PackageCheck className="h-3.5 w-3.5" />
                                 {submitting ? 'Releasing...' : 'Confirm Release & Print Slip'}
                             </button>
                         </div>

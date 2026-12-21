@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { ScanBarcode } from 'lucide-react';
+import { Printer, ScanBarcode, Search, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import ActionButtons from '../../../components/ui/ActionButtons';
 import CampaignReleaseCard from '../../../components/free-supplies/CampaignReleaseCard';
 import ClaimSlipModal from '../../../components/free-supplies/ClaimSlipModal';
 import { ClientPagination, ServerPagination } from '../../../components/ui/Pagination';
@@ -78,6 +79,7 @@ export default function StaffFreeSuppliesIndex({
                             type="submit"
                             className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                         >
+                            <Search className="h-3.5 w-3.5" />
                             Find Student
                         </button>
                     </div>
@@ -124,8 +126,9 @@ export default function StaffFreeSuppliesIndex({
                                     setSearch('');
                                     router.get('/staff/free-supplies', {}, { replace: true });
                                 }}
-                                className="rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 cursor-pointer"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 cursor-pointer"
                             >
+                                <X className="h-3.5 w-3.5" />
                                 Clear Selection
                             </button>
                         </div>
@@ -202,13 +205,17 @@ export default function StaffFreeSuppliesIndex({
                                             </span>
                                         </td>
                                         <td className="py-2.5 pl-3 text-right">
-                                            <button
-                                                type="button"
-                                                onClick={() => setSlipTarget(clm)}
-                                                className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                            >
-                                                Print Slip
-                                            </button>
+                                            <ActionButtons
+                                                actions={[
+                                                    {
+                                                        key: 'print',
+                                                        label: 'Print Claim Slip',
+                                                        icon: Printer,
+                                                        tone: 'default',
+                                                        onClick: () => setSlipTarget(clm),
+                                                    },
+                                                ]}
+                                            />
                                         </td>
                                     </tr>
                                 ))}

@@ -1,10 +1,24 @@
 import { useState } from 'react';
 import { router, useForm, usePage } from '@inertiajs/react';
-import { KeyRound, Lock, Mail, Shield, ShieldCheck, User } from 'lucide-react';
+import {
+    KeyRound,
+    Lock,
+    Mail,
+    Save,
+    Shield,
+    ShieldCheck,
+    Trash2,
+    User,
+    UserCheck,
+    UserPlus,
+    UserX,
+    X,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 const ROLE_OPTIONS = [
@@ -102,32 +116,36 @@ function AccountRow({ account, isSelf }) {
                         {account.is_active ? 'Active' : 'Inactive'}
                     </span>
                 </td>
-                <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                    <button
-                        type="button"
-                        onClick={() => setResetting((prev) => !prev)}
-                        className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                    >
-                        {resetting ? 'Cancel Reset' : 'Reset Password'}
-                    </button>
-                    {!isSelf && (
-                        <>
-                            <button
-                                type="button"
-                                onClick={toggleStatus}
-                                className="ss-btn-sm border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
-                            >
-                                {account.is_active ? 'Deactivate' : 'Activate'}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={softDelete}
-                                className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
-                            >
-                                Recycle Bin
-                            </button>
-                        </>
-                    )}
+                <td className="py-3 pl-3 text-right whitespace-nowrap">
+                    <ActionButtons
+                        actions={[
+                            {
+                                key: 'reset',
+                                label: resetting ? 'Cancel Password Reset' : 'Reset Password',
+                                icon: resetting ? X : KeyRound,
+                                tone: 'default',
+                                onClick: () => setResetting((prev) => !prev),
+                            },
+                            {
+                                key: 'status',
+                                label: account.is_active
+                                    ? 'Deactivate Account'
+                                    : 'Activate Account',
+                                icon: account.is_active ? UserX : UserCheck,
+                                tone: account.is_active ? 'amber' : 'emerald',
+                                hidden: isSelf,
+                                onClick: toggleStatus,
+                            },
+                            {
+                                key: 'delete',
+                                label: 'Move to Recycle Bin',
+                                icon: Trash2,
+                                tone: 'rose',
+                                hidden: isSelf,
+                                onClick: softDelete,
+                            },
+                        ]}
+                    />
                 </td>
             </tr>
             {resetting && (
@@ -174,6 +192,7 @@ function AccountRow({ account, isSelf }) {
                                     disabled={processing}
                                     className="ss-btn-sm w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white"
                                 >
+                                    <Save className="h-3.5 w-3.5" />
                                     {processing ? 'Saving...' : 'Save New Password'}
                                 </button>
                             </div>
@@ -331,6 +350,7 @@ export default function CoreAccountsIndex({ accounts = null }) {
                         disabled={processing}
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
+                        <UserPlus className="h-3.5 w-3.5" />
                         {processing ? 'Creating...' : 'Create Account'}
                     </button>
                 </form>

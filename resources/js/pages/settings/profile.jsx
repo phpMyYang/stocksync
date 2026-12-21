@@ -1,5 +1,5 @@
 import { useForm, usePage } from '@inertiajs/react';
-import { Image, Mail, User } from 'lucide-react';
+import { Image, Mail, Save, User } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
@@ -107,6 +107,7 @@ export default function ProfileSettings({ user }) {
                         disabled={processing}
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                     >
+                        <Save className="h-4 w-4" />
                         {processing ? 'Saving...' : 'Save Profile'}
                     </button>
                 </form>

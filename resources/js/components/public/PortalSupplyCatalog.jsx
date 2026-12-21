@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import useClientPagination from '../../hooks/use-client-pagination';
 import { ClientPagination } from '../ui/Pagination';
 import FieldLabel from '../ui/FieldLabel';
@@ -56,7 +56,8 @@ export default function PortalSupplyCatalog({
                             onClick={() => onAddSupply(item)}
                             className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                         >
-                            + Add
+                            <Plus className="h-3.5 w-3.5" />
+                            Add
                         </button>
                     </div>
                 ))}

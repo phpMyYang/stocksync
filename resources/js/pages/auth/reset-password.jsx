@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
-import { KeyRound, Lock, Mail } from 'lucide-react';
+import { CheckCircle2, KeyRound, Lock, Mail } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 import PasswordStrengthIndicator, {
@@ -104,6 +104,7 @@ export default function ResetPassword({ token, email }) {
                     disabled={processing || !isStrong || !passwordsMatch}
                     className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                 >
+                    <CheckCircle2 className="h-4 w-4" />
                     {processing ? 'Updating...' : 'Reset Password'}
                 </button>
             </form>

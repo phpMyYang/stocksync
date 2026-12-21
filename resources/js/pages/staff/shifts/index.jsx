@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import AppLayout from '../../../layouts/AppLayout';
 import ReceiptModal from '../../../components/pos/ReceiptModal';
+import { Receipt } from 'lucide-react';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import ActionButtons from '../../../components/ui/ActionButtons';
 
 export default function StaffShiftsIndex({
     shifts = null,
@@ -159,13 +161,17 @@ export default function StaffShiftsIndex({
                                             ₱{Number(s.total_amount).toFixed(2)}
                                         </td>
                                         <td className="py-2.5 pl-3 text-right">
-                                            <button
-                                                type="button"
-                                                onClick={() => setSelectedReceipt(s)}
-                                                className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                            >
-                                                View / Print
-                                            </button>
+                                            <ActionButtons
+                                                actions={[
+                                                    {
+                                                        key: 'receipt',
+                                                        label: 'View / Print Receipt',
+                                                        icon: Receipt,
+                                                        tone: 'default',
+                                                        onClick: () => setSelectedReceipt(s),
+                                                    },
+                                                ]}
+                                            />
                                         </td>
                                     </tr>
                                 ))}

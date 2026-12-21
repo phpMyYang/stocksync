@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Building2, Filter, Search, StickyNote } from 'lucide-react';
+import { Building2, Check, Filter, PackageCheck, Search, StickyNote, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
@@ -210,6 +210,7 @@ function RequisitionReviewCard({ req }) {
                             onClick={() => submitDecision('approve')}
                             className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
+                            <Check className="h-3.5 w-3.5" />
                             Approve Request
                         </button>
                         <button
@@ -218,6 +219,7 @@ function RequisitionReviewCard({ req }) {
                             onClick={() => submitDecision('reject')}
                             className="ss-btn border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
                         >
+                            <X className="h-3.5 w-3.5" />
                             Reject
                         </button>
                     </div>
@@ -232,6 +234,7 @@ function RequisitionReviewCard({ req }) {
                         onClick={() => submitDecision('ready_for_pickup')}
                         className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
+                        <PackageCheck className="h-3.5 w-3.5" />
                         Mark Ready for Pickup
                     </button>
                 </div>

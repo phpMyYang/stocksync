@@ -1,11 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Calendar, GraduationCap, Hash, Search, User, Users } from 'lucide-react';
+import {
+    Archive,
+    Calendar,
+    GraduationCap,
+    Hash,
+    Pencil,
+    Plus,
+    Save,
+    Search,
+    User,
+    Users,
+    X,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import StudentCsvImportCard from '../../../components/free-supplies/StudentCsvImportCard';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function StudentsIndex({
@@ -171,8 +184,9 @@ export default function StudentsIndex({
                             <button
                                 type="button"
                                 onClick={cancelEdit}
-                                className="text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
                             >
+                                <X className="h-3.5 w-3.5" />
                                 Cancel Edit
                             </button>
                         )}
@@ -309,11 +323,16 @@ export default function StudentsIndex({
                             disabled={form.processing}
                             className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
+                            {editingId ? (
+                                <Save className="h-3.5 w-3.5" />
+                            ) : (
+                                <Plus className="h-3.5 w-3.5" />
+                            )}
                             {form.processing
                                 ? 'Saving...'
                                 : editingId
                                   ? 'Update Student'
-                                  : '+ Add Student'}
+                                  : 'Add Student'}
                         </button>
                     </div>
                 </form>
@@ -389,21 +408,25 @@ export default function StudentsIndex({
                                                 {s.is_active ? 'Active' : 'Inactive'}
                                             </span>
                                         </td>
-                                        <td className="py-2.5 pl-3 text-right whitespace-nowrap space-x-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => startEdit(s)}
-                                                className="rounded border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                            >
-                                                Edit
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => archiveStudent(s)}
-                                                className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                            >
-                                                Archive
-                                            </button>
+                                        <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                                            <ActionButtons
+                                                actions={[
+                                                    {
+                                                        key: 'edit',
+                                                        label: 'Edit Student',
+                                                        icon: Pencil,
+                                                        tone: 'default',
+                                                        onClick: () => startEdit(s),
+                                                    },
+                                                    {
+                                                        key: 'archive',
+                                                        label: 'Archive to Recycle Bin',
+                                                        icon: Archive,
+                                                        tone: 'rose',
+                                                        onClick: () => archiveStudent(s),
+                                                    },
+                                                ]}
+                                            />
                                         </td>
                                     </tr>
                                 ))}

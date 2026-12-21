@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { router, useForm } from '@inertiajs/react';
-import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
+import { router } from '@inertiajs/react';
+import { Ban, Check, CheckCircle2, Clock, Receipt, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
-import FieldLabel, { CharCounter } from '../../../components/ui/FieldLabel';
+import { CharCounter } from '../../../components/ui/FieldLabel';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import ActionButtons from '../../../components/ui/ActionButtons';
+import HeadOverridePinForm from '../../../components/pos/HeadOverridePinForm';
 
 export default function HeadPosOversightIndex({
     activeTab = 'shifts',
@@ -19,12 +21,6 @@ export default function HeadPosOversightIndex({
     const shiftRows = Array.isArray(shifts) ? shifts : shifts?.data || [];
     const voidRows = Array.isArray(voidRequests) ? voidRequests : voidRequests?.data || [];
     const saleRows = Array.isArray(recentSales) ? recentSales : recentSales?.data || [];
-
-    const pinForm = useForm({
-        current_password: '',
-        override_pin: '',
-        override_pin_confirmation: '',
-    });
 
     const switchTab = (tab) => {
         router.get('/head/pos', { tab }, { preserveState: true, replace: true });
@@ -79,22 +75,6 @@ export default function HeadPosOversightIndex({
         );
     };
 
-    const savePin = async (e) => {
-        e.preventDefault();
-        const ok = await confirm({
-            title: 'Update Head Override PIN?',
-            message:
-                'Your new 6-digit Override PIN will replace the previous PIN for POS void approvals.',
-            confirmLabel: 'Update PIN',
-            tone: 'amber',
-        });
-        if (!ok) return;
-        pinForm.put('/head/pos/override-pin', {
-            preserveScroll: true,
-            onSuccess: () => pinForm.reset(),
-        });
-    };
-
     return (
         <AppLayout title="POS Oversight, Void Approvals & Cash Remittance">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -124,127 +104,35 @@ export default function HeadPosOversightIndex({
                 </div>
             </div>
 
-            <form
-                onSubmit={savePin}
-                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-4"
-            >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 className="text-sm font-bold text-slate-900">
-                            Head Override PIN (6 Digits)
-                        </h2>
-                        <p className="text-xs text-slate-500">
-                            Used to authorize immediate POS void transactions at the counter.
-                        </p>
-                    </div>
-                    <span
-                        className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
-                            hasOverridePin
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
-                        }`}
-                    >
-                        {hasOverridePin ? 'PIN Configured' : 'PIN Not Set'}
-                    </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end">
-                    <div>
-                        <FieldLabel icon={Lock} required>
-                            Current Password
-                        </FieldLabel>
-                        <input
-                            type="password"
-                            required
-                            placeholder="Enter password"
-                            value={pinForm.data.current_password}
-                            onChange={(e) => pinForm.setData('current_password', e.target.value)}
-                            className="ss-input"
-                        />
-                        {pinForm.errors.current_password && (
-                            <p className="text-[11px] text-rose-600 mt-1">
-                                {pinForm.errors.current_password}
-                            </p>
-                        )}
-                    </div>
-                    <div>
-                        <FieldLabel
-                            icon={KeyRound}
-                            required
-                            value={pinForm.data.override_pin}
-                            maxLength={6}
-                        >
-                            New 6-Digit PIN
-                        </FieldLabel>
-                        <input
-                            type="password"
-                            inputMode="numeric"
-                            maxLength={6}
-                            required
-                            placeholder="••••••"
-                            value={pinForm.data.override_pin}
-                            onChange={(e) => pinForm.setData('override_pin', e.target.value)}
-                            className="ss-input font-mono tracking-widest"
-                        />
-                        {pinForm.errors.override_pin && (
-                            <p className="text-[11px] text-rose-600 mt-1">
-                                {pinForm.errors.override_pin}
-                            </p>
-                        )}
-                    </div>
-                    <div>
-                        <FieldLabel
-                            icon={ShieldCheck}
-                            required
-                            value={pinForm.data.override_pin_confirmation}
-                            maxLength={6}
-                        >
-                            Confirm PIN
-                        </FieldLabel>
-                        <input
-                            type="password"
-                            inputMode="numeric"
-                            maxLength={6}
-                            required
-                            placeholder="••••••"
-                            value={pinForm.data.override_pin_confirmation}
-                            onChange={(e) =>
-                                pinForm.setData('override_pin_confirmation', e.target.value)
-                            }
-                            className="ss-input font-mono tracking-widest"
-                        />
-                    </div>
-                    <div>
-                        <button
-                            type="submit"
-                            disabled={pinForm.processing}
-                            className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white"
-                        >
-                            {pinForm.processing ? 'Updating...' : 'Update Override PIN'}
-                        </button>
-                    </div>
-                </div>
-            </form>
+            <HeadOverridePinForm hasOverridePin={hasOverridePin} />
 
             <div className="flex flex-wrap gap-2 mb-4">
                 {[
-                    { id: 'shifts', label: 'Shift Remittances' },
-                    { id: 'voids', label: `Void Requests (${stats.pending_voids || 0})` },
-                    { id: 'sales', label: 'Recent POS Sales' },
-                ].map((tab) => (
-                    <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => switchTab(tab.id)}
-                        className={`rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer ${
-                            activeTab === tab.id
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-white border border-emerald-100 text-slate-700'
-                        }`}
-                    >
-                        {tab.label}
-                    </button>
-                ))}
+                    { id: 'shifts', label: 'Shift Remittances', icon: Clock },
+                    {
+                        id: 'voids',
+                        label: `Void Requests (${stats.pending_voids || 0})`,
+                        icon: Ban,
+                    },
+                    { id: 'sales', label: 'Recent POS Sales', icon: Receipt },
+                ].map((tab) => {
+                    const Icon = tab.icon;
+                    return (
+                        <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => switchTab(tab.id)}
+                            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer ${
+                                activeTab === tab.id
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-white border border-emerald-100 text-slate-700'
+                            }`}
+                        >
+                            <Icon className="h-3.5 w-3.5" />
+                            {tab.label}
+                        </button>
+                    );
+                })}
             </div>
 
             <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
@@ -320,13 +208,17 @@ export default function HeadPosOversightIndex({
                                                         }
                                                         className="ss-input-sm w-40"
                                                     />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => verifyShift(sh.id)}
-                                                        className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
-                                                    >
-                                                        Verify Cash
-                                                    </button>
+                                                    <ActionButtons
+                                                        actions={[
+                                                            {
+                                                                key: 'verify',
+                                                                label: 'Verify Cash Remittance',
+                                                                icon: CheckCircle2,
+                                                                tone: 'solidEmerald',
+                                                                onClick: () => verifyShift(sh.id),
+                                                            },
+                                                        ]}
+                                                    />
                                                 </div>
                                             ) : (
                                                 <span className="text-[11px] text-slate-400">
@@ -379,24 +271,28 @@ export default function HeadPosOversightIndex({
                                         <td className="py-3 px-3 uppercase font-semibold">
                                             {vr.status}
                                         </td>
-                                        <td className="py-3 pl-3 text-right whitespace-nowrap space-x-1.5">
+                                        <td className="py-3 pl-3 text-right whitespace-nowrap">
                                             {vr.status === 'pending' ? (
-                                                <>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => reviewVoid(vr.id, 'approve')}
-                                                        className="rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
-                                                    >
-                                                        Approve Void
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => reviewVoid(vr.id, 'reject')}
-                                                        className="rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold px-2.5 py-1 cursor-pointer"
-                                                    >
-                                                        Reject
-                                                    </button>
-                                                </>
+                                                <ActionButtons
+                                                    actions={[
+                                                        {
+                                                            key: 'approve',
+                                                            label: 'Approve Void',
+                                                            icon: Check,
+                                                            tone: 'solidRose',
+                                                            onClick: () =>
+                                                                reviewVoid(vr.id, 'approve'),
+                                                        },
+                                                        {
+                                                            key: 'reject',
+                                                            label: 'Reject Void Request',
+                                                            icon: X,
+                                                            tone: 'default',
+                                                            onClick: () =>
+                                                                reviewVoid(vr.id, 'reject'),
+                                                        },
+                                                    ]}
+                                                />
                                             ) : (
                                                 <span className="text-[11px] text-slate-400">
                                                     By {vr.approver?.name || '-'}

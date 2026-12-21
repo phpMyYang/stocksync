@@ -1,9 +1,24 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Banknote, Building2, Hash, KeyRound, User } from 'lucide-react';
+import {
+    Archive,
+    Banknote,
+    Building2,
+    Copy,
+    Hash,
+    KeyRound,
+    Pencil,
+    Plus,
+    RefreshCw,
+    Save,
+    Unlock,
+    User,
+    X,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function DepartmentsIndex({ departments = null, revealedPin = null }) {
@@ -123,6 +138,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                         onClick={() => navigator.clipboard?.writeText(revealedPin.pin)}
                         className="ss-btn bg-white text-emerald-800 hover:bg-emerald-50 font-bold"
                     >
+                        <Copy className="h-3.5 w-3.5" />
                         Copy PIN
                     </button>
                 </div>
@@ -244,6 +260,11 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                             disabled={form.processing}
                             className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
+                            {editingId ? (
+                                <Save className="h-3.5 w-3.5" />
+                            ) : (
+                                <Plus className="h-3.5 w-3.5" />
+                            )}
                             {form.processing
                                 ? 'Saving...'
                                 : editingId
@@ -256,6 +277,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                 onClick={cancelEdit}
                                 className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                             >
+                                <X className="h-3.5 w-3.5" />
                                 Cancel
                             </button>
                         )}
@@ -311,37 +333,40 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                         <td className="py-3 px-3 text-right font-mono">
                                             {d.requisitions_count}
                                         </td>
-                                        <td className="py-3 pl-3 text-right whitespace-nowrap space-x-1.5">
-                                            <button
-                                                type="button"
-                                                onClick={() => rotatePin(d)}
-                                                className="rounded border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 font-semibold text-emerald-800 cursor-pointer"
-                                            >
-                                                Rotate PIN
-                                            </button>
-                                            {d.is_locked && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => unlockPin(d)}
-                                                    className="rounded border border-amber-300 bg-amber-50 px-2 py-1 font-semibold text-amber-800 cursor-pointer"
-                                                >
-                                                    Unlock
-                                                </button>
-                                            )}
-                                            <button
-                                                type="button"
-                                                onClick={() => startEdit(d)}
-                                                className="rounded border border-slate-300 bg-white px-2 py-1 font-semibold text-slate-700 cursor-pointer"
-                                            >
-                                                Edit
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => archiveDept(d)}
-                                                className="rounded border border-rose-200 bg-rose-50 px-2 py-1 font-semibold text-rose-700 cursor-pointer"
-                                            >
-                                                Archive
-                                            </button>
+                                        <td className="py-3 pl-3 text-right whitespace-nowrap">
+                                            <ActionButtons
+                                                actions={[
+                                                    {
+                                                        key: 'rotate',
+                                                        label: 'Rotate PIN',
+                                                        icon: RefreshCw,
+                                                        tone: 'emerald',
+                                                        onClick: () => rotatePin(d),
+                                                    },
+                                                    {
+                                                        key: 'unlock',
+                                                        label: 'Unlock PIN',
+                                                        icon: Unlock,
+                                                        tone: 'amber',
+                                                        hidden: !d.is_locked,
+                                                        onClick: () => unlockPin(d),
+                                                    },
+                                                    {
+                                                        key: 'edit',
+                                                        label: 'Edit Department',
+                                                        icon: Pencil,
+                                                        tone: 'default',
+                                                        onClick: () => startEdit(d),
+                                                    },
+                                                    {
+                                                        key: 'archive',
+                                                        label: 'Archive to Recycle Bin',
+                                                        icon: Archive,
+                                                        tone: 'rose',
+                                                        onClick: () => archiveDept(d),
+                                                    },
+                                                ]}
+                                            />
                                         </td>
                                     </tr>
                                 ))}

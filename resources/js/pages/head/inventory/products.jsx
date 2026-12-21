@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { AlertTriangle, FolderTree, Layers, Search } from 'lucide-react';
+import { AlertTriangle, Archive, FolderTree, Layers, Pencil, Search } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import ProductForm from '../../../components/inventory/ProductForm';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 const STOCK_LEVEL_OPTIONS = [
@@ -232,21 +233,25 @@ export default function ProductsIndex({
                                                 {p.stock_quantity} / {p.min_stock_level}
                                             </span>
                                         </td>
-                                        <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => setEditingProduct(p)}
-                                                className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                            >
-                                                Edit
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => archive(p)}
-                                                className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                            >
-                                                Archive
-                                            </button>
+                                        <td className="py-3 pl-3 text-right whitespace-nowrap">
+                                            <ActionButtons
+                                                actions={[
+                                                    {
+                                                        key: 'edit',
+                                                        label: 'Edit Product',
+                                                        icon: Pencil,
+                                                        tone: 'default',
+                                                        onClick: () => setEditingProduct(p),
+                                                    },
+                                                    {
+                                                        key: 'archive',
+                                                        label: 'Archive to Recycle Bin',
+                                                        icon: Archive,
+                                                        tone: 'rose',
+                                                        onClick: () => archive(p),
+                                                    },
+                                                ]}
+                                            />
                                         </td>
                                     </tr>
                                 );

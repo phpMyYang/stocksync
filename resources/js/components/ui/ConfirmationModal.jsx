@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, CheckCircle2, ShieldAlert, X } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, ShieldAlert, X } from 'lucide-react';
 
 const ConfirmContext = createContext(null);
 
@@ -146,6 +146,7 @@ export function ConfirmationModal({
                         onClick={onCancel}
                         className="ss-btn border border-slate-200 bg-white hover:bg-slate-100 text-slate-700"
                     >
+                        <X className="h-3.5 w-3.5" />
                         {cancelLabel}
                     </button>
                     <button
@@ -154,6 +155,7 @@ export function ConfirmationModal({
                         onClick={onConfirm}
                         className={`ss-btn shadow-xs focus:outline-none focus:ring-2 ${palette.confirmBtn}`}
                     >
+                        <Check className="h-3.5 w-3.5" />
                         {confirmLabel}
                     </button>
                 </div>

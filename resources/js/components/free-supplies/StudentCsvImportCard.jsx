@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { FileSpreadsheet } from 'lucide-react';
+import { Download, FileSpreadsheet, RefreshCw, Upload } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import { useConfirm } from '../ui/ConfirmationModal';
 
@@ -78,6 +78,7 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
                         onClick={downloadTemplate}
                         className="ss-btn-sm border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                     >
+                        <Download className="h-3.5 w-3.5" />
                         Download CSV Template
                     </button>
                     <button
@@ -85,6 +86,7 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
                         onClick={refreshStatus}
                         className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     >
+                        <RefreshCw className="h-3.5 w-3.5" />
                         Refresh Status
                     </button>
                 </div>
@@ -107,6 +109,7 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
                         disabled={form.processing || !form.data.csv_file}
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                     >
+                        <Upload className="h-3.5 w-3.5" />
                         {form.processing ? 'Uploading...' : 'Queue CSV Import'}
                     </button>
                 </div>
@@ -154,8 +157,9 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
                                 <button
                                     type="button"
                                     onClick={() => downloadErrorReport(batch)}
-                                    className="text-rose-700 font-semibold hover:underline cursor-pointer"
+                                    className="inline-flex items-center gap-1 text-rose-700 font-semibold hover:underline cursor-pointer"
                                 >
+                                    <Download className="h-3.5 w-3.5" />
                                     Download Error CSV
                                 </button>
                             )}

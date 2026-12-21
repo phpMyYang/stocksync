@@ -12,7 +12,10 @@ import {
     Layers,
     Package,
     Ruler,
+    Plus,
+    Save,
     Tag,
+    X,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import PremiumSelect from '../ui/PremiumSelect';
@@ -102,8 +105,9 @@ export default function ProductForm({
                     <button
                         type="button"
                         onClick={onCancel || onDone}
-                        className="text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
                     >
+                        <X className="h-3.5 w-3.5" />
                         {isEdit ? 'Cancel Editing' : 'Close Form'}
                     </button>
                 )}
@@ -309,7 +313,8 @@ export default function ProductForm({
                     disabled={processing}
                     className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
-                    {processing ? 'Saving...' : isEdit ? 'Save Changes' : '+ Add Product'}
+                    {isEdit ? <Save className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                    {processing ? 'Saving...' : isEdit ? 'Save Changes' : 'Add Product'}
                 </button>
             </div>
         </form>

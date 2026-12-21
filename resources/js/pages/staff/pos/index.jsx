@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { sileo } from 'sileo';
-import { Banknote, ScanBarcode, Search, User } from 'lucide-react';
+import {
+    Banknote,
+    CheckCircle2,
+    Lock,
+    Plus,
+    ScanBarcode,
+    Search,
+    Trash2,
+    User,
+} from 'lucide-react';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import AppLayout from '../../../layouts/AppLayout';
@@ -203,8 +212,9 @@ export default function StaffPosIndex({
                             <button
                                 type="button"
                                 onClick={() => setShowCloseModal(true)}
-                                className="rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                                className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
                             >
+                                <Lock className="h-3.5 w-3.5" />
                                 End Shift &amp; Declare Cash
                             </button>
                         </div>
@@ -228,6 +238,7 @@ export default function StaffPosIndex({
                                                 type="submit"
                                                 className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                                             >
+                                                <Plus className="h-3.5 w-3.5" />
                                                 Add
                                             </button>
                                         </form>
@@ -317,8 +328,9 @@ export default function StaffPosIndex({
                                         <button
                                             type="button"
                                             onClick={() => setCart([])}
-                                            className="text-xs text-rose-600 hover:underline cursor-pointer"
+                                            className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
                                         >
+                                            <Trash2 className="h-3.5 w-3.5" />
                                             Clear
                                         </button>
                                     )}
@@ -447,8 +459,9 @@ export default function StaffPosIndex({
                                             cart.length === 0 ||
                                             tenderedNum < cartTotal
                                         }
-                                        className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold py-2.5 text-sm cursor-pointer"
+                                        className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                                     >
+                                        <CheckCircle2 className="h-4 w-4" />
                                         {checkingOut
                                             ? 'Processing Sale...'
                                             : 'Complete Sale & Print Receipt'}

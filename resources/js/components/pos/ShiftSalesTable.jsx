@@ -1,4 +1,6 @@
+import { Ban, Receipt } from 'lucide-react';
 import { ServerPagination } from '../ui/Pagination';
+import ActionButtons from '../ui/ActionButtons';
 
 export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, onSelectVoid }) {
     const rows = Array.isArray(shiftSales) ? shiftSales : shiftSales?.data || [];
@@ -50,23 +52,28 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
                                     <td className="py-2.5 px-3 text-right font-mono font-bold">
                                         ₱{Number(s.total_amount).toFixed(2)}
                                     </td>
-                                    <td className="py-2.5 pl-3 text-right whitespace-nowrap space-x-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => onSelectReceipt(s)}
-                                            className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                        >
-                                            Receipt
-                                        </button>
-                                        {s.status === 'completed' && !hasPendingVoid && (
-                                            <button
-                                                type="button"
-                                                onClick={() => onSelectVoid(s)}
-                                                className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                            >
-                                                Void
-                                            </button>
-                                        )}
+                                    <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                                        <ActionButtons
+                                            actions={[
+                                                {
+                                                    key: 'receipt',
+                                                    label: 'View Receipt',
+                                                    icon: Receipt,
+                                                    tone: 'default',
+                                                    onClick: () => onSelectReceipt(s),
+                                                },
+                                                {
+                                                    key: 'void',
+                                                    label: 'Void Sale',
+                                                    icon: Ban,
+                                                    tone: 'rose',
+                                                    hidden: !(
+                                                        s.status === 'completed' && !hasPendingVoid
+                                                    ),
+                                                    onClick: () => onSelectVoid(s),
+                                                },
+                                            ]}
+                                        />
                                     </td>
                                 </tr>
                             );

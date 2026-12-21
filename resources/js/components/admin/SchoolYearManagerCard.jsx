@@ -1,9 +1,10 @@
 import { router, useForm } from '@inertiajs/react';
-import { Calendar, CalendarCheck, CalendarDays } from 'lucide-react';
+import { Archive, Calendar, CalendarCheck, CalendarDays, CheckCircle2, Plus } from 'lucide-react';
 import { ClientPagination } from '../ui/Pagination';
 import useClientPagination from '../../hooks/use-client-pagination';
 import FieldLabel from '../ui/FieldLabel';
 import PremiumDatePicker from '../ui/PremiumDatePicker';
+import ActionButtons from '../ui/ActionButtons';
 import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function SchoolYearManagerCard({ schoolYears = [] }) {
@@ -139,6 +140,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                             disabled={syForm.processing}
                             className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
+                            <Plus className="h-3.5 w-3.5" />
                             {syForm.processing ? 'Creating...' : 'Create School Year'}
                         </button>
                     </div>
@@ -172,22 +174,24 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                         Archived
                                     </span>
                                 ) : (
-                                    <>
-                                        <button
-                                            type="button"
-                                            onClick={() => activateSchoolYear(sy)}
-                                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
-                                        >
-                                            Activate
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => archiveSchoolYear(sy)}
-                                            className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-2.5 py-1 cursor-pointer"
-                                        >
-                                            Archive
-                                        </button>
-                                    </>
+                                    <ActionButtons
+                                        actions={[
+                                            {
+                                                key: 'activate',
+                                                label: 'Activate School Year',
+                                                icon: CheckCircle2,
+                                                tone: 'solidEmerald',
+                                                onClick: () => activateSchoolYear(sy),
+                                            },
+                                            {
+                                                key: 'archive',
+                                                label: 'Archive School Year',
+                                                icon: Archive,
+                                                tone: 'default',
+                                                onClick: () => archiveSchoolYear(sy),
+                                            },
+                                        ]}
+                                    />
                                 )}
                             </div>
                         </div>

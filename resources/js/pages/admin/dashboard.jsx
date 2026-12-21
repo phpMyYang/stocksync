@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { MessageSquareWarning } from 'lucide-react';
+import { MessageSquareWarning, ShieldCheck } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
@@ -170,6 +170,7 @@ export default function AdminDashboard({ health }) {
                                     : 'bg-emerald-600 hover:bg-emerald-700'
                             }`}
                         >
+                            <ShieldCheck className="h-3.5 w-3.5" />
                             {processing ? 'Updating...' : 'Apply Maintenance State'}
                         </button>
                     </form>

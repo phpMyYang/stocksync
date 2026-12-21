@@ -1,10 +1,21 @@
 import { useMemo, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { AlertTriangle, ArrowUpDown, Hash, MessageSquareWarning, Package } from 'lucide-react';
+import {
+    AlertTriangle,
+    ArrowUpDown,
+    Check,
+    Filter,
+    Hash,
+    MessageSquareWarning,
+    Package,
+    Send,
+    X,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel, { CharCounter } from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 const DIRECTION_OPTIONS = [
@@ -196,6 +207,7 @@ export default function AdjustmentsIndex({
                         disabled={form.processing || products.length === 0}
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                     >
+                        <Send className="h-3.5 w-3.5" />
                         Submit Adjustment
                     </button>
                 </div>
@@ -219,12 +231,13 @@ export default function AdjustmentsIndex({
                                 }
                             )
                         }
-                        className={`rounded-xl px-3.5 py-2 text-xs font-semibold uppercase cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold uppercase cursor-pointer ${
                             selectedStatus === st
                                 ? 'bg-emerald-600 text-white'
                                 : 'bg-white border border-emerald-100 text-slate-700'
                         }`}
                     >
+                        <Filter className="h-3 w-3" />
                         {st}
                     </button>
                 ))}
@@ -313,22 +326,25 @@ export default function AdjustmentsIndex({
                                                         className="ss-input-sm w-44"
                                                     />
                                                 </div>
-                                                <div className="space-x-1.5">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => review(adj.id, 'approve')}
-                                                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
-                                                    >
-                                                        Approve
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => review(adj.id, 'reject')}
-                                                        className="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2.5 py-1 cursor-pointer"
-                                                    >
-                                                        Reject
-                                                    </button>
-                                                </div>
+                                                <ActionButtons
+                                                    actions={[
+                                                        {
+                                                            key: 'approve',
+                                                            label: 'Approve Adjustment',
+                                                            icon: Check,
+                                                            tone: 'solidEmerald',
+                                                            onClick: () =>
+                                                                review(adj.id, 'approve'),
+                                                        },
+                                                        {
+                                                            key: 'reject',
+                                                            label: 'Reject Adjustment',
+                                                            icon: X,
+                                                            tone: 'rose',
+                                                            onClick: () => review(adj.id, 'reject'),
+                                                        },
+                                                    ]}
+                                                />
                                             </div>
                                         ) : (
                                             <span className="text-[11px] text-slate-400">

@@ -8,6 +8,12 @@ import {
     GraduationCap,
     Hash,
     Package,
+    Archive,
+    Pause,
+    Play,
+    Plus,
+    Rocket,
+    Trash2,
     Users,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -15,6 +21,7 @@ import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
+import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
 export default function FreeSupplyCampaignsIndex({
@@ -287,7 +294,8 @@ export default function FreeSupplyCampaignsIndex({
                             onClick={addKitItem}
                             className="ss-btn w-full border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                         >
-                            + Add to Kit
+                            <Plus className="h-3.5 w-3.5" />
+                            Add to Kit
                         </button>
                     </div>
                 </div>
@@ -306,9 +314,11 @@ export default function FreeSupplyCampaignsIndex({
                                 <button
                                     type="button"
                                     onClick={() => removeKitItem(item.product_id)}
-                                    className="text-rose-600 font-semibold hover:underline cursor-pointer"
+                                    title="Remove item"
+                                    aria-label={`Remove ${item.name}`}
+                                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition cursor-pointer"
                                 >
-                                    Remove
+                                    <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                             </div>
                         ))}
@@ -320,6 +330,7 @@ export default function FreeSupplyCampaignsIndex({
                     disabled={submitting || kitItems.length === 0 || !name.trim()}
                     className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
+                    <Rocket className="h-3.5 w-3.5" />
                     {submitting ? 'Creating Campaign...' : 'Launch Free Supplies Campaign'}
                 </button>
             </form>
@@ -355,22 +366,26 @@ export default function FreeSupplyCampaignsIndex({
                                     </p>
                                 </div>
 
-                                <div className="space-x-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleCampaign(c)}
-                                        className="rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold px-2.5 py-1 text-slate-700 cursor-pointer"
-                                    >
-                                        {c.is_active ? 'Pause' : 'Resume'}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => archiveCampaign(c)}
-                                        className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold px-2.5 py-1 text-rose-700 cursor-pointer"
-                                    >
-                                        Archive
-                                    </button>
-                                </div>
+                                <ActionButtons
+                                    actions={[
+                                        {
+                                            key: 'toggle',
+                                            label: c.is_active
+                                                ? 'Pause Campaign'
+                                                : 'Resume Campaign',
+                                            icon: c.is_active ? Pause : Play,
+                                            tone: c.is_active ? 'amber' : 'emerald',
+                                            onClick: () => toggleCampaign(c),
+                                        },
+                                        {
+                                            key: 'archive',
+                                            label: 'Archive Campaign',
+                                            icon: Archive,
+                                            tone: 'rose',
+                                            onClick: () => archiveCampaign(c),
+                                        },
+                                    ]}
+                                />
                             </div>
 
                             <div className="flex flex-wrap gap-2 text-xs">

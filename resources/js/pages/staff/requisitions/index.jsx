@@ -3,7 +3,9 @@ import AppLayout from '../../../layouts/AppLayout';
 import IssuanceSlipModal from '../../../components/requisitions/IssuanceSlipModal';
 import ReleaseRequisitionModal from '../../../components/requisitions/ReleaseRequisitionModal';
 import WalkInRequisitionForm from '../../../components/requisitions/WalkInRequisitionForm';
+import { PackageCheck, Printer } from 'lucide-react';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import ActionButtons from '../../../components/ui/ActionButtons';
 
 export default function StaffRequisitionsIndex({
     canRelease = false,
@@ -91,13 +93,17 @@ export default function StaffRequisitionsIndex({
                                                 {String(req.status).replaceAll('_', ' ')}
                                             </td>
                                             <td className="py-3 pl-3 text-right">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setReleaseTarget(req)}
-                                                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 cursor-pointer"
-                                                >
-                                                    Verify &amp; Release
-                                                </button>
+                                                <ActionButtons
+                                                    actions={[
+                                                        {
+                                                            key: 'release',
+                                                            label: 'Verify & Release',
+                                                            icon: PackageCheck,
+                                                            tone: 'solidEmerald',
+                                                            onClick: () => setReleaseTarget(req),
+                                                        },
+                                                    ]}
+                                                />
                                             </td>
                                         </tr>
                                     ))}
@@ -150,13 +156,17 @@ export default function StaffRequisitionsIndex({
                                             {req.pickup_verified_via}
                                         </td>
                                         <td className="py-2.5 pl-3 text-right">
-                                            <button
-                                                type="button"
-                                                onClick={() => setSlipTarget(req)}
-                                                className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                            >
-                                                Print Slip
-                                            </button>
+                                            <ActionButtons
+                                                actions={[
+                                                    {
+                                                        key: 'print',
+                                                        label: 'Print Issuance Slip',
+                                                        icon: Printer,
+                                                        tone: 'default',
+                                                        onClick: () => setSlipTarget(req),
+                                                    },
+                                                ]}
+                                            />
                                         </td>
                                     </tr>
                                 ))}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import {
     formatCompactCurrency,
     formatCompactNumber,
@@ -7,7 +8,7 @@ import {
 } from '../../../lib/format';
 import AppLayout from '../../../layouts/AppLayout';
 import ReceiptModal from '../../../components/pos/ReceiptModal';
-import { Banknote, Clock, Receipt, ShoppingBag } from 'lucide-react';
+import { Banknote, Clock, Receipt, ShoppingBag, ShoppingCart } from 'lucide-react';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { CardHeader, KpiCard } from '../../../components/ui/Card';
 import { getRowOffset } from '../../../components/ui/TableUtils';
@@ -126,7 +127,18 @@ export default function StaffShiftsIndex({
                                     {shiftRows.length === 0 && (
                                         <tr>
                                             <td colSpan={7} className="ss-td-empty">
-                                                No POS shifts recorded yet.
+                                                <EmptyState
+                                                    icon={Clock}
+                                                    tone="blue"
+                                                    title="No POS shifts recorded yet"
+                                                    description="Open your first cashier shift in the POS Counter to track cash floats and remittances."
+                                                    action={{
+                                                        label: 'Open POS Counter',
+                                                        icon: ShoppingCart,
+                                                        variant: 'secondary',
+                                                        href: '/staff/pos',
+                                                    }}
+                                                />
                                             </td>
                                         </tr>
                                     )}
@@ -202,7 +214,12 @@ export default function StaffShiftsIndex({
                                     {saleRows.length === 0 && (
                                         <tr>
                                             <td colSpan={7} className="ss-td-empty">
-                                                No POS receipts yet.
+                                                <EmptyState
+                                                    icon={Receipt}
+                                                    tone="slate"
+                                                    title="No POS receipts issued yet"
+                                                    description="Receipts from your completed sales will be listed here so you can view or reprint them anytime."
+                                                />
                                             </td>
                                         </tr>
                                     )}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import { Gift, Printer, ScanBarcode, Search, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -154,9 +155,26 @@ export default function StaffFreeSuppliesIndex({
                                 )}
                             </>
                         ) : (
-                            <div className="ss-card p-6 text-center text-sm text-slate-500">
-                                No active free supply campaigns apply to{' '}
-                                {selectedStudent.grade_level} — {selectedStudent.section}.
+                            <div className="ss-card p-6">
+                                <EmptyState
+                                    icon={Gift}
+                                    tone="amber"
+                                    title="No eligible campaigns for this student"
+                                    description={`No active free supply kit campaigns currently apply to ${selectedStudent.grade_level} — ${selectedStudent.section}.`}
+                                    action={{
+                                        label: 'Clear Selection',
+                                        icon: X,
+                                        variant: 'outline',
+                                        onClick: () => {
+                                            setSearch('');
+                                            router.get(
+                                                '/staff/free-supplies',
+                                                {},
+                                                { replace: true }
+                                            );
+                                        },
+                                    }}
+                                />
                             </div>
                         )}
                     </div>
@@ -229,7 +247,12 @@ export default function StaffFreeSuppliesIndex({
                                     {claimRows.length === 0 && (
                                         <tr>
                                             <td colSpan={6} className="ss-td-empty">
-                                                No student kits released yet.
+                                                <EmptyState
+                                                    icon={Gift}
+                                                    tone="violet"
+                                                    title="No student kits released yet"
+                                                    description="Scan a Student ID or search by name above to release eligible free supply kits."
+                                                />
                                             </td>
                                         </tr>
                                     )}

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -8,6 +9,7 @@ import {
     Hash,
     MessageSquareWarning,
     Package,
+    RotateCcw,
     Send,
     SlidersHorizontal,
     X,
@@ -371,7 +373,38 @@ export default function AdjustmentsIndex({
                                 {rows.length === 0 && (
                                     <tr>
                                         <td colSpan={6} className="ss-td-empty">
-                                            No adjustment requests found.
+                                            <EmptyState
+                                                icon={SlidersHorizontal}
+                                                tone="amber"
+                                                title={
+                                                    selectedStatus !== 'all'
+                                                        ? `No ${selectedStatus} adjustment requests`
+                                                        : 'No adjustment requests yet'
+                                                }
+                                                description={
+                                                    selectedStatus !== 'all'
+                                                        ? 'Switch back to All statuses to inspect every logged stock correction.'
+                                                        : 'Submitted audit variances and staff damage or missing item reports will appear here.'
+                                                }
+                                                action={
+                                                    selectedStatus !== 'all'
+                                                        ? {
+                                                              label: 'Show All Statuses',
+                                                              icon: RotateCcw,
+                                                              variant: 'outline',
+                                                              onClick: () =>
+                                                                  router.get(
+                                                                      '/head/inventory/adjustments',
+                                                                      {},
+                                                                      {
+                                                                          preserveState: true,
+                                                                          replace: true,
+                                                                      }
+                                                                  ),
+                                                          }
+                                                        : null
+                                                }
+                                            />
                                         </td>
                                     </tr>
                                 )}

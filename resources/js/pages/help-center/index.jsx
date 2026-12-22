@@ -1,6 +1,16 @@
 import { useMemo, useState } from 'react';
+import EmptyState from '../../components/ui/EmptyState';
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight, BookOpen, CheckCircle2, HelpCircle, Search, ShieldCheck } from 'lucide-react';
+import {
+    ArrowRight,
+    BookOpen,
+    CheckCircle2,
+    HelpCircle,
+    RotateCcw,
+    Search,
+    SearchX,
+    ShieldCheck,
+} from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 
@@ -248,8 +258,19 @@ export default function HelpCenterIndex() {
                     ))}
 
                     {filteredDocs.length === 0 && (
-                        <div className="lg:col-span-2 rounded-2xl bg-white border border-emerald-100 p-8 text-center text-sm text-slate-500">
-                            No documentation topics match &ldquo;{query}&rdquo;.
+                        <div className="lg:col-span-2 ss-card p-6">
+                            <EmptyState
+                                icon={SearchX}
+                                tone="amber"
+                                title={`No documentation matches "${query}"`}
+                                description="Try a broader keyword like POS, barcode, requisition, backup, or clear the search filter."
+                                action={{
+                                    label: 'Clear Search',
+                                    icon: RotateCcw,
+                                    variant: 'outline',
+                                    onClick: () => setQuery(''),
+                                }}
+                            />
                         </div>
                     )}
                 </div>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import {
     Archive,
@@ -465,9 +466,19 @@ export default function FreeSupplyCampaignsIndex({
                     );
                 })}
                 {campaignRows.length === 0 && (
-                    <div className="ss-card p-8 text-center text-sm text-slate-500">
-                        No free supply campaigns created yet. Tag products as &ldquo;Free Student
-                        Kit&rdquo; in Master Catalog, then build a bundle above.
+                    <div className="ss-card p-6">
+                        <EmptyState
+                            icon={Gift}
+                            tone="emerald"
+                            title="No free supply campaigns yet"
+                            description="Tag items as Free Student Kit in the Master Catalog, then build your first student kit campaign above."
+                            action={{
+                                label: 'Open Master Catalog',
+                                icon: Package,
+                                variant: 'secondary',
+                                href: '/head/inventory/products',
+                            }}
+                        />
                     </div>
                 )}
             </div>

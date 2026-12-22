@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import { Filter, Flame, RotateCcw, Trash2 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -258,7 +259,30 @@ export default function RecycleBinIndex({
                                 {items.length === 0 && (
                                     <tr>
                                         <td colSpan={6} className="ss-td-empty">
-                                            Recycle Bin is currently empty.
+                                            <EmptyState
+                                                icon={Trash2}
+                                                tone="emerald"
+                                                title={
+                                                    selectedType !== 'all'
+                                                        ? 'No archived records for this type'
+                                                        : 'Recycle Bin is clean'
+                                                }
+                                                description={
+                                                    selectedType !== 'all'
+                                                        ? 'Switch back to All Record Types to view archived items from other modules.'
+                                                        : 'Archived products, students, departments, and accounts will appear here before auto-purge.'
+                                                }
+                                                action={
+                                                    selectedType !== 'all'
+                                                        ? {
+                                                              label: 'Show All Record Types',
+                                                              icon: Filter,
+                                                              variant: 'outline',
+                                                              onClick: () => changeFilter('all'),
+                                                          }
+                                                        : null
+                                                }
+                                            />
                                         </td>
                                     </tr>
                                 )}

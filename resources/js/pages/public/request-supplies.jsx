@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import PortalStatusTracker from '../../components/public/PortalStatusTracker';
+import EmptyState from '../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
 import {
     Building2,
@@ -8,6 +10,7 @@ import {
     KeyRound,
     Search,
     Send,
+    ShoppingBasket,
     User,
 } from 'lucide-react';
 import FlashToaster from '../../components/FlashToaster';
@@ -151,6 +154,20 @@ export default function DepartmentPortal({
             <PortalNavbar schoolName={schoolName} />
 
             <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
+                <div className="mb-5 flex items-start gap-3.5 rounded-2xl bg-white/90 border border-emerald-100/90 px-4 sm:px-5 py-4 shadow-2xs">
+                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-600/20">
+                        <ClipboardList className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                            Department Office Supply Portal
+                        </h1>
+                        <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+                            Browse available office supplies, submit PIN-verified department
+                            requests, or track approval and pickup status.
+                        </p>
+                    </div>
+                </div>
                 {submittedReference && (
                     <div className="mb-5 rounded-xl bg-emerald-600 text-white p-4 shadow-xs">
                         <p className="text-xs uppercase tracking-wider font-semibold text-emerald-100">
@@ -335,9 +352,13 @@ export default function DepartmentPortal({
                                         </div>
                                     ))}
                                     {basket.length === 0 && (
-                                        <p className="py-4 text-center text-xs text-slate-400">
-                                            Tap &ldquo;+ Add&rdquo; on items from the list.
-                                        </p>
+                                        <EmptyState
+                                            icon={ShoppingBasket}
+                                            tone="slate"
+                                            compact
+                                            title="Your request basket is empty"
+                                            description="Tap + Add on office supplies from the catalog to build your requisition."
+                                        />
                                     )}
                                 </div>
                                 {form.errors.items && (
@@ -375,117 +396,23 @@ export default function DepartmentPortal({
                         </form>
                     </div>
                 ) : (
-                    <div className="max-w-2xl mx-auto space-y-5">
-                        <form onSubmit={lookupStatus} className="ss-card p-5 space-y-2">
-                            <FieldLabel icon={Hash} required>
-                                Requisition Reference Number
-                            </FieldLabel>
-                            <div className="flex flex-col sm:flex-row gap-2.5">
-                                <input
-                                    type="text"
-                                    required
-                                    value={trackInput}
-                                    onChange={(e) => setTrackInput(e.target.value)}
-                                    placeholder="Enter Reference Number (e.g., REQ-20261218-XXXXXX)"
-                                    className="ss-input flex-1 font-mono uppercase"
-                                />
-                                <button
-                                    type="submit"
-                                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
-                                >
-                                    <Search className="h-3.5 w-3.5" />
-                                    Track Status
-                                </button>
-                            </div>
-                        </form>
-
-                        {trackedReference && !trackedRequisition && (
-                            <div className="rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-700">
-                                No requisition found with reference{' '}
-                                <strong className="font-mono">{trackedReference}</strong>.
-                            </div>
-                        )}
-
-                        {trackedRequisition && (
-                            <div className="ss-card p-5 space-y-4">
-                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                                    <div>
-                                        <p className="font-mono text-base font-extrabold text-slate-900">
-                                            {trackedRequisition.reference_number}
-                                        </p>
-                                        <p className="text-xs text-slate-500">
-                                            {trackedRequisition.department} · Requested by{' '}
-                                            {trackedRequisition.requester_name}
-                                        </p>
-                                    </div>
-                                    <span
-                                        className={`uppercase text-xs font-bold px-3 py-1 rounded-full ${
-                                            STATUS_BADGE[trackedRequisition.status] ||
-                                            'bg-slate-100 text-slate-700'
-                                        }`}
-                                    >
-                                        {String(trackedRequisition.status).replaceAll('_', ' ')}
-                                    </span>
-                                </div>
-
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600">
-                                    <div>
-                                        Submitted: <strong>{trackedRequisition.created_at}</strong>
-                                    </div>
-                                    <div>
-                                        Reviewed:{' '}
-                                        <strong>
-                                            {trackedRequisition.reviewed_at || 'Pending'}
-                                        </strong>
-                                    </div>
-                                    <div>
-                                        Released:{' '}
-                                        <strong>{trackedRequisition.released_at || '-'}</strong>
-                                    </div>
-                                </div>
-
-                                {trackedRequisition.review_remarks && (
-                                    <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-700">
-                                        <strong>Head Remarks:</strong>{' '}
-                                        {trackedRequisition.review_remarks}
-                                    </div>
-                                )}
-
-                                <div className="ss-table-wrap">
-                                    <table className="ss-table">
-                                        <thead>
-                                            <tr>
-                                                <th className="ss-th-num">#</th>
-                                                <th>Supply Item</th>
-                                                <th className="text-right">Requested</th>
-                                                <th className="text-right">Approved</th>
-                                                <th className="text-right">Released</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {trackedRequisition.items.map((item, idx) => (
-                                                <tr key={item.id}>
-                                                    <td className="ss-td-num">{idx + 1}</td>
-                                                    <td className="font-medium text-slate-900">
-                                                        {item.name} ({item.unit})
-                                                    </td>
-                                                    <td className="text-right font-mono">
-                                                        {item.requested_qty}
-                                                    </td>
-                                                    <td className="text-right font-mono">
-                                                        {item.approved_qty ?? '-'}
-                                                    </td>
-                                                    <td className="text-right font-mono font-bold text-emerald-700">
-                                                        {item.released_qty}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        )}
-                    </div>
+                    <PortalStatusTracker
+                        trackInput={trackInput}
+                        onTrackInputChange={setTrackInput}
+                        onLookup={lookupStatus}
+                        onClearReference={() => {
+                            setTrackInput('');
+                            router.get(
+                                '/request-supplies',
+                                {},
+                                { preserveState: true, replace: true }
+                            );
+                        }}
+                        onSwitchToRequest={() => setTab('request')}
+                        trackedReference={trackedReference}
+                        trackedRequisition={trackedRequisition}
+                        statusBadgeMap={STATUS_BADGE}
+                    />
                 )}
             </main>
 

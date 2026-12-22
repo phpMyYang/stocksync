@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm, usePage } from '@inertiajs/react';
 import {
     KeyRound,
@@ -10,6 +11,7 @@ import {
     Trash2,
     User,
     UserCheck,
+    UserCog,
     UserPlus,
     UserX,
     X,
@@ -405,7 +407,13 @@ export default function CoreAccountsIndex({ accounts = null }) {
                                 {accountRows.length === 0 && (
                                     <tr>
                                         <td colSpan={5} className="ss-td-empty">
-                                            No core accounts found.
+                                            <EmptyState
+                                                icon={UserCog}
+                                                tone="blue"
+                                                compact
+                                                title="No core accounts found"
+                                                description="Use the Create Core Account form above to provision an Admin or Operations Head."
+                                            />
                                         </td>
                                     </tr>
                                 )}

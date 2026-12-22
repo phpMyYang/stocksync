@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
 import {
     Archive,
@@ -286,7 +287,12 @@ export default function SuppliersIndex({ suppliers = null }) {
                                     {supplierRows.length === 0 && (
                                         <tr>
                                             <td colSpan={5} className="ss-td-empty">
-                                                No suppliers registered yet.
+                                                <EmptyState
+                                                    icon={Truck}
+                                                    tone="blue"
+                                                    title="No suppliers registered yet"
+                                                    description="Add an accredited supplier on the left to link vendor deliveries in the Stock Card Ledger."
+                                                />
                                             </td>
                                         </tr>
                                     )}

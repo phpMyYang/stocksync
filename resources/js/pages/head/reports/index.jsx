@@ -1,6 +1,15 @@
 import { useMemo, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
-import { BarChart3, Calendar, CalendarCheck, CalendarDays, Download, Printer } from 'lucide-react';
+import {
+    BarChart3,
+    Calendar,
+    CalendarCheck,
+    CalendarDays,
+    Download,
+    Printer,
+    RotateCcw,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
@@ -271,7 +280,34 @@ export default function ReportsIndex({
                                             colSpan={Math.max(1, columns.length) + 1}
                                             className="ss-td-empty"
                                         >
-                                            No records found for this report period.
+                                            <EmptyState
+                                                icon={BarChart3}
+                                                tone="blue"
+                                                title="No records found for this report period"
+                                                description="Try widening the date range, switching the School Year filter, or selecting another report type."
+                                                action={
+                                                    schoolYearId || dateFrom || dateTo
+                                                        ? {
+                                                              label: 'Reset Date & Term Filters',
+                                                              icon: RotateCcw,
+                                                              variant: 'outline',
+                                                              onClick: () => {
+                                                                  setSchoolYearId('');
+                                                                  setDateFrom('');
+                                                                  setDateTo('');
+                                                                  router.get(
+                                                                      '/head/reports',
+                                                                      { type },
+                                                                      {
+                                                                          preserveState: true,
+                                                                          replace: true,
+                                                                      }
+                                                                  );
+                                                              },
+                                                          }
+                                                        : null
+                                                }
+                                            />
                                         </td>
                                     </tr>
                                 )}

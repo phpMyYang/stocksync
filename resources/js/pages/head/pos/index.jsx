@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import { Ban, Banknote, Check, CheckCircle2, Clock, Receipt, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -248,7 +249,12 @@ export default function HeadPosOversightIndex({
                                     {shiftRows.length === 0 && (
                                         <tr>
                                             <td colSpan={7} className="ss-td-empty">
-                                                No POS shifts recorded yet.
+                                                <EmptyState
+                                                    icon={Clock}
+                                                    tone="blue"
+                                                    title="No POS shifts recorded yet"
+                                                    description="Cashier shift openings, cash declarations, and remittance verifications will appear here."
+                                                />
                                             </td>
                                         </tr>
                                     )}
@@ -322,7 +328,12 @@ export default function HeadPosOversightIndex({
                                     {voidRows.length === 0 && (
                                         <tr>
                                             <td colSpan={6} className="ss-td-empty">
-                                                No void requests recorded.
+                                                <EmptyState
+                                                    icon={CheckCircle2}
+                                                    tone="emerald"
+                                                    title="No void requests pending"
+                                                    description="All POS transactions are clean. Cashier void requests awaiting approval will show up here."
+                                                />
                                             </td>
                                         </tr>
                                     )}
@@ -373,7 +384,12 @@ export default function HeadPosOversightIndex({
                                     {saleRows.length === 0 && (
                                         <tr>
                                             <td colSpan={6} className="ss-td-empty">
-                                                No POS sales recorded yet.
+                                                <EmptyState
+                                                    icon={Receipt}
+                                                    tone="slate"
+                                                    title="No POS sales recorded yet"
+                                                    description="Completed and voided counter sales receipts will automatically be listed here."
+                                                />
                                             </td>
                                         </tr>
                                     )}

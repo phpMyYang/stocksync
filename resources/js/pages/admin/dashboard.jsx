@@ -1,7 +1,9 @@
 import { useForm } from '@inertiajs/react';
+import EmptyState from '../../components/ui/EmptyState';
 import {
     Activity,
     AlertOctagon,
+    CheckCircle2,
     Cpu,
     Database,
     HardDrive,
@@ -192,9 +194,13 @@ export default function AdminDashboard({ health }) {
                 />
                 <div className="ss-card-body">
                     {errors.length === 0 ? (
-                        <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">
-                            No recent ERROR or CRITICAL entries found in laravel.log.
-                        </p>
+                        <EmptyState
+                            icon={CheckCircle2}
+                            tone="emerald"
+                            compact
+                            title="All Systems Clear"
+                            description="No recent ERROR or CRITICAL entries were detected in laravel.log."
+                        />
                     ) : (
                         <ul className="space-y-2 font-mono text-xs text-rose-800">
                             {errors.map((line, idx) => (

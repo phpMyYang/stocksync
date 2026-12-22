@@ -1,4 +1,5 @@
 import { Ban, Receipt } from 'lucide-react';
+import EmptyState from '../ui/EmptyState';
 import { formatCurrency } from '../../lib/format';
 import { ServerPagination } from '../ui/Pagination';
 import { CardHeader } from '../ui/Card';
@@ -92,7 +93,13 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
                             {rows.length === 0 && (
                                 <tr>
                                     <td colSpan={6} className="ss-td-empty">
-                                        No sales recorded in this shift yet.
+                                        <EmptyState
+                                            icon={Receipt}
+                                            tone="slate"
+                                            compact
+                                            title="No sales recorded in this shift yet"
+                                            description="Completed checkouts in your active shift will appear here for receipt reprinting or void requests."
+                                        />
                                     </td>
                                 </tr>
                             )}

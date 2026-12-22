@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -6,8 +7,10 @@ import {
     Boxes,
     FolderTree,
     Layers,
+    PackageSearch,
     PackageX,
     Pencil,
+    RotateCcw,
     Search,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -336,7 +339,44 @@ export default function ProductsIndex({
                                 {rows.length === 0 && (
                                     <tr>
                                         <td colSpan={7} className="ss-td-empty">
-                                            No products found. Add your first item above.
+                                            <EmptyState
+                                                icon={PackageSearch}
+                                                tone="emerald"
+                                                title={
+                                                    search ||
+                                                    categoryId ||
+                                                    productType ||
+                                                    stockState
+                                                        ? 'No matching products found'
+                                                        : 'Your master catalog is empty'
+                                                }
+                                                description={
+                                                    search ||
+                                                    categoryId ||
+                                                    productType ||
+                                                    stockState
+                                                        ? 'Try clearing or adjusting your search query, category, product type, or stock alert filter.'
+                                                        : 'Add your first school supply, office item, or free kit product using the form above.'
+                                                }
+                                                action={
+                                                    search ||
+                                                    categoryId ||
+                                                    productType ||
+                                                    stockState
+                                                        ? {
+                                                              label: 'Reset Filters',
+                                                              icon: RotateCcw,
+                                                              variant: 'outline',
+                                                              onClick: () => {
+                                                                  setSearch('');
+                                                                  setCategoryId('');
+                                                                  setProductType('');
+                                                                  setStockState('');
+                                                              },
+                                                          }
+                                                        : null
+                                                }
+                                            />
                                         </td>
                                     </tr>
                                 )}

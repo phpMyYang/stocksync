@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
-import { Archive, Calendar, GraduationCap, Pencil, Search } from 'lucide-react';
+import { Archive, Calendar, GraduationCap, Pencil, RotateCcw, Search } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import {
@@ -258,8 +259,33 @@ export default function StudentsIndex({
                                     {rows.length === 0 && (
                                         <tr>
                                             <td colSpan={6} className="ss-td-empty">
-                                                No students registered in this School Year yet. Add
-                                                one or upload a CSV above.
+                                                <EmptyState
+                                                    icon={GraduationCap}
+                                                    tone="violet"
+                                                    title={
+                                                        search || gradeLevel
+                                                            ? 'No matching students found'
+                                                            : 'No students enrolled in this School Year'
+                                                    }
+                                                    description={
+                                                        search || gradeLevel
+                                                            ? 'Try clearing your search keyword or grade level filter to view the full student roster.'
+                                                            : 'Add a single student or upload a CSV masterlist above to enroll learners for this term.'
+                                                    }
+                                                    action={
+                                                        search || gradeLevel
+                                                            ? {
+                                                                  label: 'Reset Filters',
+                                                                  icon: RotateCcw,
+                                                                  variant: 'outline',
+                                                                  onClick: () => {
+                                                                      setSearch('');
+                                                                      setGradeLevel('');
+                                                                  },
+                                                              }
+                                                            : null
+                                                    }
+                                                />
                                             </td>
                                         </tr>
                                     )}

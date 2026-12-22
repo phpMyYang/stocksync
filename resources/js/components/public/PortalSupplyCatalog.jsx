@@ -1,4 +1,5 @@
-import { Plus, Search } from 'lucide-react';
+import { PackageSearch, Plus, RotateCcw, Search } from 'lucide-react';
+import EmptyState from '../ui/EmptyState';
 import useClientPagination from '../../hooks/use-client-pagination';
 import { ClientPagination } from '../ui/Pagination';
 import FieldLabel from '../ui/FieldLabel';
@@ -62,8 +63,31 @@ export default function PortalSupplyCatalog({
                     </div>
                 ))}
                 {supplies.length === 0 && (
-                    <div className="col-span-full ss-card p-8 text-center text-sm text-slate-500">
-                        No office supplies found.
+                    <div className="col-span-full ss-card p-6">
+                        <EmptyState
+                            icon={PackageSearch}
+                            tone="amber"
+                            title={
+                                supplySearch
+                                    ? 'No matching office supplies'
+                                    : 'No office supplies available'
+                            }
+                            description={
+                                supplySearch
+                                    ? 'Try another item name or category, or clear your search filter.'
+                                    : 'There are currently no active office supplies listed for department requisitions.'
+                            }
+                            action={
+                                supplySearch
+                                    ? {
+                                          label: 'Clear Search',
+                                          icon: RotateCcw,
+                                          variant: 'outline',
+                                          onClick: () => onSearchChange(''),
+                                      }
+                                    : null
+                            }
+                        />
                     </div>
                 )}
             </div>

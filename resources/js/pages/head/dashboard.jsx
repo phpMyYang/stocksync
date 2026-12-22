@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import EmptyState from '../../components/ui/EmptyState';
 import {
     Activity,
     AlertTriangle,
@@ -6,11 +7,13 @@ import {
     BarChart3,
     Boxes,
     Calendar,
+    CheckCircle2,
     ClipboardList,
     Clock,
     Flame,
     Gift,
     ListChecks,
+    Plus,
     ShieldCheck,
     ShoppingBag,
 } from 'lucide-react';
@@ -159,9 +162,19 @@ export default function HeadDashboard({ analytics = {} }) {
                             </div>
                         ))}
                         {campaigns.length === 0 && (
-                            <p className="text-xs text-slate-500">
-                                No active free supply campaigns.
-                            </p>
+                            <EmptyState
+                                icon={Gift}
+                                tone="emerald"
+                                compact
+                                title="No active campaigns"
+                                description="Create a free student supply kit campaign to track claiming progress here."
+                                action={{
+                                    label: 'Create Campaign',
+                                    icon: Plus,
+                                    variant: 'secondary',
+                                    href: '/head/free-supplies',
+                                }}
+                            />
                         )}
                     </div>
                 </div>
@@ -188,8 +201,14 @@ export default function HeadDashboard({ analytics = {} }) {
                                 </li>
                             ))}
                             {topSelling.length === 0 && (
-                                <li className="py-3 text-slate-400">
-                                    No POS sales in last 30 days.
+                                <li>
+                                    <EmptyState
+                                        icon={ShoppingBag}
+                                        tone="slate"
+                                        compact
+                                        title="No POS sales yet"
+                                        description="Top-selling school supplies from the last 30 days will rank here."
+                                    />
                                 </li>
                             )}
                         </ul>
@@ -216,8 +235,14 @@ export default function HeadDashboard({ analytics = {} }) {
                                 </li>
                             ))}
                             {topRequested.length === 0 && (
-                                <li className="py-3 text-slate-400">
-                                    No department requests in last 30 days.
+                                <li>
+                                    <EmptyState
+                                        icon={ClipboardList}
+                                        tone="slate"
+                                        compact
+                                        title="No department requests yet"
+                                        description="Most requested office supplies over the last 30 days will appear here."
+                                    />
                                 </li>
                             )}
                         </ul>
@@ -244,8 +269,14 @@ export default function HeadDashboard({ analytics = {} }) {
                                 </li>
                             ))}
                             {lowStock.length === 0 && (
-                                <li className="py-3 text-emerald-700">
-                                    All active items are above minimum stock levels.
+                                <li>
+                                    <EmptyState
+                                        icon={CheckCircle2}
+                                        tone="emerald"
+                                        compact
+                                        title="Stock levels are healthy"
+                                        description="All active catalog items are currently above their minimum stock threshold."
+                                    />
                                 </li>
                             )}
                         </ul>
@@ -280,8 +311,14 @@ export default function HeadDashboard({ analytics = {} }) {
                                 </li>
                             ))}
                             {openShifts.length === 0 && (
-                                <li className="py-3 text-slate-400">
-                                    No open POS shifts right now.
+                                <li>
+                                    <EmptyState
+                                        icon={Clock}
+                                        tone="slate"
+                                        compact
+                                        title="No active POS shifts"
+                                        description="Open cashier shifts and expected drawer cash will display here live."
+                                    />
                                 </li>
                             )}
                         </ul>
@@ -315,8 +352,14 @@ export default function HeadDashboard({ analytics = {} }) {
                                 </li>
                             ))}
                             {staffActivity.length === 0 && (
-                                <li className="py-3 text-slate-400">
-                                    No recent staff operations logged yet.
+                                <li>
+                                    <EmptyState
+                                        icon={Activity}
+                                        tone="slate"
+                                        compact
+                                        title="No staff activity yet"
+                                        description="Recent cashier checkouts, stock-ins, and kit releases will stream here."
+                                    />
                                 </li>
                             )}
                         </ul>

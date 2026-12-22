@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import EmptyState from '../ui/EmptyState';
 import {
     Archive,
     Calendar,
@@ -214,6 +215,15 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                             </div>
                         </div>
                     ))}
+                    {schoolYears.length === 0 && (
+                        <EmptyState
+                            icon={CalendarDays}
+                            tone="blue"
+                            compact
+                            title="No school years configured yet"
+                            description="Create a school year above to activate student masterlists and supply campaigns."
+                        />
+                    )}
                 </div>
                 {schoolYears.length > 5 && (
                     <div className="mt-3 rounded-xl border border-emerald-100 overflow-hidden">

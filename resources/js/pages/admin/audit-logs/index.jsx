@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
-import { CalendarCheck, CalendarDays, Filter, Search } from 'lucide-react';
+import { CalendarCheck, CalendarDays, FileSearch, Filter, RotateCcw, Search } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
@@ -145,7 +146,35 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
                                 {rows.length === 0 && (
                                     <tr>
                                         <td colSpan={6} className="ss-td-empty">
-                                            No audit entries match the current filters.
+                                            <EmptyState
+                                                icon={FileSearch}
+                                                tone="violet"
+                                                title={
+                                                    search || moduleFilter || dateFrom || dateTo
+                                                        ? 'No matching audit entries'
+                                                        : 'No audit entries recorded yet'
+                                                }
+                                                description={
+                                                    search || moduleFilter || dateFrom || dateTo
+                                                        ? 'Try clearing or adjusting your search keywords, module filter, or date range.'
+                                                        : 'System-wide security and operational actions will automatically appear here.'
+                                                }
+                                                action={
+                                                    search || moduleFilter || dateFrom || dateTo
+                                                        ? {
+                                                              label: 'Reset Filters',
+                                                              icon: RotateCcw,
+                                                              variant: 'outline',
+                                                              onClick: () => {
+                                                                  setSearch('');
+                                                                  setModuleFilter('');
+                                                                  setDateFrom('');
+                                                                  setDateTo('');
+                                                              },
+                                                          }
+                                                        : null
+                                                }
+                                            />
                                         </td>
                                     </tr>
                                 )}

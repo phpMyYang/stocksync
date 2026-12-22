@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
 import { Archive, FileText, FolderPlus, FolderTree, Pencil, Plus, Save, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -225,7 +226,12 @@ export default function CategoriesIndex({ categories = null }) {
                                     {categoryRows.length === 0 && (
                                         <tr>
                                             <td colSpan={5} className="ss-td-empty">
-                                                No categories registered yet.
+                                                <EmptyState
+                                                    icon={FolderTree}
+                                                    tone="emerald"
+                                                    title="No categories registered yet"
+                                                    description="Create your first inventory category on the left to organize school and office supplies."
+                                                />
                                             </td>
                                         </tr>
                                     )}

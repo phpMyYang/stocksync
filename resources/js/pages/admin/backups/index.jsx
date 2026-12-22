@@ -1,6 +1,15 @@
 import { useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
-import { AlertTriangle, DatabaseBackup, Download, RotateCcw, Trash2, X } from 'lucide-react';
+import {
+    AlertTriangle,
+    Database,
+    DatabaseBackup,
+    Download,
+    RotateCcw,
+    Trash2,
+    X,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
@@ -246,8 +255,21 @@ export default function BackupsIndex({ backups = [] }) {
                                 {backups.length === 0 && (
                                     <tr>
                                         <td colSpan={6} className="ss-td-empty">
-                                            No backup files stored yet. Click &ldquo;Create Database
-                                            Backup&rdquo; to take a snapshot.
+                                            <EmptyState
+                                                icon={Database}
+                                                tone="blue"
+                                                title="No database backups stored yet"
+                                                description="Create your first SHA-256 verified MariaDB snapshot so you can recover safely anytime."
+                                                action={{
+                                                    label: creating
+                                                        ? 'Generating Dump...'
+                                                        : 'Create Database Backup',
+                                                    icon: DatabaseBackup,
+                                                    variant: 'primary',
+                                                    disabled: creating,
+                                                    onClick: createBackup,
+                                                }}
+                                            />
                                         </td>
                                     </tr>
                                 )}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
 import {
     ArrowLeftRight,
@@ -7,6 +8,7 @@ import {
     Hash,
     Package,
     PackagePlus,
+    RotateCcw,
     Search,
     StickyNote,
     Truck,
@@ -345,7 +347,34 @@ export default function StockLedgerIndex({
                                 {rows.length === 0 && (
                                     <tr>
                                         <td colSpan={7} className="ss-td-empty">
-                                            No stock ledger entries yet.
+                                            <EmptyState
+                                                icon={ArrowLeftRight}
+                                                tone="violet"
+                                                title={
+                                                    productId || movementType || search
+                                                        ? 'No matching stock movements'
+                                                        : 'No stock ledger entries yet'
+                                                }
+                                                description={
+                                                    productId || movementType || search
+                                                        ? 'No movements matched your current product, type, or reference filters.'
+                                                        : 'Record a stock-in delivery above or complete sales and releases to populate the digital stock card.'
+                                                }
+                                                action={
+                                                    productId || movementType || search
+                                                        ? {
+                                                              label: 'Reset Filters',
+                                                              icon: RotateCcw,
+                                                              variant: 'outline',
+                                                              onClick: () => {
+                                                                  setProductId('');
+                                                                  setMovementType('');
+                                                                  setSearch('');
+                                                              },
+                                                          }
+                                                        : null
+                                                }
+                                            />
                                         </td>
                                     </tr>
                                 )}

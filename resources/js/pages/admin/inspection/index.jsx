@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
-import { ClipboardList, Gift, Package, ShoppingCart } from 'lucide-react';
+import EmptyState from '../../../components/ui/EmptyState';
+import { ClipboardList, Eye, Gift, Package, ShoppingCart } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
@@ -51,9 +52,12 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
             <div className="ss-card overflow-hidden">
                 <div className="p-5">
                     {rows.length === 0 ? (
-                        <p className="py-8 text-center text-sm text-slate-500">
-                            No operational records found in this module yet.
-                        </p>
+                        <EmptyState
+                            icon={Eye}
+                            tone="slate"
+                            title="No operational records yet"
+                            description="Once Head or Staff record activity in this module, read-only diagnostic rows will appear here."
+                        />
                     ) : activeTab === 'inventory' ? (
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[680px]">

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { formatCurrency } from '../../../lib/format';
 import { router, useForm } from '@inertiajs/react';
 import {
@@ -383,8 +384,12 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                     {departmentRows.length === 0 && (
                                         <tr>
                                             <td colSpan={5} className="ss-td-empty">
-                                                No departments registered yet. Add one on the left
-                                                to generate its Portal PIN.
+                                                <EmptyState
+                                                    icon={Building2}
+                                                    tone="blue"
+                                                    title="No departments registered yet"
+                                                    description="Register a campus department using the form on the left to automatically generate its Portal PIN."
+                                                />
                                             </td>
                                         </tr>
                                     )}

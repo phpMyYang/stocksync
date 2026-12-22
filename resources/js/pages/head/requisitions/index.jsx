@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import {
     Building2,
     Check,
     CheckCircle2,
+    ClipboardList,
     Clock,
     Filter,
     PackageCheck,
+    RotateCcw,
     Search,
     StickyNote,
     X,
@@ -432,8 +435,35 @@ export default function HeadRequisitionsIndex({
                     <RequisitionReviewCard key={req.id} req={req} />
                 ))}
                 {rows.length === 0 && (
-                    <div className="ss-card p-8 text-center text-sm text-slate-500">
-                        No department requisitions match the selected filters.
+                    <div className="ss-card p-6">
+                        <EmptyState
+                            icon={ClipboardList}
+                            tone="amber"
+                            title={
+                                status !== 'all' || departmentId || search
+                                    ? 'No matching requisitions found'
+                                    : 'No department requisitions yet'
+                            }
+                            description={
+                                status !== 'all' || departmentId || search
+                                    ? 'Adjust or reset your status, department, or reference search filters to see other requests.'
+                                    : 'Department supply requests submitted via the portal or walk-in counter will queue here.'
+                            }
+                            action={
+                                status !== 'all' || departmentId || search
+                                    ? {
+                                          label: 'Reset Filters',
+                                          icon: RotateCcw,
+                                          variant: 'outline',
+                                          onClick: () => {
+                                              setStatus('all');
+                                              setDepartmentId('');
+                                              setSearch('');
+                                          },
+                                      }
+                                    : null
+                            }
+                        />
                     </div>
                 )}
             </div>

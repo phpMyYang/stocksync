@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
-import { Filter, Printer, RotateCcw, Search, Trash2 } from 'lucide-react';
+import { Barcode, Filter, PackageSearch, Printer, RotateCcw, Search, Trash2 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import BarcodeSvg from '../../../components/BarcodeSvg';
 import { ClientPagination } from '../../../components/ui/Pagination';
@@ -185,7 +186,36 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                             </label>
                         ))}
                         {products.length === 0 && (
-                            <p className="text-xs text-slate-500">No matching active products.</p>
+                            <div className="w-full">
+                                <EmptyState
+                                    icon={PackageSearch}
+                                    tone="amber"
+                                    compact
+                                    title="No matching active products"
+                                    description={
+                                        search || initialSearch
+                                            ? 'No active items matched your filter. Try a different SKU, barcode, or clear the search.'
+                                            : 'Add active items in the Master Catalog to generate printable barcode stickers.'
+                                    }
+                                    action={
+                                        search || initialSearch
+                                            ? {
+                                                  label: 'Clear Filter',
+                                                  icon: RotateCcw,
+                                                  variant: 'outline',
+                                                  onClick: () => {
+                                                      setSearch('');
+                                                      router.get(
+                                                          '/head/inventory/barcodes',
+                                                          {},
+                                                          { preserveState: true, replace: true }
+                                                      );
+                                                  },
+                                              }
+                                            : null
+                                    }
+                                />
+                            </div>
                         )}
                     </div>
                 </div>
@@ -203,9 +233,24 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                         <BarcodeLabelCard key={item.key} item={item} />
                     ))}
                     {labels.length === 0 && (
-                        <p className="col-span-full text-center text-sm text-slate-500 py-8">
-                            No labels selected for printing.
-                        </p>
+                        <div className="col-span-full ss-card p-6">
+                            <EmptyState
+                                icon={Barcode}
+                                tone="slate"
+                                title="No labels queued for printing"
+                                description="Set a sticker quantity above 0 for any product, or reset all listed products to 1 copy."
+                                action={
+                                    products.length > 0
+                                        ? {
+                                              label: 'Reset All to 1',
+                                              icon: RotateCcw,
+                                              variant: 'secondary',
+                                              onClick: () => setAllCopies(1),
+                                          }
+                                        : null
+                                }
+                            />
+                        </div>
                     )}
                 </div>
 

@@ -1,6 +1,17 @@
 import { useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
-import { Lock, Mail, Save, ShieldCheck, User, UserCheck, UserPlus, UserX } from 'lucide-react';
+import {
+    Lock,
+    Mail,
+    Save,
+    ShieldCheck,
+    User,
+    UserCheck,
+    UserPlus,
+    UserX,
+    Users,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
@@ -299,7 +310,12 @@ export default function StaffIndex({ staffMembers = null }) {
                                 {staffRows.length === 0 && (
                                     <tr>
                                         <td colSpan={4} className="ss-td-empty">
-                                            No staff accounts found yet.
+                                            <EmptyState
+                                                icon={Users}
+                                                tone="blue"
+                                                title="No staff accounts found yet"
+                                                description="Use the Create Staff Account form above to provision counter staff and assign module permissions."
+                                            />
                                         </td>
                                     </tr>
                                 )}

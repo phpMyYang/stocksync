@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import AppLayout from '../../../layouts/AppLayout';
 import IssuanceSlipModal from '../../../components/requisitions/IssuanceSlipModal';
 import ReleaseRequisitionModal from '../../../components/requisitions/ReleaseRequisitionModal';
 import WalkInRequisitionForm from '../../../components/requisitions/WalkInRequisitionForm';
-import { ClipboardCheck, FileCheck2, PackageCheck, Printer } from 'lucide-react';
+import { CheckCircle2, ClipboardCheck, FileCheck2, PackageCheck, Printer } from 'lucide-react';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { CardHeader } from '../../../components/ui/Card';
 import { getRowOffset } from '../../../components/ui/TableUtils';
@@ -125,7 +126,12 @@ export default function StaffRequisitionsIndex({
                                         {releasableRows.length === 0 && (
                                             <tr>
                                                 <td colSpan={6} className="ss-td-empty">
-                                                    No Head-approved requests waiting for pickup.
+                                                    <EmptyState
+                                                        icon={CheckCircle2}
+                                                        tone="emerald"
+                                                        title="No requests waiting for pickup"
+                                                        description="All Head-approved department requisitions have been released. New approvals will appear here."
+                                                    />
                                                 </td>
                                             </tr>
                                         )}
@@ -194,7 +200,12 @@ export default function StaffRequisitionsIndex({
                                     {releasedRows.length === 0 && (
                                         <tr>
                                             <td colSpan={6} className="ss-td-empty">
-                                                No released requisitions yet.
+                                                <EmptyState
+                                                    icon={FileCheck2}
+                                                    tone="blue"
+                                                    title="No released issuance slips yet"
+                                                    description="Completed department supply releases you process will be archived here for reprinting."
+                                                />
                                             </td>
                                         </tr>
                                     )}

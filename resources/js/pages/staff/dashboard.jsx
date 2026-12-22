@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import EmptyState from '../../components/ui/EmptyState';
 import {
     Activity,
     ArrowUpRight,
@@ -7,6 +8,7 @@ import {
     Clock,
     Gift,
     LayoutGrid,
+    Lock,
     PackagePlus,
     ShoppingCart,
 } from 'lucide-react';
@@ -149,9 +151,14 @@ export default function StaffDashboard({ summary = {} }) {
                             );
                         })}
                         {shortcuts.length === 0 && (
-                            <div className="col-span-full rounded-xl bg-slate-50 border border-slate-200 p-6 text-sm text-slate-500">
-                                No counter modules are currently enabled for your account. Contact
-                                your Operations Head.
+                            <div className="col-span-full rounded-xl bg-slate-50/70 border border-slate-200/80">
+                                <EmptyState
+                                    icon={Lock}
+                                    tone="amber"
+                                    compact
+                                    title="No counter modules enabled"
+                                    description="Ask your Operations Head to enable POS, Stock-In, Requisitions, or Free Kit Releasing for your account."
+                                />
                             </div>
                         )}
                     </div>
@@ -185,8 +192,14 @@ export default function StaffDashboard({ summary = {} }) {
                             </li>
                         ))}
                         {activity.length === 0 && (
-                            <li className="py-3 text-slate-400">
-                                No operations recorded yet today.
+                            <li>
+                                <EmptyState
+                                    icon={Activity}
+                                    tone="slate"
+                                    compact
+                                    title="No operations recorded today"
+                                    description="Your POS checkouts, stock deliveries, and supply releases will appear here as you work."
+                                />
                             </li>
                         )}
                     </ul>

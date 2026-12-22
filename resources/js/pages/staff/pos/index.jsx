@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import EmptyState from '../../../components/ui/EmptyState';
 import { formatCurrency } from '../../../lib/format';
 import PosShiftStatusBar from '../../../components/pos/PosShiftStatusBar';
 import { router, usePage } from '@inertiajs/react';
@@ -7,7 +8,9 @@ import {
     Banknote,
     CheckCircle2,
     Lock,
+    PackageSearch,
     Plus,
+    RotateCcw,
     ScanBarcode,
     Search,
     ShoppingCart,
@@ -287,10 +290,31 @@ export default function StaffPosIndex({
                                         </button>
                                     ))}
                                     {products.length === 0 && (
-                                        <div className="col-span-full ss-card p-8 text-center text-sm text-slate-500">
-                                            No active School Supplies for Sale found. Ask Head to
-                                            tag items as &ldquo;School Supply Sale&rdquo; in Master
-                                            Catalog.
+                                        <div className="col-span-full ss-card p-6">
+                                            <EmptyState
+                                                icon={PackageSearch}
+                                                tone="amber"
+                                                title={
+                                                    search
+                                                        ? 'No matching POS items'
+                                                        : 'No school supplies available for sale'
+                                                }
+                                                description={
+                                                    search
+                                                        ? 'No active POS products matched your search. Try another name, SKU, or clear the search.'
+                                                        : 'Ask your Operations Head to tag active items as School Supply Sale in the Master Catalog.'
+                                                }
+                                                action={
+                                                    search
+                                                        ? {
+                                                              label: 'Clear Search',
+                                                              icon: RotateCcw,
+                                                              variant: 'outline',
+                                                              onClick: () => setSearch(''),
+                                                          }
+                                                        : null
+                                                }
+                                            />
                                         </div>
                                     )}
                                 </div>
@@ -368,9 +392,13 @@ export default function StaffPosIndex({
                                         </div>
                                     ))}
                                     {cart.length === 0 && (
-                                        <p className="py-8 text-center text-xs text-slate-400">
-                                            Scan a barcode or tap an item to add to cart.
-                                        </p>
+                                        <EmptyState
+                                            icon={ShoppingCart}
+                                            tone="slate"
+                                            compact
+                                            title="Cart is empty"
+                                            description="Scan a product barcode or tap any school supply tile to start a sale."
+                                        />
                                     )}
                                 </div>
 

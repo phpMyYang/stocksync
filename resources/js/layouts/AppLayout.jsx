@@ -35,10 +35,27 @@ import SidebarUserMenu from '../components/layout/SidebarUserMenu';
 import { useRealtimeEvents } from '../hooks/use-realtime-events';
 import { useNavigationLoading } from '../hooks/use-navigation-loading';
 import { WorkspacePageSkeleton } from '../components/ui/Skeleton';
+import { resolvePageMeta } from '../lib/pageMeta';
 
 const SIDEBAR_STORAGE_KEY = 'stocksync_sidebar_collapsed';
 
-export default function AppLayout({ title = 'Dashboard', children }) {
+const HEADER_TONE_STYLES = {
+    emerald:
+        'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-600/20',
+    blue: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm shadow-blue-600/20',
+    amber: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/20',
+    violet: 'bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-sm shadow-violet-600/20',
+    rose: 'bg-gradient-to-br from-rose-500 to-rose-600 text-white shadow-sm shadow-rose-600/20',
+    slate: 'bg-gradient-to-br from-slate-700 to-slate-800 text-white shadow-sm shadow-slate-800/15',
+};
+
+export default function AppLayout({
+    title = 'Dashboard',
+    description = '',
+    icon: customIcon = null,
+    headerTone = null,
+    children,
+}) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
         if (typeof window === 'undefined') return false;
@@ -150,6 +167,11 @@ export default function AppLayout({ title = 'Dashboard', children }) {
         url === href || url.startsWith(`${href}?`) || url.startsWith(`${href}/`);
 
     const isCollapsed = sidebarCollapsed && !mobileMenuOpen;
+    const pageMeta = resolvePageMeta(url);
+    const PageIcon = customIcon || pageMeta.icon;
+    const pageDescription = description || pageMeta.description;
+    const pageToneStyle =
+        HEADER_TONE_STYLES[headerTone || pageMeta.tone] || HEADER_TONE_STYLES.emerald;
 
     return (
         <div className="min-h-screen flex flex-col bg-[#f4faf5] text-slate-900 print:bg-white">
@@ -244,10 +266,24 @@ export default function AppLayout({ title = 'Dashboard', children }) {
                         <WorkspacePageSkeleton />
                     ) : (
                         <>
-                            <div className="mb-5 print:hidden">
-                                <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-                                    {title}
-                                </h1>
+                            <div className="mb-5 flex items-start gap-3.5 rounded-2xl bg-white/90 border border-emerald-100/90 px-4 sm:px-5 py-4 shadow-2xs print:hidden">
+                                {PageIcon && (
+                                    <span
+                                        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${pageToneStyle}`}
+                                    >
+                                        <PageIcon className="h-5 w-5" />
+                                    </span>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                    <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                                        {title}
+                                    </h1>
+                                    {pageDescription && (
+                                        <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+                                            {pageDescription}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
                             {children}
                         </>

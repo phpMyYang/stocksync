@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import StaffStockHistoryCards from '../../../components/inventory/StaffStockHistoryCards';
+import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -9,6 +11,8 @@ import {
     MessageSquareWarning,
     Package,
     PackagePlus,
+    PackageSearch,
+    RotateCcw,
     Search,
     Send,
     StickyNote,
@@ -393,7 +397,40 @@ export default function StaffStockInIndex({
                                 {productRows.length === 0 && (
                                     <tr>
                                         <td colSpan={5} className="ss-td-empty">
-                                            No matching products found.
+                                            <EmptyState
+                                                icon={PackageSearch}
+                                                tone="amber"
+                                                title={
+                                                    search || initialSearch
+                                                        ? 'No matching products found'
+                                                        : 'No products available in catalog'
+                                                }
+                                                description={
+                                                    search || initialSearch
+                                                        ? 'Try a different product name or SKU, or clear your search filter.'
+                                                        : 'Active inventory items will appear here once added by the Operations Head.'
+                                                }
+                                                action={
+                                                    search || initialSearch
+                                                        ? {
+                                                              label: 'Clear Filter',
+                                                              icon: RotateCcw,
+                                                              variant: 'outline',
+                                                              onClick: () => {
+                                                                  setSearch('');
+                                                                  router.get(
+                                                                      '/staff/stock-in',
+                                                                      {},
+                                                                      {
+                                                                          preserveState: true,
+                                                                          replace: true,
+                                                                      }
+                                                                  );
+                                                              },
+                                                          }
+                                                        : null
+                                                }
+                                            />
                                         </td>
                                     </tr>
                                 )}
@@ -409,83 +446,12 @@ export default function StaffStockInIndex({
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="ss-card overflow-hidden flex flex-col justify-between">
-                    <div>
-                        <CardHeader
-                            icon={History}
-                            title="My Recent Stock-In Encodings"
-                            tone="emerald"
-                            compact
-                        />
-                        <div className="ss-card-body">
-                            <ul className="divide-y divide-slate-100 text-xs">
-                                {movementRows.map((m) => (
-                                    <li key={m.id} className="py-2 flex justify-between gap-2">
-                                        <span>
-                                            <strong>{m.product?.name}</strong> ({m.reference_number}
-                                            )
-                                        </span>
-                                        <span className="font-mono font-bold text-emerald-700">
-                                            +{m.quantity_change}
-                                        </span>
-                                    </li>
-                                ))}
-                                {movementRows.length === 0 && (
-                                    <li className="py-3 text-slate-400">
-                                        No deliveries encoded yet.
-                                    </li>
-                                )}
-                            </ul>
-                        </div>
-                    </div>
-                    <ServerPagination
-                        paginator={myMovements}
-                        pageName="movements_page"
-                        perPageParam="movements_per_page"
-                        itemLabel="deliveries"
-                        compact
-                    />
-                </div>
-
-                <div className="ss-card overflow-hidden flex flex-col justify-between">
-                    <div>
-                        <CardHeader
-                            icon={AlertTriangle}
-                            title="My Submitted Adjustment Requests"
-                            tone="amber"
-                            compact
-                        />
-                        <div className="ss-card-body">
-                            <ul className="divide-y divide-slate-100 text-xs">
-                                {adjustmentRows.map((a) => (
-                                    <li key={a.id} className="py-2 flex justify-between gap-2">
-                                        <span>
-                                            <strong>{a.product?.name}</strong> ({a.quantity_delta})
-                                            — {a.reason}
-                                        </span>
-                                        <span className="uppercase font-semibold text-slate-600">
-                                            {a.status}
-                                        </span>
-                                    </li>
-                                ))}
-                                {adjustmentRows.length === 0 && (
-                                    <li className="py-3 text-slate-400">
-                                        No adjustment requests yet.
-                                    </li>
-                                )}
-                            </ul>
-                        </div>
-                    </div>
-                    <ServerPagination
-                        paginator={myAdjustments}
-                        pageName="adjustments_page"
-                        perPageParam="adjustments_per_page"
-                        itemLabel="requests"
-                        compact
-                    />
-                </div>
-            </div>
+            <StaffStockHistoryCards
+                myMovements={myMovements}
+                myAdjustments={myAdjustments}
+                movementRows={movementRows}
+                adjustmentRows={adjustmentRows}
+            />
         </AppLayout>
     );
 }

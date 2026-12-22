@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Head\StoreStaffRequest;
 use App\Http\Requests\Head\UpdateStaffPermissionsRequest;
 use App\Models\User;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,14 +17,15 @@ use Inertia\Response;
 
 class StaffController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $staffMembers = User::query()
             ->where('role', UserRole::STAFF)
             ->with('staffPermissions')
             ->latest()
-            ->get()
-            ->map(fn (User $staff) => [
+            ->paginate(PerPage::resolve($request, 10))
+            ->withQueryString()
+            ->through(fn (User $staff) => [
                 'id' => $staff->id,
                 'name' => $staff->name,
                 'email' => $staff->email,

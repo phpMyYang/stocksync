@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { sileo } from 'sileo';
+import { Bell, Layers, Radio, Shield, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
 import AppLayout from '../layouts/AppLayout';
 import { CardSkeleton } from '../components/ui/Skeleton';
+import { CardHeader, KpiCard } from '../components/ui/Card';
 
 export default function Dashboard({
     roleTitle = 'StockSync Workspace',
@@ -27,37 +29,42 @@ export default function Dashboard({
 
     return (
         <AppLayout title={roleTitle}>
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <p className="text-sm text-slate-600">{roleDescription}</p>
-                    {role === 'head' && (
-                        <div className="mt-3">
-                            <Link
-                                href="/head/staff"
-                                className="inline-flex items-center rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2"
+            <div className="ss-card overflow-hidden mb-6">
+                <CardHeader
+                    icon={Sparkles}
+                    title={roleTitle}
+                    subtitle={roleDescription}
+                    tone="emerald"
+                    action={
+                        <>
+                            {role === 'head' && (
+                                <Link
+                                    href="/head/staff"
+                                    className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
+                                >
+                                    <ShieldCheck className="h-3.5 w-3.5" />
+                                    Staff &amp; Permission Matrix
+                                </Link>
+                            )}
+                            <button
+                                type="button"
+                                onClick={triggerClientToast}
+                                className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
                             >
-                                Open Staff &amp; Permission Matrix
-                            </Link>
-                        </div>
-                    )}
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                    <button
-                        type="button"
-                        onClick={triggerClientToast}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 cursor-pointer"
-                    >
-                        Test Client Sileo Toast
-                    </button>
-                    <button
-                        type="button"
-                        onClick={previewSkeleton}
-                        className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3.5 py-2 cursor-pointer"
-                    >
-                        Preview Skeleton UI
-                    </button>
-                </div>
+                                <Bell className="h-3.5 w-3.5" />
+                                Test Client Sileo Toast
+                            </button>
+                            <button
+                                type="button"
+                                onClick={previewSkeleton}
+                                className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                            >
+                                <Layers className="h-3.5 w-3.5" />
+                                Preview Skeleton UI
+                            </button>
+                        </>
+                    }
+                />
             </div>
 
             {loadingPreview ? (
@@ -69,30 +76,38 @@ export default function Dashboard({
                 </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                        <p className="text-xs font-semibold uppercase text-slate-400">
-                            Active Role
-                        </p>
-                        <p className="text-xl font-bold text-slate-900 mt-1 uppercase">{role}</p>
-                    </div>
-                    <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                        <p className="text-xs font-semibold uppercase text-slate-400">Auth Guard</p>
-                        <p className="text-xl font-bold text-emerald-700 mt-1">Argon2id + RBAC</p>
-                    </div>
-                    <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                        <p className="text-xs font-semibold uppercase text-slate-400">Realtime</p>
-                        <p className="text-xl font-bold text-slate-900 mt-1">Laravel Reverb</p>
-                    </div>
-                    <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                        <p className="text-xs font-semibold uppercase text-slate-400">
-                            Enabled Modules
-                        </p>
-                        <p className="text-xl font-bold text-slate-900 mt-1">
-                            {role === 'staff'
+                    <KpiCard
+                        icon={UserCheck}
+                        tone="emerald"
+                        label="Active Role"
+                        value={role.toUpperCase()}
+                        valueClassName="!text-xl"
+                    />
+                    <KpiCard
+                        icon={Shield}
+                        tone="blue"
+                        label="Auth Guard"
+                        value="Argon2id + RBAC"
+                        valueClassName="!text-lg"
+                    />
+                    <KpiCard
+                        icon={Radio}
+                        tone="violet"
+                        label="Realtime"
+                        value="Laravel Reverb"
+                        valueClassName="!text-lg"
+                    />
+                    <KpiCard
+                        icon={Layers}
+                        tone="slate"
+                        label="Enabled Modules"
+                        value={
+                            role === 'staff'
                                 ? Object.values(permissions).filter(Boolean).length
-                                : 'Full Role Scope'}
-                        </p>
-                    </div>
+                                : 'Full Scope'
+                        }
+                        valueClassName="!text-xl"
+                    />
                 </div>
             )}
         </AppLayout>

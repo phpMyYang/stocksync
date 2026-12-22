@@ -15,6 +15,7 @@ use App\Models\Product;
 use App\Models\StockAdjustment;
 use App\Models\StockMovement;
 use App\Models\Supplier;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -37,7 +38,7 @@ class StockLedgerController extends Controller
                 });
             })
             ->latest()
-            ->paginate(20)
+            ->paginate(PerPage::resolve($request, 15))
             ->withQueryString();
 
         return Inertia::render('head/inventory/ledger', [
@@ -67,7 +68,7 @@ class StockLedgerController extends Controller
             ->with(['product:id,name,sku,stock_quantity', 'requester:id,name,role', 'reviewer:id,name'])
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
             ->latest()
-            ->paginate(20)
+            ->paginate(PerPage::resolve($request, 15))
             ->withQueryString();
 
         return Inertia::render('head/inventory/adjustments', [

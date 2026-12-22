@@ -1,78 +1,128 @@
-export default function ShiftSalesTable({ shiftSales = [], onSelectReceipt, onSelectVoid }) {
+import { Ban, Receipt } from 'lucide-react';
+import { ServerPagination } from '../ui/Pagination';
+import { getRowOffset } from '../ui/TableUtils';
+import ActionButtons from '../ui/ActionButtons';
+import { CardHeader } from '../ui/Card';
+import EmptyState from '../ui/EmptyState';
+import { formatCurrency } from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
+
+export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, onSelectVoid }) {
+    const { t } = usePreferences();
+    const rows = Array.isArray(shiftSales) ? shiftSales : shiftSales?.data || [];
+    const rowOffset = getRowOffset(shiftSales);
+
+    const statusLabel = (st) => {
+        const key = `status.${st}`;
+        const translated = t(key);
+        return translated === key ? st : translated;
+    };
+
     return (
-        <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-            <h2 className="text-base font-bold text-slate-900 mb-3">Current Shift Transactions</h2>
-            <table className="w-full text-left border-collapse min-w-[640px] text-xs">
-                <thead>
-                    <tr className="border-b border-slate-200 uppercase text-slate-500">
-                        <th className="py-2 pr-3">Receipt #</th>
-                        <th className="py-2 px-3">Time</th>
-                        <th className="py-2 px-3">Status</th>
-                        <th className="py-2 px-3 text-right">Total</th>
-                        <th className="py-2 pl-3 text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {shiftSales.map((s) => {
-                        const hasPendingVoid = (s.void_requests || []).some(
-                            (r) => r.status === 'pending'
-                        );
-                        return (
-                            <tr key={s.id} className="border-t border-slate-100">
-                                <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
-                                    {s.receipt_number}
-                                </td>
-                                <td className="py-2.5 px-3 text-slate-500">
-                                    {String(s.created_at).slice(11, 19)}
-                                </td>
-                                <td className="py-2.5 px-3">
-                                    <span
-                                        className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
-                                            s.status === 'voided'
-                                                ? 'bg-rose-100 text-rose-700'
-                                                : hasPendingVoid
-                                                  ? 'bg-amber-100 text-amber-800'
-                                                  : 'bg-emerald-100 text-emerald-800'
-                                        }`}
-                                    >
-                                        {hasPendingVoid && s.status !== 'voided'
-                                            ? 'Void Pending'
-                                            : s.status}
-                                    </span>
-                                </td>
-                                <td className="py-2.5 px-3 text-right font-mono font-bold">
-                                    ₱{Number(s.total_amount).toFixed(2)}
-                                </td>
-                                <td className="py-2.5 pl-3 text-right whitespace-nowrap space-x-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => onSelectReceipt(s)}
-                                        className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                    >
-                                        Receipt
-                                    </button>
-                                    {s.status === 'completed' && !hasPendingVoid && (
-                                        <button
-                                            type="button"
-                                            onClick={() => onSelectVoid(s)}
-                                            className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                        >
-                                            Void
-                                        </button>
-                                    )}
-                                </td>
+        <div className="ss-card overflow-hidden">
+            <CardHeader
+                icon={Receipt}
+                title={t('pos.sales.title')}
+                subtitle={t('pos.sales.sub')}
+                tone="emerald"
+            />
+            <div className="ss-card-body">
+                <div className="ss-table-wrap">
+                    <table className="ss-table min-w-[680px]">
+                        <thead>
+                            <tr>
+                                <th className="ss-th-num">#</th>
+                                <th>{t('staff.shifts.col_receipt')}</th>
+                                <th>{t('pos.sales.col_time')}</th>
+                                <th>{t('staff.shifts.col_status')}</th>
+                                <th className="text-right">{t('staff.shifts.col_total')}</th>
+                                <th className="ss-sticky-action-th">
+                                    {t('pos.sales.col_actions')}
+                                </th>
                             </tr>
-                        );
-                    })}
-                    {shiftSales.length === 0 && (
-                        <tr>
-                            <td colSpan={5} className="py-6 text-center text-sm text-slate-500">
-                                No sales recorded in this shift yet.
-                            </td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
+                        </thead>
+                        <tbody>
+                            {rows.map((s, idx) => {
+                                const hasPendingVoid = (s.void_requests || []).some(
+                                    (r) => r.status === 'pending'
+                                );
+                                return (
+                                    <tr key={s.id}>
+                                        <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                        <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
+                                            {s.receipt_number}
+                                        </td>
+                                        <td className="py-2.5 px-3 text-slate-500">
+                                            {String(s.created_at).slice(11, 19)}
+                                        </td>
+                                        <td className="py-2.5 px-3">
+                                            <span
+                                                className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
+                                                    s.status === 'voided'
+                                                        ? 'bg-rose-100 text-rose-700'
+                                                        : hasPendingVoid
+                                                          ? 'bg-amber-100 text-amber-800'
+                                                          : 'bg-emerald-100 text-emerald-800'
+                                                }`}
+                                            >
+                                                {hasPendingVoid && s.status !== 'voided'
+                                                    ? t('pos.sales.void_pending')
+                                                    : statusLabel(s.status)}
+                                            </span>
+                                        </td>
+                                        <td className="py-2.5 px-3 text-right ss-money font-bold">
+                                            {formatCurrency(s.total_amount)}
+                                        </td>
+                                        <td className="py-2.5 ss-sticky-action-td">
+                                            <ActionButtons
+                                                actions={[
+                                                    {
+                                                        key: 'receipt',
+                                                        label: t('pos.sales.view_receipt'),
+                                                        icon: Receipt,
+                                                        tone: 'default',
+                                                        onClick: () => onSelectReceipt(s),
+                                                    },
+                                                    {
+                                                        key: 'void',
+                                                        label: t('pos.sales.void_sale'),
+                                                        icon: Ban,
+                                                        tone: 'rose',
+                                                        hidden: !(
+                                                            s.status === 'completed' &&
+                                                            !hasPendingVoid
+                                                        ),
+                                                        onClick: () => onSelectVoid(s),
+                                                    },
+                                                ]}
+                                            />
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                            {rows.length === 0 && (
+                                <tr>
+                                    <td colSpan={6} className="ss-td-empty">
+                                        <EmptyState
+                                            icon={Receipt}
+                                            tone="slate"
+                                            compact
+                                            title={t('pos.sales.empty_title')}
+                                            description={t('pos.sales.empty_desc')}
+                                        />
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <ServerPagination
+                paginator={shiftSales}
+                pageName="sales_page"
+                perPageParam="sales_per_page"
+                itemLabel={t('pos.sales.item_tx')}
+            />
         </div>
     );
 }

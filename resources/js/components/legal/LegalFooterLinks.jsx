@@ -1,6 +1,9 @@
 import { openLegalModal } from './legalContent';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function LegalFooterLinks({ className = '' }) {
+    const { t } = usePreferences();
+
     return (
         <div
             className={`inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs ${className}`}
@@ -10,7 +13,7 @@ export default function LegalFooterLinks({ className = '' }) {
                 onClick={() => openLegalModal('terms')}
                 className="text-slate-500 hover:text-emerald-700 font-medium hover:underline cursor-pointer"
             >
-                Terms &amp; Conditions
+                {t('legal.terms')}
             </button>
             <span className="text-slate-300" aria-hidden="true">
                 ·
@@ -20,7 +23,7 @@ export default function LegalFooterLinks({ className = '' }) {
                 onClick={() => openLegalModal('privacy')}
                 className="text-slate-500 hover:text-emerald-700 font-medium hover:underline cursor-pointer"
             >
-                Privacy Policy
+                {t('legal.privacy')}
             </button>
             <span className="text-slate-300" aria-hidden="true">
                 ·
@@ -30,7 +33,7 @@ export default function LegalFooterLinks({ className = '' }) {
                 onClick={() => openLegalModal('cookies')}
                 className="text-slate-500 hover:text-emerald-700 font-medium hover:underline cursor-pointer"
             >
-                Cookies Policy
+                {t('legal.cookies')}
             </button>
         </div>
     );

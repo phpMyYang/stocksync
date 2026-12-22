@@ -12,6 +12,7 @@ use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Services\AuditLogger;
 use App\Services\FreeSupplies\FreeSupplyProgressService;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,8 +29,9 @@ class FreeSupplyCampaignController extends Controller
         $campaigns = FreeSupplyCampaign::query()
             ->with(['schoolYear:id,name', 'items.product:id,name,sku,unit_of_measure,stock_quantity'])
             ->latest()
-            ->get()
-            ->map(function (FreeSupplyCampaign $c) use ($progress) {
+            ->paginate(PerPage::resolve($request, 5, 'per_page', [5, 10, 15, 25]))
+            ->withQueryString()
+            ->through(function (FreeSupplyCampaign $c) use ($progress) {
                 $summary = $progress->campaignSummary($c);
 
                 return [

@@ -1,19 +1,76 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import {
+    AlertTriangle,
+    Boxes,
+    FileText,
+    Hash,
+    MessageSquareWarning,
+    Package,
+    PackagePlus,
+    PackageSearch,
+    RotateCcw,
+    Search,
+    Send,
+    StickyNote,
+    Truck,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import StaffStockHistoryCards from '../../../components/inventory/StaffStockHistoryCards';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function StaffStockInIndex({
-    products = [],
+    productOptions = [],
+    products,
     suppliers = [],
     adjustmentTypes = [],
-    myMovements = [],
-    myAdjustments = [],
+    myMovements,
+    myAdjustments,
     search: initialSearch = '',
 }) {
+    const { t } = usePreferences();
     const [search, setSearch] = useState(initialSearch);
+    const confirm = useConfirm();
+    const productRows = Array.isArray(products) ? products : products?.data || [];
+    const productRowOffset = getRowOffset(products);
+    const selectProducts = productOptions.length > 0 ? productOptions : productRows;
+    const movementRows = Array.isArray(myMovements) ? myMovements : myMovements?.data || [];
+    const adjustmentRows = Array.isArray(myAdjustments) ? myAdjustments : myAdjustments?.data || [];
+
+    const productSelectOptions = useMemo(
+        () =>
+            selectProducts.map((p) => ({
+                value: p.id,
+                label: p.name,
+                sublabel: `SKU: ${p.sku}`,
+                badge: t('staff.stock.stock_badge', { count: p.stock_quantity }),
+                keywords: p.sku,
+            })),
+        [selectProducts, t]
+    );
+
+    const supplierSelectOptions = useMemo(
+        () => [
+            { value: '', label: t('staff.stock.direct_supplier') },
+            ...suppliers.map((s) => ({ value: s.id, label: s.name })),
+        ],
+        [suppliers, t]
+    );
+
+    const adjustmentTypeOptions = useMemo(
+        () => adjustmentTypes.map((item) => ({ value: item.value, label: item.label })),
+        [adjustmentTypes]
+    );
 
     const receiveForm = useForm({
-        product_id: products[0]?.id || '',
+        product_id: '',
         supplier_id: '',
         quantity: '1',
         unit_cost: '',
@@ -22,8 +79,8 @@ export default function StaffStockInIndex({
     });
 
     const adjForm = useForm({
-        product_id: products[0]?.id || '',
-        adjustment_type: 'damaged',
+        product_id: '',
+        adjustment_type: '',
         direction: 'out',
         quantity: '1',
         reason: '',
@@ -31,14 +88,35 @@ export default function StaffStockInIndex({
 
     const filterCatalog = (e) => {
         e.preventDefault();
-        router.get('/staff/stock-in', search ? { search } : {}, {
+        router.get('/staff/stock-in', search.trim() ? { search: search.trim() } : {}, {
             preserveState: true,
             replace: true,
         });
     };
 
-    const submitReceive = (e) => {
+    const submitReceive = async (e) => {
         e.preventDefault();
+        const prod = selectProducts.find(
+            (p) => String(p.id) === String(receiveForm.data.product_id)
+        );
+        const ok = await confirm({
+            title: t('staff.stock.receive_confirm_title'),
+            message: t('staff.stock.receive_confirm_msg'),
+            confirmLabel: t('staff.stock.encode_btn'),
+            tone: 'emerald',
+            details: [
+                {
+                    label: t('staff.stock.product_label'),
+                    value: prod ? `${prod.sku} — ${prod.name}` : '-',
+                },
+                { label: t('staff.stock.quantity_label'), value: `+${receiveForm.data.quantity}` },
+                {
+                    label: t('staff.req.col_ref'),
+                    value: receiveForm.data.reference_number || t('staff.stock.ref_auto'),
+                },
+            ],
+        });
+        if (!ok) return;
         receiveForm.post('/staff/stock-in/receive', {
             preserveScroll: true,
             onSuccess: () =>
@@ -46,8 +124,24 @@ export default function StaffStockInIndex({
         });
     };
 
-    const submitAdjustment = (e) => {
+    const submitAdjustment = async (e) => {
         e.preventDefault();
+        const prod = selectProducts.find((p) => String(p.id) === String(adjForm.data.product_id));
+        const ok = await confirm({
+            title: t('staff.stock.adj_confirm_title'),
+            message: t('staff.stock.adj_confirm_msg'),
+            confirmLabel: t('staff.stock.adj_confirm_btn'),
+            tone: 'amber',
+            details: [
+                {
+                    label: t('staff.stock.product_label'),
+                    value: prod ? `${prod.sku} — ${prod.name}` : '-',
+                },
+                { label: t('staff.stock.issue_type'), value: adjForm.data.adjustment_type },
+                { label: t('staff.stock.quantity_label'), value: `-${adjForm.data.quantity}` },
+            ],
+        });
+        if (!ok) return;
         adjForm.post('/staff/stock-in/adjustments', {
             preserveScroll: true,
             onSuccess: () => adjForm.reset('quantity', 'reason'),
@@ -57,276 +151,321 @@ export default function StaffStockInIndex({
     return (
         <AppLayout title="Stock-In Receiving & Low-Stock Monitor">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                <form
-                    onSubmit={submitReceive}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3"
-                >
-                    <h2 className="text-base font-bold text-slate-900">
-                        Encode Supplier Delivery (Stock-In)
-                    </h2>
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Product
-                        </label>
-                        <select
-                            required
-                            value={receiveForm.data.product_id}
-                            onChange={(e) => receiveForm.setData('product_id', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            {products.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                    {p.sku} — {p.name} (Stock: {p.stock_quantity})
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
+                <form onSubmit={submitReceive} className="ss-card overflow-hidden">
+                    <CardHeader
+                        icon={PackagePlus}
+                        title={t('staff.stock.receive_title')}
+                        subtitle={t('staff.stock.receive_sub')}
+                        tone="emerald"
+                    />
+                    <div className="ss-card-body space-y-4">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Supplier
-                            </label>
-                            <select
-                                value={receiveForm.data.supplier_id}
-                                onChange={(e) => receiveForm.setData('supplier_id', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                            >
-                                <option value="">-- Optional --</option>
-                                {suppliers.map((s) => (
-                                    <option key={s.id} value={s.id}>
-                                        {s.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Quantity (+)
-                            </label>
-                            <input
-                                type="number"
-                                min="1"
+                            <FieldLabel icon={Package} required>
+                                {t('staff.stock.product_label')}
+                            </FieldLabel>
+                            <PremiumSelect
                                 required
-                                value={receiveForm.data.quantity}
-                                onChange={(e) => receiveForm.setData('quantity', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                searchable
+                                value={receiveForm.data.product_id}
+                                onChange={(val) => receiveForm.setData('product_id', val)}
+                                options={productSelectOptions}
+                                placeholder={t('staff.stock.product_placeholder')}
+                                searchPlaceholder={t('staff.stock.product_search')}
                             />
                         </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                DR / Reference #
-                            </label>
-                            <input
-                                type="text"
-                                value={receiveForm.data.reference_number}
-                                onChange={(e) =>
-                                    receiveForm.setData('reference_number', e.target.value)
-                                }
-                                placeholder="Auto if blank"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono"
-                            />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <FieldLabel icon={Truck}>
+                                    {t('staff.stock.supplier_label')}
+                                </FieldLabel>
+                                <PremiumSelect
+                                    searchable
+                                    clearable
+                                    value={receiveForm.data.supplier_id}
+                                    onChange={(val) => receiveForm.setData('supplier_id', val)}
+                                    options={supplierSelectOptions}
+                                    placeholder={t('staff.stock.supplier_placeholder')}
+                                    searchPlaceholder={t('staff.stock.supplier_search')}
+                                />
+                            </div>
+                            <div>
+                                <FieldLabel icon={Hash} required>
+                                    {t('staff.stock.qty_plus')}
+                                </FieldLabel>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    required
+                                    placeholder={t('staff.stock.qty_placeholder')}
+                                    value={receiveForm.data.quantity}
+                                    onChange={(e) =>
+                                        receiveForm.setData('quantity', e.target.value)
+                                    }
+                                    className="ss-input font-mono"
+                                />
+                            </div>
                         </div>
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Remarks
-                            </label>
-                            <input
-                                type="text"
-                                value={receiveForm.data.remarks}
-                                onChange={(e) => receiveForm.setData('remarks', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <FieldLabel
+                                    icon={FileText}
+                                    value={receiveForm.data.reference_number}
+                                    maxLength={100}
+                                >
+                                    {t('staff.stock.ref_label')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    maxLength={100}
+                                    value={receiveForm.data.reference_number}
+                                    onChange={(e) =>
+                                        receiveForm.setData('reference_number', e.target.value)
+                                    }
+                                    placeholder={t('staff.stock.ref_placeholder')}
+                                    className="ss-input font-mono"
+                                />
+                            </div>
+                            <div>
+                                <FieldLabel
+                                    icon={StickyNote}
+                                    value={receiveForm.data.remarks}
+                                    maxLength={500}
+                                >
+                                    {t('staff.stock.remarks_label')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    maxLength={500}
+                                    placeholder={t('staff.stock.remarks_placeholder')}
+                                    value={receiveForm.data.remarks}
+                                    onChange={(e) => receiveForm.setData('remarks', e.target.value)}
+                                    className="ss-input"
+                                />
+                            </div>
                         </div>
-                    </div>
-                    <button
-                        type="submit"
-                        disabled={receiveForm.processing || products.length === 0}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                    >
-                        {receiveForm.processing ? 'Saving...' : '+ Encode Delivery'}
-                    </button>
-                </form>
-
-                <form
-                    onSubmit={submitAdjustment}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3"
-                >
-                    <h2 className="text-base font-bold text-slate-900">
-                        Report Damaged / Missing Item (Head Approval)
-                    </h2>
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Product
-                        </label>
-                        <select
-                            required
-                            value={adjForm.data.product_id}
-                            onChange={(e) => adjForm.setData('product_id', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            {products.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                    {p.sku} — {p.name} (Stock: {p.stock_quantity})
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Issue Type
-                            </label>
-                            <select
-                                value={adjForm.data.adjustment_type}
-                                onChange={(e) => adjForm.setData('adjustment_type', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                            >
-                                {adjustmentTypes.map((t) => (
-                                    <option key={t.value} value={t.value}>
-                                        {t.label}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Quantity
-                            </label>
-                            <input
-                                type="number"
-                                min="1"
-                                required
-                                value={adjForm.data.quantity}
-                                onChange={(e) => adjForm.setData('quantity', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
-                        </div>
-                    </div>
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Reason
-                        </label>
-                        <input
-                            type="text"
-                            required
-                            minLength={5}
-                            value={adjForm.data.reason}
-                            onChange={(e) => adjForm.setData('reason', e.target.value)}
-                            placeholder="Explain what happened..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                    </div>
-                    <button
-                        type="submit"
-                        disabled={adjForm.processing || products.length === 0}
-                        className="rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                    >
-                        Submit for Head Approval
-                    </button>
-                </form>
-            </div>
-
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 overflow-x-auto">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                    <h2 className="text-base font-bold text-slate-900">
-                        Current Stock Levels (Low Stock First)
-                    </h2>
-                    <form onSubmit={filterCatalog} className="flex gap-2">
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search SKU or name..."
-                            className="rounded-lg border border-slate-300 px-3 py-1 text-xs"
-                        />
                         <button
                             type="submit"
-                            className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-semibold cursor-pointer"
+                            disabled={receiveForm.processing || selectProducts.length === 0}
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
-                            Find
+                            <PackagePlus className="h-3.5 w-3.5" />
+                            {receiveForm.processing
+                                ? t('staff.stock.saving')
+                                : t('staff.stock.encode_btn')}
                         </button>
-                    </form>
-                </div>
-                <table className="w-full text-left border-collapse min-w-[600px] text-xs">
-                    <thead>
-                        <tr className="border-b border-slate-200 uppercase text-slate-500">
-                            <th className="py-2 pr-3">SKU</th>
-                            <th className="py-2 px-3">Product</th>
-                            <th className="py-2 px-3">Category</th>
-                            <th className="py-2 pl-3 text-right">On-Hand / Min</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {products.map((p) => (
-                            <tr key={p.id} className="border-t border-slate-100">
-                                <td className="py-2.5 pr-3 font-mono">{p.sku}</td>
-                                <td className="py-2.5 px-3 font-semibold text-slate-900">
-                                    {p.name}
-                                </td>
-                                <td className="py-2.5 px-3 text-slate-500">{p.category?.name}</td>
-                                <td className="py-2.5 pl-3 text-right font-mono">
-                                    <span
-                                        className={`px-2 py-0.5 rounded-full font-bold ${
-                                            p.stock_quantity <= p.min_stock_level
-                                                ? 'bg-rose-100 text-rose-700'
-                                                : 'bg-emerald-100 text-emerald-800'
-                                        }`}
-                                    >
-                                        {p.stock_quantity} / {p.min_stock_level}
-                                    </span>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                    </div>
+                </form>
+
+                <form onSubmit={submitAdjustment} className="ss-card overflow-hidden">
+                    <CardHeader
+                        icon={AlertTriangle}
+                        title={t('staff.stock.adj_title')}
+                        subtitle={t('staff.stock.adj_sub')}
+                        tone="amber"
+                    />
+                    <div className="ss-card-body space-y-4">
+                        <div>
+                            <FieldLabel icon={Package} required>
+                                {t('staff.stock.product_label')}
+                            </FieldLabel>
+                            <PremiumSelect
+                                required
+                                searchable
+                                value={adjForm.data.product_id}
+                                onChange={(val) => adjForm.setData('product_id', val)}
+                                options={productSelectOptions}
+                                placeholder={t('staff.stock.product_placeholder')}
+                                searchPlaceholder={t('staff.stock.product_search')}
+                            />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <FieldLabel icon={AlertTriangle} required>
+                                    {t('staff.stock.issue_type')}
+                                </FieldLabel>
+                                <PremiumSelect
+                                    required
+                                    searchable={false}
+                                    value={adjForm.data.adjustment_type}
+                                    onChange={(val) => adjForm.setData('adjustment_type', val)}
+                                    options={adjustmentTypeOptions}
+                                    placeholder={t('staff.stock.issue_placeholder')}
+                                />
+                            </div>
+                            <div>
+                                <FieldLabel icon={Hash} required>
+                                    {t('staff.stock.quantity_label')}
+                                </FieldLabel>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    required
+                                    placeholder="1"
+                                    value={adjForm.data.quantity}
+                                    onChange={(e) => adjForm.setData('quantity', e.target.value)}
+                                    className="ss-input font-mono"
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <FieldLabel
+                                icon={MessageSquareWarning}
+                                required
+                                value={adjForm.data.reason}
+                                maxLength={500}
+                            >
+                                {t('staff.stock.reason_label')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                required
+                                minLength={5}
+                                maxLength={500}
+                                value={adjForm.data.reason}
+                                onChange={(e) => adjForm.setData('reason', e.target.value)}
+                                placeholder={t('staff.stock.reason_placeholder')}
+                                className="ss-input"
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            disabled={adjForm.processing || selectProducts.length === 0}
+                            className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
+                        >
+                            <Send className="h-3.5 w-3.5" />
+                            {t('staff.stock.adj_submit_btn')}
+                        </button>
+                    </div>
+                </form>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="rounded-xl bg-white border border-emerald-100 p-5">
-                    <h3 className="text-sm font-bold text-slate-900 mb-2">
-                        My Recent Stock-In Encodings
-                    </h3>
-                    <ul className="divide-y divide-slate-100 text-xs">
-                        {myMovements.map((m) => (
-                            <li key={m.id} className="py-2 flex justify-between gap-2">
-                                <span>
-                                    <strong>{m.product?.name}</strong> ({m.reference_number})
-                                </span>
-                                <span className="font-mono font-bold text-emerald-700">
-                                    +{m.quantity_change}
-                                </span>
-                            </li>
-                        ))}
-                        {myMovements.length === 0 && (
-                            <li className="py-3 text-slate-400">No deliveries encoded yet.</li>
-                        )}
-                    </ul>
+            <div className="ss-card mb-6 overflow-hidden">
+                <CardHeader
+                    icon={Boxes}
+                    title={t('staff.stock.levels_title')}
+                    subtitle={t('staff.stock.levels_sub')}
+                    tone="blue"
+                    action={
+                        <form
+                            onSubmit={filterCatalog}
+                            className="flex items-end gap-2 w-full sm:w-auto"
+                        >
+                            <div className="flex-1 sm:w-56">
+                                <FieldLabel icon={Search} size="xs">
+                                    {t('staff.stock.filter_label')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder={t('staff.stock.filter_placeholder')}
+                                    className="ss-input-sm w-full"
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shrink-0"
+                            >
+                                <Search className="h-3.5 w-3.5" />
+                                {t('staff.stock.find_btn')}
+                            </button>
+                        </form>
+                    }
+                />
+                <div className="ss-card-body">
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[640px]">
+                            <thead>
+                                <tr>
+                                    <th className="ss-th-num">#</th>
+                                    <th>{t('staff.stock.col_sku')}</th>
+                                    <th>{t('staff.stock.col_product')}</th>
+                                    <th>{t('staff.stock.col_category')}</th>
+                                    <th className="text-right">{t('staff.stock.col_onhand')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {productRows.map((p, idx) => (
+                                    <tr key={p.id}>
+                                        <td className="ss-td-num">{productRowOffset + idx + 1}</td>
+                                        <td className="py-2.5 pr-3 font-mono">{p.sku}</td>
+                                        <td className="py-2.5 px-3 font-semibold text-slate-900">
+                                            {p.name}
+                                        </td>
+                                        <td className="py-2.5 px-3 text-slate-500">
+                                            {p.category?.name}
+                                        </td>
+                                        <td className="py-2.5 pl-3 text-right font-mono">
+                                            <span
+                                                className={`px-2 py-0.5 rounded-full font-bold ${
+                                                    p.stock_quantity <= p.min_stock_level
+                                                        ? 'bg-rose-100 text-rose-700'
+                                                        : 'bg-emerald-100 text-emerald-800'
+                                                }`}
+                                            >
+                                                {p.stock_quantity} / {p.min_stock_level}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {productRows.length === 0 && (
+                                    <tr>
+                                        <td colSpan={5} className="ss-td-empty">
+                                            <EmptyState
+                                                icon={PackageSearch}
+                                                tone="amber"
+                                                title={
+                                                    search || initialSearch
+                                                        ? t('staff.stock.empty_match_title')
+                                                        : t('staff.stock.empty_catalog_title')
+                                                }
+                                                description={
+                                                    search || initialSearch
+                                                        ? t('staff.stock.empty_match_desc')
+                                                        : t('staff.stock.empty_catalog_desc')
+                                                }
+                                                action={
+                                                    search || initialSearch
+                                                        ? {
+                                                              label: t('staff.stock.clear_filter'),
+                                                              icon: RotateCcw,
+                                                              variant: 'outline',
+                                                              onClick: () => {
+                                                                  setSearch('');
+                                                                  router.get(
+                                                                      '/staff/stock-in',
+                                                                      {},
+                                                                      {
+                                                                          preserveState: true,
+                                                                          replace: true,
+                                                                      }
+                                                                  );
+                                                              },
+                                                          }
+                                                        : null
+                                                }
+                                            />
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-
-                <div className="rounded-xl bg-white border border-emerald-100 p-5">
-                    <h3 className="text-sm font-bold text-slate-900 mb-2">
-                        My Submitted Adjustment Requests
-                    </h3>
-                    <ul className="divide-y divide-slate-100 text-xs">
-                        {myAdjustments.map((a) => (
-                            <li key={a.id} className="py-2 flex justify-between gap-2">
-                                <span>
-                                    <strong>{a.product?.name}</strong> ({a.quantity_delta}) —{' '}
-                                    {a.reason}
-                                </span>
-                                <span className="uppercase font-semibold text-slate-600">
-                                    {a.status}
-                                </span>
-                            </li>
-                        ))}
-                        {myAdjustments.length === 0 && (
-                            <li className="py-3 text-slate-400">No adjustment requests yet.</li>
-                        )}
-                    </ul>
-                </div>
+                <ServerPagination
+                    paginator={products}
+                    pageName="products_page"
+                    perPageParam="products_per_page"
+                    itemLabel={t('pos.item_products')}
+                />
             </div>
+
+            <StaffStockHistoryCards
+                myMovements={myMovements}
+                myAdjustments={myAdjustments}
+                movementRows={movementRows}
+                adjustmentRows={adjustmentRows}
+            />
         </AppLayout>
     );
 }

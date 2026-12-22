@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\InspectionController;
 use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\Head\CategoryController;
 use App\Http\Controllers\Head\DashboardController as HeadDashboardController;
 use App\Http\Controllers\Head\DepartmentController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Head\StaffController;
 use App\Http\Controllers\Head\StockLedgerController;
 use App\Http\Controllers\Head\StudentController;
 use App\Http\Controllers\Head\SupplierController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\DepartmentPortalController;
 use App\Http\Controllers\Public\LandingController;
@@ -47,6 +49,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/settings/profile', [ProfileController::class, 'update'])->name('settings.profile.update');
     Route::get('/settings/password', [ProfileController::class, 'editPassword'])->name('settings.password');
     Route::put('/settings/password', [ProfileController::class, 'updatePassword'])->name('settings.password.update');
+    Route::get('/help-center', fn () => Inertia::render('help-center/index'))->name('help-center');
+    Route::get('/api/search', GlobalSearchController::class)->middleware('throttle:60,1')->name('workspace.search');
+    Route::get('/notifications', [NotificationController::class, 'page'])->name('notifications.index');
+    Route::get('/api/notifications', [NotificationController::class, 'index'])->middleware('throttle:90,1')->name('workspace.notifications.index');
+    Route::post('/api/notifications/{notification}/read', [NotificationController::class, 'markRead'])->middleware('throttle:90,1')->name('workspace.notifications.read');
+    Route::post('/api/notifications/{notification}/unread', [NotificationController::class, 'markUnread'])->middleware('throttle:90,1')->name('workspace.notifications.unread');
+    Route::post('/api/notifications/read-all', [NotificationController::class, 'markAllRead'])->middleware('throttle:60,1')->name('workspace.notifications.read-all');
 
     // ADMIN ONLY (System Maintainer — Technical Maintenance, Security & Recovery)
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
@@ -74,6 +83,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/backups/{filename}', [BackupController::class, 'destroy'])->name('backups.destroy');
 
         Route::get('/recycle-bin', [RecycleBinController::class, 'index'])->name('recycle-bin.index');
+        Route::post('/recycle-bin/bulk-restore', [RecycleBinController::class, 'bulkRestore'])->name('recycle-bin.bulk-restore');
+        Route::post('/recycle-bin/bulk-purge', [RecycleBinController::class, 'bulkForceDelete'])->name('recycle-bin.bulk-purge');
         Route::post('/recycle-bin/{type}/{id}/restore', [RecycleBinController::class, 'restore'])->name('recycle-bin.restore');
         Route::delete('/recycle-bin/{type}/{id}', [RecycleBinController::class, 'forceDelete'])->name('recycle-bin.force-delete');
         Route::post('/recycle-bin/purge-expired', [RecycleBinController::class, 'purgeExpired'])->name('recycle-bin.purge-expired');
@@ -108,6 +119,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::get('/products', [ProductController::class, 'index'])->name('products.index');
             Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+            Route::post('/products/bulk-archive', [ProductController::class, 'bulkDestroy'])->name('products.bulk-destroy');
             Route::post('/products/{product}', [ProductController::class, 'update'])->name('products.update');
             Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
             Route::get('/barcodes', [ProductController::class, 'barcodes'])->name('barcodes.index');
@@ -144,6 +156,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::prefix('students')->name('students.')->group(function () {
             Route::get('/', [StudentController::class, 'index'])->name('index');
             Route::post('/', [StudentController::class, 'store'])->name('store');
+            Route::post('/bulk-archive', [StudentController::class, 'bulkDestroy'])->name('bulk-destroy');
             Route::put('/{student}', [StudentController::class, 'update'])->name('update');
             Route::delete('/{student}', [StudentController::class, 'destroy'])->name('destroy');
             Route::post('/import', [StudentController::class, 'importCsv'])->name('import');

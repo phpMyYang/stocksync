@@ -223,9 +223,9 @@ export default function LegalConsentModal({ schoolName = 'StockSync Academy' }) 
                                     type="button"
                                     disabled={!checked}
                                     onClick={handleAgree}
-                                    className="w-full sm:w-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold px-5 py-2.5 shadow-xs transition cursor-pointer"
+                                    className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold px-5 py-2.5 shadow-xs transition cursor-pointer"
                                 >
-                                    I Agree &amp; Continue
+                                    <CheckCircle2 className="h-4 w-4" />I Agree &amp; Continue
                                 </button>
                             </div>
                         </>
@@ -238,8 +238,9 @@ export default function LegalConsentModal({ schoolName = 'StockSync Academy' }) 
                             <button
                                 type="button"
                                 onClick={() => setIsOpen(false)}
-                                className="rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 transition cursor-pointer"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 transition cursor-pointer"
                             >
+                                <X className="h-3.5 w-3.5" />
                                 Close
                             </button>
                         </div>

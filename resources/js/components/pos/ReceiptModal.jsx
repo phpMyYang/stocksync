@@ -1,3 +1,8 @@
+import { Printer, X } from 'lucide-react';
+import { useConfirm } from '../ui/ConfirmationModal';
+import { formatCurrency } from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
+
 export default function ReceiptModal({
     sale,
     branding = {},
@@ -5,7 +10,25 @@ export default function ReceiptModal({
     fallbackShift = '',
     onClose,
 }) {
+    const { t } = usePreferences();
+    const confirm = useConfirm();
+
     if (!sale) return null;
+
+    const handlePrint = async () => {
+        const ok = await confirm({
+            title: t('pos.receipt.confirm_title'),
+            message: t('pos.receipt.confirm_msg'),
+            confirmLabel: t('pos.receipt.print_btn'),
+            tone: 'emerald',
+            details: [
+                { label: t('staff.shifts.col_receipt'), value: sale.receipt_number },
+                { label: t('staff.shifts.col_total'), value: formatCurrency(sale.total_amount) },
+            ],
+        });
+        if (!ok) return;
+        setTimeout(() => window.print(), 80);
+    };
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 print:static print:bg-white print:p-0">
@@ -30,80 +53,84 @@ export default function ReceiptModal({
 
                 <div className="text-xs space-y-1 border-b border-dashed border-slate-300 pb-3 mb-3">
                     <div className="flex justify-between">
-                        <span className="text-slate-500">Receipt #:</span>
+                        <span className="text-slate-500">{t('staff.shifts.col_receipt')}:</span>
                         <span className="font-mono font-bold text-slate-900">
                             {sale.receipt_number}
                         </span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-slate-500">Shift:</span>
+                        <span className="text-slate-500">{t('staff.shifts.col_shift_short')}:</span>
                         <span className="font-mono">
                             {sale.shift?.shift_number || fallbackShift || '-'}
                         </span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-slate-500">Cashier:</span>
+                        <span className="text-slate-500">{t('pos.receipt.cashier')}</span>
                         <span>{sale.cashier?.name || fallbackCashier || '-'}</span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-slate-500">Date:</span>
+                        <span className="text-slate-500">{t('pos.receipt.date')}</span>
                         <span>{String(sale.created_at).replace('T', ' ').slice(0, 19)}</span>
                     </div>
                     {sale.customer_name && (
                         <div className="flex justify-between">
-                            <span className="text-slate-500">Customer:</span>
+                            <span className="text-slate-500">{t('pos.receipt.customer')}</span>
                             <span>{sale.customer_name}</span>
                         </div>
                     )}
                     {sale.status === 'voided' && (
                         <div className="mt-2 text-center font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded py-1 uppercase">
-                            VOIDED RECEIPT
+                            {t('pos.receipt.voided_banner')}
                         </div>
                     )}
                 </div>
 
-                <table className="w-full text-xs mb-3">
-                    <thead>
-                        <tr className="border-b border-slate-200 text-slate-500">
-                            <th className="py-1 text-left">Item</th>
-                            <th className="py-1 text-center">Qty</th>
-                            <th className="py-1 text-right">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {(sale.items || []).map((item) => (
-                            <tr key={item.id} className="border-b border-slate-100">
-                                <td className="py-1.5 pr-2">
-                                    <div className="font-medium text-slate-900">
-                                        {item.product?.name || 'Item'}
-                                    </div>
-                                    <div className="text-[10px] text-slate-400">
-                                        ₱{Number(item.unit_price).toFixed(2)} ea
-                                    </div>
-                                </td>
-                                <td className="py-1.5 text-center font-mono">{item.quantity}</td>
-                                <td className="py-1.5 text-right font-mono font-semibold">
-                                    ₱{Number(item.line_total).toFixed(2)}
-                                </td>
+                <div className="ss-table-wrap mb-3">
+                    <table className="ss-table">
+                        <thead>
+                            <tr>
+                                <th className="ss-th-num">#</th>
+                                <th>{t('pos.receipt.col_item')}</th>
+                                <th className="text-center">{t('pos.receipt.col_qty')}</th>
+                                <th className="text-right">{t('staff.shifts.col_total')}</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {(sale.items || []).map((item, idx) => (
+                                <tr key={item.id}>
+                                    <td className="ss-td-num">{idx + 1}</td>
+                                    <td>
+                                        <div className="font-medium text-slate-900">
+                                            {item.product?.name || t('pos.receipt.col_item')}
+                                        </div>
+                                        <div className="text-[10px] text-slate-400">
+                                            {t('pos.receipt.each', {
+                                                price: formatCurrency(item.unit_price),
+                                            })}
+                                        </div>
+                                    </td>
+                                    <td className="text-center font-mono">{item.quantity}</td>
+                                    <td className="text-right ss-money font-semibold">
+                                        {formatCurrency(item.line_total)}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
 
                 <div className="text-xs space-y-1 border-t border-dashed border-slate-300 pt-3">
                     <div className="flex justify-between text-sm font-bold text-slate-900">
-                        <span>TOTAL</span>
-                        <span className="font-mono">₱{Number(sale.total_amount).toFixed(2)}</span>
+                        <span>{t('pos.receipt.total_upper')}</span>
+                        <span className="ss-money">{formatCurrency(sale.total_amount)}</span>
                     </div>
                     <div className="flex justify-between text-slate-600">
-                        <span>Cash Tendered</span>
-                        <span className="font-mono">
-                            ₱{Number(sale.amount_tendered).toFixed(2)}
-                        </span>
+                        <span>{t('pos.receipt.cash_tendered')}</span>
+                        <span className="ss-money">{formatCurrency(sale.amount_tendered)}</span>
                     </div>
                     <div className="flex justify-between font-semibold text-emerald-700">
-                        <span>Change</span>
-                        <span className="font-mono">₱{Number(sale.change_amount).toFixed(2)}</span>
+                        <span>{t('pos.cart.change_label')}</span>
+                        <span className="ss-money">{formatCurrency(sale.change_amount)}</span>
                     </div>
                 </div>
 
@@ -116,17 +143,19 @@ export default function ReceiptModal({
                 <div className="mt-5 flex gap-2 print:hidden">
                     <button
                         type="button"
-                        onClick={() => window.print()}
-                        className="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 cursor-pointer"
+                        onClick={handlePrint}
+                        className="ss-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
-                        Print Receipt
+                        <Printer className="h-3.5 w-3.5" />
+                        {t('pos.receipt.print_btn')}
                     </button>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     >
-                        Close
+                        <X className="h-3.5 w-3.5" />
+                        {t('pos.receipt.close_btn')}
                     </button>
                 </div>
             </div>

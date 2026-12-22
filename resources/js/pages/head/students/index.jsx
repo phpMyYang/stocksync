@@ -1,7 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, router, useForm } from '@inertiajs/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { router } from '@inertiajs/react';
+import { Archive, Calendar, GraduationCap, Pencil, RotateCcw, Search } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
+import {
+    TableCheckbox,
+    TableSelectionBar,
+    useTableSelection,
+} from '../../../components/ui/TableUtils';
 import StudentCsvImportCard from '../../../components/free-supplies/StudentCsvImportCard';
+import StudentFormCard from '../../../components/free-supplies/StudentFormCard';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function StudentsIndex({
     students,
@@ -11,31 +26,40 @@ export default function StudentsIndex({
     filters = {},
     recentImports = [],
 }) {
+    const { t } = usePreferences();
     const [schoolYearId, setSchoolYearId] = useState(
         filters.school_year_id || activeSchoolYear?.id || ''
     );
     const [search, setSearch] = useState(filters.search || '');
     const [gradeLevel, setGradeLevel] = useState(filters.grade_level || '');
-    const [editingId, setEditingId] = useState(null);
+    const [editingStudent, setEditingStudent] = useState(null);
     const firstRender = useRef(true);
+    const confirm = useConfirm();
 
-    const form = useForm({
-        school_year_id: schoolYearId,
-        student_number: '',
-        first_name: '',
-        middle_name: '',
-        last_name: '',
-        grade_level: '',
-        section: '',
-        is_active: true,
-    });
+    const schoolYearOptions = useMemo(
+        () =>
+            schoolYears.map((sy) => ({
+                value: sy.id,
+                label: sy.name,
+                badge: sy.is_active ? t('head.reports.active_badge') : '',
+            })),
+        [schoolYears, t]
+    );
+
+    const gradeFilterOptions = useMemo(
+        () => [
+            { value: '', label: t('head.stu.all_grades') },
+            ...gradeLevels.map((g) => ({ value: g, label: g })),
+        ],
+        [gradeLevels, t]
+    );
 
     useEffect(() => {
         if (firstRender.current) {
             firstRender.current = false;
             return;
         }
-        const t = setTimeout(() => {
+        const timer = setTimeout(() => {
             router.get(
                 '/head/students',
                 {
@@ -46,316 +70,251 @@ export default function StudentsIndex({
                 { preserveState: true, replace: true }
             );
         }, 300);
-        return () => clearTimeout(t);
+        return () => clearTimeout(timer);
     }, [schoolYearId, search, gradeLevel]);
 
-    const startEdit = (s) => {
-        setEditingId(s.id);
-        form.setData({
-            school_year_id: s.school_year_id,
-            student_number: s.student_number,
-            first_name: s.first_name,
-            middle_name: s.middle_name || '',
-            last_name: s.last_name,
-            grade_level: s.grade_level,
-            section: s.section,
-            is_active: !!s.is_active,
+    const archiveStudent = async (s) => {
+        const ok = await confirm({
+            title: t('head.stu.archive_confirm_title'),
+            message: t('head.stu.archive_confirm_msg'),
+            confirmLabel: t('head.prod.archive_confirm_btn'),
+            tone: 'rose',
+            details: [
+                { label: t('staff.free.slip_lrn'), value: s.student_number },
+                { label: t('head.cat.col_name'), value: `${s.last_name}, ${s.first_name}` },
+            ],
         });
-    };
-
-    const cancelEdit = () => {
-        setEditingId(null);
-        form.reset();
-        form.setData('school_year_id', schoolYearId);
-    };
-
-    const submit = (e) => {
-        e.preventDefault();
-        form.transform((d) => ({ ...d, school_year_id: schoolYearId || d.school_year_id }));
-        if (editingId) {
-            form.put(`/head/students/${editingId}`, {
-                preserveScroll: true,
-                onSuccess: () => cancelEdit(),
-            });
-        } else {
-            form.post('/head/students', {
-                preserveScroll: true,
-                onSuccess: () => {
-                    form.reset(
-                        'student_number',
-                        'first_name',
-                        'middle_name',
-                        'last_name',
-                        'grade_level',
-                        'section'
-                    );
-                },
-            });
-        }
-    };
-
-    const archiveStudent = (s) => {
-        if (window.confirm(`Move student ${s.student_number} to Recycle Bin?`)) {
-            router.delete(`/head/students/${s.id}`, { preserveScroll: true });
-        }
+        if (!ok) return;
+        router.delete(`/head/students/${s.id}`, { preserveScroll: true });
     };
 
     const rows = students?.data || [];
+    const selection = useTableSelection(rows.map((s) => s.id));
+
+    const bulkArchiveStudents = async () => {
+        if (selection.selectedCount === 0) return;
+        const ok = await confirm({
+            title: t('head.stu.bulk_confirm_title'),
+            message: t('head.stu.bulk_confirm_msg'),
+            confirmLabel: t('head.stu.bulk_confirm_btn', { count: selection.selectedCount }),
+            tone: 'rose',
+            details: [
+                {
+                    label: t('head.stu.selected_records'),
+                    value: `${selection.selectedCount} ${t('head.stu.item_selected')}`,
+                },
+            ],
+        });
+        if (!ok) return;
+        router.post(
+            '/head/students/bulk-archive',
+            { ids: selection.selected },
+            {
+                preserveScroll: true,
+                onSuccess: () => selection.clear(),
+            }
+        );
+    };
+
+    const hasFilters = Boolean(search || gradeLevel);
 
     return (
         <AppLayout title="Student Masterlist & CSV Import">
             <div className="space-y-6">
                 <StudentCsvImportCard schoolYearId={schoolYearId} recentImports={recentImports} />
 
-                <form
-                    onSubmit={submit}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3"
-                >
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-base font-bold text-slate-900">
-                            {editingId ? 'Edit Student Record' : 'Add Single Student'}
-                        </h2>
-                        {editingId && (
-                            <button
-                                type="button"
-                                onClick={cancelEdit}
-                                className="text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
-                            >
-                                Cancel Edit
-                            </button>
-                        )}
-                    </div>
+                <StudentFormCard
+                    key={editingStudent?.id || 'create'}
+                    student={editingStudent}
+                    schoolYearId={schoolYearId}
+                    onDone={() => setEditingStudent(null)}
+                    onCancel={() => setEditingStudent(null)}
+                />
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Student ID / LRN
-                            </label>
-                            <input
-                                type="text"
-                                required
-                                value={form.data.student_number}
-                                onChange={(e) => form.setData('student_number', e.target.value)}
-                                placeholder="2026-0001"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono uppercase"
-                            />
-                            {form.errors.student_number && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {form.errors.student_number}
-                                </p>
-                            )}
-                        </div>
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                First Name
-                            </label>
-                            <input
-                                type="text"
-                                required
-                                value={form.data.first_name}
-                                onChange={(e) => form.setData('first_name', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Middle Name
-                            </label>
-                            <input
-                                type="text"
-                                value={form.data.middle_name}
-                                onChange={(e) => form.setData('middle_name', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Last Name
-                            </label>
-                            <input
-                                type="text"
-                                required
-                                value={form.data.last_name}
-                                onChange={(e) => form.setData('last_name', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Grade Level
-                            </label>
-                            <input
-                                type="text"
-                                required
-                                value={form.data.grade_level}
-                                onChange={(e) => form.setData('grade_level', e.target.value)}
-                                placeholder="Grade 11"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Section
-                            </label>
-                            <input
-                                type="text"
-                                required
-                                value={form.data.section}
-                                onChange={(e) => form.setData('section', e.target.value)}
-                                placeholder="STEM-A"
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
-                        </div>
+                <div className="ss-card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <FieldLabel icon={Calendar}>{t('head.reports.sy_label')}</FieldLabel>
+                        <PremiumSelect
+                            searchable
+                            value={schoolYearId}
+                            onChange={setSchoolYearId}
+                            options={schoolYearOptions}
+                            placeholder={t('head.stu.select_sy')}
+                            searchPlaceholder={t('head.reports.sy_search')}
+                        />
                     </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={form.data.is_active}
-                                onChange={(e) => form.setData('is_active', e.target.checked)}
-                                className="rounded border-slate-300 text-emerald-600"
-                            />
-                            Enrolled / Active
-                        </label>
-                        <button
-                            type="submit"
-                            disabled={form.processing}
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                        >
-                            {form.processing
-                                ? 'Saving...'
-                                : editingId
-                                  ? 'Update Student'
-                                  : '+ Add Student'}
-                        </button>
+                    <div>
+                        <FieldLabel icon={GraduationCap}>{t('head.stu.grade_filter')}</FieldLabel>
+                        <PremiumSelect
+                            searchable
+                            clearable
+                            value={gradeLevel}
+                            onChange={setGradeLevel}
+                            options={gradeFilterOptions}
+                            placeholder={t('head.stu.all_grades')}
+                            searchPlaceholder={t('head.stu.grade_search')}
+                        />
                     </div>
-                </form>
-
-                <div className="rounded-xl bg-white border border-emerald-100 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <select
-                        value={schoolYearId}
-                        onChange={(e) => setSchoolYearId(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        {schoolYears.map((sy) => (
-                            <option key={sy.id} value={sy.id}>
-                                {sy.name} {sy.is_active ? '(Active)' : ''}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        value={gradeLevel}
-                        onChange={(e) => setGradeLevel(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="">All Grade Levels</option>
-                        {gradeLevels.map((g) => (
-                            <option key={g} value={g}>
-                                {g}
-                            </option>
-                        ))}
-                    </select>
-                    <input
-                        type="text"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search Student ID or name..."
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                    />
+                    <div>
+                        <FieldLabel icon={Search}>{t('head.stu.search_label')}</FieldLabel>
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder={t('head.stu.search_placeholder')}
+                            className="ss-input"
+                        />
+                    </div>
                 </div>
 
-                <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[660px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Student ID / LRN</th>
-                                <th className="py-2 px-3">Full Name</th>
-                                <th className="py-2 px-3">Grade &amp; Section</th>
-                                <th className="py-2 px-3">Status</th>
-                                <th className="py-2 pl-3 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {rows.map((s) => (
-                                <tr key={s.id} className="border-t border-slate-100">
-                                    <td className="py-2.5 pr-3 font-mono font-bold text-slate-900">
-                                        {s.student_number}
-                                    </td>
-                                    <td className="py-2.5 px-3 font-medium text-slate-900">
-                                        {s.last_name}, {s.first_name} {s.middle_name || ''}
-                                    </td>
-                                    <td className="py-2.5 px-3 text-slate-600">
-                                        {s.grade_level} — {s.section}
-                                    </td>
-                                    <td className="py-2.5 px-3">
-                                        <span
-                                            className={`px-2 py-0.5 rounded-full font-semibold ${
-                                                s.is_active
-                                                    ? 'bg-emerald-100 text-emerald-800'
-                                                    : 'bg-slate-200 text-slate-600'
-                                            }`}
-                                        >
-                                            {s.is_active ? 'Active' : 'Inactive'}
-                                        </span>
-                                    </td>
-                                    <td className="py-2.5 pl-3 text-right whitespace-nowrap space-x-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => startEdit(s)}
-                                            className="rounded border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                        >
-                                            Edit
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => archiveStudent(s)}
-                                            className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                        >
-                                            Archive
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                            {rows.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No students registered in this School Year yet. Add one or
-                                        upload a CSV above.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+                <div className="ss-card overflow-hidden">
+                    <CardHeader
+                        icon={GraduationCap}
+                        title={t('head.stu.table_title')}
+                        subtitle={t('head.stu.table_sub')}
+                        tone="violet"
+                    />
+                    <div className="ss-card-body">
+                        <TableSelectionBar
+                            count={selection.selectedCount}
+                            itemLabel={t('head.stu.item_selected')}
+                            onClear={selection.clear}
+                        >
+                            <button
+                                type="button"
+                                onClick={bulkArchiveStudents}
+                                className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
+                            >
+                                <Archive className="h-3.5 w-3.5" />
+                                {t('head.prod.archive_selected')}
+                            </button>
+                        </TableSelectionBar>
 
-                    {students?.links?.length > 3 && (
-                        <div className="mt-4 flex flex-wrap gap-1.5 justify-end">
-                            {students.links.map((link, idx) =>
-                                link.url ? (
-                                    <Link
-                                        key={idx}
-                                        href={link.url}
-                                        preserveState
-                                        className={`px-2.5 py-1 rounded text-xs font-medium border ${
-                                            link.active
-                                                ? 'bg-emerald-600 text-white border-emerald-600'
-                                                : 'bg-white text-slate-700 border-slate-300'
-                                        }`}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
-                                    />
-                                ) : (
-                                    <span
-                                        key={idx}
-                                        className="px-2.5 py-1 rounded text-xs text-slate-400 border border-slate-200"
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
-                                    />
-                                )
-                            )}
+                        <div className="ss-table-wrap">
+                            <table className="ss-table min-w-[700px]">
+                                <thead>
+                                    <tr>
+                                        <th className="ss-th-check">
+                                            <TableCheckbox
+                                                checked={selection.allSelected}
+                                                indeterminate={selection.someSelected}
+                                                disabled={rows.length === 0}
+                                                onChange={selection.toggleAll}
+                                                ariaLabel={t('head.stu.select_all_aria')}
+                                            />
+                                        </th>
+                                        <th>{t('staff.free.slip_lrn')}</th>
+                                        <th>{t('head.stu.col_fullname')}</th>
+                                        <th>{t('staff.free.slip_grade_section')}</th>
+                                        <th>{t('staff.req.col_status')}</th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('pos.sales.col_actions')}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {rows.map((s) => {
+                                        const checked = selection.isSelected(s.id);
+                                        return (
+                                            <tr
+                                                key={s.id}
+                                                className={checked ? 'ss-row-selected' : ''}
+                                            >
+                                                <td className="ss-td-check">
+                                                    <TableCheckbox
+                                                        checked={checked}
+                                                        onChange={() => selection.toggle(s.id)}
+                                                        ariaLabel={t('head.prod.select_one_aria', {
+                                                            name: s.student_number,
+                                                        })}
+                                                    />
+                                                </td>
+                                                <td className="font-mono font-bold text-slate-900">
+                                                    {s.student_number}
+                                                </td>
+                                                <td className="font-medium text-slate-900">
+                                                    {s.last_name}, {s.first_name}{' '}
+                                                    {s.middle_name || ''}
+                                                </td>
+                                                <td className="text-slate-600">
+                                                    {s.grade_level} — {s.section}
+                                                </td>
+                                                <td>
+                                                    <span
+                                                        className={`px-2 py-0.5 rounded-full font-semibold ${
+                                                            s.is_active
+                                                                ? 'bg-emerald-100 text-emerald-800'
+                                                                : 'bg-slate-200 text-slate-600'
+                                                        }`}
+                                                    >
+                                                        {s.is_active
+                                                            ? t('head.cat.active')
+                                                            : t('head.cat.inactive')}
+                                                    </span>
+                                                </td>
+                                                <td className="ss-sticky-action-td">
+                                                    <ActionButtons
+                                                        actions={[
+                                                            {
+                                                                key: 'edit',
+                                                                label: t('head.stu.edit_action'),
+                                                                icon: Pencil,
+                                                                tone: 'default',
+                                                                onClick: () => setEditingStudent(s),
+                                                            },
+                                                            {
+                                                                key: 'archive',
+                                                                label: t('head.prod.archive_btn'),
+                                                                icon: Archive,
+                                                                tone: 'rose',
+                                                                onClick: () => archiveStudent(s),
+                                                            },
+                                                        ]}
+                                                    />
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                    {rows.length === 0 && (
+                                        <tr>
+                                            <td colSpan={6} className="ss-td-empty">
+                                                <EmptyState
+                                                    icon={GraduationCap}
+                                                    tone="violet"
+                                                    title={
+                                                        hasFilters
+                                                            ? t('head.stu.empty_match_title')
+                                                            : t('head.stu.empty_title')
+                                                    }
+                                                    description={
+                                                        hasFilters
+                                                            ? t('head.stu.empty_match_desc')
+                                                            : t('head.stu.empty_desc')
+                                                    }
+                                                    action={
+                                                        hasFilters
+                                                            ? {
+                                                                  label: t(
+                                                                      'head.prod.reset_filters'
+                                                                  ),
+                                                                  icon: RotateCcw,
+                                                                  variant: 'outline',
+                                                                  onClick: () => {
+                                                                      setSearch('');
+                                                                      setGradeLevel('');
+                                                                  },
+                                                              }
+                                                            : null
+                                                    }
+                                                />
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
                         </div>
-                    )}
+                    </div>
+                    <ServerPagination paginator={students} itemLabel={t('head.stu.item_label')} />
                 </div>
             </div>
         </AppLayout>

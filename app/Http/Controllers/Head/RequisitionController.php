@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Requisition\ReviewRequisitionRequest;
 use App\Models\Department;
 use App\Models\Requisition;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -37,7 +38,7 @@ class RequisitionController extends Controller
                 });
             })
             ->latest()
-            ->paginate(15)
+            ->paginate(PerPage::resolve($request, 10))
             ->withQueryString();
 
         return Inertia::render('head/requisitions/index', [

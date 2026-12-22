@@ -1,5 +1,21 @@
+import { useMemo } from 'react';
 import { router } from '@inertiajs/react';
+import { Filter, Flame, RotateCcw, Trash2 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ClientPagination } from '../../../components/ui/Pagination';
+import {
+    TableCheckbox,
+    TableSelectionBar,
+    useTableSelection,
+} from '../../../components/ui/TableUtils';
+import useClientPagination from '../../../hooks/use-client-pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function RecycleBinIndex({
     items = [],
@@ -7,14 +23,94 @@ export default function RecycleBinIndex({
     selectedType = 'all',
     types = [],
 }) {
+    const { t } = usePreferences();
+    const confirm = useConfirm();
+    const itemPagination = useClientPagination(items, 10, `${selectedType}|${items.length}`);
+    const pageItems = itemPagination.paginatedItems;
+    const selection = useTableSelection(pageItems.map((item) => `${item.type}:${item.id}`));
+
+    const selectedEntries = () =>
+        selection.selected.map((key) => {
+            const [type, id] = key.split(':');
+            return { type, id };
+        });
+
+    const bulkRestore = async () => {
+        if (selection.selectedCount === 0) return;
+        const ok = await confirm({
+            title: t('admin.bin.confirm_bulk_restore_title'),
+            message: t('admin.bin.confirm_bulk_restore_msg'),
+            confirmLabel: t('admin.bin.confirm_bulk_restore_btn', {
+                count: selection.selectedCount,
+            }),
+            tone: 'emerald',
+            details: [
+                {
+                    label: t('head.stu.selected_records'),
+                    value: t('staff.free.total_units_val', { count: selection.selectedCount }),
+                },
+            ],
+        });
+        if (!ok) return;
+        router.post(
+            '/admin/recycle-bin/bulk-restore',
+            { items: selectedEntries() },
+            { preserveScroll: true, onSuccess: () => selection.clear() }
+        );
+    };
+
+    const bulkPurge = async () => {
+        if (selection.selectedCount === 0) return;
+        const ok = await confirm({
+            title: t('admin.bin.confirm_bulk_purge_title'),
+            message: t('admin.bin.confirm_bulk_purge_msg'),
+            confirmLabel: t('admin.bin.confirm_bulk_purge_btn', {
+                count: selection.selectedCount,
+            }),
+            tone: 'rose',
+            details: [
+                {
+                    label: t('head.stu.selected_records'),
+                    value: t('staff.free.total_units_val', { count: selection.selectedCount }),
+                },
+            ],
+        });
+        if (!ok) return;
+        router.post(
+            '/admin/recycle-bin/bulk-purge',
+            { items: selectedEntries() },
+            { preserveScroll: true, onSuccess: () => selection.clear() }
+        );
+    };
+
+    const typeOptions = useMemo(
+        () => [
+            { value: 'all', label: t('admin.bin.all_types') },
+            ...types.map((item) => ({ value: item.value, label: item.label })),
+        ],
+        [types, t]
+    );
+
     const changeFilter = (value) => {
-        router.get('/admin/recycle-bin', value === 'all' ? {} : { type: value }, {
+        const next = value || 'all';
+        router.get('/admin/recycle-bin', next === 'all' ? {} : { type: next }, {
             preserveState: true,
             replace: true,
         });
     };
 
-    const restoreItem = (item) => {
+    const restoreItem = async (item) => {
+        const ok = await confirm({
+            title: t('admin.bin.confirm_restore_title'),
+            message: t('admin.bin.confirm_restore_msg'),
+            confirmLabel: t('admin.bin.restore_action'),
+            tone: 'emerald',
+            details: [
+                { label: t('head.prod.col_type'), value: item.type_label },
+                { label: t('admin.bin.col_record'), value: item.display_name },
+            ],
+        });
+        if (!ok) return;
         router.post(
             `/admin/recycle-bin/${item.type}/${item.id}/restore`,
             {},
@@ -22,104 +118,210 @@ export default function RecycleBinIndex({
         );
     };
 
-    const purgeItem = (item) => {
-        if (
-            window.confirm(
-                `Permanently delete ${item.type_label}: ${item.display_name}? This cannot be undone.`
-            )
-        ) {
-            router.delete(`/admin/recycle-bin/${item.type}/${item.id}`, { preserveScroll: true });
-        }
+    const purgeItem = async (item) => {
+        const ok = await confirm({
+            title: t('admin.bin.confirm_purge_title'),
+            message: t('admin.bin.confirm_purge_msg'),
+            confirmLabel: t('admin.bin.purge_action'),
+            tone: 'rose',
+            details: [
+                { label: t('head.prod.col_type'), value: item.type_label },
+                { label: t('admin.bin.col_record'), value: item.display_name },
+            ],
+        });
+        if (!ok) return;
+        router.delete(`/admin/recycle-bin/${item.type}/${item.id}`, { preserveScroll: true });
     };
 
-    const purgeExpired = () => {
+    const purgeExpired = async () => {
+        const ok = await confirm({
+            title: t('admin.bin.confirm_expired_title'),
+            message: t('admin.bin.confirm_expired_msg', { days: retentionDays }),
+            confirmLabel: t('admin.bin.confirm_expired_btn'),
+            tone: 'rose',
+        });
+        if (!ok) return;
         router.post('/admin/recycle-bin/purge-expired', {}, { preserveScroll: true });
     };
 
     return (
         <AppLayout title="Central Recycle Bin & Data Retention">
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
-                    <select
-                        value={selectedType}
-                        onChange={(e) => changeFilter(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                    >
-                        <option value="all">All Record Types</option>
-                        {types.map((t) => (
-                            <option key={t.value} value={t.value}>
-                                {t.label}
-                            </option>
-                        ))}
-                    </select>
-                    <span className="text-xs text-slate-500">
-                        Auto-purge retention policy: <strong>{retentionDays} days</strong>
+            <div className="ss-card p-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1">
+                    <div className="w-full sm:w-64">
+                        <FieldLabel icon={Filter}>{t('admin.bin.filter_label')}</FieldLabel>
+                        <PremiumSelect
+                            searchable
+                            value={selectedType}
+                            onChange={changeFilter}
+                            options={typeOptions}
+                            placeholder={t('admin.bin.all_types')}
+                            searchPlaceholder={t('admin.bin.filter_search')}
+                        />
+                    </div>
+                    <span className="text-xs text-slate-500 sm:pb-2.5">
+                        {t('admin.bin.retention_note')}{' '}
+                        <strong>{t('admin.set.days_val', { count: retentionDays })}</strong>
                     </span>
                 </div>
 
                 <button
                     type="button"
                     onClick={purgeExpired}
-                    className="rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
+                    className="ss-btn border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 shrink-0"
                 >
-                    Run Expired Purge Now
+                    <Flame className="h-3.5 w-3.5" />
+                    {t('admin.bin.purge_expired_btn')}
                 </button>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[640px] text-xs">
-                    <thead>
-                        <tr className="border-b border-slate-200 uppercase text-slate-500">
-                            <th className="py-2.5 pr-3">Type</th>
-                            <th className="py-2.5 px-3">Record</th>
-                            <th className="py-2.5 px-3">Deleted At</th>
-                            <th className="py-2.5 px-3">Scheduled Purge</th>
-                            <th className="py-2.5 pl-3 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {items.map((item) => (
-                            <tr
-                                key={`${item.type}-${item.id}`}
-                                className="border-t border-slate-100"
-                            >
-                                <td className="py-3 pr-3">
-                                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
-                                        {item.type_label}
-                                    </span>
-                                </td>
-                                <td className="py-3 px-3 font-semibold text-slate-900">
-                                    {item.display_name}
-                                </td>
-                                <td className="py-3 px-3 text-slate-500">{item.deleted_at}</td>
-                                <td className="py-3 px-3 text-slate-500">{item.purge_at}</td>
-                                <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => restoreItem(item)}
-                                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1.5 cursor-pointer"
-                                    >
-                                        Restore
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => purgeItem(item)}
-                                        className="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2.5 py-1.5 cursor-pointer"
-                                    >
-                                        Purge Permanently
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                        {items.length === 0 && (
-                            <tr>
-                                <td colSpan={5} className="py-6 text-center text-sm text-slate-500">
-                                    Recycle Bin is currently empty.
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
+            <div className="ss-card overflow-hidden">
+                <CardHeader
+                    icon={Trash2}
+                    title={t('admin.bin.table_title')}
+                    subtitle={t('admin.bin.table_sub')}
+                    tone="rose"
+                />
+                <div className="ss-card-body">
+                    <TableSelectionBar
+                        count={selection.selectedCount}
+                        itemLabel={t('admin.bin.item_selected')}
+                        onClear={selection.clear}
+                    >
+                        <button
+                            type="button"
+                            onClick={bulkRestore}
+                            className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            {t('admin.bin.restore_selected')}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={bulkPurge}
+                            className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
+                        >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            {t('admin.bin.purge_selected')}
+                        </button>
+                    </TableSelectionBar>
+
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[680px]">
+                            <thead>
+                                <tr>
+                                    <th className="ss-th-check">
+                                        <TableCheckbox
+                                            checked={selection.allSelected}
+                                            indeterminate={selection.someSelected}
+                                            disabled={pageItems.length === 0}
+                                            onChange={selection.toggleAll}
+                                            ariaLabel={t('admin.bin.select_all_aria')}
+                                        />
+                                    </th>
+                                    <th>{t('head.prod.col_type')}</th>
+                                    <th>{t('admin.bin.col_record')}</th>
+                                    <th>{t('admin.bin.col_deleted')}</th>
+                                    <th>{t('admin.bin.col_purge')}</th>
+                                    <th className="ss-sticky-action-th">
+                                        {t('pos.sales.col_actions')}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {pageItems.map((item) => {
+                                    const rowKey = `${item.type}:${item.id}`;
+                                    const checked = selection.isSelected(rowKey);
+                                    return (
+                                        <tr
+                                            key={rowKey}
+                                            className={checked ? 'ss-row-selected' : ''}
+                                        >
+                                            <td className="ss-td-check">
+                                                <TableCheckbox
+                                                    checked={checked}
+                                                    onChange={() => selection.toggle(rowKey)}
+                                                    ariaLabel={t('head.prod.select_one_aria', {
+                                                        name: item.display_name,
+                                                    })}
+                                                />
+                                            </td>
+                                            <td className="py-3 pr-3">
+                                                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                                                    {item.type_label}
+                                                </span>
+                                            </td>
+                                            <td className="py-3 px-3 font-semibold text-slate-900">
+                                                {item.display_name}
+                                            </td>
+                                            <td className="py-3 px-3 text-slate-500">
+                                                {item.deleted_at}
+                                            </td>
+                                            <td className="py-3 px-3 text-slate-500">
+                                                {item.purge_at}
+                                            </td>
+                                            <td className="py-3 ss-sticky-action-td">
+                                                <ActionButtons
+                                                    actions={[
+                                                        {
+                                                            key: 'restore',
+                                                            label: t('admin.bin.restore_action'),
+                                                            icon: RotateCcw,
+                                                            tone: 'solidEmerald',
+                                                            onClick: () => restoreItem(item),
+                                                        },
+                                                        {
+                                                            key: 'purge',
+                                                            label: t('admin.bin.purge_action'),
+                                                            icon: Trash2,
+                                                            tone: 'rose',
+                                                            onClick: () => purgeItem(item),
+                                                        },
+                                                    ]}
+                                                />
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                                {items.length === 0 && (
+                                    <tr>
+                                        <td colSpan={6} className="ss-td-empty">
+                                            <EmptyState
+                                                icon={Trash2}
+                                                tone="emerald"
+                                                title={
+                                                    selectedType !== 'all'
+                                                        ? t('admin.bin.empty_filtered_title')
+                                                        : t('admin.bin.empty_title')
+                                                }
+                                                description={
+                                                    selectedType !== 'all'
+                                                        ? t('admin.bin.empty_filtered_desc')
+                                                        : t('admin.bin.empty_desc')
+                                                }
+                                                action={
+                                                    selectedType !== 'all'
+                                                        ? {
+                                                              label: t('admin.bin.show_all_types'),
+                                                              icon: Filter,
+                                                              variant: 'outline',
+                                                              onClick: () => changeFilter('all'),
+                                                          }
+                                                        : null
+                                                }
+                                            />
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <ClientPagination
+                    pagination={itemPagination}
+                    perPageOptions={[10, 15, 25, 50]}
+                    itemLabel={t('admin.bin.item_label')}
+                />
             </div>
         </AppLayout>
     );

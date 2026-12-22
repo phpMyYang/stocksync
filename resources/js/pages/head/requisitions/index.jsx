@@ -1,198 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, router } from '@inertiajs/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { router } from '@inertiajs/react';
+import {
+    Building2,
+    CheckCircle2,
+    ClipboardList,
+    Clock,
+    Filter,
+    PackageCheck,
+    RotateCcw,
+    Search,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
-
-function RequisitionReviewCard({ req }) {
-    const [qtyMap, setQtyMap] = useState(() => {
-        const init = {};
-        (req.items || []).forEach((i) => {
-            init[i.id] = i.approved_qty !== null ? i.approved_qty : i.requested_qty;
-        });
-        return init;
-    });
-    const [remarks, setRemarks] = useState(req.review_remarks || '');
-    const [markReady, setMarkReady] = useState(true);
-    const [submitting, setSubmitting] = useState(false);
-
-    const submitDecision = (decision) => {
-        setSubmitting(true);
-        router.post(
-            `/head/requisitions/${req.id}/review`,
-            {
-                decision,
-                mark_ready: markReady,
-                review_remarks: remarks || null,
-                items: (req.items || []).map((i) => ({
-                    id: i.id,
-                    approved_qty: Number(qtyMap[i.id] ?? 0),
-                })),
-            },
-            {
-                preserveScroll: true,
-                onFinish: () => setSubmitting(false),
-            }
-        );
-    };
-
-    const isPending = req.status === 'pending';
-    const canMarkReady = req.status === 'approved' || req.status === 'partially_approved';
-
-    return (
-        <div className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
-                <div>
-                    <div className="flex items-center gap-2">
-                        <span className="font-mono font-extrabold text-sm text-slate-900">
-                            {req.reference_number}
-                        </span>
-                        <span className="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800">
-                            {req.department?.code} — {req.department?.name}
-                        </span>
-                    </div>
-                    <p className="text-xs text-slate-600 mt-1">
-                        Requester: <strong>{req.requester_name}</strong>
-                        {req.encoder
-                            ? ` (Walk-in encoded by ${req.encoder.name})`
-                            : ' (Public Department Portal)'}
-                    </p>
-                    {req.purpose && (
-                        <p className="text-xs text-slate-500 mt-0.5">Purpose: {req.purpose}</p>
-                    )}
-                </div>
-
-                <div className="text-right">
-                    <span className="uppercase text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
-                        {String(req.status).replaceAll('_', ' ')}
-                    </span>
-                    <p className="text-[11px] text-slate-400 mt-1">
-                        {String(req.created_at).replace('T', ' ').slice(0, 16)}
-                    </p>
-                </div>
-            </div>
-
-            <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[540px] text-xs">
-                    <thead>
-                        <tr className="border-b border-slate-200 uppercase text-slate-500">
-                            <th className="py-1.5 pr-3">Office Supply</th>
-                            <th className="py-1.5 px-3 text-right">On-Hand</th>
-                            <th className="py-1.5 px-3 text-right">Requested</th>
-                            <th className="py-1.5 px-3 text-right">Approved Qty</th>
-                            <th className="py-1.5 pl-3 text-right">Released</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {(req.items || []).map((item) => (
-                            <tr key={item.id} className="border-t border-slate-100">
-                                <td className="py-2 pr-3 font-medium text-slate-900">
-                                    {item.product?.name}{' '}
-                                    <span className="text-[11px] text-slate-400">
-                                        ({item.product?.unit_of_measure})
-                                    </span>
-                                </td>
-                                <td className="py-2 px-3 text-right font-mono text-slate-600">
-                                    {item.product?.stock_quantity ?? 0}
-                                </td>
-                                <td className="py-2 px-3 text-right font-mono">
-                                    {item.requested_qty}
-                                </td>
-                                <td className="py-2 px-3 text-right">
-                                    {isPending ? (
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            max={item.requested_qty}
-                                            value={qtyMap[item.id] ?? 0}
-                                            onChange={(e) =>
-                                                setQtyMap((prev) => ({
-                                                    ...prev,
-                                                    [item.id]: e.target.value,
-                                                }))
-                                            }
-                                            className="w-20 rounded border border-slate-300 px-2 py-1 text-right font-mono"
-                                        />
-                                    ) : (
-                                        <span className="font-mono font-semibold">
-                                            {item.approved_qty ?? 0}
-                                        </span>
-                                    )}
-                                </td>
-                                <td className="py-2 pl-3 text-right font-mono font-bold text-emerald-700">
-                                    {item.released_qty}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
-            {isPending && (
-                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[240px]">
-                        <input
-                            type="text"
-                            value={remarks}
-                            onChange={(e) => setRemarks(e.target.value)}
-                            placeholder="Approval / rejection remarks (optional)..."
-                            className="flex-1 min-w-[200px] rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-                        />
-                        <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={markReady}
-                                onChange={(e) => setMarkReady(e.target.checked)}
-                                className="rounded border-slate-300 text-emerald-600"
-                            />
-                            Ready for Pickup immediately
-                        </label>
-                    </div>
-                    <div className="flex gap-2">
-                        <button
-                            type="button"
-                            disabled={submitting}
-                            onClick={() => submitDecision('approve')}
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold px-3.5 py-2 cursor-pointer"
-                        >
-                            Approve Request
-                        </button>
-                        <button
-                            type="button"
-                            disabled={submitting}
-                            onClick={() => submitDecision('reject')}
-                            className="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold px-3.5 py-2 cursor-pointer"
-                        >
-                            Reject
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            {canMarkReady && (
-                <div className="pt-2 flex justify-end">
-                    <button
-                        type="button"
-                        disabled={submitting}
-                        onClick={() => submitDecision('ready_for_pickup')}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
-                    >
-                        Mark Ready for Pickup
-                    </button>
-                </div>
-            )}
-
-            {req.status === 'released' && (
-                <p className="text-[11px] text-slate-500 pt-1">
-                    Released by <strong>{req.releaser?.name}</strong> to{' '}
-                    <strong>{req.received_by_name}</strong> ({req.pickup_verified_via}) on{' '}
-                    {String(req.released_at || '')
-                        .replace('T', ' ')
-                        .slice(0, 16)}
-                    .
-                </p>
-            )}
-        </div>
-    );
-}
+import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { KpiCard } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import RequisitionReviewCard from '../../../components/requisitions/RequisitionReviewCard';
+import { formatCompactNumber, formatNumber } from '../../../lib/format';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function HeadRequisitionsIndex({
     requisitions,
@@ -200,17 +26,44 @@ export default function HeadRequisitionsIndex({
     filters = {},
     stats = {},
 }) {
+    const { t } = usePreferences();
     const [status, setStatus] = useState(filters.status || 'all');
     const [departmentId, setDepartmentId] = useState(filters.department_id || '');
     const [search, setSearch] = useState(filters.search || '');
     const firstRender = useRef(true);
+
+    const statusOptions = useMemo(
+        () => [
+            { value: 'all', label: t('head.req.all_statuses') },
+            { value: 'pending', label: t('portal.status_pending') },
+            { value: 'approved', label: t('portal.status_approved') },
+            { value: 'partially_approved', label: t('portal.status_partially_approved') },
+            { value: 'ready_for_pickup', label: t('portal.status_ready_for_pickup') },
+            { value: 'released', label: t('portal.status_released') },
+            { value: 'rejected', label: t('portal.status_rejected') },
+        ],
+        [t]
+    );
+
+    const departmentFilterOptions = useMemo(
+        () => [
+            { value: '', label: t('head.req.all_depts') },
+            ...departments.map((d) => ({
+                value: d.id,
+                label: d.name,
+                badge: d.code,
+                keywords: d.code,
+            })),
+        ],
+        [departments, t]
+    );
 
     useEffect(() => {
         if (firstRender.current) {
             firstRender.current = false;
             return;
         }
-        const t = setTimeout(() => {
+        const timer = setTimeout(() => {
             router.get(
                 '/head/requisitions',
                 {
@@ -221,69 +74,74 @@ export default function HeadRequisitionsIndex({
                 { preserveState: true, replace: true }
             );
         }, 300);
-        return () => clearTimeout(t);
+        return () => clearTimeout(timer);
     }, [status, departmentId, search]);
 
     const rows = requisitions?.data || [];
+    const hasFilters = Boolean(status !== 'all' || departmentId || search);
 
     return (
         <AppLayout title="Department Requisition Approval Queue">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-                <div className="rounded-xl bg-white border border-amber-200 p-4">
-                    <p className="text-xs font-semibold uppercase text-amber-600">Pending Review</p>
-                    <p className="text-2xl font-bold font-mono text-amber-700 mt-1">
-                        {stats.pending ?? 0}
-                    </p>
-                </div>
-                <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                    <p className="text-xs font-semibold uppercase text-slate-400">
-                        Approved / Ready for Pickup
-                    </p>
-                    <p className="text-2xl font-bold font-mono text-emerald-700 mt-1">
-                        {stats.ready ?? 0}
-                    </p>
-                </div>
-                <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                    <p className="text-xs font-semibold uppercase text-slate-400">Released Today</p>
-                    <p className="text-2xl font-bold font-mono text-slate-900 mt-1">
-                        {stats.released_today ?? 0}
-                    </p>
-                </div>
+                <KpiCard
+                    icon={Clock}
+                    tone="amber"
+                    label={t('head.req.kpi_pending')}
+                    value={formatCompactNumber(stats.pending)}
+                    fullValue={formatNumber(stats.pending)}
+                    subtitle={t('head.req.kpi_pending_sub')}
+                />
+                <KpiCard
+                    icon={PackageCheck}
+                    tone="emerald"
+                    label={t('head.req.kpi_ready')}
+                    value={formatCompactNumber(stats.ready)}
+                    fullValue={formatNumber(stats.ready)}
+                    subtitle={t('head.req.kpi_ready_sub')}
+                />
+                <KpiCard
+                    icon={CheckCircle2}
+                    tone="blue"
+                    label={t('head.req.kpi_released')}
+                    value={formatCompactNumber(stats.released_today)}
+                    fullValue={formatNumber(stats.released_today)}
+                    subtitle={t('head.req.kpi_released_sub')}
+                />
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                >
-                    <option value="all">All Statuses</option>
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="partially_approved">Partially Approved</option>
-                    <option value="ready_for_pickup">Ready for Pickup</option>
-                    <option value="released">Released</option>
-                    <option value="rejected">Rejected</option>
-                </select>
-                <select
-                    value={departmentId}
-                    onChange={(e) => setDepartmentId(e.target.value)}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                >
-                    <option value="">All Departments</option>
-                    {departments.map((d) => (
-                        <option key={d.id} value={d.id}>
-                            {d.code} — {d.name}
-                        </option>
-                    ))}
-                </select>
-                <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search Ref #, requester, or purpose..."
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                />
+            <div className="ss-card p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                    <FieldLabel icon={Filter}>{t('head.req.filter_status')}</FieldLabel>
+                    <PremiumSelect
+                        searchable={false}
+                        value={status}
+                        onChange={(val) => setStatus(val || 'all')}
+                        options={statusOptions}
+                        placeholder={t('head.req.all_statuses')}
+                    />
+                </div>
+                <div>
+                    <FieldLabel icon={Building2}>{t('head.req.filter_dept')}</FieldLabel>
+                    <PremiumSelect
+                        searchable
+                        clearable
+                        value={departmentId}
+                        onChange={setDepartmentId}
+                        options={departmentFilterOptions}
+                        placeholder={t('head.req.all_depts')}
+                        searchPlaceholder={t('staff.req.dept_search')}
+                    />
+                </div>
+                <div>
+                    <FieldLabel icon={Search}>{t('head.req.filter_search')}</FieldLabel>
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder={t('head.req.search_placeholder')}
+                        className="ss-input"
+                    />
+                </div>
             </div>
 
             <div className="space-y-4">
@@ -291,37 +149,42 @@ export default function HeadRequisitionsIndex({
                     <RequisitionReviewCard key={req.id} req={req} />
                 ))}
                 {rows.length === 0 && (
-                    <div className="rounded-xl bg-white border border-emerald-100 p-8 text-center text-sm text-slate-500">
-                        No department requisitions match the selected filters.
+                    <div className="ss-card p-6">
+                        <EmptyState
+                            icon={ClipboardList}
+                            tone="amber"
+                            title={
+                                hasFilters
+                                    ? t('head.req.empty_match_title')
+                                    : t('head.req.empty_title')
+                            }
+                            description={
+                                hasFilters
+                                    ? t('head.req.empty_match_desc')
+                                    : t('head.req.empty_desc')
+                            }
+                            action={
+                                hasFilters
+                                    ? {
+                                          label: t('head.prod.reset_filters'),
+                                          icon: RotateCcw,
+                                          variant: 'outline',
+                                          onClick: () => {
+                                              setStatus('all');
+                                              setDepartmentId('');
+                                              setSearch('');
+                                          },
+                                      }
+                                    : null
+                            }
+                        />
                     </div>
                 )}
             </div>
 
-            {requisitions?.links?.length > 3 && (
-                <div className="mt-5 flex flex-wrap gap-1.5 justify-end">
-                    {requisitions.links.map((link, idx) =>
-                        link.url ? (
-                            <Link
-                                key={idx}
-                                href={link.url}
-                                preserveState
-                                className={`px-2.5 py-1 rounded text-xs font-medium border ${
-                                    link.active
-                                        ? 'bg-emerald-600 text-white border-emerald-600'
-                                        : 'bg-white text-slate-700 border-slate-300'
-                                }`}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
-                            />
-                        ) : (
-                            <span
-                                key={idx}
-                                className="px-2.5 py-1 rounded text-xs text-slate-400 border border-slate-200"
-                                dangerouslySetInnerHTML={{ __html: link.label }}
-                            />
-                        )
-                    )}
-                </div>
-            )}
+            <div className="mt-5 ss-card overflow-hidden">
+                <ServerPagination paginator={requisitions} itemLabel={t('head.req.item_label')} />
+            </div>
         </AppLayout>
     );
 }

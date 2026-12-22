@@ -46,6 +46,48 @@ class RecycleBinController extends Controller
         return back()->with('warning', 'Record permanently deleted.');
     }
 
+    public function bulkRestore(Request $request, RecycleBinService $service): RedirectResponse
+    {
+        $allowedTypes = array_keys(RecycleBinService::MODELS);
+        $validated = $request->validate([
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.type' => ['required', 'string', 'in:'.implode(',', $allowedTypes)],
+            'items.*.id' => ['required', 'uuid'],
+        ]);
+
+        $count = 0;
+        foreach ($validated['items'] as $entry) {
+            $record = $service->findTrashed($entry['type'], $entry['id']);
+            $record->restore();
+            $count++;
+        }
+
+        AuditLogger::log('recycle_bin', 'bulk_restored_records', "Bulk restored {$count} record(s) from Recycle Bin.", null, ['count' => $count]);
+
+        return back()->with('success', "Restored {$count} record(s) successfully.");
+    }
+
+    public function bulkForceDelete(Request $request, RecycleBinService $service): RedirectResponse
+    {
+        $allowedTypes = array_keys(RecycleBinService::MODELS);
+        $validated = $request->validate([
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.type' => ['required', 'string', 'in:'.implode(',', $allowedTypes)],
+            'items.*.id' => ['required', 'uuid'],
+        ]);
+
+        $count = 0;
+        foreach ($validated['items'] as $entry) {
+            $record = $service->findTrashed($entry['type'], $entry['id']);
+            $record->forceDelete();
+            $count++;
+        }
+
+        AuditLogger::log('recycle_bin', 'bulk_purged_records', "Bulk permanently purged {$count} record(s) from Recycle Bin.", null, ['count' => $count]);
+
+        return back()->with('warning', "Permanently purged {$count} record(s).");
+    }
+
     public function purgeExpired(RecycleBinService $service): RedirectResponse
     {
         $count = $service->purgeExpired();

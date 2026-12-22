@@ -7,6 +7,7 @@ use App\Http\Requests\Requisition\StoreDepartmentRequest;
 use App\Models\Department;
 use App\Services\AuditLogger;
 use App\Services\Requisition\DepartmentPinService;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -20,8 +21,9 @@ class DepartmentController extends Controller
         $departments = Department::query()
             ->withCount('requisitions')
             ->orderBy('name')
-            ->get()
-            ->map(fn (Department $d) => [
+            ->paginate(PerPage::resolve($request, 10))
+            ->withQueryString()
+            ->through(fn (Department $d) => [
                 'id' => $d->id,
                 'name' => $d->name,
                 'code' => $d->code,

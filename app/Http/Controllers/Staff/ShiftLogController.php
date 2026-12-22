@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PosSale;
 use App\Models\PosShift;
 use App\Models\SystemSetting;
+use App\Support\PerPage;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -22,14 +23,14 @@ class ShiftLogController extends Controller
             ->withCount('sales')
             ->where('user_id', $userId)
             ->latest('opened_at')
-            ->limit(20)
-            ->get();
+            ->paginate(PerPage::resolve($request, 10, 'shifts_per_page'), ['*'], 'shifts_page')
+            ->withQueryString();
 
         $sales = PosSale::query()
             ->with(['items.product:id,name,sku,unit_of_measure', 'shift:id,shift_number', 'cashier:id,name'])
             ->where('cashier_id', $userId)
             ->latest()
-            ->paginate(15)
+            ->paginate(PerPage::resolve($request, 10, 'sales_per_page'), ['*'], 'sales_page')
             ->withQueryString();
 
         $todaySales = (float) PosSale::query()

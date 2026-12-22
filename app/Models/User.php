@@ -73,4 +73,13 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->role === UserRole::STAFF;
     }
+
+    public function dashboardRouteName(): string
+    {
+        return match ($this->role) {
+            UserRole::ADMIN => 'admin.dashboard',
+            UserRole::HEAD => 'head.dashboard',
+            default => 'staff.dashboard',
+        };
+    }
 }

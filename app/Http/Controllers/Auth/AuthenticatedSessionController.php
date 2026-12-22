@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
@@ -27,14 +26,40 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
         $request->session()->regenerate();
 
-        $role = $request->user()->role;
-        $target = match ($role) {
-            UserRole::ADMIN => route('admin.dashboard'),
-            UserRole::HEAD => route('head.dashboard'),
-            default => route('staff.dashboard'),
-        };
+        $user = $request->user();
 
-        return redirect()->intended($target)->with('success', 'Welcome back, '.$request->user()->name.'!');
+        // 1. Unverified (whether Active or Inactive) -> Verification Page
+        if (! $user->hasVerifiedEmail()) {
+            $redirect = redirect()->route('verification.notice');
+
+            if (! $user->is_active) {
+                return $redirect->with(
+                    'warning',
+                    'Your email is not verified yet and your account is currently inactive. Please resend your verification email and contact your Admin or Operations Head to activate your account.'
+                );
+            }
+
+            return $redirect->with(
+                'warning',
+                'Your email is not verified yet. Please resend or check your verification link.'
+            );
+        }
+
+        // 2. Verified + Inactive -> Stay on Login with Sileo toast
+        if (! $user->is_active) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()
+                ->route('login')
+                ->with('warning', 'Your account is currently inactive. Please contact your Admin or Operations Head to activate your account.');
+        }
+
+        // 3. Verified + Active -> Straight to Dashboard
+        return redirect()
+            ->intended(route($user->dashboardRouteName()))
+            ->with('success', 'Welcome back, '.$user->name.'!');
     }
 
     public function destroy(Request $request): RedirectResponse

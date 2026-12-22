@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { Bell, Menu, Search, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { usePreferences } from '../../contexts/PreferencesContext';
 import PreferencesControls from './PreferencesControls';
+import NotificationsBell from './NotificationsBell';
 
 export default function WorkspaceNavbar({
     dashboardHref = '/dashboard',
@@ -81,17 +82,7 @@ export default function WorkspaceNavbar({
                     </button>
 
                     <PreferencesControls />
-
-                    <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
-                        title={t('navbar.notifications_soon')}
-                        aria-label={t('navbar.notifications_soon')}
-                        className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50/90 text-slate-400 cursor-not-allowed opacity-75"
-                    >
-                        <Bell className="h-4 w-4" />
-                    </button>
+                    <NotificationsBell />
                 </div>
             </div>
         </header>

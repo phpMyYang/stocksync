@@ -7,6 +7,7 @@ import { HEAD_OPS_TRANSLATIONS } from './locales/headOps';
 import { HEAD_PEOPLE_TRANSLATIONS } from './locales/headPeople';
 import { ADMIN_CORE_TRANSLATIONS } from './locales/adminCore';
 import { ADMIN_OPS_TRANSLATIONS } from './locales/adminOps';
+import { NOTIFICATION_TRANSLATIONS } from './locales/notifications';
 
 export const LOCALE_OPTIONS = [
     { value: 'en', short: 'EN', label: 'English', native: 'English (US)' },
@@ -30,6 +31,7 @@ export const TRANSLATIONS = {
         ...HEAD_PEOPLE_TRANSLATIONS.en,
         ...ADMIN_CORE_TRANSLATIONS.en,
         ...ADMIN_OPS_TRANSLATIONS.en,
+        ...NOTIFICATION_TRANSLATIONS.en,
 
         // Navbar & Controls
         'navbar.search_placeholder': 'Search workspace...',
@@ -159,6 +161,7 @@ export const TRANSLATIONS = {
         ...HEAD_PEOPLE_TRANSLATIONS.fil,
         ...ADMIN_CORE_TRANSLATIONS.fil,
         ...ADMIN_OPS_TRANSLATIONS.fil,
+        ...NOTIFICATION_TRANSLATIONS.fil,
 
         // Navbar & Controls
         'navbar.search_placeholder': 'Maghanap sa workspace...',

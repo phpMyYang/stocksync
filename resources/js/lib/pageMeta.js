@@ -3,6 +3,7 @@ import {
     ArrowLeftRight,
     BarChart3,
     Barcode,
+    Bell,
     BookOpen,
     Building2,
     ClipboardList,
@@ -331,6 +332,16 @@ const PAGE_META_RULES = [
             'Strengthen your account security by updating your StockSync sign-in password.',
         description_fil:
             'Palakasin ang seguridad ng iyong account sa pamamagitan ng pagpapalit ng password.',
+    },
+    {
+        match: '/notifications',
+        icon: Bell,
+        tone: 'emerald',
+        title_fil: 'Sentro ng mga Abiso',
+        description:
+            'Review your complete persistent notification history, filter by status or category, and manage read states.',
+        description_fil:
+            'Suriin ang buong kasaysayan ng iyong mga abiso, salain ayon sa estado o kategorya, at markahan bilang nabasa.',
     },
     {
         match: '/help-center',

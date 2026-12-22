@@ -20,6 +20,7 @@ use App\Http\Controllers\Head\StaffController;
 use App\Http\Controllers\Head\StockLedgerController;
 use App\Http\Controllers\Head\StudentController;
 use App\Http\Controllers\Head\SupplierController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\DepartmentPortalController;
 use App\Http\Controllers\Public\LandingController;
@@ -50,6 +51,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/settings/password', [ProfileController::class, 'updatePassword'])->name('settings.password.update');
     Route::get('/help-center', fn () => Inertia::render('help-center/index'))->name('help-center');
     Route::get('/api/search', GlobalSearchController::class)->middleware('throttle:60,1')->name('workspace.search');
+    Route::get('/notifications', [NotificationController::class, 'page'])->name('notifications.index');
+    Route::get('/api/notifications', [NotificationController::class, 'index'])->middleware('throttle:90,1')->name('workspace.notifications.index');
+    Route::post('/api/notifications/{notification}/read', [NotificationController::class, 'markRead'])->middleware('throttle:90,1')->name('workspace.notifications.read');
+    Route::post('/api/notifications/{notification}/unread', [NotificationController::class, 'markUnread'])->middleware('throttle:90,1')->name('workspace.notifications.unread');
+    Route::post('/api/notifications/read-all', [NotificationController::class, 'markAllRead'])->middleware('throttle:60,1')->name('workspace.notifications.read-all');
 
     // ADMIN ONLY (System Maintainer — Technical Maintenance, Security & Recovery)
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {

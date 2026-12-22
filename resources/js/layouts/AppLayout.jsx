@@ -31,6 +31,7 @@ import {
 import FlashToaster from '../components/FlashToaster';
 import LegalFooterLinks from '../components/legal/LegalFooterLinks';
 import WorkspaceNavbar from '../components/layout/WorkspaceNavbar';
+import GlobalSearchModal from '../components/layout/GlobalSearchModal';
 import SidebarUserMenu from '../components/layout/SidebarUserMenu';
 import { useRealtimeEvents } from '../hooks/use-realtime-events';
 import { useNavigationLoading } from '../hooks/use-navigation-loading';
@@ -57,6 +58,7 @@ export default function AppLayout({
     children,
 }) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
         if (typeof window === 'undefined') return false;
         return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
@@ -88,6 +90,17 @@ export default function AppLayout({
         };
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    useEffect(() => {
+        const onKeyDown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                setSearchOpen((prev) => !prev);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
     }, []);
 
     const toggleSidebarCollapsed = () => {
@@ -183,6 +196,13 @@ export default function AppLayout({
                 schoolLogo={schoolLogo}
                 mobileMenuOpen={mobileMenuOpen}
                 onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
+                onOpenSearch={() => setSearchOpen(true)}
+            />
+
+            <GlobalSearchModal
+                open={searchOpen}
+                onClose={() => setSearchOpen(false)}
+                navItems={navItems}
             />
 
             <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row gap-6 print:max-w-none print:p-0">

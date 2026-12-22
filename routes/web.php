@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\InspectionController;
 use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\Head\CategoryController;
 use App\Http\Controllers\Head\DashboardController as HeadDashboardController;
 use App\Http\Controllers\Head\DepartmentController;
@@ -48,6 +49,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/settings/password', [ProfileController::class, 'editPassword'])->name('settings.password');
     Route::put('/settings/password', [ProfileController::class, 'updatePassword'])->name('settings.password.update');
     Route::get('/help-center', fn () => Inertia::render('help-center/index'))->name('help-center');
+    Route::get('/api/search', GlobalSearchController::class)->middleware('throttle:60,1')->name('workspace.search');
 
     // ADMIN ONLY (System Maintainer — Technical Maintenance, Security & Recovery)
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {

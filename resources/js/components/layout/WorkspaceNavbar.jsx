@@ -8,6 +8,7 @@ export default function WorkspaceNavbar({
     schoolLogo = null,
     mobileMenuOpen = false,
     onToggleMobileMenu,
+    onOpenSearch,
 }) {
     const [logoFailed, setLogoFailed] = useState(false);
 
@@ -50,32 +51,28 @@ export default function WorkspaceNavbar({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                    <div
-                        title="Global search (Coming soon)"
-                        className="hidden sm:flex items-center relative w-52 lg:w-72"
+                    <button
+                        type="button"
+                        onClick={onOpenSearch}
+                        title="Global search (Ctrl + K)"
+                        aria-label="Open global search"
+                        className="hidden sm:flex items-center justify-between gap-2 w-52 lg:w-72 h-9 rounded-xl border border-emerald-200/80 bg-[#f6fbf7] hover:bg-emerald-50/70 hover:border-emerald-300 px-3 text-xs text-slate-500 transition cursor-pointer shadow-2xs"
                     >
-                        <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 pointer-events-none" />
-                        <input
-                            type="text"
-                            disabled
-                            readOnly
-                            value=""
-                            aria-label="Global search (coming soon)"
-                            placeholder="Search workspace..."
-                            className="w-full h-9 rounded-xl border border-slate-200/90 bg-slate-50/90 pl-8 pr-12 text-xs text-slate-400 placeholder:text-slate-400 cursor-not-allowed select-none"
-                        />
-                        <span className="pointer-events-none absolute right-2 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">
-                            Soon
+                        <span className="inline-flex items-center gap-2 min-w-0">
+                            <Search className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                            <span className="truncate">Search workspace...</span>
                         </span>
-                    </div>
+                        <kbd className="rounded-md border border-emerald-200/80 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 shrink-0">
+                            Ctrl K
+                        </kbd>
+                    </button>
 
                     <button
                         type="button"
-                        disabled
-                        aria-disabled="true"
-                        title="Global search (Coming soon)"
-                        aria-label="Global search (Coming soon)"
-                        className="sm:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50/90 text-slate-400 cursor-not-allowed opacity-75"
+                        onClick={onOpenSearch}
+                        title="Global search (Ctrl + K)"
+                        aria-label="Open global search"
+                        className="sm:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200/80 bg-[#f6fbf7] text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
                     >
                         <Search className="h-4 w-4" />
                     </button>

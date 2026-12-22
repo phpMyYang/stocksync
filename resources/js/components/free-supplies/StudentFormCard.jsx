@@ -1,10 +1,12 @@
 import { useForm } from '@inertiajs/react';
-import { GraduationCap, Hash, Pencil, Plus, Save, User, UserPlus, Users, X } from 'lucide-react';
+import { GraduationCap, Hash, Plus, Save, User, Users, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function StudentFormCard({ student = null, schoolYearId = '', onDone, onCancel }) {
+    const { t } = usePreferences();
     const confirm = useConfirm();
     const isEdit = Boolean(student);
 
@@ -23,17 +25,15 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
         e.preventDefault();
         const fullName = `${form.data.last_name}, ${form.data.first_name}`;
         const ok = await confirm({
-            title: isEdit ? 'Update Student Record?' : 'Add Student to Masterlist?',
-            message: isEdit
-                ? 'Save these updates to the student masterlist entry?'
-                : 'Enroll this student in the selected School Year roster?',
-            confirmLabel: isEdit ? 'Update Student' : 'Add Student',
+            title: isEdit ? t('head.stu.confirm_edit_title') : t('head.stu.confirm_add_title'),
+            message: isEdit ? t('head.stu.confirm_edit_msg') : t('head.stu.confirm_add_msg'),
+            confirmLabel: isEdit ? t('head.stu.update_btn') : t('head.stu.add_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Student ID / LRN', value: form.data.student_number },
-                { label: 'Student Name', value: fullName },
+                { label: t('staff.free.slip_lrn'), value: form.data.student_number },
+                { label: t('staff.free.slip_student_name'), value: fullName },
                 {
-                    label: 'Grade & Section',
+                    label: t('staff.free.slip_grade_section'),
                     value: `${form.data.grade_level} — ${form.data.section}`,
                 },
             ],
@@ -65,12 +65,12 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
     };
 
     return (
-        <form onSubmit={submit} className="ss-card p-5 space-y-4">
+        <form onSubmit={submit} className="ss-card overflow-hidden">
             <CardHeader
-                icon={isEdit ? Pencil : UserPlus}
-                title={isEdit ? 'Edit Student Record' : 'Add Single Student'}
+                icon={GraduationCap}
+                title={isEdit ? t('head.stu.form_edit_title') : t('head.stu.form_add_title')}
+                subtitle={t('head.stu.form_sub')}
                 tone={isEdit ? 'amber' : 'emerald'}
-                bordered={false}
                 action={
                     isEdit && (
                         <button
@@ -79,129 +79,151 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                             className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
                         >
                             <X className="h-3.5 w-3.5" />
-                            Cancel Edit
+                            {t('head.stu.cancel_edit')}
                         </button>
                     )
                 }
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                <div>
-                    <FieldLabel
-                        icon={Hash}
-                        required
-                        value={form.data.student_number}
-                        maxLength={50}
-                    >
-                        Student ID / LRN
-                    </FieldLabel>
-                    <input
-                        type="text"
-                        required
-                        maxLength={50}
-                        value={form.data.student_number}
-                        onChange={(e) => form.setData('student_number', e.target.value)}
-                        placeholder="2026-0001"
-                        className="ss-input font-mono uppercase"
-                    />
-                    {form.errors.student_number && (
-                        <p className="text-xs text-rose-600 mt-1">{form.errors.student_number}</p>
-                    )}
+            <div className="ss-card-body space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <div>
+                        <FieldLabel
+                            icon={Hash}
+                            required
+                            value={form.data.student_number}
+                            maxLength={50}
+                        >
+                            {t('staff.free.slip_lrn')}
+                        </FieldLabel>
+                        <input
+                            type="text"
+                            required
+                            maxLength={50}
+                            value={form.data.student_number}
+                            onChange={(e) => form.setData('student_number', e.target.value)}
+                            placeholder="2026-0001"
+                            className="ss-input font-mono uppercase"
+                        />
+                        {form.errors.student_number && (
+                            <p className="text-xs text-rose-600 mt-1">
+                                {form.errors.student_number}
+                            </p>
+                        )}
+                    </div>
+                    <div>
+                        <FieldLabel
+                            icon={GraduationCap}
+                            required
+                            value={form.data.grade_level}
+                            maxLength={50}
+                        >
+                            {t('head.stu.grade_label')}
+                        </FieldLabel>
+                        <input
+                            type="text"
+                            required
+                            maxLength={50}
+                            value={form.data.grade_level}
+                            onChange={(e) => form.setData('grade_level', e.target.value)}
+                            placeholder="Grade 11"
+                            className="ss-input"
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel icon={Users} required value={form.data.section} maxLength={80}>
+                            {t('head.stu.section_label')}
+                        </FieldLabel>
+                        <input
+                            type="text"
+                            required
+                            maxLength={80}
+                            value={form.data.section}
+                            onChange={(e) => form.setData('section', e.target.value)}
+                            placeholder="STEM-A"
+                            className="ss-input"
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel
+                            icon={User}
+                            required
+                            value={form.data.first_name}
+                            maxLength={100}
+                        >
+                            {t('head.stu.first_name')}
+                        </FieldLabel>
+                        <input
+                            type="text"
+                            required
+                            maxLength={100}
+                            placeholder="Juan"
+                            value={form.data.first_name}
+                            onChange={(e) => form.setData('first_name', e.target.value)}
+                            className="ss-input"
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel icon={User} value={form.data.middle_name} maxLength={100}>
+                            {t('head.stu.middle_name')}
+                        </FieldLabel>
+                        <input
+                            type="text"
+                            maxLength={100}
+                            placeholder="Santos"
+                            value={form.data.middle_name}
+                            onChange={(e) => form.setData('middle_name', e.target.value)}
+                            className="ss-input"
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel
+                            icon={User}
+                            required
+                            value={form.data.last_name}
+                            maxLength={100}
+                        >
+                            {t('head.stu.last_name')}
+                        </FieldLabel>
+                        <input
+                            type="text"
+                            required
+                            maxLength={100}
+                            placeholder="Dela Cruz"
+                            value={form.data.last_name}
+                            onChange={(e) => form.setData('last_name', e.target.value)}
+                            className="ss-input"
+                        />
+                    </div>
                 </div>
-                <div>
-                    <FieldLabel
-                        icon={GraduationCap}
-                        required
-                        value={form.data.grade_level}
-                        maxLength={50}
-                    >
-                        Grade Level
-                    </FieldLabel>
-                    <input
-                        type="text"
-                        required
-                        maxLength={50}
-                        value={form.data.grade_level}
-                        onChange={(e) => form.setData('grade_level', e.target.value)}
-                        placeholder="Grade 11"
-                        className="ss-input"
-                    />
-                </div>
-                <div>
-                    <FieldLabel icon={Users} required value={form.data.section} maxLength={80}>
-                        Section
-                    </FieldLabel>
-                    <input
-                        type="text"
-                        required
-                        maxLength={80}
-                        value={form.data.section}
-                        onChange={(e) => form.setData('section', e.target.value)}
-                        placeholder="STEM-A"
-                        className="ss-input"
-                    />
-                </div>
-                <div>
-                    <FieldLabel icon={User} required value={form.data.first_name} maxLength={100}>
-                        First Name
-                    </FieldLabel>
-                    <input
-                        type="text"
-                        required
-                        maxLength={100}
-                        placeholder="e.g., Juan"
-                        value={form.data.first_name}
-                        onChange={(e) => form.setData('first_name', e.target.value)}
-                        className="ss-input"
-                    />
-                </div>
-                <div>
-                    <FieldLabel icon={User} value={form.data.middle_name} maxLength={100}>
-                        Middle Name
-                    </FieldLabel>
-                    <input
-                        type="text"
-                        maxLength={100}
-                        placeholder="e.g., Santos"
-                        value={form.data.middle_name}
-                        onChange={(e) => form.setData('middle_name', e.target.value)}
-                        className="ss-input"
-                    />
-                </div>
-                <div>
-                    <FieldLabel icon={User} required value={form.data.last_name} maxLength={100}>
-                        Last Name
-                    </FieldLabel>
-                    <input
-                        type="text"
-                        required
-                        maxLength={100}
-                        placeholder="e.g., Dela Cruz"
-                        value={form.data.last_name}
-                        onChange={(e) => form.setData('last_name', e.target.value)}
-                        className="ss-input"
-                    />
-                </div>
-            </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                    <input
-                        type="checkbox"
-                        checked={form.data.is_active}
-                        onChange={(e) => form.setData('is_active', e.target.checked)}
-                        className="rounded border-slate-300 text-emerald-600"
-                    />
-                    Enrolled / Active
-                </label>
-                <button
-                    type="submit"
-                    disabled={form.processing}
-                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                >
-                    {isEdit ? <Save className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                    {form.processing ? 'Saving...' : isEdit ? 'Update Student' : 'Add Student'}
-                </button>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={form.data.is_active}
+                            onChange={(e) => form.setData('is_active', e.target.checked)}
+                            className="rounded border-slate-300 text-emerald-600"
+                        />
+                        {t('head.stu.enrolled_active')}
+                    </label>
+                    <button
+                        type="submit"
+                        disabled={form.processing}
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                        {isEdit ? (
+                            <Save className="h-3.5 w-3.5" />
+                        ) : (
+                            <Plus className="h-3.5 w-3.5" />
+                        )}
+                        {form.processing
+                            ? t('staff.stock.saving')
+                            : isEdit
+                              ? t('head.stu.update_btn')
+                              : t('head.stu.add_btn')}
+                    </button>
+                </div>
             </div>
         </form>
     );

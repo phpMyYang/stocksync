@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
 import {
     ArrowLeftRight,
@@ -17,9 +16,11 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
-import { CardHeader } from '../../../components/ui/Card';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function StockLedgerIndex({
     movements,
@@ -28,6 +29,7 @@ export default function StockLedgerIndex({
     movementTypes = [],
     filters = {},
 }) {
+    const { t } = usePreferences();
     const [productId, setProductId] = useState(filters.product_id || '');
     const [movementType, setMovementType] = useState(filters.movement_type || '');
     const [search, setSearch] = useState(filters.search || '');
@@ -49,31 +51,31 @@ export default function StockLedgerIndex({
                 value: p.id,
                 label: p.name,
                 sublabel: `SKU: ${p.sku}`,
-                badge: `Stock: ${p.stock_quantity}`,
+                badge: t('staff.stock.stock_badge', { count: p.stock_quantity }),
                 keywords: p.sku,
             })),
-        [products]
+        [products, t]
     );
 
     const productFilterOptions = useMemo(
-        () => [{ value: '', label: 'All Products' }, ...productOptions],
-        [productOptions]
+        () => [{ value: '', label: t('head.led.all_products') }, ...productOptions],
+        [productOptions, t]
     );
 
     const supplierOptions = useMemo(
         () => [
-            { value: '', label: 'Direct / No Supplier' },
+            { value: '', label: t('staff.stock.direct_supplier') },
             ...suppliers.map((s) => ({ value: s.id, label: s.name })),
         ],
-        [suppliers]
+        [suppliers, t]
     );
 
     const movementTypeOptions = useMemo(
         () => [
-            { value: '', label: 'All Movement Types' },
+            { value: '', label: t('head.led.all_types') },
             ...movementTypes.map((m) => ({ value: m.value, label: m.label })),
         ],
-        [movementTypes]
+        [movementTypes, t]
     );
 
     useEffect(() => {
@@ -81,7 +83,7 @@ export default function StockLedgerIndex({
             firstRender.current = false;
             return;
         }
-        const t = setTimeout(() => {
+        const timer = setTimeout(() => {
             router.get(
                 '/head/inventory/ledger',
                 {
@@ -92,24 +94,26 @@ export default function StockLedgerIndex({
                 { preserveState: true, replace: true }
             );
         }, 350);
-        return () => clearTimeout(t);
+        return () => clearTimeout(timer);
     }, [productId, movementType, search]);
 
     const submitStockIn = async (e) => {
         e.preventDefault();
         const prod = products.find((p) => String(p.id) === String(stockInForm.data.product_id));
         const ok = await confirm({
-            title: 'Record Stock-In Delivery?',
-            message:
-                'This will immediately increase product inventory and append a permanent Stock Card ledger entry.',
-            confirmLabel: 'Record Stock-In',
+            title: t('head.led.confirm_title'),
+            message: t('head.led.confirm_msg'),
+            confirmLabel: t('head.led.record_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Product', value: prod ? `${prod.sku} — ${prod.name}` : '-' },
-                { label: 'Quantity', value: `+${stockInForm.data.quantity}` },
                 {
-                    label: 'DR / Invoice #',
-                    value: stockInForm.data.reference_number || 'Auto-generated',
+                    label: t('staff.stock.product_label'),
+                    value: prod ? `${prod.sku} — ${prod.name}` : '-',
+                },
+                { label: t('staff.stock.quantity_label'), value: `+${stockInForm.data.quantity}` },
+                {
+                    label: t('head.led.dr_invoice'),
+                    value: stockInForm.data.reference_number || t('staff.stock.ref_auto'),
                 },
             ],
         });
@@ -123,170 +127,181 @@ export default function StockLedgerIndex({
 
     const rows = movements?.data || [];
     const rowOffset = getRowOffset(movements);
+    const hasFilters = Boolean(productId || movementType || search);
 
     return (
         <AppLayout title="Digital Stock Card & Stock-In Receiving">
-            <form onSubmit={submitStockIn} className="ss-card p-5 mb-6 space-y-4">
+            <form onSubmit={submitStockIn} className="ss-card overflow-hidden mb-6">
                 <CardHeader
                     icon={PackagePlus}
-                    title="Record Stock-In Delivery"
+                    title={t('head.led.form_title')}
+                    subtitle={t('head.led.form_sub')}
                     tone="emerald"
-                    bordered={false}
                 />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
-                    <div className="sm:col-span-2 lg:col-span-5">
-                        <FieldLabel icon={Package} required>
-                            Product
-                        </FieldLabel>
-                        <PremiumSelect
-                            required
-                            searchable
-                            value={stockInForm.data.product_id}
-                            onChange={(val) => stockInForm.setData('product_id', val)}
-                            options={productOptions}
-                            placeholder="Select product..."
-                            searchPlaceholder="Search product name or SKU..."
-                        />
+                <div className="ss-card-body space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+                        <div className="sm:col-span-2 lg:col-span-5">
+                            <FieldLabel icon={Package} required>
+                                {t('staff.stock.product_label')}
+                            </FieldLabel>
+                            <PremiumSelect
+                                required
+                                searchable
+                                value={stockInForm.data.product_id}
+                                onChange={(val) => stockInForm.setData('product_id', val)}
+                                options={productOptions}
+                                placeholder={t('staff.stock.product_placeholder')}
+                                searchPlaceholder={t('staff.stock.product_search')}
+                            />
+                        </div>
+                        <div className="lg:col-span-3">
+                            <FieldLabel icon={Truck}>{t('staff.stock.supplier_label')}</FieldLabel>
+                            <PremiumSelect
+                                searchable
+                                clearable
+                                value={stockInForm.data.supplier_id}
+                                onChange={(val) => stockInForm.setData('supplier_id', val)}
+                                options={supplierOptions}
+                                placeholder={t('staff.stock.supplier_placeholder')}
+                                searchPlaceholder={t('staff.stock.supplier_search')}
+                            />
+                        </div>
+                        <div className="lg:col-span-2">
+                            <FieldLabel icon={Hash} required>
+                                {t('staff.stock.qty_plus')}
+                            </FieldLabel>
+                            <input
+                                type="number"
+                                min="1"
+                                required
+                                placeholder={t('staff.stock.qty_placeholder')}
+                                value={stockInForm.data.quantity}
+                                onChange={(e) => stockInForm.setData('quantity', e.target.value)}
+                                className="ss-input font-mono"
+                            />
+                        </div>
+                        <div className="lg:col-span-2">
+                            <FieldLabel icon={Banknote}>{t('head.led.unit_cost')}</FieldLabel>
+                            <input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                value={stockInForm.data.unit_cost}
+                                onChange={(e) => stockInForm.setData('unit_cost', e.target.value)}
+                                placeholder="0.00"
+                                className="ss-input font-mono"
+                            />
+                        </div>
                     </div>
-                    <div className="lg:col-span-3">
-                        <FieldLabel icon={Truck}>Supplier</FieldLabel>
-                        <PremiumSelect
-                            searchable
-                            clearable
-                            value={stockInForm.data.supplier_id}
-                            onChange={(val) => stockInForm.setData('supplier_id', val)}
-                            options={supplierOptions}
-                            placeholder="Select supplier..."
-                            searchPlaceholder="Search supplier..."
-                        />
-                    </div>
-                    <div className="lg:col-span-2">
-                        <FieldLabel icon={Hash} required>
-                            Quantity (+)
-                        </FieldLabel>
-                        <input
-                            type="number"
-                            min="1"
-                            required
-                            placeholder="e.g., 50"
-                            value={stockInForm.data.quantity}
-                            onChange={(e) => stockInForm.setData('quantity', e.target.value)}
-                            className="ss-input font-mono"
-                        />
-                    </div>
-                    <div className="lg:col-span-2">
-                        <FieldLabel icon={Banknote}>Unit Cost (₱)</FieldLabel>
-                        <input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            value={stockInForm.data.unit_cost}
-                            onChange={(e) => stockInForm.setData('unit_cost', e.target.value)}
-                            placeholder="0.00"
-                            className="ss-input font-mono"
-                        />
-                    </div>
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
-                    <div className="sm:col-span-3">
-                        <FieldLabel
-                            icon={FileText}
-                            value={stockInForm.data.reference_number}
-                            maxLength={100}
-                        >
-                            DR / Invoice #
-                        </FieldLabel>
-                        <input
-                            type="text"
-                            maxLength={100}
-                            value={stockInForm.data.reference_number}
-                            onChange={(e) =>
-                                stockInForm.setData('reference_number', e.target.value)
-                            }
-                            placeholder="Auto if blank"
-                            className="ss-input font-mono"
-                        />
-                    </div>
-                    <div className="sm:col-span-6">
-                        <FieldLabel
-                            icon={StickyNote}
-                            value={stockInForm.data.remarks}
-                            maxLength={500}
-                        >
-                            Delivery Remarks
-                        </FieldLabel>
-                        <input
-                            type="text"
-                            maxLength={500}
-                            value={stockInForm.data.remarks}
-                            onChange={(e) => stockInForm.setData('remarks', e.target.value)}
-                            placeholder="Delivery remarks..."
-                            className="ss-input"
-                        />
-                    </div>
-                    <div className="sm:col-span-3">
-                        <button
-                            type="submit"
-                            disabled={stockInForm.processing || products.length === 0}
-                            className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white"
-                        >
-                            <PackagePlus className="h-3.5 w-3.5" />
-                            {stockInForm.processing ? 'Recording...' : 'Record Stock-In'}
-                        </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
+                        <div className="sm:col-span-3">
+                            <FieldLabel
+                                icon={FileText}
+                                value={stockInForm.data.reference_number}
+                                maxLength={100}
+                            >
+                                {t('head.led.dr_invoice')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={100}
+                                value={stockInForm.data.reference_number}
+                                onChange={(e) =>
+                                    stockInForm.setData('reference_number', e.target.value)
+                                }
+                                placeholder={t('staff.stock.ref_placeholder')}
+                                className="ss-input font-mono"
+                            />
+                        </div>
+                        <div className="sm:col-span-6">
+                            <FieldLabel
+                                icon={StickyNote}
+                                value={stockInForm.data.remarks}
+                                maxLength={500}
+                            >
+                                {t('head.led.delivery_remarks')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={500}
+                                value={stockInForm.data.remarks}
+                                onChange={(e) => stockInForm.setData('remarks', e.target.value)}
+                                placeholder={t('staff.stock.remarks_placeholder')}
+                                className="ss-input"
+                            />
+                        </div>
+                        <div className="sm:col-span-3">
+                            <button
+                                type="submit"
+                                disabled={stockInForm.processing || products.length === 0}
+                                className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                            >
+                                <PackagePlus className="h-3.5 w-3.5" />
+                                {stockInForm.processing
+                                    ? t('head.led.recording')
+                                    : t('head.led.record_btn')}
+                            </button>
+                        </div>
                     </div>
                 </div>
             </form>
 
             <div className="ss-card p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                    <FieldLabel icon={Package}>Product Filter</FieldLabel>
+                    <FieldLabel icon={Package}>{t('head.led.filter_product')}</FieldLabel>
                     <PremiumSelect
                         searchable
                         clearable
                         value={productId}
                         onChange={setProductId}
                         options={productFilterOptions}
-                        placeholder="All Products"
-                        searchPlaceholder="Search product or SKU..."
+                        placeholder={t('head.led.all_products')}
+                        searchPlaceholder={t('staff.stock.product_search')}
                     />
                 </div>
                 <div>
-                    <FieldLabel icon={ArrowLeftRight}>Movement Type Filter</FieldLabel>
+                    <FieldLabel icon={ArrowLeftRight}>{t('head.led.filter_type')}</FieldLabel>
                     <PremiumSelect
                         searchable={false}
                         clearable
                         value={movementType}
                         onChange={setMovementType}
                         options={movementTypeOptions}
-                        placeholder="All Movement Types"
+                        placeholder={t('head.led.all_types')}
                     />
                 </div>
                 <div>
-                    <FieldLabel icon={Search}>Search Ledger</FieldLabel>
+                    <FieldLabel icon={Search}>{t('head.led.filter_search')}</FieldLabel>
                     <input
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search Ref # or remarks..."
+                        placeholder={t('head.led.search_placeholder')}
                         className="ss-input"
                     />
                 </div>
             </div>
 
             <div className="ss-card overflow-hidden">
-                <div className="p-5">
+                <CardHeader
+                    icon={ArrowLeftRight}
+                    title={t('head.led.table_title')}
+                    subtitle={t('head.led.table_sub')}
+                    tone="violet"
+                />
+                <div className="ss-card-body">
                     <div className="ss-table-wrap">
                         <table className="ss-table min-w-[820px]">
                             <thead>
                                 <tr>
                                     <th className="ss-th-num">#</th>
-                                    <th>Date</th>
-                                    <th>Product</th>
-                                    <th>Type / Ref</th>
-                                    <th className="text-right">Change</th>
-                                    <th className="text-right">Balance</th>
-                                    <th>Actor / Remarks</th>
+                                    <th>{t('staff.shifts.col_date')}</th>
+                                    <th>{t('head.prod.col_product')}</th>
+                                    <th>{t('head.led.col_type_ref')}</th>
+                                    <th className="text-right">{t('head.led.col_change')}</th>
+                                    <th className="text-right">{t('head.led.col_balance')}</th>
+                                    <th>{t('head.led.col_actor')}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -330,7 +345,7 @@ export default function StockLedgerIndex({
                                         </td>
                                         <td className="py-2.5 pl-3 text-slate-600">
                                             <div className="font-medium text-slate-800">
-                                                {m.performer?.name || 'System'}
+                                                {m.performer?.name || t('head.led.system_actor')}
                                                 {m.supplier?.name ? ` · ${m.supplier.name}` : ''}
                                             </div>
                                             {m.remarks && (
@@ -351,19 +366,19 @@ export default function StockLedgerIndex({
                                                 icon={ArrowLeftRight}
                                                 tone="violet"
                                                 title={
-                                                    productId || movementType || search
-                                                        ? 'No matching stock movements'
-                                                        : 'No stock ledger entries yet'
+                                                    hasFilters
+                                                        ? t('head.led.empty_match_title')
+                                                        : t('head.led.empty_title')
                                                 }
                                                 description={
-                                                    productId || movementType || search
-                                                        ? 'No movements matched your current product, type, or reference filters.'
-                                                        : 'Record a stock-in delivery above or complete sales and releases to populate the digital stock card.'
+                                                    hasFilters
+                                                        ? t('head.led.empty_match_desc')
+                                                        : t('head.led.empty_desc')
                                                 }
                                                 action={
-                                                    productId || movementType || search
+                                                    hasFilters
                                                         ? {
-                                                              label: 'Reset Filters',
+                                                              label: t('head.prod.reset_filters'),
                                                               icon: RotateCcw,
                                                               variant: 'outline',
                                                               onClick: () => {
@@ -382,7 +397,7 @@ export default function StockLedgerIndex({
                         </table>
                     </div>
                 </div>
-                <ServerPagination paginator={movements} itemLabel="movements" />
+                <ServerPagination paginator={movements} itemLabel={t('head.led.item_label')} />
             </div>
         </AppLayout>
     );

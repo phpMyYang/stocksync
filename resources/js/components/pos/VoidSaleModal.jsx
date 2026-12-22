@@ -1,12 +1,14 @@
 import { useMemo } from 'react';
-import { formatCurrency } from '../../lib/format';
 import { useForm } from '@inertiajs/react';
 import { Ban, KeyRound, MessageSquareWarning, Send, UserCheck, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import PremiumSelect from '../ui/PremiumSelect';
 import { useConfirm } from '../ui/ConfirmationModal';
+import { formatCurrency } from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function VoidSaleModal({ sale, heads = [], onClose }) {
+    const { t } = usePreferences();
     const confirm = useConfirm();
     const form = useForm({
         mode: heads.length > 0 ? 'pin' : 'request',
@@ -23,16 +25,14 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
         e.preventDefault();
         const isPin = form.data.mode === 'pin';
         const ok = await confirm({
-            title: isPin ? 'Authorize & Void This Sale Now?' : 'Submit Void Approval Request?',
-            message: isPin
-                ? 'Voiding immediately restores all sold items to inventory and adjusts your shift drawer.'
-                : 'This void request will be queued for Operations Head approval.',
-            confirmLabel: isPin ? 'Void Sale Now' : 'Submit Request',
+            title: isPin ? t('pos.void.confirm_pin_title') : t('pos.void.confirm_req_title'),
+            message: isPin ? t('pos.void.confirm_pin_msg') : t('pos.void.confirm_req_msg'),
+            confirmLabel: isPin ? t('pos.void.confirm_pin_btn') : t('pos.void.confirm_req_btn'),
             tone: isPin ? 'rose' : 'amber',
             details: [
-                { label: 'Receipt #', value: sale.receipt_number },
-                { label: 'Amount', value: formatCurrency(sale.total_amount) },
-                { label: 'Reason', value: form.data.reason },
+                { label: t('staff.shifts.col_receipt'), value: sale.receipt_number },
+                { label: t('pos.void.amount'), value: formatCurrency(sale.total_amount) },
+                { label: t('pos.void.reason'), value: form.data.reason },
             ],
         });
         if (!ok) return;
@@ -49,12 +49,12 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 print:hidden">
             <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-lg p-6">
                 <h2 className="text-base font-bold text-slate-900">
-                    Void Sale: <span className="font-mono">{sale.receipt_number}</span>
+                    {t('pos.void.title')} <span className="font-mono">{sale.receipt_number}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
-                    Amount: <strong>{formatCurrency(sale.total_amount)}</strong>. Voiding
-                    automatically returns all items back to inventory and recalculates your shift
-                    cash.
+                    {t('pos.void.subtitle_prefix')}{' '}
+                    <strong className="ss-money">{formatCurrency(sale.total_amount)}</strong>.{' '}
+                    {t('pos.void.subtitle_suffix')}
                 </p>
 
                 <form onSubmit={submit} className="mt-4 space-y-4">
@@ -70,7 +70,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                             }`}
                         >
                             <KeyRound className="h-3.5 w-3.5" />
-                            Head Override PIN
+                            {t('pos.void.mode_pin')}
                         </button>
                         <button
                             type="button"
@@ -82,7 +82,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                             }`}
                         >
                             <Send className="h-3.5 w-3.5" />
-                            Send Approval Request
+                            {t('pos.void.mode_request')}
                         </button>
                     </div>
 
@@ -90,7 +90,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                         <>
                             <div>
                                 <FieldLabel icon={UserCheck} required>
-                                    Authorizing Head
+                                    {t('pos.void.head_label')}
                                 </FieldLabel>
                                 <PremiumSelect
                                     required
@@ -98,8 +98,8 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                     value={form.data.head_id}
                                     onChange={(val) => form.setData('head_id', val)}
                                     options={headOptions}
-                                    placeholder="Select authorizing head..."
-                                    searchPlaceholder="Search head name..."
+                                    placeholder={t('pos.void.head_placeholder')}
+                                    searchPlaceholder={t('pos.void.head_search')}
                                 />
                             </div>
                             <div>
@@ -109,7 +109,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                     value={form.data.override_pin}
                                     maxLength={6}
                                 >
-                                    6-Digit Head Override PIN
+                                    {t('pos.void.pin_label')}
                                 </FieldLabel>
                                 <input
                                     type="password"
@@ -137,7 +137,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                             value={form.data.reason}
                             maxLength={500}
                         >
-                            Void Reason
+                            {t('pos.void.reason_label')}
                         </FieldLabel>
                         <textarea
                             rows={2}
@@ -146,7 +146,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                             maxLength={500}
                             value={form.data.reason}
                             onChange={(e) => form.setData('reason', e.target.value)}
-                            placeholder="Explain why this transaction is being voided..."
+                            placeholder={t('pos.void.reason_placeholder')}
                             className="ss-textarea"
                         />
                         {form.errors.reason && (
@@ -161,7 +161,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             <X className="h-3.5 w-3.5" />
-                            Cancel
+                            {t('pos.close.cancel')}
                         </button>
                         <button
                             type="submit"
@@ -170,10 +170,10 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                         >
                             <Ban className="h-3.5 w-3.5" />
                             {form.processing
-                                ? 'Processing...'
+                                ? t('pos.void.processing')
                                 : form.data.mode === 'pin'
-                                  ? 'Authorize & Void Now'
-                                  : 'Submit Void Request'}
+                                  ? t('pos.void.submit_pin')
+                                  : t('pos.void.submit_req')}
                         </button>
                     </div>
                 </form>

@@ -1,32 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
-import { formatCurrency } from '../../../lib/format';
-import PosShiftStatusBar from '../../../components/pos/PosShiftStatusBar';
 import { router, usePage } from '@inertiajs/react';
 import { sileo } from 'sileo';
-import {
-    Banknote,
-    CheckCircle2,
-    Lock,
-    PackageSearch,
-    Plus,
-    RotateCcw,
-    ScanBarcode,
-    Search,
-    ShoppingCart,
-    Trash2,
-    User,
-} from 'lucide-react';
+import { PackageSearch, Plus, RotateCcw, ScanBarcode, Search } from 'lucide-react';
 import FieldLabel from '../../../components/ui/FieldLabel';
-import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import AppLayout from '../../../layouts/AppLayout';
 import ReceiptModal from '../../../components/pos/ReceiptModal';
 import VoidSaleModal from '../../../components/pos/VoidSaleModal';
 import ShiftSalesTable from '../../../components/pos/ShiftSalesTable';
+import PosShiftStatusBar from '../../../components/pos/PosShiftStatusBar';
+import PosCartPanel from '../../../components/pos/PosCartPanel';
 import { CloseShiftModal, OpenShiftCard } from '../../../components/pos/ShiftPanel';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import useClientPagination from '../../../hooks/use-client-pagination';
+import { formatCurrency } from '../../../lib/format';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function StaffPosIndex({
     activeShift = null,
@@ -38,6 +27,7 @@ export default function StaffPosIndex({
     search: initialSearch = '',
 }) {
     const user = usePage().props.auth?.user;
+    const { t } = usePreferences();
     const [search, setSearch] = useState(initialSearch);
     const [scanCode, setScanCode] = useState('');
     const [cart, setCart] = useState([]);
@@ -74,8 +64,8 @@ export default function StaffPosIndex({
     const addToCart = (product) => {
         if (product.stock_quantity <= 0) {
             sileo.error({
-                title: 'Out of Stock',
-                description: `${product.name} has no available stock.`,
+                title: t('pos.toast_oos_title'),
+                description: t('pos.toast_oos_desc', { name: product.name }),
             });
             return;
         }
@@ -84,8 +74,11 @@ export default function StaffPosIndex({
             if (existing) {
                 if (existing.quantity >= product.stock_quantity) {
                     sileo.warning({
-                        title: 'Stock Limit Reached',
-                        description: `Only ${product.stock_quantity} left for ${product.name}.`,
+                        title: t('pos.toast_limit_title'),
+                        description: t('pos.toast_limit_desc', {
+                            count: product.stock_quantity,
+                            name: product.name,
+                        }),
                     });
                     return prev;
                 }
@@ -124,8 +117,8 @@ export default function StaffPosIndex({
             setScanCode('');
         } else {
             sileo.error({
-                title: 'Item Not Found',
-                description: `No active POS item matches "${scanCode.trim()}".`,
+                title: t('pos.toast_not_found_title'),
+                description: t('pos.toast_not_found_desc', { code: scanCode.trim() }),
             });
         }
     };
@@ -140,16 +133,16 @@ export default function StaffPosIndex({
         if (cart.length === 0) return;
         const itemCount = cart.reduce((sum, i) => sum + i.quantity, 0);
         const ok = await confirm({
-            title: 'Clear Current POS Cart?',
-            message: 'All scanned items in the current cart will be removed.',
-            confirmLabel: 'Clear Cart',
+            title: t('pos.cart.clear_title'),
+            message: t('pos.cart.clear_msg'),
+            confirmLabel: t('pos.cart.clear_confirm'),
             tone: 'rose',
             details: [
                 {
-                    label: 'Items in Cart',
-                    value: `${itemCount} pc(s) across ${cart.length} line(s)`,
+                    label: t('pos.cart.items_in_cart'),
+                    value: t('pos.cart.items_summary', { count: itemCount, lines: cart.length }),
                 },
-                { label: 'Cart Total', value: formatCurrency(cartTotal) },
+                { label: t('pos.cart.total_label'), value: formatCurrency(cartTotal) },
             ],
         });
         if (!ok) return;
@@ -165,16 +158,22 @@ export default function StaffPosIndex({
 
         const itemCount = cart.reduce((sum, i) => sum + i.quantity, 0);
         const ok = await confirm({
-            title: 'Complete POS Sale & Print Receipt?',
-            message: 'Items will be deducted from inventory and added to your active shift cash.',
-            confirmLabel: 'Complete Sale',
+            title: t('pos.checkout.confirm_title'),
+            message: t('pos.checkout.confirm_msg'),
+            confirmLabel: t('pos.checkout.confirm_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Buyer', value: customerName.trim() || 'Walk-in student' },
-                { label: 'Items', value: `${itemCount} pc(s) across ${cart.length} line(s)` },
-                { label: 'Total Due', value: formatCurrency(cartTotal) },
                 {
-                    label: 'Cash / Change',
+                    label: t('pos.checkout.buyer'),
+                    value: customerName.trim() || t('pos.cart.buyer_placeholder'),
+                },
+                {
+                    label: t('pos.checkout.items'),
+                    value: t('pos.cart.items_summary', { count: itemCount, lines: cart.length }),
+                },
+                { label: t('pos.cart.total_due'), value: formatCurrency(cartTotal) },
+                {
+                    label: t('pos.checkout.cash_change'),
                     value: `${formatCurrency(tenderedNum)} / ${formatCurrency(changeAmount)}`,
                 },
             ],
@@ -218,14 +217,14 @@ export default function StaffPosIndex({
                                 <div className="ss-card p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
                                         <FieldLabel icon={ScanBarcode}>
-                                            Barcode / SKU Scanner
+                                            {t('pos.scanner_label')}
                                         </FieldLabel>
                                         <form onSubmit={handleBarcodeScan} className="flex gap-2">
                                             <input
                                                 type="text"
                                                 value={scanCode}
                                                 onChange={(e) => setScanCode(e.target.value)}
-                                                placeholder="Scan Barcode / SKU + Enter..."
+                                                placeholder={t('pos.scanner_placeholder')}
                                                 className="ss-input flex-1 border-emerald-300 bg-emerald-50/40 font-mono"
                                             />
                                             <button
@@ -233,19 +232,19 @@ export default function StaffPosIndex({
                                                 className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                                             >
                                                 <Plus className="h-3.5 w-3.5" />
-                                                Add
+                                                {t('pos.add_btn')}
                                             </button>
                                         </form>
                                     </div>
                                     <div>
                                         <FieldLabel icon={Search}>
-                                            Search School Supplies
+                                            {t('pos.search_label')}
                                         </FieldLabel>
                                         <input
                                             type="text"
                                             value={search}
                                             onChange={(e) => setSearch(e.target.value)}
-                                            placeholder="Search school supplies..."
+                                            placeholder={t('pos.search_placeholder')}
                                             className="ss-input"
                                         />
                                     </div>
@@ -258,7 +257,7 @@ export default function StaffPosIndex({
                                             type="button"
                                             disabled={p.stock_quantity <= 0}
                                             onClick={() => addToCart(p)}
-                                            className="text-left ss-card hover:border-emerald-400 hover:-translate-y-0.5 disabled:opacity-50 p-3.5 transition-all cursor-pointer flex flex-col justify-between"
+                                            className="text-left ss-card hover:border-emerald-400 disabled:opacity-50 p-3.5 transition cursor-pointer flex flex-col justify-between"
                                         >
                                             <div>
                                                 <div className="flex items-start justify-between gap-2">
@@ -273,18 +272,20 @@ export default function StaffPosIndex({
                                                     {p.sku}
                                                 </p>
                                             </div>
-                                            <div className="mt-3 flex items-center justify-between text-[11px]">
+                                            <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
                                                 <span className="text-slate-500 truncate min-w-0">
                                                     {p.category?.name}
                                                 </span>
                                                 <span
-                                                    className={`font-mono font-bold px-2 py-0.5 rounded-full ${
+                                                    className={`font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
                                                         p.stock_quantity <= 0
                                                             ? 'bg-rose-100 text-rose-700'
                                                             : 'bg-emerald-50 text-emerald-800'
                                                     }`}
                                                 >
-                                                    Stock: {p.stock_quantity}
+                                                    {t('pos.stock_badge', {
+                                                        count: p.stock_quantity,
+                                                    })}
                                                 </span>
                                             </div>
                                         </button>
@@ -296,18 +297,18 @@ export default function StaffPosIndex({
                                                 tone="amber"
                                                 title={
                                                     search
-                                                        ? 'No matching POS items'
-                                                        : 'No school supplies available for sale'
+                                                        ? t('pos.empty_search_title')
+                                                        : t('pos.empty_catalog_title')
                                                 }
                                                 description={
                                                     search
-                                                        ? 'No active POS products matched your search. Try another name, SKU, or clear the search.'
-                                                        : 'Ask your Operations Head to tag active items as School Supply Sale in the Master Catalog.'
+                                                        ? t('pos.empty_search_desc')
+                                                        : t('pos.empty_catalog_desc')
                                                 }
                                                 action={
                                                     search
                                                         ? {
-                                                              label: 'Clear Search',
+                                                              label: t('pos.clear_search'),
                                                               icon: RotateCcw,
                                                               variant: 'outline',
                                                               onClick: () => setSearch(''),
@@ -324,170 +325,27 @@ export default function StaffPosIndex({
                                         <ClientPagination
                                             pagination={productPagination}
                                             perPageOptions={[9, 12, 24, 48]}
-                                            itemLabel="products"
+                                            itemLabel={t('pos.item_products')}
                                             compact
                                         />
                                     </div>
                                 )}
                             </div>
 
-                            <form onSubmit={submitCheckout} className="ss-card p-5 h-fit space-y-4">
-                                <CardHeader
-                                    icon={ShoppingCart}
-                                    title="Current Cart"
-                                    tone="emerald"
-                                    compact
-                                    bordered={false}
-                                    action={
-                                        cart.length > 0 && (
-                                            <button
-                                                type="button"
-                                                onClick={clearCart}
-                                                className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
-                                            >
-                                                <Trash2 className="h-3.5 w-3.5" />
-                                                Clear
-                                            </button>
-                                        )
-                                    }
-                                />
-
-                                <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
-                                    {cart.map(({ product, quantity }) => (
-                                        <div
-                                            key={product.id}
-                                            className="py-2.5 flex items-center justify-between gap-2"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="text-xs font-semibold text-slate-900 truncate">
-                                                    {product.name}
-                                                </p>
-                                                <p className="text-[11px] ss-money text-slate-500 truncate">
-                                                    {formatCurrency(product.selling_price)} ×{' '}
-                                                    {quantity} ={' '}
-                                                    {formatCurrency(
-                                                        Number(product.selling_price) * quantity
-                                                    )}
-                                                </p>
-                                            </div>
-                                            <div className="flex items-center gap-1 shrink-0">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => updateQty(product.id, -1)}
-                                                    className="h-6 w-6 rounded border border-slate-300 text-xs font-bold cursor-pointer"
-                                                >
-                                                    -
-                                                </button>
-                                                <span className="w-6 text-center font-mono text-xs font-semibold">
-                                                    {quantity}
-                                                </span>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => updateQty(product.id, 1)}
-                                                    className="h-6 w-6 rounded border border-slate-300 text-xs font-bold cursor-pointer"
-                                                >
-                                                    +
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                    {cart.length === 0 && (
-                                        <EmptyState
-                                            icon={ShoppingCart}
-                                            tone="slate"
-                                            compact
-                                            title="Cart is empty"
-                                            description="Scan a product barcode or tap any school supply tile to start a sale."
-                                        />
-                                    )}
-                                </div>
-
-                                <div className="border-t border-slate-200 pt-3 space-y-3">
-                                    <div className="flex justify-between text-base font-extrabold text-slate-900">
-                                        <span>Total Due</span>
-                                        <span className="ss-money text-emerald-700 shrink-0">
-                                            {formatCurrency(cartTotal)}
-                                        </span>
-                                    </div>
-
-                                    <div>
-                                        <FieldLabel
-                                            icon={User}
-                                            value={customerName}
-                                            maxLength={150}
-                                        >
-                                            Student / Buyer Name
-                                        </FieldLabel>
-                                        <input
-                                            type="text"
-                                            maxLength={150}
-                                            value={customerName}
-                                            onChange={(e) => setCustomerName(e.target.value)}
-                                            className="ss-input"
-                                            placeholder="Walk-in student"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <FieldLabel icon={Banknote} required>
-                                            Cash Tendered (₱)
-                                        </FieldLabel>
-                                        <input
-                                            type="number"
-                                            step="0.01"
-                                            min="0"
-                                            required
-                                            value={amountTendered}
-                                            onChange={(e) => setAmountTendered(e.target.value)}
-                                            className="ss-input text-base font-mono font-bold"
-                                            placeholder="0.00"
-                                        />
-                                        <div className="mt-2 flex flex-wrap gap-1.5">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setAmountTendered(cartTotal.toFixed(2))
-                                                }
-                                                className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-800 cursor-pointer"
-                                            >
-                                                Exact
-                                            </button>
-                                            {[50, 100, 200, 500, 1000].map((bill) => (
-                                                <button
-                                                    key={bill}
-                                                    type="button"
-                                                    onClick={() => setAmountTendered(String(bill))}
-                                                    className="rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-mono text-slate-700 cursor-pointer"
-                                                >
-                                                    ₱{bill}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    <div className="flex justify-between text-xs font-semibold text-slate-600">
-                                        <span>Change</span>
-                                        <span className="ss-money text-emerald-700 shrink-0">
-                                            {formatCurrency(changeAmount)}
-                                        </span>
-                                    </div>
-
-                                    <button
-                                        type="submit"
-                                        disabled={
-                                            checkingOut ||
-                                            cart.length === 0 ||
-                                            tenderedNum < cartTotal
-                                        }
-                                        className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
-                                    >
-                                        <CheckCircle2 className="h-4 w-4" />
-                                        {checkingOut
-                                            ? 'Processing Sale...'
-                                            : 'Complete Sale & Print Receipt'}
-                                    </button>
-                                </div>
-                            </form>
+                            <PosCartPanel
+                                cart={cart}
+                                cartTotal={cartTotal}
+                                customerName={customerName}
+                                onCustomerNameChange={setCustomerName}
+                                amountTendered={amountTendered}
+                                onAmountTenderedChange={setAmountTendered}
+                                tenderedNum={tenderedNum}
+                                changeAmount={changeAmount}
+                                checkingOut={checkingOut}
+                                onUpdateQty={updateQty}
+                                onClearCart={clearCart}
+                                onSubmitCheckout={submitCheckout}
+                            />
                         </div>
 
                         <ShiftSalesTable

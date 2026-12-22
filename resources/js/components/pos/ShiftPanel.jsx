@@ -1,11 +1,13 @@
 import { useForm } from '@inertiajs/react';
-import { formatCurrency } from '../../lib/format';
 import { Banknote, Lock, PlayCircle, StickyNote, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
+import { formatCurrency } from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export function OpenShiftCard() {
+    const { t } = usePreferences();
     const confirm = useConfirm();
     const form = useForm({
         opening_cash: '0',
@@ -15,16 +17,18 @@ export function OpenShiftCard() {
     const submit = async (e) => {
         e.preventDefault();
         const ok = await confirm({
-            title: 'Open POS Shift?',
-            message: 'Confirm your starting cash drawer float to open a new POS shift.',
-            confirmLabel: 'Open Shift',
+            title: t('pos.open.confirm_title'),
+            message: t('pos.open.confirm_msg'),
+            confirmLabel: t('pos.open.confirm_btn'),
             tone: 'emerald',
             details: [
                 {
-                    label: 'Opening Float',
+                    label: t('pos.shift.opening_float'),
                     value: formatCurrency(form.data.opening_cash),
                 },
-                ...(form.data.notes ? [{ label: 'Notes', value: form.data.notes }] : []),
+                ...(form.data.notes
+                    ? [{ label: t('pos.open.notes'), value: form.data.notes }]
+                    : []),
             ],
         });
         if (!ok) return;
@@ -32,17 +36,19 @@ export function OpenShiftCard() {
     };
 
     return (
-        <div className="max-w-lg mx-auto ss-card overflow-hidden">
+        <div className="max-w-lg mx-auto ss-card p-6">
             <CardHeader
                 icon={PlayCircle}
-                title="Open POS Shift"
-                subtitle="Declare your starting cash drawer float before scanning or selling school supplies."
+                title={t('pos.open.title')}
+                subtitle={t('pos.open.desc')}
                 tone="emerald"
+                bordered={false}
             />
-            <form onSubmit={submit} className="ss-card-body space-y-4">
+
+            <form onSubmit={submit} className="space-y-4">
                 <div>
                     <FieldLabel icon={Banknote} required>
-                        Opening Cash Float (₱)
+                        {t('pos.open.float_label')}
                     </FieldLabel>
                     <input
                         type="number"
@@ -67,14 +73,14 @@ export function OpenShiftCard() {
 
                 <div>
                     <FieldLabel icon={StickyNote} value={form.data.notes} maxLength={300}>
-                        Shift Notes
+                        {t('pos.open.notes_label')}
                     </FieldLabel>
                     <input
                         type="text"
                         maxLength={300}
                         value={form.data.notes}
                         onChange={(e) => form.setData('notes', e.target.value)}
-                        placeholder="e.g., Morning Counter A"
+                        placeholder={t('pos.open.notes_placeholder')}
                         className="ss-input"
                     />
                 </div>
@@ -85,7 +91,7 @@ export function OpenShiftCard() {
                     className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                 >
                     <PlayCircle className="h-4 w-4" />
-                    {form.processing ? 'Opening Shift...' : 'Open Shift & Start Selling'}
+                    {form.processing ? t('pos.open.opening') : t('pos.open.submit_btn')}
                 </button>
             </form>
         </div>
@@ -93,6 +99,7 @@ export function OpenShiftCard() {
 }
 
 export function CloseShiftModal({ shift, onClose }) {
+    const { t } = usePreferences();
     const confirm = useConfirm();
     const form = useForm({
         declared_cash: '',
@@ -104,22 +111,20 @@ export function CloseShiftModal({ shift, onClose }) {
     const declaredNum = Number(form.data.declared_cash || 0);
     const expectedNum = Number(shift.expected_cash || 0);
     const previewVariance = declaredNum - expectedNum;
+    const formattedVariance = `${previewVariance > 0 ? '+' : ''}${formatCurrency(previewVariance)}`;
 
     const submit = async (e) => {
         e.preventDefault();
         const ok = await confirm({
-            title: 'Close POS Shift & Submit Remittance?',
-            message: 'Closing your shift locks further sales until a new shift is opened.',
-            confirmLabel: 'Close Shift',
+            title: t('pos.close.confirm_title'),
+            message: t('pos.close.confirm_msg'),
+            confirmLabel: t('pos.close.confirm_btn'),
             tone: 'amber',
             details: [
-                { label: 'Shift', value: shift.shift_number },
-                { label: 'Expected Cash', value: formatCurrency(expectedNum) },
-                { label: 'Counted Cash', value: formatCurrency(declaredNum) },
-                {
-                    label: 'Variance',
-                    value: `${previewVariance > 0 ? '+' : ''}${formatCurrency(previewVariance)}`,
-                },
+                { label: t('staff.shifts.col_shift_short'), value: shift.shift_number },
+                { label: t('pos.close.expected_cash'), value: formatCurrency(expectedNum) },
+                { label: t('pos.close.counted_cash'), value: formatCurrency(declaredNum) },
+                { label: t('staff.shifts.col_variance'), value: formattedVariance },
             ],
         });
         if (!ok) return;
@@ -131,17 +136,19 @@ export function CloseShiftModal({ shift, onClose }) {
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 print:hidden">
-            <div className="w-full max-w-md ss-card overflow-hidden shadow-xl">
-                <CardHeader
-                    icon={Lock}
-                    title="End-of-Shift Cash Declaration"
-                    subtitle={`Shift ${shift.shift_number} · Expected Cash: ${formatCurrency(expectedNum)}`}
-                    tone="amber"
-                />
-                <form onSubmit={submit} className="ss-card-body space-y-4">
+            <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-lg p-6">
+                <h2 className="text-base font-bold text-slate-900">{t('pos.close.title')}</h2>
+                <p className="text-xs text-slate-500 mt-1">
+                    {t('pos.close.expected_line', { shift: shift.shift_number })}{' '}
+                    <strong className="ss-money text-emerald-700">
+                        {formatCurrency(expectedNum)}
+                    </strong>
+                </p>
+
+                <form onSubmit={submit} className="mt-4 space-y-4">
                     <div>
                         <FieldLabel icon={Banknote} required>
-                            Actual Counted Cash (₱)
+                            {t('pos.close.counted_label')}
                         </FieldLabel>
                         <input
                             type="number"
@@ -155,7 +162,7 @@ export function CloseShiftModal({ shift, onClose }) {
                         />
                         {form.data.declared_cash !== '' && (
                             <p
-                                className={`text-xs font-mono font-semibold mt-1 ${
+                                className={`text-xs ss-money font-semibold mt-1 ${
                                     previewVariance === 0
                                         ? 'text-emerald-700'
                                         : previewVariance > 0
@@ -163,22 +170,21 @@ export function CloseShiftModal({ shift, onClose }) {
                                           : 'text-rose-700'
                                 }`}
                             >
-                                Variance: {previewVariance >= 0 ? '+' : ''}₱
-                                {previewVariance.toFixed(2)}
+                                {t('pos.close.variance_label')} {formattedVariance}
                             </p>
                         )}
                     </div>
 
                     <div>
                         <FieldLabel icon={StickyNote} value={form.data.notes} maxLength={300}>
-                            Remittance Notes
+                            {t('pos.close.notes_label')}
                         </FieldLabel>
                         <textarea
                             rows={2}
                             maxLength={300}
                             value={form.data.notes}
                             onChange={(e) => form.setData('notes', e.target.value)}
-                            placeholder="Note any overage/shortage explanation..."
+                            placeholder={t('pos.close.notes_placeholder')}
                             className="ss-textarea"
                         />
                     </div>
@@ -190,7 +196,7 @@ export function CloseShiftModal({ shift, onClose }) {
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             <X className="h-3.5 w-3.5" />
-                            Cancel
+                            {t('pos.close.cancel')}
                         </button>
                         <button
                             type="submit"
@@ -198,7 +204,7 @@ export function CloseShiftModal({ shift, onClose }) {
                             className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
                         >
                             <Lock className="h-3.5 w-3.5" />
-                            {form.processing ? 'Closing...' : 'Close Shift & Submit Remittance'}
+                            {form.processing ? t('pos.close.closing') : t('pos.close.submit_btn')}
                         </button>
                     </div>
                 </form>

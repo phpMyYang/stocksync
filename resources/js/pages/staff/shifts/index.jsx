@@ -1,4 +1,11 @@
 import { useState } from 'react';
+import { Banknote, Clock, Receipt, ShoppingBag, ShoppingCart } from 'lucide-react';
+import AppLayout from '../../../layouts/AppLayout';
+import ReceiptModal from '../../../components/pos/ReceiptModal';
+import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
+import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader, KpiCard } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import {
     formatCompactCurrency,
@@ -6,13 +13,7 @@ import {
     formatCurrency,
     formatNumber,
 } from '../../../lib/format';
-import AppLayout from '../../../layouts/AppLayout';
-import ReceiptModal from '../../../components/pos/ReceiptModal';
-import { Banknote, Clock, Receipt, ShoppingBag, ShoppingCart } from 'lucide-react';
-import { ServerPagination } from '../../../components/ui/Pagination';
-import { CardHeader, KpiCard } from '../../../components/ui/Card';
-import { getRowOffset } from '../../../components/ui/TableUtils';
-import ActionButtons from '../../../components/ui/ActionButtons';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function StaffShiftsIndex({
     shifts = null,
@@ -20,11 +21,18 @@ export default function StaffShiftsIndex({
     summary = {},
     branding = {},
 }) {
+    const { t } = usePreferences();
     const [selectedReceipt, setSelectedReceipt] = useState(null);
     const shiftRows = Array.isArray(shifts) ? shifts : shifts?.data || [];
     const saleRows = Array.isArray(sales) ? sales : sales?.data || [];
     const shiftOffset = getRowOffset(shifts);
     const saleOffset = getRowOffset(sales);
+
+    const statusLabel = (st) => {
+        const key = `status.${st}`;
+        const translated = t(key);
+        return translated === key ? st : translated;
+    };
 
     return (
         <AppLayout title="My Shift & Transaction Log">
@@ -33,27 +41,27 @@ export default function StaffShiftsIndex({
                     <KpiCard
                         icon={Banknote}
                         tone="emerald"
-                        label="My Completed Sales Today"
+                        label={t('staff.shifts.kpi_sales')}
                         value={formatCompactCurrency(summary.today_sales)}
                         fullValue={formatCurrency(summary.today_sales)}
-                        subtitle="Completed POS checkouts today"
+                        subtitle={t('staff.shifts.kpi_sales_sub')}
                     />
                     <KpiCard
                         icon={ShoppingBag}
                         tone="blue"
-                        label="Transactions Today"
+                        label={t('staff.shifts.kpi_tx')}
                         value={formatCompactNumber(summary.today_count)}
                         fullValue={formatNumber(summary.today_count)}
-                        subtitle="Receipts issued under your account"
+                        subtitle={t('staff.shifts.kpi_tx_sub')}
                     />
                 </div>
 
                 <div className="ss-card mb-6 overflow-hidden">
                     <CardHeader
                         icon={Clock}
-                        title="Shift History & Remittance Status"
-                        subtitle="Opening float, declared cash, variance, and Head verification"
-                        tone="emerald"
+                        title={t('staff.shifts.history_title')}
+                        subtitle={t('staff.shifts.history_sub')}
+                        tone="blue"
                     />
                     <div className="ss-card-body">
                         <div className="ss-table-wrap">
@@ -61,12 +69,18 @@ export default function StaffShiftsIndex({
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Shift #</th>
-                                        <th>Opened / Closed</th>
-                                        <th className="text-right">Expected</th>
-                                        <th className="text-right">Declared</th>
-                                        <th className="text-right">Variance</th>
-                                        <th>Status</th>
+                                        <th>{t('staff.shifts.col_shift')}</th>
+                                        <th>{t('staff.shifts.col_opened_closed')}</th>
+                                        <th className="text-right">
+                                            {t('staff.shifts.col_expected')}
+                                        </th>
+                                        <th className="text-right">
+                                            {t('staff.shifts.col_declared')}
+                                        </th>
+                                        <th className="text-right">
+                                            {t('staff.shifts.col_variance')}
+                                        </th>
+                                        <th>{t('staff.shifts.col_status')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -114,11 +128,13 @@ export default function StaffShiftsIndex({
                                                               : 'bg-blue-100 text-blue-800'
                                                     }`}
                                                 >
-                                                    {sh.status}
+                                                    {statusLabel(sh.status)}
                                                 </span>
                                                 {sh.verifier && (
                                                     <div className="text-[11px] text-slate-400 mt-0.5">
-                                                        By {sh.verifier.name}
+                                                        {t('staff.shifts.verified_by', {
+                                                            name: sh.verifier.name,
+                                                        })}
                                                     </div>
                                                 )}
                                             </td>
@@ -130,10 +146,10 @@ export default function StaffShiftsIndex({
                                                 <EmptyState
                                                     icon={Clock}
                                                     tone="blue"
-                                                    title="No POS shifts recorded yet"
-                                                    description="Open your first cashier shift in the POS Counter to track cash floats and remittances."
+                                                    title={t('staff.shifts.empty_title')}
+                                                    description={t('staff.shifts.empty_desc')}
                                                     action={{
-                                                        label: 'Open POS Counter',
+                                                        label: t('staff.shifts.open_pos_btn'),
                                                         icon: ShoppingCart,
                                                         variant: 'secondary',
                                                         href: '/staff/pos',
@@ -150,16 +166,16 @@ export default function StaffShiftsIndex({
                         paginator={shifts}
                         pageName="shifts_page"
                         perPageParam="shifts_per_page"
-                        itemLabel="shifts"
+                        itemLabel={t('staff.shifts.item_shifts')}
                     />
                 </div>
 
                 <div className="ss-card overflow-hidden">
                     <CardHeader
                         icon={Receipt}
-                        title="My POS Receipts"
-                        subtitle="View or reprint customer receipts from your POS shifts"
-                        tone="blue"
+                        title={t('staff.shifts.receipts_title')}
+                        subtitle={t('staff.shifts.receipts_sub')}
+                        tone="emerald"
                     />
                     <div className="ss-card-body">
                         <div className="ss-table-wrap">
@@ -167,12 +183,16 @@ export default function StaffShiftsIndex({
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Receipt #</th>
-                                        <th>Date</th>
-                                        <th>Shift</th>
-                                        <th>Status</th>
-                                        <th className="text-right">Total</th>
-                                        <th className="ss-sticky-action-th">Action</th>
+                                        <th>{t('staff.shifts.col_receipt')}</th>
+                                        <th>{t('staff.shifts.col_date')}</th>
+                                        <th>{t('staff.shifts.col_shift_short')}</th>
+                                        <th>{t('staff.shifts.col_status')}</th>
+                                        <th className="text-right">
+                                            {t('staff.shifts.col_total')}
+                                        </th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('staff.shifts.col_action')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -191,7 +211,7 @@ export default function StaffShiftsIndex({
                                                 {s.shift?.shift_number || '-'}
                                             </td>
                                             <td className="py-2.5 px-3 uppercase font-semibold">
-                                                {s.status}
+                                                {statusLabel(s.status)}
                                             </td>
                                             <td className="py-2.5 px-3 text-right ss-money font-bold">
                                                 {formatCurrency(s.total_amount)}
@@ -201,7 +221,7 @@ export default function StaffShiftsIndex({
                                                     actions={[
                                                         {
                                                             key: 'receipt',
-                                                            label: 'View / Print Receipt',
+                                                            label: t('staff.shifts.view_print'),
                                                             icon: Receipt,
                                                             tone: 'default',
                                                             onClick: () => setSelectedReceipt(s),
@@ -217,8 +237,10 @@ export default function StaffShiftsIndex({
                                                 <EmptyState
                                                     icon={Receipt}
                                                     tone="slate"
-                                                    title="No POS receipts issued yet"
-                                                    description="Receipts from your completed sales will be listed here so you can view or reprint them anytime."
+                                                    title={t('staff.shifts.receipts_empty_title')}
+                                                    description={t(
+                                                        'staff.shifts.receipts_empty_desc'
+                                                    )}
                                                 />
                                             </td>
                                         </tr>
@@ -231,7 +253,7 @@ export default function StaffShiftsIndex({
                         paginator={sales}
                         pageName="sales_page"
                         perPageParam="sales_per_page"
-                        itemLabel="receipts"
+                        itemLabel={t('staff.shifts.item_receipts')}
                     />
                 </div>
             </div>

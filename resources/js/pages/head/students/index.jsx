@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import { Archive, Calendar, GraduationCap, Pencil, RotateCcw, Search } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -14,7 +13,10 @@ import StudentFormCard from '../../../components/free-supplies/StudentFormCard';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function StudentsIndex({
     students,
@@ -24,6 +26,7 @@ export default function StudentsIndex({
     filters = {},
     recentImports = [],
 }) {
+    const { t } = usePreferences();
     const [schoolYearId, setSchoolYearId] = useState(
         filters.school_year_id || activeSchoolYear?.id || ''
     );
@@ -38,17 +41,17 @@ export default function StudentsIndex({
             schoolYears.map((sy) => ({
                 value: sy.id,
                 label: sy.name,
-                badge: sy.is_active ? 'Active' : '',
+                badge: sy.is_active ? t('head.reports.active_badge') : '',
             })),
-        [schoolYears]
+        [schoolYears, t]
     );
 
     const gradeFilterOptions = useMemo(
         () => [
-            { value: '', label: 'All Grade Levels' },
+            { value: '', label: t('head.stu.all_grades') },
             ...gradeLevels.map((g) => ({ value: g, label: g })),
         ],
-        [gradeLevels]
+        [gradeLevels, t]
     );
 
     useEffect(() => {
@@ -56,7 +59,7 @@ export default function StudentsIndex({
             firstRender.current = false;
             return;
         }
-        const t = setTimeout(() => {
+        const timer = setTimeout(() => {
             router.get(
                 '/head/students',
                 {
@@ -67,19 +70,18 @@ export default function StudentsIndex({
                 { preserveState: true, replace: true }
             );
         }, 300);
-        return () => clearTimeout(t);
+        return () => clearTimeout(timer);
     }, [schoolYearId, search, gradeLevel]);
 
     const archiveStudent = async (s) => {
         const ok = await confirm({
-            title: 'Archive Student to Recycle Bin?',
-            message:
-                'This student record will be archived and can be restored from the Recycle Bin.',
-            confirmLabel: 'Move to Recycle Bin',
+            title: t('head.stu.archive_confirm_title'),
+            message: t('head.stu.archive_confirm_msg'),
+            confirmLabel: t('head.prod.archive_confirm_btn'),
             tone: 'rose',
             details: [
-                { label: 'Student ID / LRN', value: s.student_number },
-                { label: 'Name', value: `${s.last_name}, ${s.first_name}` },
+                { label: t('staff.free.slip_lrn'), value: s.student_number },
+                { label: t('head.cat.col_name'), value: `${s.last_name}, ${s.first_name}` },
             ],
         });
         if (!ok) return;
@@ -92,12 +94,15 @@ export default function StudentsIndex({
     const bulkArchiveStudents = async () => {
         if (selection.selectedCount === 0) return;
         const ok = await confirm({
-            title: 'Archive Selected Students?',
-            message: 'Selected student records will be moved to the Recycle Bin.',
-            confirmLabel: `Archive ${selection.selectedCount} Student(s)`,
+            title: t('head.stu.bulk_confirm_title'),
+            message: t('head.stu.bulk_confirm_msg'),
+            confirmLabel: t('head.stu.bulk_confirm_btn', { count: selection.selectedCount }),
             tone: 'rose',
             details: [
-                { label: 'Selected Records', value: `${selection.selectedCount} student(s)` },
+                {
+                    label: t('head.stu.selected_records'),
+                    value: `${selection.selectedCount} ${t('head.stu.item_selected')}`,
+                },
             ],
         });
         if (!ok) return;
@@ -110,6 +115,8 @@ export default function StudentsIndex({
             }
         );
     };
+
+    const hasFilters = Boolean(search || gradeLevel);
 
     return (
         <AppLayout title="Student Masterlist & CSV Import">
@@ -126,45 +133,51 @@ export default function StudentsIndex({
 
                 <div className="ss-card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
-                        <FieldLabel icon={Calendar}>School Year</FieldLabel>
+                        <FieldLabel icon={Calendar}>{t('head.reports.sy_label')}</FieldLabel>
                         <PremiumSelect
                             searchable
                             value={schoolYearId}
                             onChange={setSchoolYearId}
                             options={schoolYearOptions}
-                            placeholder="Select school year..."
-                            searchPlaceholder="Search school year..."
+                            placeholder={t('head.stu.select_sy')}
+                            searchPlaceholder={t('head.reports.sy_search')}
                         />
                     </div>
                     <div>
-                        <FieldLabel icon={GraduationCap}>Grade Level Filter</FieldLabel>
+                        <FieldLabel icon={GraduationCap}>{t('head.stu.grade_filter')}</FieldLabel>
                         <PremiumSelect
                             searchable
                             clearable
                             value={gradeLevel}
                             onChange={setGradeLevel}
                             options={gradeFilterOptions}
-                            placeholder="All Grade Levels"
-                            searchPlaceholder="Search grade level..."
+                            placeholder={t('head.stu.all_grades')}
+                            searchPlaceholder={t('head.stu.grade_search')}
                         />
                     </div>
                     <div>
-                        <FieldLabel icon={Search}>Search Students</FieldLabel>
+                        <FieldLabel icon={Search}>{t('head.stu.search_label')}</FieldLabel>
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search Student ID or name..."
+                            placeholder={t('head.stu.search_placeholder')}
                             className="ss-input"
                         />
                     </div>
                 </div>
 
                 <div className="ss-card overflow-hidden">
-                    <div className="p-5">
+                    <CardHeader
+                        icon={GraduationCap}
+                        title={t('head.stu.table_title')}
+                        subtitle={t('head.stu.table_sub')}
+                        tone="violet"
+                    />
+                    <div className="ss-card-body">
                         <TableSelectionBar
                             count={selection.selectedCount}
-                            itemLabel="student(s)"
+                            itemLabel={t('head.stu.item_selected')}
                             onClear={selection.clear}
                         >
                             <button
@@ -173,7 +186,7 @@ export default function StudentsIndex({
                                 className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
                             >
                                 <Archive className="h-3.5 w-3.5" />
-                                Archive Selected
+                                {t('head.prod.archive_selected')}
                             </button>
                         </TableSelectionBar>
 
@@ -187,14 +200,16 @@ export default function StudentsIndex({
                                                 indeterminate={selection.someSelected}
                                                 disabled={rows.length === 0}
                                                 onChange={selection.toggleAll}
-                                                ariaLabel="Select all students on this page"
+                                                ariaLabel={t('head.stu.select_all_aria')}
                                             />
                                         </th>
-                                        <th>Student ID / LRN</th>
-                                        <th>Full Name</th>
-                                        <th>Grade &amp; Section</th>
-                                        <th>Status</th>
-                                        <th className="ss-sticky-action-th">Actions</th>
+                                        <th>{t('staff.free.slip_lrn')}</th>
+                                        <th>{t('head.stu.col_fullname')}</th>
+                                        <th>{t('staff.free.slip_grade_section')}</th>
+                                        <th>{t('staff.req.col_status')}</th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('pos.sales.col_actions')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -209,7 +224,9 @@ export default function StudentsIndex({
                                                     <TableCheckbox
                                                         checked={checked}
                                                         onChange={() => selection.toggle(s.id)}
-                                                        ariaLabel={`Select ${s.student_number}`}
+                                                        ariaLabel={t('head.prod.select_one_aria', {
+                                                            name: s.student_number,
+                                                        })}
                                                     />
                                                 </td>
                                                 <td className="font-mono font-bold text-slate-900">
@@ -230,7 +247,9 @@ export default function StudentsIndex({
                                                                 : 'bg-slate-200 text-slate-600'
                                                         }`}
                                                     >
-                                                        {s.is_active ? 'Active' : 'Inactive'}
+                                                        {s.is_active
+                                                            ? t('head.cat.active')
+                                                            : t('head.cat.inactive')}
                                                     </span>
                                                 </td>
                                                 <td className="ss-sticky-action-td">
@@ -238,14 +257,14 @@ export default function StudentsIndex({
                                                         actions={[
                                                             {
                                                                 key: 'edit',
-                                                                label: 'Edit Student',
+                                                                label: t('head.stu.edit_action'),
                                                                 icon: Pencil,
                                                                 tone: 'default',
                                                                 onClick: () => setEditingStudent(s),
                                                             },
                                                             {
                                                                 key: 'archive',
-                                                                label: 'Archive to Recycle Bin',
+                                                                label: t('head.prod.archive_btn'),
                                                                 icon: Archive,
                                                                 tone: 'rose',
                                                                 onClick: () => archiveStudent(s),
@@ -263,19 +282,21 @@ export default function StudentsIndex({
                                                     icon={GraduationCap}
                                                     tone="violet"
                                                     title={
-                                                        search || gradeLevel
-                                                            ? 'No matching students found'
-                                                            : 'No students enrolled in this School Year'
+                                                        hasFilters
+                                                            ? t('head.stu.empty_match_title')
+                                                            : t('head.stu.empty_title')
                                                     }
                                                     description={
-                                                        search || gradeLevel
-                                                            ? 'Try clearing your search keyword or grade level filter to view the full student roster.'
-                                                            : 'Add a single student or upload a CSV masterlist above to enroll learners for this term.'
+                                                        hasFilters
+                                                            ? t('head.stu.empty_match_desc')
+                                                            : t('head.stu.empty_desc')
                                                     }
                                                     action={
-                                                        search || gradeLevel
+                                                        hasFilters
                                                             ? {
-                                                                  label: 'Reset Filters',
+                                                                  label: t(
+                                                                      'head.prod.reset_filters'
+                                                                  ),
                                                                   icon: RotateCcw,
                                                                   variant: 'outline',
                                                                   onClick: () => {
@@ -293,7 +314,7 @@ export default function StudentsIndex({
                             </table>
                         </div>
                     </div>
-                    <ServerPagination paginator={students} itemLabel="students" />
+                    <ServerPagination paginator={students} itemLabel={t('head.stu.item_label')} />
                 </div>
             </div>
         </AppLayout>

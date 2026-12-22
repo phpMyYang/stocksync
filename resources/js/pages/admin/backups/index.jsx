@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -16,9 +15,13 @@ import { getRowOffset } from '../../../components/ui/TableUtils';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function BackupsIndex({ backups = [] }) {
+    const { t } = usePreferences();
     const [creating, setCreating] = useState(false);
     const [restoreTarget, setRestoreTarget] = useState(null);
     const [confirmText, setConfirmText] = useState('');
@@ -29,14 +32,17 @@ export default function BackupsIndex({ backups = [] }) {
 
     const downloadBackup = async (b) => {
         const ok = await confirm({
-            title: 'Download Database Backup File?',
-            message: 'Download this MariaDB SQL snapshot to your local machine.',
-            confirmLabel: 'Download Snapshot',
+            title: t('admin.bak.confirm_dl_title'),
+            message: t('admin.bak.confirm_dl_msg'),
+            confirmLabel: t('admin.bak.download_action'),
             tone: 'amber',
             details: [
-                { label: 'Filename', value: b.filename },
-                { label: 'Size', value: `${b.size_kb} KB` },
-                { label: 'Integrity', value: b.integrity_ok ? 'SHA-256 Verified' : 'Unverified' },
+                { label: t('admin.bak.col_filename'), value: b.filename },
+                { label: t('admin.bak.col_size'), value: `${b.size_kb} KB` },
+                {
+                    label: t('admin.bak.col_integrity'),
+                    value: b.integrity_ok ? t('admin.bak.sha_verified') : t('admin.bak.unverified'),
+                },
             ],
         });
         if (!ok) return;
@@ -45,9 +51,9 @@ export default function BackupsIndex({ backups = [] }) {
 
     const createBackup = async () => {
         const ok = await confirm({
-            title: 'Create Database Backup Snapshot?',
-            message: 'Generate a new SHA-256 verified MariaDB dump snapshot now?',
-            confirmLabel: 'Create Backup',
+            title: t('admin.bak.confirm_create_title'),
+            message: t('admin.bak.confirm_create_msg'),
+            confirmLabel: t('admin.bak.confirm_create_btn'),
             tone: 'emerald',
         });
         if (!ok) return;
@@ -63,12 +69,11 @@ export default function BackupsIndex({ backups = [] }) {
         e.preventDefault();
         if (!restoreTarget) return;
         const ok = await confirm({
-            title: 'Execute Full Database Restore?',
-            message:
-                'WARNING: This will permanently overwrite the live MariaDB database with the selected backup.',
-            confirmLabel: 'Execute Restore',
+            title: t('admin.bak.confirm_restore_title'),
+            message: t('admin.bak.confirm_restore_msg'),
+            confirmLabel: t('admin.bak.execute_btn'),
             tone: 'rose',
-            details: [{ label: 'Backup File', value: restoreTarget }],
+            details: [{ label: t('admin.bak.backup_file'), value: restoreTarget }],
         });
         if (!ok) return;
         setRestoring(true);
@@ -88,11 +93,11 @@ export default function BackupsIndex({ backups = [] }) {
 
     const deleteBackup = async (filename) => {
         const ok = await confirm({
-            title: 'Permanently Delete Backup File?',
-            message: 'This snapshot and its checksum file will be permanently removed from disk.',
-            confirmLabel: 'Delete Backup',
+            title: t('admin.bak.confirm_del_title'),
+            message: t('admin.bak.confirm_del_msg'),
+            confirmLabel: t('admin.bak.delete_action'),
             tone: 'rose',
-            details: [{ label: 'Filename', value: filename }],
+            details: [{ label: t('admin.bak.col_filename'), value: filename }],
         });
         if (!ok) return;
         router.delete(`/admin/backups/${encodeURIComponent(filename)}`, {
@@ -104,18 +109,18 @@ export default function BackupsIndex({ backups = [] }) {
         <AppLayout title="Database Backup & Restore (SHA-256 Verified)">
             <div className="ss-card p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-sm text-slate-600">
-                    Snapshots are generated with{' '}
-                    <code className="font-mono text-xs">mariadb-dump</code> and verified using
-                    SHA-256 checksums before any restore is permitted.
+                    {t('admin.bak.banner_prefix')}{' '}
+                    <code className="font-mono text-xs">mariadb-dump</code>{' '}
+                    {t('admin.bak.banner_suffix')}
                 </p>
                 <button
                     type="button"
                     disabled={creating}
                     onClick={createBackup}
-                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                 >
                     <DatabaseBackup className="h-3.5 w-3.5" />
-                    {creating ? 'Generating Dump...' : 'Create Database Backup'}
+                    {creating ? t('admin.bak.generating') : t('admin.bak.create_btn')}
                 </button>
             </div>
 
@@ -125,11 +130,12 @@ export default function BackupsIndex({ backups = [] }) {
                     className="rounded-xl bg-amber-50 border border-amber-300 p-5 mb-6 space-y-3"
                 >
                     <h2 className="text-sm font-bold text-amber-900">
-                        Confirm Database Restore: <span className="font-mono">{restoreTarget}</span>
+                        {t('admin.bak.restore_title')}{' '}
+                        <span className="font-mono">{restoreTarget}</span>
                     </h2>
                     <p className="text-xs text-amber-800">
-                        This will overwrite the current MariaDB database with the selected verified
-                        snapshot. Type <strong>RESTORE</strong> to proceed.
+                        {t('admin.bak.restore_desc_prefix')} <strong>RESTORE</strong>{' '}
+                        {t('admin.bak.restore_desc_suffix')}
                     </p>
                     <div className="flex flex-col sm:flex-row sm:items-end gap-2.5">
                         <div className="w-full sm:w-60">
@@ -140,7 +146,7 @@ export default function BackupsIndex({ backups = [] }) {
                                 value={confirmText}
                                 maxLength={7}
                             >
-                                Type RESTORE to Confirm
+                                {t('admin.bak.type_restore_label')}
                             </FieldLabel>
                             <input
                                 type="text"
@@ -148,7 +154,7 @@ export default function BackupsIndex({ backups = [] }) {
                                 maxLength={7}
                                 value={confirmText}
                                 onChange={(e) => setConfirmText(e.target.value)}
-                                placeholder="Type RESTORE"
+                                placeholder={t('admin.bak.type_restore_placeholder')}
                                 className="ss-input border-amber-400 font-mono uppercase"
                             />
                         </div>
@@ -158,7 +164,7 @@ export default function BackupsIndex({ backups = [] }) {
                             className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
                         >
                             <RotateCcw className="h-3.5 w-3.5" />
-                            {restoring ? 'Restoring...' : 'Execute Restore'}
+                            {restoring ? t('admin.bak.restoring') : t('admin.bak.execute_btn')}
                         </button>
                         <button
                             type="button"
@@ -169,24 +175,32 @@ export default function BackupsIndex({ backups = [] }) {
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             <X className="h-3.5 w-3.5" />
-                            Cancel
+                            {t('pos.close.cancel')}
                         </button>
                     </div>
                 </form>
             )}
 
             <div className="ss-card overflow-hidden">
-                <div className="p-5">
+                <CardHeader
+                    icon={Database}
+                    title={t('admin.bak.table_title')}
+                    subtitle={t('admin.bak.table_sub')}
+                    tone="blue"
+                />
+                <div className="ss-card-body">
                     <div className="ss-table-wrap">
                         <table className="ss-table min-w-[720px]">
                             <thead>
                                 <tr>
                                     <th className="ss-th-num">#</th>
-                                    <th>Filename</th>
-                                    <th>Size</th>
-                                    <th>Created</th>
-                                    <th>Integrity</th>
-                                    <th className="ss-sticky-action-th">Actions</th>
+                                    <th>{t('admin.bak.col_filename')}</th>
+                                    <th>{t('admin.bak.col_size')}</th>
+                                    <th>{t('admin.bak.col_created')}</th>
+                                    <th>{t('admin.bak.col_integrity')}</th>
+                                    <th className="ss-sticky-action-th">
+                                        {t('pos.sales.col_actions')}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -218,8 +232,8 @@ export default function BackupsIndex({ backups = [] }) {
                                                 }`}
                                             >
                                                 {b.integrity_ok
-                                                    ? 'Verified'
-                                                    : 'Checksum Missing/Mismatch'}
+                                                    ? t('admin.bak.verified')
+                                                    : t('admin.bak.checksum_error')}
                                             </span>
                                         </td>
                                         <td className="py-3 ss-sticky-action-td">
@@ -227,14 +241,14 @@ export default function BackupsIndex({ backups = [] }) {
                                                 actions={[
                                                     {
                                                         key: 'download',
-                                                        label: 'Download Snapshot',
+                                                        label: t('admin.bak.download_action'),
                                                         icon: Download,
                                                         tone: 'default',
                                                         onClick: () => downloadBackup(b),
                                                     },
                                                     {
                                                         key: 'restore',
-                                                        label: 'Restore Database',
+                                                        label: t('admin.bak.restore_action'),
                                                         icon: RotateCcw,
                                                         tone: 'amber',
                                                         hidden: !b.integrity_ok,
@@ -242,7 +256,7 @@ export default function BackupsIndex({ backups = [] }) {
                                                     },
                                                     {
                                                         key: 'delete',
-                                                        label: 'Delete Backup',
+                                                        label: t('admin.bak.delete_action'),
                                                         icon: Trash2,
                                                         tone: 'rose',
                                                         onClick: () => deleteBackup(b.filename),
@@ -258,12 +272,12 @@ export default function BackupsIndex({ backups = [] }) {
                                             <EmptyState
                                                 icon={Database}
                                                 tone="blue"
-                                                title="No database backups stored yet"
-                                                description="Create your first SHA-256 verified MariaDB snapshot so you can recover safely anytime."
+                                                title={t('admin.bak.empty_title')}
+                                                description={t('admin.bak.empty_desc')}
                                                 action={{
                                                     label: creating
-                                                        ? 'Generating Dump...'
-                                                        : 'Create Database Backup',
+                                                        ? t('admin.bak.generating')
+                                                        : t('admin.bak.create_btn'),
                                                     icon: DatabaseBackup,
                                                     variant: 'primary',
                                                     disabled: creating,
@@ -280,7 +294,7 @@ export default function BackupsIndex({ backups = [] }) {
                 <ClientPagination
                     pagination={backupPagination}
                     perPageOptions={[10, 15, 25, 50]}
-                    itemLabel="backups"
+                    itemLabel={t('admin.bak.item_label')}
                 />
             </div>
         </AppLayout>

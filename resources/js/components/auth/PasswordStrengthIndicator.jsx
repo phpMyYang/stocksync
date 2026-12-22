@@ -1,13 +1,35 @@
 import { Check, Circle, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export function evaluatePasswordStrength(password = '') {
     const rules = [
-        { key: 'length', label: 'At least 8 characters', met: password.length >= 8 },
-        { key: 'upper', label: 'At least 1 uppercase letter (A–Z)', met: /[A-Z]/.test(password) },
-        { key: 'lower', label: 'At least 1 lowercase letter (a–z)', met: /[a-z]/.test(password) },
-        { key: 'number', label: 'At least 1 number (0–9)', met: /[0-9]/.test(password) },
+        {
+            key: 'length',
+            labelKey: 'auth.strength.rule_length',
+            label: 'At least 8 characters',
+            met: password.length >= 8,
+        },
+        {
+            key: 'upper',
+            labelKey: 'auth.strength.rule_upper',
+            label: 'At least 1 uppercase letter (A–Z)',
+            met: /[A-Z]/.test(password),
+        },
+        {
+            key: 'lower',
+            labelKey: 'auth.strength.rule_lower',
+            label: 'At least 1 lowercase letter (a–z)',
+            met: /[a-z]/.test(password),
+        },
+        {
+            key: 'number',
+            labelKey: 'auth.strength.rule_number',
+            label: 'At least 1 number (0–9)',
+            met: /[0-9]/.test(password),
+        },
         {
             key: 'symbol',
+            labelKey: 'auth.strength.rule_symbol',
             label: 'At least 1 special character (!@#$%^&*)',
             met: /[^A-Za-z0-9]/.test(password),
         },
@@ -17,6 +39,7 @@ export function evaluatePasswordStrength(password = '') {
     const isStrong = metCount === rules.length;
 
     let level = {
+        labelKey: 'auth.strength.enter',
         label: 'Enter a password',
         bars: 0,
         barColor: 'bg-slate-200',
@@ -26,6 +49,7 @@ export function evaluatePasswordStrength(password = '') {
     if (password.length > 0) {
         if (metCount <= 2) {
             level = {
+                labelKey: 'auth.strength.weak',
                 label: 'Weak Password',
                 bars: 1,
                 barColor: 'bg-rose-500',
@@ -33,6 +57,7 @@ export function evaluatePasswordStrength(password = '') {
             };
         } else if (metCount === 3) {
             level = {
+                labelKey: 'auth.strength.fair',
                 label: 'Fair Password',
                 bars: 2,
                 barColor: 'bg-amber-500',
@@ -40,6 +65,7 @@ export function evaluatePasswordStrength(password = '') {
             };
         } else if (metCount === 4) {
             level = {
+                labelKey: 'auth.strength.good',
                 label: 'Good (Almost Strong)',
                 bars: 3,
                 barColor: 'bg-blue-500',
@@ -47,6 +73,7 @@ export function evaluatePasswordStrength(password = '') {
             };
         } else {
             level = {
+                labelKey: 'auth.strength.strong',
                 label: 'Strong Password',
                 bars: 4,
                 barColor: 'bg-emerald-600',
@@ -59,6 +86,7 @@ export function evaluatePasswordStrength(password = '') {
 }
 
 export default function PasswordStrengthIndicator({ password = '', confirmation = null }) {
+    const { t } = usePreferences();
     const { rules, isStrong, level } = evaluatePasswordStrength(password);
     const showMatch = confirmation !== null && confirmation.length > 0;
     const passwordsMatch = showMatch && password === confirmation;
@@ -72,12 +100,12 @@ export default function PasswordStrengthIndicator({ password = '', confirmation 
                     ) : (
                         <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
                     )}
-                    Password Strength
+                    {t('auth.strength.title')}
                 </span>
                 <span
                     className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${level.badgeClass}`}
                 >
-                    {level.label}
+                    {t(level.labelKey)}
                 </span>
             </div>
 
@@ -105,7 +133,7 @@ export default function PasswordStrengthIndicator({ password = '', confirmation 
                         ) : (
                             <Circle className="h-3 w-3 text-slate-300 shrink-0" />
                         )}
-                        <span>{rule.label}</span>
+                        <span>{t(rule.labelKey)}</span>
                     </li>
                 ))}
             </ul>
@@ -116,7 +144,7 @@ export default function PasswordStrengthIndicator({ password = '', confirmation 
                         passwordsMatch ? 'text-emerald-700' : 'text-rose-600'
                     }`}
                 >
-                    {passwordsMatch ? '✓ Passwords match' : '✕ Passwords do not match'}
+                    {passwordsMatch ? t('auth.strength.match') : t('auth.strength.mismatch')}
                 </div>
             )}
         </div>

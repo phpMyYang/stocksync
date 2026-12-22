@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Mail, MapPin, Phone, Smartphone } from 'lucide-react';
 import LegalFooterLinks from '../legal/LegalFooterLinks';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 function FacebookIcon({ className = 'h-4 w-4' }) {
     return (
@@ -36,6 +37,7 @@ function WhatsAppIcon({ className = 'h-4 w-4' }) {
 }
 
 export default function LandingFooter({ branding = {}, contact = {}, dashboardUrl = null }) {
+    const { t } = usePreferences();
     const schoolName = branding.school_name || 'StockSync Academy';
     const socials = [
         { label: 'Facebook', href: contact.facebook, icon: FacebookIcon },
@@ -62,13 +64,12 @@ export default function LandingFooter({ branding = {}, contact = {}, dashboardUr
                         <div>
                             <p className="font-extrabold text-sm text-slate-900">{schoolName}</p>
                             <p className="text-[11px] text-emerald-700 font-medium">
-                                Powered by StockSync v2
+                                {t('landing.footer.powered')}
                             </p>
                         </div>
                     </div>
                     <p className="text-xs text-slate-500 leading-relaxed">
-                        {branding.receipt_header ||
-                            'Unified school inventory control, counter POS, department requisitions, and student free-kit releasing.'}
+                        {branding.receipt_header || t('landing.footer.fallback_desc')}
                     </p>
                     <div className="flex items-start gap-2 text-xs text-slate-600 pt-1">
                         <MapPin className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
@@ -78,32 +79,32 @@ export default function LandingFooter({ branding = {}, contact = {}, dashboardUr
 
                 <div className="md:col-span-3 space-y-2.5">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                        Quick Links
+                        {t('landing.footer.quick_links')}
                     </h3>
                     <ul className="space-y-1.5 text-xs">
                         <li>
                             <a href="#home" className="hover:text-emerald-700 transition">
-                                Home
+                                {t('landing.footer.link_home')}
                             </a>
                         </li>
                         <li>
                             <a href="#modules" className="hover:text-emerald-700 transition">
-                                Core Modules
+                                {t('landing.footer.link_modules')}
                             </a>
                         </li>
                         <li>
                             <a href="#workflow" className="hover:text-emerald-700 transition">
-                                How It Works
+                                {t('landing.footer.link_workflow')}
                             </a>
                         </li>
                         <li>
                             <a href="#roles" className="hover:text-emerald-700 transition">
-                                User Roles
+                                {t('landing.footer.link_roles')}
                             </a>
                         </li>
                         <li>
                             <a href="#faq" className="hover:text-emerald-700 transition">
-                                Frequently Asked Questions
+                                {t('landing.footer.link_faq')}
                             </a>
                         </li>
                         <li className="pt-1">
@@ -111,7 +112,7 @@ export default function LandingFooter({ branding = {}, contact = {}, dashboardUr
                                 href="/request-supplies"
                                 className="font-semibold text-emerald-700 hover:underline"
                             >
-                                Department Supply Portal →
+                                {t('landing.footer.link_portal')}
                             </Link>
                         </li>
                     </ul>
@@ -119,7 +120,7 @@ export default function LandingFooter({ branding = {}, contact = {}, dashboardUr
 
                 <div className="md:col-span-3 space-y-2.5">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                        Contact Us
+                        {t('landing.footer.contact_us')}
                     </h3>
                     <ul className="space-y-2 text-xs">
                         {contact.mobile && (
@@ -130,7 +131,9 @@ export default function LandingFooter({ branding = {}, contact = {}, dashboardUr
                                     className="hover:text-emerald-700"
                                 >
                                     {contact.mobile}{' '}
-                                    <span className="text-slate-400">(Mobile)</span>
+                                    <span className="text-slate-400">
+                                        {t('landing.footer.mobile')}
+                                    </span>
                                 </a>
                             </li>
                         )}
@@ -142,7 +145,9 @@ export default function LandingFooter({ branding = {}, contact = {}, dashboardUr
                                     className="hover:text-emerald-700"
                                 >
                                     {contact.telephone}{' '}
-                                    <span className="text-slate-400">(Tel)</span>
+                                    <span className="text-slate-400">
+                                        {t('landing.footer.tel')}
+                                    </span>
                                 </a>
                             </li>
                         )}
@@ -162,7 +167,7 @@ export default function LandingFooter({ branding = {}, contact = {}, dashboardUr
 
                 <div className="md:col-span-2 space-y-3">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                        Follow Us
+                        {t('landing.footer.follow_us')}
                     </h3>
                     <div className="flex flex-wrap gap-2">
                         {socials.map((item) => {
@@ -188,7 +193,9 @@ export default function LandingFooter({ branding = {}, contact = {}, dashboardUr
                             href={dashboardUrl || '/login'}
                             className="inline-flex text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:underline"
                         >
-                            {dashboardUrl ? 'Open Dashboard →' : 'Staff / Admin Login →'}
+                            {dashboardUrl
+                                ? t('landing.footer.open_dashboard')
+                                : t('landing.footer.staff_login')}
                         </Link>
                     </div>
                 </div>
@@ -198,8 +205,7 @@ export default function LandingFooter({ branding = {}, contact = {}, dashboardUr
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
                     <p>
                         © {new Date().getFullYear()}{' '}
-                        <strong className="text-slate-700">{schoolName}</strong>. All rights
-                        reserved.
+                        <strong className="text-slate-700">{schoolName}</strong>. {t('auth.rights')}
                     </p>
                     <LegalFooterLinks />
                 </div>

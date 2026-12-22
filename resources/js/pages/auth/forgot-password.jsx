@@ -4,8 +4,10 @@ import { Mail, Send } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
 import TurnstileWidget from '../../components/TurnstileWidget';
 import FieldLabel from '../../components/ui/FieldLabel';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function ForgotPassword({ status = null }) {
+    const { t } = usePreferences();
     const [captchaReset, setCaptchaReset] = useState(0);
     const { data, setData, post, processing, errors } = useForm({
         email: '',
@@ -20,11 +22,8 @@ export default function ForgotPassword({ status = null }) {
     };
 
     return (
-        <AuthLayout
-            title="Reset your password"
-            subtitle="Enter your account email and we will send a password reset link."
-        >
-            <Head title="Forgot Password" />
+        <AuthLayout title={t('auth.forgot.title')} subtitle={t('auth.forgot.subtitle')}>
+            <Head title={t('auth.forgot.head')} />
 
             {status && (
                 <div className="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs sm:text-sm text-emerald-800">
@@ -35,7 +34,7 @@ export default function ForgotPassword({ status = null }) {
             <form onSubmit={submit} className="space-y-4">
                 <div>
                     <FieldLabel icon={Mail} htmlFor="email" required size="md">
-                        Email Address
+                        {t('auth.email')}
                     </FieldLabel>
                     <input
                         id="email"
@@ -63,7 +62,7 @@ export default function ForgotPassword({ status = null }) {
                     className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                 >
                     <Send className="h-4 w-4" />
-                    {processing ? 'Sending link...' : 'Email Password Reset Link'}
+                    {processing ? t('auth.forgot.sending') : t('auth.forgot.submit')}
                 </button>
 
                 <div className="text-center pt-1">
@@ -71,7 +70,7 @@ export default function ForgotPassword({ status = null }) {
                         href="/login"
                         className="text-xs font-semibold text-emerald-700 hover:underline"
                     >
-                        ← Back to Sign In
+                        {t('auth.forgot.back_login')}
                     </Link>
                 </div>
             </form>

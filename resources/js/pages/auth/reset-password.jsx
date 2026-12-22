@@ -6,8 +6,10 @@ import FieldLabel from '../../components/ui/FieldLabel';
 import PasswordStrengthIndicator, {
     evaluatePasswordStrength,
 } from '../../components/auth/PasswordStrengthIndicator';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function ResetPassword({ token, email }) {
+    const { t } = usePreferences();
     const [showPassword, setShowPassword] = useState(false);
     const { data, setData, post, processing, errors } = useForm({
         token: token || '',
@@ -26,16 +28,13 @@ export default function ResetPassword({ token, email }) {
     };
 
     return (
-        <AuthLayout
-            title="Set a new password"
-            subtitle="Create a strong password that meets all security requirements."
-        >
-            <Head title="Reset Password" />
+        <AuthLayout title={t('auth.reset.title')} subtitle={t('auth.reset.subtitle')}>
+            <Head title={t('auth.reset.head')} />
 
             <form onSubmit={submit} className="space-y-4">
                 <div>
                     <FieldLabel icon={Mail} htmlFor="email" required size="md">
-                        Email Address
+                        {t('auth.email')}
                     </FieldLabel>
                     <input
                         id="email"
@@ -51,7 +50,7 @@ export default function ResetPassword({ token, email }) {
 
                 <div>
                     <FieldLabel icon={Lock} htmlFor="password" required size="md">
-                        New Password
+                        {t('auth.reset.new_password')}
                     </FieldLabel>
                     <input
                         id="password"
@@ -61,7 +60,7 @@ export default function ResetPassword({ token, email }) {
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
                         className="ss-input"
-                        placeholder="Enter a strong password"
+                        placeholder={t('auth.reset.new_placeholder')}
                     />
                     {errors.password && (
                         <p className="mt-1 text-xs text-rose-600">{errors.password}</p>
@@ -70,7 +69,7 @@ export default function ResetPassword({ token, email }) {
 
                 <div>
                     <FieldLabel icon={KeyRound} htmlFor="password_confirmation" required size="md">
-                        Confirm Password
+                        {t('auth.reset.confirm_password')}
                     </FieldLabel>
                     <input
                         id="password_confirmation"
@@ -80,7 +79,7 @@ export default function ResetPassword({ token, email }) {
                         value={data.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
                         className="ss-input"
-                        placeholder="Re-enter your new password"
+                        placeholder={t('auth.reset.confirm_placeholder')}
                     />
                 </div>
 
@@ -91,7 +90,7 @@ export default function ResetPassword({ token, email }) {
                         onChange={(e) => setShowPassword(e.target.checked)}
                         className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                     />
-                    Show passwords
+                    {t('auth.show_passwords')}
                 </label>
 
                 <PasswordStrengthIndicator
@@ -105,7 +104,7 @@ export default function ResetPassword({ token, email }) {
                     className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                 >
                     <CheckCircle2 className="h-4 w-4" />
-                    {processing ? 'Updating...' : 'Reset Password'}
+                    {processing ? t('auth.reset.updating') : t('auth.reset.submit')}
                 </button>
             </form>
         </AuthLayout>

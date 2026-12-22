@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
 import {
     Archive,
@@ -18,11 +17,14 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
-import { CardHeader } from '../../../components/ui/Card';
 import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function SuppliersIndex({ suppliers = null }) {
+    const { t } = usePreferences();
     const [editingId, setEditingId] = useState(null);
     const confirm = useConfirm();
     const supplierRows = Array.isArray(suppliers) ? suppliers : suppliers?.data || [];
@@ -57,15 +59,15 @@ export default function SuppliersIndex({ suppliers = null }) {
     const submit = async (e) => {
         e.preventDefault();
         const ok = await confirm({
-            title: editingId ? 'Update Supplier Details?' : 'Add New Supplier?',
-            message: editingId
-                ? 'Save these changes to the supplier directory record?'
-                : 'Register this supplier for future stock-in deliveries?',
-            confirmLabel: editingId ? 'Update Supplier' : 'Add Supplier',
+            title: editingId ? t('head.sup.confirm_update_title') : t('head.sup.confirm_add_title'),
+            message: editingId ? t('head.sup.confirm_update_msg') : t('head.sup.confirm_add_msg'),
+            confirmLabel: editingId ? t('head.sup.update_btn') : t('head.sup.add_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Supplier', value: data.name },
-                ...(data.contact_person ? [{ label: 'Contact', value: data.contact_person }] : []),
+                { label: t('head.sup.col_supplier'), value: data.name },
+                ...(data.contact_person
+                    ? [{ label: t('head.sup.col_contact'), value: data.contact_person }]
+                    : []),
             ],
         });
         if (!ok) return;
@@ -84,11 +86,11 @@ export default function SuppliersIndex({ suppliers = null }) {
 
     const archive = async (sup) => {
         const ok = await confirm({
-            title: 'Archive Supplier to Recycle Bin?',
-            message: 'This supplier will be moved to the Recycle Bin.',
-            confirmLabel: 'Move to Recycle Bin',
+            title: t('head.sup.archive_title'),
+            message: t('head.sup.archive_msg'),
+            confirmLabel: t('head.prod.archive_confirm_btn'),
             tone: 'rose',
-            details: [{ label: 'Supplier', value: sup.name }],
+            details: [{ label: t('head.sup.col_supplier'), value: sup.name }],
         });
         if (!ok) return;
         router.delete(`/head/inventory/suppliers/${sup.id}`, { preserveScroll: true });
@@ -97,133 +99,136 @@ export default function SuppliersIndex({ suppliers = null }) {
     return (
         <AppLayout title="Supplier Directory">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <form onSubmit={submit} className="ss-card p-5 space-y-4 h-fit">
+                <form onSubmit={submit} className="ss-card overflow-hidden h-fit">
                     <CardHeader
-                        icon={editingId ? Pencil : Truck}
-                        title={editingId ? 'Edit Supplier' : 'Add Supplier'}
-                        tone={editingId ? 'amber' : 'emerald'}
-                        bordered={false}
+                        icon={Truck}
+                        title={editingId ? t('head.sup.edit_title') : t('head.sup.add_title')}
+                        subtitle={t('head.sup.form_sub')}
+                        tone={editingId ? 'amber' : 'blue'}
                     />
-
-                    <div>
-                        <FieldLabel icon={Building2} required value={data.name} maxLength={150}>
-                            Company / Name
-                        </FieldLabel>
-                        <input
-                            type="text"
-                            required
-                            maxLength={150}
-                            placeholder="e.g., National Book Store Supply"
-                            value={data.name}
-                            onChange={(e) => setData('name', e.target.value)}
-                            className="ss-input"
-                        />
-                        {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
-                    </div>
-
-                    <div>
-                        <FieldLabel icon={User} value={data.contact_person} maxLength={120}>
-                            Contact Person
-                        </FieldLabel>
-                        <input
-                            type="text"
-                            maxLength={120}
-                            placeholder="e.g., Roberto Mendoza"
-                            value={data.contact_person}
-                            onChange={(e) => setData('contact_person', e.target.value)}
-                            className="ss-input"
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="ss-card-body space-y-4">
                         <div>
-                            <FieldLabel icon={Mail} value={data.email} maxLength={150}>
-                                Email
-                            </FieldLabel>
-                            <input
-                                type="email"
-                                maxLength={150}
-                                placeholder="sales@supplier.com"
-                                value={data.email}
-                                onChange={(e) => setData('email', e.target.value)}
-                                className="ss-input"
-                            />
-                        </div>
-                        <div>
-                            <FieldLabel icon={Phone} value={data.phone} maxLength={40}>
-                                Phone
+                            <FieldLabel icon={Building2} required value={data.name} maxLength={150}>
+                                {t('head.sup.name_label')}
                             </FieldLabel>
                             <input
                                 type="text"
-                                maxLength={40}
-                                placeholder="+63 917 000 0000"
-                                value={data.phone}
-                                onChange={(e) => setData('phone', e.target.value)}
+                                required
+                                maxLength={150}
+                                placeholder={t('head.sup.name_placeholder')}
+                                value={data.name}
+                                onChange={(e) => setData('name', e.target.value)}
+                                className="ss-input"
+                            />
+                            {errors.name && (
+                                <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
+                            )}
+                        </div>
+
+                        <div>
+                            <FieldLabel icon={User} value={data.contact_person} maxLength={120}>
+                                {t('head.sup.contact_label')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={120}
+                                placeholder={t('head.sup.contact_placeholder')}
+                                value={data.contact_person}
+                                onChange={(e) => setData('contact_person', e.target.value)}
                                 className="ss-input"
                             />
                         </div>
-                    </div>
 
-                    <div>
-                        <FieldLabel icon={MapPin} value={data.address} maxLength={500}>
-                            Address
-                        </FieldLabel>
-                        <textarea
-                            rows={2}
-                            maxLength={500}
-                            placeholder="Street, Barangay, City / Province"
-                            value={data.address}
-                            onChange={(e) => setData('address', e.target.value)}
-                            className="ss-textarea"
-                        />
-                    </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <FieldLabel icon={Mail} value={data.email} maxLength={150}>
+                                    {t('head.sup.email_label')}
+                                </FieldLabel>
+                                <input
+                                    type="email"
+                                    maxLength={150}
+                                    placeholder="sales@supplier.com"
+                                    value={data.email}
+                                    onChange={(e) => setData('email', e.target.value)}
+                                    className="ss-input"
+                                />
+                            </div>
+                            <div>
+                                <FieldLabel icon={Phone} value={data.phone} maxLength={40}>
+                                    {t('head.sup.phone_label')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    maxLength={40}
+                                    placeholder="+63 917 000 0000"
+                                    value={data.phone}
+                                    onChange={(e) => setData('phone', e.target.value)}
+                                    className="ss-input"
+                                />
+                            </div>
+                        </div>
 
-                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={data.is_active}
-                            onChange={(e) => setData('is_active', e.target.checked)}
-                            className="rounded border-slate-300 text-emerald-600"
-                        />
-                        Active Supplier
-                    </label>
+                        <div>
+                            <FieldLabel icon={MapPin} value={data.address} maxLength={500}>
+                                {t('head.sup.address_label')}
+                            </FieldLabel>
+                            <textarea
+                                rows={2}
+                                maxLength={500}
+                                placeholder={t('head.sup.address_placeholder')}
+                                value={data.address}
+                                onChange={(e) => setData('address', e.target.value)}
+                                className="ss-textarea"
+                            />
+                        </div>
 
-                    <div className="flex gap-2 pt-1">
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                        >
-                            {editingId ? (
-                                <Save className="h-3.5 w-3.5" />
-                            ) : (
-                                <Plus className="h-3.5 w-3.5" />
-                            )}
-                            {processing
-                                ? 'Saving...'
-                                : editingId
-                                  ? 'Update Supplier'
-                                  : 'Add Supplier'}
-                        </button>
-                        {editingId && (
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={data.is_active}
+                                onChange={(e) => setData('is_active', e.target.checked)}
+                                className="rounded border-slate-300 text-emerald-600"
+                            />
+                            {t('head.sup.active_toggle')}
+                        </label>
+
+                        <div className="flex flex-wrap gap-2 pt-1">
                             <button
-                                type="button"
-                                onClick={cancelEdit}
-                                className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                type="submit"
+                                disabled={processing}
+                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                             >
-                                <X className="h-3.5 w-3.5" />
-                                Cancel
+                                {editingId ? (
+                                    <Save className="h-3.5 w-3.5" />
+                                ) : (
+                                    <Plus className="h-3.5 w-3.5" />
+                                )}
+                                {processing
+                                    ? t('staff.stock.saving')
+                                    : editingId
+                                      ? t('head.sup.update_btn')
+                                      : t('head.sup.add_btn')}
                             </button>
-                        )}
+                            {editingId && (
+                                <button
+                                    type="button"
+                                    onClick={cancelEdit}
+                                    className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                >
+                                    <X className="h-3.5 w-3.5" />
+                                    {t('pos.close.cancel')}
+                                </button>
+                            )}
+                        </div>
                     </div>
                 </form>
 
                 <div className="lg:col-span-2 ss-card overflow-hidden h-fit">
                     <CardHeader
-                        icon={Building2}
-                        title="Registered Suppliers"
-                        subtitle="Accredited vendors and stock-in delivery counts"
-                        tone="emerald"
+                        icon={Truck}
+                        title={t('head.sup.list_title')}
+                        subtitle={t('head.sup.list_sub')}
+                        tone="blue"
                     />
                     <div className="ss-card-body">
                         <div className="ss-table-wrap">
@@ -231,10 +236,12 @@ export default function SuppliersIndex({ suppliers = null }) {
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Supplier</th>
-                                        <th>Contact</th>
-                                        <th>Deliveries</th>
-                                        <th className="ss-sticky-action-th">Actions</th>
+                                        <th>{t('head.sup.col_supplier')}</th>
+                                        <th>{t('head.sup.col_contact')}</th>
+                                        <th>{t('head.sup.col_deliveries')}</th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('pos.sales.col_actions')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -246,7 +253,7 @@ export default function SuppliersIndex({ suppliers = null }) {
                                                     {sup.name}
                                                 </div>
                                                 {sup.address && (
-                                                    <div className="text-[11px] text-slate-500">
+                                                    <div className="text-[11px] text-slate-500 ss-cell-clamp">
                                                         {sup.address}
                                                     </div>
                                                 )}
@@ -267,14 +274,14 @@ export default function SuppliersIndex({ suppliers = null }) {
                                                     actions={[
                                                         {
                                                             key: 'edit',
-                                                            label: 'Edit Supplier',
+                                                            label: t('head.sup.edit_action'),
                                                             icon: Pencil,
                                                             tone: 'default',
                                                             onClick: () => startEdit(sup),
                                                         },
                                                         {
                                                             key: 'archive',
-                                                            label: 'Archive to Recycle Bin',
+                                                            label: t('head.prod.archive_btn'),
                                                             icon: Archive,
                                                             tone: 'rose',
                                                             onClick: () => archive(sup),
@@ -290,8 +297,8 @@ export default function SuppliersIndex({ suppliers = null }) {
                                                 <EmptyState
                                                     icon={Truck}
                                                     tone="blue"
-                                                    title="No suppliers registered yet"
-                                                    description="Add an accredited supplier on the left to link vendor deliveries in the Stock Card Ledger."
+                                                    title={t('head.sup.empty_title')}
+                                                    description={t('head.sup.empty_desc')}
                                                 />
                                             </td>
                                         </tr>
@@ -300,7 +307,7 @@ export default function SuppliersIndex({ suppliers = null }) {
                             </table>
                         </div>
                     </div>
-                    <ServerPagination paginator={suppliers} itemLabel="suppliers" />
+                    <ServerPagination paginator={suppliers} itemLabel={t('head.sup.item_label')} />
                 </div>
             </div>
         </AppLayout>

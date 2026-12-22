@@ -1,13 +1,10 @@
 import { useMemo, useState } from 'react';
-import StaffStockHistoryCards from '../../../components/inventory/StaffStockHistoryCards';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
     Boxes,
     FileText,
     Hash,
-    History,
     MessageSquareWarning,
     Package,
     PackagePlus,
@@ -22,9 +19,12 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
-import { CardHeader } from '../../../components/ui/Card';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import StaffStockHistoryCards from '../../../components/inventory/StaffStockHistoryCards';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function StaffStockInIndex({
     productOptions = [],
@@ -35,6 +35,7 @@ export default function StaffStockInIndex({
     myAdjustments,
     search: initialSearch = '',
 }) {
+    const { t } = usePreferences();
     const [search, setSearch] = useState(initialSearch);
     const confirm = useConfirm();
     const productRows = Array.isArray(products) ? products : products?.data || [];
@@ -49,22 +50,22 @@ export default function StaffStockInIndex({
                 value: p.id,
                 label: p.name,
                 sublabel: `SKU: ${p.sku}`,
-                badge: `Stock: ${p.stock_quantity}`,
+                badge: t('staff.stock.stock_badge', { count: p.stock_quantity }),
                 keywords: p.sku,
             })),
-        [selectProducts]
+        [selectProducts, t]
     );
 
     const supplierSelectOptions = useMemo(
         () => [
-            { value: '', label: 'Direct / No Supplier' },
+            { value: '', label: t('staff.stock.direct_supplier') },
             ...suppliers.map((s) => ({ value: s.id, label: s.name })),
         ],
-        [suppliers]
+        [suppliers, t]
     );
 
     const adjustmentTypeOptions = useMemo(
-        () => adjustmentTypes.map((t) => ({ value: t.value, label: t.label })),
+        () => adjustmentTypes.map((item) => ({ value: item.value, label: item.label })),
         [adjustmentTypes]
     );
 
@@ -99,17 +100,19 @@ export default function StaffStockInIndex({
             (p) => String(p.id) === String(receiveForm.data.product_id)
         );
         const ok = await confirm({
-            title: 'Encode Supplier Delivery (Stock-In)?',
-            message:
-                'This will immediately add the received quantity to product stock and log a ledger entry.',
-            confirmLabel: 'Encode Delivery',
+            title: t('staff.stock.receive_confirm_title'),
+            message: t('staff.stock.receive_confirm_msg'),
+            confirmLabel: t('staff.stock.encode_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Product', value: prod ? `${prod.sku} — ${prod.name}` : '-' },
-                { label: 'Quantity', value: `+${receiveForm.data.quantity}` },
                 {
-                    label: 'Reference #',
-                    value: receiveForm.data.reference_number || 'Auto-generated',
+                    label: t('staff.stock.product_label'),
+                    value: prod ? `${prod.sku} — ${prod.name}` : '-',
+                },
+                { label: t('staff.stock.quantity_label'), value: `+${receiveForm.data.quantity}` },
+                {
+                    label: t('staff.req.col_ref'),
+                    value: receiveForm.data.reference_number || t('staff.stock.ref_auto'),
                 },
             ],
         });
@@ -125,15 +128,17 @@ export default function StaffStockInIndex({
         e.preventDefault();
         const prod = selectProducts.find((p) => String(p.id) === String(adjForm.data.product_id));
         const ok = await confirm({
-            title: 'Submit Stock Adjustment for Head Approval?',
-            message:
-                'This damage/missing item report will be sent to the Operations Head for review.',
-            confirmLabel: 'Submit Report',
+            title: t('staff.stock.adj_confirm_title'),
+            message: t('staff.stock.adj_confirm_msg'),
+            confirmLabel: t('staff.stock.adj_confirm_btn'),
             tone: 'amber',
             details: [
-                { label: 'Product', value: prod ? `${prod.sku} — ${prod.name}` : '-' },
-                { label: 'Issue Type', value: adjForm.data.adjustment_type },
-                { label: 'Quantity', value: `-${adjForm.data.quantity}` },
+                {
+                    label: t('staff.stock.product_label'),
+                    value: prod ? `${prod.sku} — ${prod.name}` : '-',
+                },
+                { label: t('staff.stock.issue_type'), value: adjForm.data.adjustment_type },
+                { label: t('staff.stock.quantity_label'), value: `-${adjForm.data.quantity}` },
             ],
         });
         if (!ok) return;
@@ -146,207 +151,214 @@ export default function StaffStockInIndex({
     return (
         <AppLayout title="Stock-In Receiving & Low-Stock Monitor">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                <form onSubmit={submitReceive} className="ss-card p-5 space-y-4">
+                <form onSubmit={submitReceive} className="ss-card overflow-hidden">
                     <CardHeader
                         icon={PackagePlus}
-                        title="Encode Supplier Delivery (Stock-In)"
+                        title={t('staff.stock.receive_title')}
+                        subtitle={t('staff.stock.receive_sub')}
                         tone="emerald"
-                        bordered={false}
                     />
-                    <div>
-                        <FieldLabel icon={Package} required>
-                            Product
-                        </FieldLabel>
-                        <PremiumSelect
-                            required
-                            searchable
-                            value={receiveForm.data.product_id}
-                            onChange={(val) => receiveForm.setData('product_id', val)}
-                            options={productSelectOptions}
-                            placeholder="Select product..."
-                            searchPlaceholder="Search product name or SKU..."
-                        />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="ss-card-body space-y-4">
                         <div>
-                            <FieldLabel icon={Truck}>Supplier</FieldLabel>
+                            <FieldLabel icon={Package} required>
+                                {t('staff.stock.product_label')}
+                            </FieldLabel>
                             <PremiumSelect
-                                searchable
-                                clearable
-                                value={receiveForm.data.supplier_id}
-                                onChange={(val) => receiveForm.setData('supplier_id', val)}
-                                options={supplierSelectOptions}
-                                placeholder="Select supplier..."
-                                searchPlaceholder="Search supplier..."
-                            />
-                        </div>
-                        <div>
-                            <FieldLabel icon={Hash} required>
-                                Quantity (+)
-                            </FieldLabel>
-                            <input
-                                type="number"
-                                min="1"
                                 required
-                                placeholder="e.g., 20"
-                                value={receiveForm.data.quantity}
-                                onChange={(e) => receiveForm.setData('quantity', e.target.value)}
-                                className="ss-input font-mono"
+                                searchable
+                                value={receiveForm.data.product_id}
+                                onChange={(val) => receiveForm.setData('product_id', val)}
+                                options={productSelectOptions}
+                                placeholder={t('staff.stock.product_placeholder')}
+                                searchPlaceholder={t('staff.stock.product_search')}
                             />
                         </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <FieldLabel icon={Truck}>
+                                    {t('staff.stock.supplier_label')}
+                                </FieldLabel>
+                                <PremiumSelect
+                                    searchable
+                                    clearable
+                                    value={receiveForm.data.supplier_id}
+                                    onChange={(val) => receiveForm.setData('supplier_id', val)}
+                                    options={supplierSelectOptions}
+                                    placeholder={t('staff.stock.supplier_placeholder')}
+                                    searchPlaceholder={t('staff.stock.supplier_search')}
+                                />
+                            </div>
+                            <div>
+                                <FieldLabel icon={Hash} required>
+                                    {t('staff.stock.qty_plus')}
+                                </FieldLabel>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    required
+                                    placeholder={t('staff.stock.qty_placeholder')}
+                                    value={receiveForm.data.quantity}
+                                    onChange={(e) =>
+                                        receiveForm.setData('quantity', e.target.value)
+                                    }
+                                    className="ss-input font-mono"
+                                />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <FieldLabel
+                                    icon={FileText}
+                                    value={receiveForm.data.reference_number}
+                                    maxLength={100}
+                                >
+                                    {t('staff.stock.ref_label')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    maxLength={100}
+                                    value={receiveForm.data.reference_number}
+                                    onChange={(e) =>
+                                        receiveForm.setData('reference_number', e.target.value)
+                                    }
+                                    placeholder={t('staff.stock.ref_placeholder')}
+                                    className="ss-input font-mono"
+                                />
+                            </div>
+                            <div>
+                                <FieldLabel
+                                    icon={StickyNote}
+                                    value={receiveForm.data.remarks}
+                                    maxLength={500}
+                                >
+                                    {t('staff.stock.remarks_label')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    maxLength={500}
+                                    placeholder={t('staff.stock.remarks_placeholder')}
+                                    value={receiveForm.data.remarks}
+                                    onChange={(e) => receiveForm.setData('remarks', e.target.value)}
+                                    className="ss-input"
+                                />
+                            </div>
+                        </div>
+                        <button
+                            type="submit"
+                            disabled={receiveForm.processing || selectProducts.length === 0}
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            <PackagePlus className="h-3.5 w-3.5" />
+                            {receiveForm.processing
+                                ? t('staff.stock.saving')
+                                : t('staff.stock.encode_btn')}
+                        </button>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                </form>
+
+                <form onSubmit={submitAdjustment} className="ss-card overflow-hidden">
+                    <CardHeader
+                        icon={AlertTriangle}
+                        title={t('staff.stock.adj_title')}
+                        subtitle={t('staff.stock.adj_sub')}
+                        tone="amber"
+                    />
+                    <div className="ss-card-body space-y-4">
                         <div>
-                            <FieldLabel
-                                icon={FileText}
-                                value={receiveForm.data.reference_number}
-                                maxLength={100}
-                            >
-                                DR / Reference #
+                            <FieldLabel icon={Package} required>
+                                {t('staff.stock.product_label')}
                             </FieldLabel>
-                            <input
-                                type="text"
-                                maxLength={100}
-                                value={receiveForm.data.reference_number}
-                                onChange={(e) =>
-                                    receiveForm.setData('reference_number', e.target.value)
-                                }
-                                placeholder="Auto if blank"
-                                className="ss-input font-mono"
+                            <PremiumSelect
+                                required
+                                searchable
+                                value={adjForm.data.product_id}
+                                onChange={(val) => adjForm.setData('product_id', val)}
+                                options={productSelectOptions}
+                                placeholder={t('staff.stock.product_placeholder')}
+                                searchPlaceholder={t('staff.stock.product_search')}
                             />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <FieldLabel icon={AlertTriangle} required>
+                                    {t('staff.stock.issue_type')}
+                                </FieldLabel>
+                                <PremiumSelect
+                                    required
+                                    searchable={false}
+                                    value={adjForm.data.adjustment_type}
+                                    onChange={(val) => adjForm.setData('adjustment_type', val)}
+                                    options={adjustmentTypeOptions}
+                                    placeholder={t('staff.stock.issue_placeholder')}
+                                />
+                            </div>
+                            <div>
+                                <FieldLabel icon={Hash} required>
+                                    {t('staff.stock.quantity_label')}
+                                </FieldLabel>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    required
+                                    placeholder="1"
+                                    value={adjForm.data.quantity}
+                                    onChange={(e) => adjForm.setData('quantity', e.target.value)}
+                                    className="ss-input font-mono"
+                                />
+                            </div>
                         </div>
                         <div>
                             <FieldLabel
-                                icon={StickyNote}
-                                value={receiveForm.data.remarks}
+                                icon={MessageSquareWarning}
+                                required
+                                value={adjForm.data.reason}
                                 maxLength={500}
                             >
-                                Remarks
+                                {t('staff.stock.reason_label')}
                             </FieldLabel>
                             <input
                                 type="text"
+                                required
+                                minLength={5}
                                 maxLength={500}
-                                placeholder="Delivery notes..."
-                                value={receiveForm.data.remarks}
-                                onChange={(e) => receiveForm.setData('remarks', e.target.value)}
+                                value={adjForm.data.reason}
+                                onChange={(e) => adjForm.setData('reason', e.target.value)}
+                                placeholder={t('staff.stock.reason_placeholder')}
                                 className="ss-input"
                             />
                         </div>
-                    </div>
-                    <button
-                        type="submit"
-                        disabled={receiveForm.processing || selectProducts.length === 0}
-                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                    >
-                        <PackagePlus className="h-3.5 w-3.5" />
-                        {receiveForm.processing ? 'Saving...' : 'Encode Delivery'}
-                    </button>
-                </form>
-
-                <form onSubmit={submitAdjustment} className="ss-card p-5 space-y-4">
-                    <CardHeader
-                        icon={AlertTriangle}
-                        title="Report Damaged / Missing Item (Head Approval)"
-                        tone="amber"
-                        bordered={false}
-                    />
-                    <div>
-                        <FieldLabel icon={Package} required>
-                            Product
-                        </FieldLabel>
-                        <PremiumSelect
-                            required
-                            searchable
-                            value={adjForm.data.product_id}
-                            onChange={(val) => adjForm.setData('product_id', val)}
-                            options={productSelectOptions}
-                            placeholder="Select product..."
-                            searchPlaceholder="Search product name or SKU..."
-                        />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                            <FieldLabel icon={AlertTriangle} required>
-                                Issue Type
-                            </FieldLabel>
-                            <PremiumSelect
-                                required
-                                searchable={false}
-                                value={adjForm.data.adjustment_type}
-                                onChange={(val) => adjForm.setData('adjustment_type', val)}
-                                options={adjustmentTypeOptions}
-                                placeholder="Select issue type..."
-                            />
-                        </div>
-                        <div>
-                            <FieldLabel icon={Hash} required>
-                                Quantity
-                            </FieldLabel>
-                            <input
-                                type="number"
-                                min="1"
-                                required
-                                placeholder="1"
-                                value={adjForm.data.quantity}
-                                onChange={(e) => adjForm.setData('quantity', e.target.value)}
-                                className="ss-input font-mono"
-                            />
-                        </div>
-                    </div>
-                    <div>
-                        <FieldLabel
-                            icon={MessageSquareWarning}
-                            required
-                            value={adjForm.data.reason}
-                            maxLength={500}
+                        <button
+                            type="submit"
+                            disabled={adjForm.processing || selectProducts.length === 0}
+                            className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
                         >
-                            Reason
-                        </FieldLabel>
-                        <input
-                            type="text"
-                            required
-                            minLength={5}
-                            maxLength={500}
-                            value={adjForm.data.reason}
-                            onChange={(e) => adjForm.setData('reason', e.target.value)}
-                            placeholder="Explain what happened..."
-                            className="ss-input"
-                        />
+                            <Send className="h-3.5 w-3.5" />
+                            {t('staff.stock.adj_submit_btn')}
+                        </button>
                     </div>
-                    <button
-                        type="submit"
-                        disabled={adjForm.processing || selectProducts.length === 0}
-                        className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
-                    >
-                        <Send className="h-3.5 w-3.5" />
-                        Submit for Head Approval
-                    </button>
                 </form>
             </div>
 
             <div className="ss-card mb-6 overflow-hidden">
-                <div className="ss-card-body">
-                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
-                        <CardHeader
-                            icon={Boxes}
-                            title="Current Stock Levels (Low Stock First)"
-                            tone="emerald"
-                            bordered={false}
-                            className="!mb-0 !pb-0 !border-0"
-                        />
+                <CardHeader
+                    icon={Boxes}
+                    title={t('staff.stock.levels_title')}
+                    subtitle={t('staff.stock.levels_sub')}
+                    tone="blue"
+                    action={
                         <form
                             onSubmit={filterCatalog}
                             className="flex items-end gap-2 w-full sm:w-auto"
                         >
-                            <div className="flex-1 sm:w-64">
+                            <div className="flex-1 sm:w-56">
                                 <FieldLabel icon={Search} size="xs">
-                                    Filter Catalog
+                                    {t('staff.stock.filter_label')}
                                 </FieldLabel>
                                 <input
                                     type="text"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Search SKU or name..."
+                                    placeholder={t('staff.stock.filter_placeholder')}
                                     className="ss-input-sm w-full"
                                 />
                             </div>
@@ -355,19 +367,21 @@ export default function StaffStockInIndex({
                                 className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shrink-0"
                             >
                                 <Search className="h-3.5 w-3.5" />
-                                Find
+                                {t('staff.stock.find_btn')}
                             </button>
                         </form>
-                    </div>
+                    }
+                />
+                <div className="ss-card-body">
                     <div className="ss-table-wrap">
                         <table className="ss-table min-w-[640px]">
                             <thead>
                                 <tr>
                                     <th className="ss-th-num">#</th>
-                                    <th>SKU</th>
-                                    <th>Product</th>
-                                    <th>Category</th>
-                                    <th className="text-right">On-Hand / Min</th>
+                                    <th>{t('staff.stock.col_sku')}</th>
+                                    <th>{t('staff.stock.col_product')}</th>
+                                    <th>{t('staff.stock.col_category')}</th>
+                                    <th className="text-right">{t('staff.stock.col_onhand')}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -402,18 +416,18 @@ export default function StaffStockInIndex({
                                                 tone="amber"
                                                 title={
                                                     search || initialSearch
-                                                        ? 'No matching products found'
-                                                        : 'No products available in catalog'
+                                                        ? t('staff.stock.empty_match_title')
+                                                        : t('staff.stock.empty_catalog_title')
                                                 }
                                                 description={
                                                     search || initialSearch
-                                                        ? 'Try a different product name or SKU, or clear your search filter.'
-                                                        : 'Active inventory items will appear here once added by the Operations Head.'
+                                                        ? t('staff.stock.empty_match_desc')
+                                                        : t('staff.stock.empty_catalog_desc')
                                                 }
                                                 action={
                                                     search || initialSearch
                                                         ? {
-                                                              label: 'Clear Filter',
+                                                              label: t('staff.stock.clear_filter'),
                                                               icon: RotateCcw,
                                                               variant: 'outline',
                                                               onClick: () => {
@@ -442,7 +456,7 @@ export default function StaffStockInIndex({
                     paginator={products}
                     pageName="products_page"
                     perPageParam="products_per_page"
-                    itemLabel="products"
+                    itemLabel={t('pos.item_products')}
                 />
             </div>
 

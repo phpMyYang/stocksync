@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import PortalStatusTracker from '../../components/public/PortalStatusTracker';
-import EmptyState from '../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
 import {
     Building2,
     ClipboardList,
     FileText,
-    Hash,
     KeyRound,
     Search,
     Send,
@@ -17,12 +14,15 @@ import FlashToaster from '../../components/FlashToaster';
 import { triggerInlineSync } from '../../hooks/use-navigation-loading';
 import PortalNavbar from '../../components/public/PortalNavbar';
 import PortalSupplyCatalog from '../../components/public/PortalSupplyCatalog';
+import PortalStatusTracker from '../../components/public/PortalStatusTracker';
 import LegalFooterLinks from '../../components/legal/LegalFooterLinks';
 import TurnstileWidget from '../../components/TurnstileWidget';
 import FieldLabel from '../../components/ui/FieldLabel';
-import { CardHeader } from '../../components/ui/Card';
 import PremiumSelect from '../../components/ui/PremiumSelect';
+import EmptyState from '../../components/ui/EmptyState';
+import { CardHeader } from '../../components/ui/Card';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 const STATUS_BADGE = {
     pending: 'bg-amber-100 text-amber-800',
@@ -42,6 +42,7 @@ export default function DepartmentPortal({
     trackedReference = '',
     trackedRequisition = null,
 }) {
+    const { t } = usePreferences();
     const [tab, setTab] = useState(trackedReference ? 'track' : 'request');
     const [supplySearch, setSupplySearch] = useState('');
     const isFirstSupplySearch = useRef(true);
@@ -51,8 +52,9 @@ export default function DepartmentPortal({
             isFirstSupplySearch.current = false;
             return;
         }
-        triggerInlineSync('Syncing inventory data...', 320);
-    }, [supplySearch]);
+        triggerInlineSync(t('portal.sync_msg'), 320);
+    }, [supplySearch, t]);
+
     const [trackInput, setTrackInput] = useState(trackedReference || '');
     const [basket, setBasket] = useState([]);
     const confirm = useConfirm();
@@ -110,14 +112,23 @@ export default function DepartmentPortal({
         const dept = departments.find((d) => String(d.id) === String(form.data.department_id));
         const totalUnits = basket.reduce((sum, b) => sum + Number(b.quantity || 0), 0);
         const ok = await confirm({
-            title: 'Submit Department Supply Request?',
-            message: 'Your request will be sent to the Operations Head approval queue.',
-            confirmLabel: 'Submit Request',
+            title: t('portal.confirm_title'),
+            message: t('portal.confirm_msg'),
+            confirmLabel: t('portal.confirm_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Department', value: dept ? `${dept.code} — ${dept.name}` : '-' },
-                { label: 'Requester', value: form.data.requester_name },
-                { label: 'Items', value: `${basket.length} line(s) · ${totalUnits} total qty` },
+                {
+                    label: t('portal.confirm_dept'),
+                    value: dept ? `${dept.code} — ${dept.name}` : '-',
+                },
+                { label: t('portal.confirm_requester'), value: form.data.requester_name },
+                {
+                    label: t('portal.confirm_items'),
+                    value: t('portal.confirm_items_val', {
+                        lines: basket.length,
+                        units: totalUnits,
+                    }),
+                },
             ],
         });
         if (!ok) return;
@@ -160,26 +171,23 @@ export default function DepartmentPortal({
                     </span>
                     <div className="min-w-0 flex-1">
                         <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">
-                            Department Office Supply Portal
+                            {t('portal.header_title')}
                         </h1>
                         <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                            Browse available office supplies, submit PIN-verified department
-                            requests, or track approval and pickup status.
+                            {t('portal.header_desc')}
                         </p>
                     </div>
                 </div>
+
                 {submittedReference && (
                     <div className="mb-5 rounded-xl bg-emerald-600 text-white p-4 shadow-xs">
                         <p className="text-xs uppercase tracking-wider font-semibold text-emerald-100">
-                            Requisition Submitted Successfully
+                            {t('portal.submitted_title')}
                         </p>
                         <p className="text-lg font-mono font-extrabold mt-0.5">
                             {submittedReference}
                         </p>
-                        <p className="text-xs text-emerald-50 mt-1">
-                            Save this Reference Number to track approval status and present it
-                            during supply pickup.
-                        </p>
+                        <p className="text-xs text-emerald-50 mt-1">{t('portal.submitted_desc')}</p>
                     </div>
                 )}
 
@@ -194,7 +202,7 @@ export default function DepartmentPortal({
                         }`}
                     >
                         <ClipboardList className="h-3.5 w-3.5" />
-                        Request Office Supplies
+                        {t('portal.tab_request')}
                     </button>
                     <button
                         type="button"
@@ -206,7 +214,7 @@ export default function DepartmentPortal({
                         }`}
                     >
                         <Search className="h-3.5 w-3.5" />
-                        Track Request Status
+                        {t('portal.tab_track')}
                     </button>
                 </div>
 
@@ -222,15 +230,14 @@ export default function DepartmentPortal({
                         <form onSubmit={submitRequest} className="ss-card p-5 h-fit space-y-4">
                             <CardHeader
                                 icon={ClipboardList}
-                                title="Department Request Form"
+                                title={t('portal.form_title')}
                                 tone="emerald"
-                                compact
                                 bordered={false}
                             />
 
                             <div>
                                 <FieldLabel icon={Building2} required>
-                                    Department
+                                    {t('portal.dept_label')}
                                 </FieldLabel>
                                 <PremiumSelect
                                     required
@@ -238,8 +245,8 @@ export default function DepartmentPortal({
                                     value={form.data.department_id}
                                     onChange={(val) => form.setData('department_id', val)}
                                     options={departmentOptions}
-                                    placeholder="Select your department..."
-                                    searchPlaceholder="Search department or code..."
+                                    placeholder={t('portal.dept_placeholder')}
+                                    searchPlaceholder={t('portal.dept_search')}
                                 />
                                 {form.errors.department_id && (
                                     <p className="text-xs text-rose-600 mt-1">
@@ -255,7 +262,7 @@ export default function DepartmentPortal({
                                     value={form.data.access_pin}
                                     maxLength={6}
                                 >
-                                    Department Access PIN (6 Digits)
+                                    {t('portal.pin_label')}
                                 </FieldLabel>
                                 <input
                                     type="password"
@@ -281,7 +288,7 @@ export default function DepartmentPortal({
                                     value={form.data.requester_name}
                                     maxLength={150}
                                 >
-                                    Your Full Name
+                                    {t('portal.name_label')}
                                 </FieldLabel>
                                 <input
                                     type="text"
@@ -289,7 +296,7 @@ export default function DepartmentPortal({
                                     maxLength={150}
                                     value={form.data.requester_name}
                                     onChange={(e) => form.setData('requester_name', e.target.value)}
-                                    placeholder="e.g., Maria Santos"
+                                    placeholder={t('portal.name_placeholder')}
                                     className="ss-input"
                                 />
                                 {form.errors.requester_name && (
@@ -305,21 +312,21 @@ export default function DepartmentPortal({
                                     value={form.data.purpose}
                                     maxLength={500}
                                 >
-                                    Purpose / Notes
+                                    {t('portal.purpose_label')}
                                 </FieldLabel>
                                 <textarea
                                     rows={2}
                                     maxLength={500}
                                     value={form.data.purpose}
                                     onChange={(e) => form.setData('purpose', e.target.value)}
-                                    placeholder="e.g., Quarterly examination printing"
+                                    placeholder={t('portal.purpose_placeholder')}
                                     className="ss-textarea"
                                 />
                             </div>
 
                             <div className="pt-2 border-t border-slate-100">
                                 <p className="text-xs font-semibold text-slate-700 mb-2">
-                                    Selected Items ({basket.length})
+                                    {t('portal.selected_items', { count: basket.length })}
                                 </p>
                                 <div className="divide-y divide-slate-100 max-h-48 overflow-y-auto">
                                     {basket.map((b) => (
@@ -356,8 +363,8 @@ export default function DepartmentPortal({
                                             icon={ShoppingBasket}
                                             tone="slate"
                                             compact
-                                            title="Your request basket is empty"
-                                            description="Tap + Add on office supplies from the catalog to build your requisition."
+                                            title={t('portal.basket_empty_title')}
+                                            description={t('portal.basket_empty_desc')}
                                         />
                                     )}
                                 </div>
@@ -389,9 +396,7 @@ export default function DepartmentPortal({
                                 className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white"
                             >
                                 <Send className="h-3.5 w-3.5" />
-                                {form.processing
-                                    ? 'Submitting Request...'
-                                    : 'Submit Supply Request'}
+                                {form.processing ? t('portal.submitting') : t('portal.submit_btn')}
                             </button>
                         </form>
                     </div>
@@ -418,7 +423,9 @@ export default function DepartmentPortal({
 
             <footer className="border-t border-emerald-100 bg-white py-4 text-center text-xs text-slate-500">
                 <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-                    <span>© {new Date().getFullYear()} StockSync. All rights reserved.</span>
+                    <span>
+                        © {new Date().getFullYear()} StockSync. {t('auth.rights')}
+                    </span>
                     <LegalFooterLinks />
                 </div>
             </footer>

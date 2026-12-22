@@ -1,21 +1,29 @@
 import { Ban, Receipt } from 'lucide-react';
-import EmptyState from '../ui/EmptyState';
-import { formatCurrency } from '../../lib/format';
 import { ServerPagination } from '../ui/Pagination';
-import { CardHeader } from '../ui/Card';
 import { getRowOffset } from '../ui/TableUtils';
 import ActionButtons from '../ui/ActionButtons';
+import { CardHeader } from '../ui/Card';
+import EmptyState from '../ui/EmptyState';
+import { formatCurrency } from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, onSelectVoid }) {
+    const { t } = usePreferences();
     const rows = Array.isArray(shiftSales) ? shiftSales : shiftSales?.data || [];
     const rowOffset = getRowOffset(shiftSales);
+
+    const statusLabel = (st) => {
+        const key = `status.${st}`;
+        const translated = t(key);
+        return translated === key ? st : translated;
+    };
 
     return (
         <div className="ss-card overflow-hidden">
             <CardHeader
                 icon={Receipt}
-                title="Current Shift Transactions"
-                subtitle="Live receipts recorded under your active POS shift"
+                title={t('pos.sales.title')}
+                subtitle={t('pos.sales.sub')}
                 tone="emerald"
             />
             <div className="ss-card-body">
@@ -24,11 +32,13 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
                         <thead>
                             <tr>
                                 <th className="ss-th-num">#</th>
-                                <th>Receipt #</th>
-                                <th>Time</th>
-                                <th>Status</th>
-                                <th className="text-right">Total</th>
-                                <th className="ss-sticky-action-th">Actions</th>
+                                <th>{t('staff.shifts.col_receipt')}</th>
+                                <th>{t('pos.sales.col_time')}</th>
+                                <th>{t('staff.shifts.col_status')}</th>
+                                <th className="text-right">{t('staff.shifts.col_total')}</th>
+                                <th className="ss-sticky-action-th">
+                                    {t('pos.sales.col_actions')}
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -56,8 +66,8 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
                                                 }`}
                                             >
                                                 {hasPendingVoid && s.status !== 'voided'
-                                                    ? 'Void Pending'
-                                                    : s.status}
+                                                    ? t('pos.sales.void_pending')
+                                                    : statusLabel(s.status)}
                                             </span>
                                         </td>
                                         <td className="py-2.5 px-3 text-right ss-money font-bold">
@@ -68,14 +78,14 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
                                                 actions={[
                                                     {
                                                         key: 'receipt',
-                                                        label: 'View Receipt',
+                                                        label: t('pos.sales.view_receipt'),
                                                         icon: Receipt,
                                                         tone: 'default',
                                                         onClick: () => onSelectReceipt(s),
                                                     },
                                                     {
                                                         key: 'void',
-                                                        label: 'Void Sale',
+                                                        label: t('pos.sales.void_sale'),
                                                         icon: Ban,
                                                         tone: 'rose',
                                                         hidden: !(
@@ -97,8 +107,8 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
                                             icon={Receipt}
                                             tone="slate"
                                             compact
-                                            title="No sales recorded in this shift yet"
-                                            description="Completed checkouts in your active shift will appear here for receipt reprinting or void requests."
+                                            title={t('pos.sales.empty_title')}
+                                            description={t('pos.sales.empty_desc')}
                                         />
                                     </td>
                                 </tr>
@@ -111,7 +121,7 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
                 paginator={shiftSales}
                 pageName="sales_page"
                 perPageParam="sales_per_page"
-                itemLabel="transactions"
+                itemLabel={t('pos.sales.item_tx')}
             />
         </div>
     );

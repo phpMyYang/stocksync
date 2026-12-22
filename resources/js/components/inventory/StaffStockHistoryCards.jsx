@@ -2,6 +2,7 @@ import { AlertTriangle, History, PackageCheck } from 'lucide-react';
 import { ServerPagination } from '../ui/Pagination';
 import { CardHeader } from '../ui/Card';
 import EmptyState from '../ui/EmptyState';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function StaffStockHistoryCards({
     myMovements,
@@ -9,13 +10,21 @@ export default function StaffStockHistoryCards({
     movementRows = [],
     adjustmentRows = [],
 }) {
+    const { t } = usePreferences();
+
+    const statusLabel = (st) => {
+        const key = `portal.status_${st}`;
+        const translated = t(key);
+        return translated === key ? st : translated;
+    };
+
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="ss-card overflow-hidden flex flex-col justify-between">
                 <div>
                     <CardHeader
                         icon={History}
-                        title="My Recent Stock-In Encodings"
+                        title={t('staff.stock.hist_in_title')}
                         tone="emerald"
                         compact
                     />
@@ -37,8 +46,8 @@ export default function StaffStockHistoryCards({
                                         icon={PackageCheck}
                                         tone="emerald"
                                         compact
-                                        title="No deliveries encoded yet"
-                                        description="Supplier deliveries you encode using the form above will be listed here."
+                                        title={t('staff.stock.hist_in_empty_title')}
+                                        description={t('staff.stock.hist_in_empty_desc')}
                                     />
                                 </li>
                             )}
@@ -49,7 +58,7 @@ export default function StaffStockHistoryCards({
                     paginator={myMovements}
                     pageName="movements_page"
                     perPageParam="movements_per_page"
-                    itemLabel="deliveries"
+                    itemLabel={t('staff.stock.item_deliveries')}
                     compact
                 />
             </div>
@@ -58,7 +67,7 @@ export default function StaffStockHistoryCards({
                 <div>
                     <CardHeader
                         icon={AlertTriangle}
-                        title="My Submitted Adjustment Requests"
+                        title={t('staff.stock.hist_adj_title')}
                         tone="amber"
                         compact
                     />
@@ -71,7 +80,7 @@ export default function StaffStockHistoryCards({
                                         {a.reason}
                                     </span>
                                     <span className="uppercase font-semibold text-slate-600 shrink-0">
-                                        {a.status}
+                                        {statusLabel(a.status)}
                                     </span>
                                 </li>
                             ))}
@@ -81,8 +90,8 @@ export default function StaffStockHistoryCards({
                                         icon={AlertTriangle}
                                         tone="amber"
                                         compact
-                                        title="No adjustment requests yet"
-                                        description="Damaged or missing item reports you submit for Head approval will appear here."
+                                        title={t('staff.stock.hist_adj_empty_title')}
+                                        description={t('staff.stock.hist_adj_empty_desc')}
                                     />
                                 </li>
                             )}
@@ -93,7 +102,7 @@ export default function StaffStockHistoryCards({
                     paginator={myAdjustments}
                     pageName="adjustments_page"
                     perPageParam="adjustments_per_page"
-                    itemLabel="requests"
+                    itemLabel={t('staff.stock.item_requests')}
                     compact
                 />
             </div>

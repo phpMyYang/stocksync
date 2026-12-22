@@ -7,6 +7,7 @@ import LandingHeroPreview from '../../components/landing/LandingHeroPreview';
 import LandingFeatureSections from '../../components/landing/LandingFeatureSections';
 import LandingFaqSection from '../../components/landing/LandingFaqSection';
 import LandingFooter from '../../components/landing/LandingFooter';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 const SECTION_IDS = ['home', 'modules', 'workflow', 'roles', 'faq'];
 
@@ -16,6 +17,7 @@ export default function LandingPage({
     activeSchoolYear = null,
     dashboardUrl = null,
 }) {
+    const { t } = usePreferences();
     const [trackRef, setTrackRef] = useState('');
     const [activeSection, setActiveSection] = useState('home');
     const schoolName = branding.school_name || 'StockSync Academy';
@@ -64,7 +66,7 @@ export default function LandingPage({
 
     return (
         <div className="min-h-screen flex flex-col bg-[#f4faf5] text-slate-900">
-            <Head title="School Inventory, POS & Supply Releasing" />
+            <Head title={t('landing.head_title')} />
             <FlashToaster />
 
             <LandingNavbar
@@ -84,7 +86,9 @@ export default function LandingPage({
                         <div className="lg:col-span-7 space-y-4">
                             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-semibold text-emerald-800 shadow-2xs">
                                 <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
-                                <span>{branding.receipt_header || 'School Operations Suite'}</span>
+                                <span>
+                                    {branding.receipt_header || t('landing.badge_fallback')}
+                                </span>
                                 {activeSchoolYear && (
                                     <span className="font-mono text-emerald-600">
                                         · {activeSchoolYear}
@@ -93,15 +97,15 @@ export default function LandingPage({
                             </div>
 
                             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
-                                School Inventory, POS &amp; Supply Releasing —{' '}
-                                <span className="text-emerald-600">All in Sync.</span>
+                                {t('landing.hero_title_prefix')}{' '}
+                                <span className="text-emerald-600">
+                                    {t('landing.hero_title_highlight')}
+                                </span>
                             </h1>
 
                             <p className="text-sm sm:text-base text-slate-600 max-w-xl leading-relaxed">
-                                Manage paid school supplies checkout, PIN-protected department
-                                requisitions, and free student kit distributions for{' '}
-                                <strong>{schoolName}</strong> with real-time stock accuracy and
-                                complete audit accountability.
+                                {t('landing.hero_desc_prefix')} <strong>{schoolName}</strong>{' '}
+                                {t('landing.hero_desc_suffix')}
                             </p>
 
                             <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
@@ -109,7 +113,9 @@ export default function LandingPage({
                                     href={dashboardUrl || '/login'}
                                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition"
                                 >
-                                    {dashboardUrl ? 'Open My Workspace' : 'Sign In to Workspace'}
+                                    {dashboardUrl
+                                        ? t('landing.open_workspace')
+                                        : t('landing.sign_in_workspace')}
                                     <ArrowRight className="h-4 w-4" />
                                 </Link>
 
@@ -118,7 +124,7 @@ export default function LandingPage({
                                     className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white hover:bg-emerald-50 px-5 py-2.5 text-sm font-semibold text-emerald-800 shadow-2xs transition"
                                 >
                                     <Building2 className="h-4 w-4" />
-                                    Department Supply Portal
+                                    {t('landing.dept_portal_btn')}
                                 </Link>
                             </div>
 
@@ -132,7 +138,7 @@ export default function LandingPage({
                                         type="text"
                                         value={trackRef}
                                         onChange={(e) => setTrackRef(e.target.value)}
-                                        placeholder="Track Dept Request (e.g., REQ-20261219-XXXXXX)"
+                                        placeholder={t('landing.track_placeholder')}
                                         className="w-full rounded-lg border-0 bg-transparent pl-9 pr-3 py-1.5 text-xs sm:text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-emerald-200"
                                     />
                                 </div>
@@ -142,7 +148,7 @@ export default function LandingPage({
                                     className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold px-4 py-2 transition cursor-pointer shrink-0"
                                 >
                                     <Search className="h-3.5 w-3.5" />
-                                    Track Status
+                                    {t('landing.track_status')}
                                 </button>
                             </form>
                         </div>
@@ -161,12 +167,10 @@ export default function LandingPage({
                         <div className="rounded-3xl bg-gradient-to-br from-emerald-700 to-emerald-900 text-white p-7 sm:p-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-md">
                             <div className="max-w-xl">
                                 <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-                                    Ready to access {schoolName} operations?
+                                    {t('landing.cta_title', { school: schoolName })}
                                 </h2>
                                 <p className="text-xs sm:text-sm text-emerald-100 mt-1.5">
-                                    Authorized Admin, Operations Head, and Counter Staff can sign in
-                                    directly, while departments can request or track office supplies
-                                    using their assigned 6-digit PIN.
+                                    {t('landing.cta_desc')}
                                 </p>
                             </div>
                             <div className="flex flex-wrap gap-2.5 shrink-0">
@@ -174,13 +178,15 @@ export default function LandingPage({
                                     href={dashboardUrl || '/login'}
                                     className="rounded-xl bg-white text-emerald-900 hover:bg-emerald-50 px-5 py-2.5 text-xs sm:text-sm font-bold transition"
                                 >
-                                    {dashboardUrl ? 'Go to Dashboard' : 'Sign In'}
+                                    {dashboardUrl
+                                        ? t('landing.go_dashboard')
+                                        : t('landing.nav.sign_in')}
                                 </Link>
                                 <Link
                                     href="/request-supplies"
                                     className="rounded-xl border border-emerald-400/50 bg-emerald-800/60 hover:bg-emerald-800 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition"
                                 >
-                                    Request Supplies
+                                    {t('landing.request_supplies')}
                                 </Link>
                             </div>
                         </div>

@@ -4,10 +4,12 @@ import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 import { CardHeader } from '../../components/ui/Card';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function ProfileSettings({ user }) {
-    const confirm = useConfirm();
     const { auth } = usePage().props;
+    const { t } = usePreferences();
+    const confirm = useConfirm();
     const currentUser = user || auth?.user;
 
     const { data, setData, post, processing, errors } = useForm({
@@ -18,14 +20,22 @@ export default function ProfileSettings({ user }) {
 
     const submit = async (e) => {
         e.preventDefault();
+        const emailChanged =
+            currentUser?.email &&
+            data.email.trim().toLowerCase() !== currentUser.email.trim().toLowerCase();
         const ok = await confirm({
-            title: 'Save Profile Changes?',
-            message: 'Update your account display name, email address, and profile photo?',
-            confirmLabel: 'Save Profile',
-            tone: 'emerald',
+            title: t('settings.profile.confirm_title'),
+            message: emailChanged
+                ? t('settings.profile.confirm_email_msg')
+                : t('settings.profile.confirm_msg'),
+            confirmLabel: t('settings.profile.save_btn'),
+            tone: emailChanged ? 'amber' : 'emerald',
             details: [
-                { label: 'Full Name', value: data.name },
-                { label: 'Email', value: data.email },
+                { label: t('head.stu.col_fullname'), value: data.name },
+                { label: t('head.sup.email_label'), value: data.email },
+                ...(data.avatar
+                    ? [{ label: t('settings.profile.new_avatar'), value: data.avatar.name }]
+                    : []),
             ],
         });
         if (!ok) return;
@@ -37,8 +47,8 @@ export default function ProfileSettings({ user }) {
             <div className="max-w-xl ss-card overflow-hidden">
                 <CardHeader
                     icon={UserCircle}
-                    title="Profile Information"
-                    subtitle="Update your name, email address, and workspace avatar"
+                    title={t('settings.profile.card_title')}
+                    subtitle={t('settings.profile.card_sub')}
                     tone="emerald"
                 />
                 <form onSubmit={submit} className="ss-card-body space-y-4">
@@ -50,7 +60,7 @@ export default function ProfileSettings({ user }) {
                             value={data.name}
                             maxLength={255}
                         >
-                            Full Name
+                            {t('head.stu.col_fullname')}
                         </FieldLabel>
                         <input
                             type="text"
@@ -58,7 +68,7 @@ export default function ProfileSettings({ user }) {
                             maxLength={255}
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
-                            placeholder="Enter your full name"
+                            placeholder={t('settings.profile.name_placeholder')}
                             className="ss-input"
                         />
                         {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
@@ -72,7 +82,7 @@ export default function ProfileSettings({ user }) {
                             value={data.email}
                             maxLength={255}
                         >
-                            Email Address
+                            {t('auth.email')}
                         </FieldLabel>
                         <input
                             type="email"
@@ -90,7 +100,7 @@ export default function ProfileSettings({ user }) {
 
                     <div>
                         <FieldLabel icon={Image} size="md">
-                            Profile Avatar
+                            {t('settings.profile.avatar_label')}
                         </FieldLabel>
                         <input
                             type="file"
@@ -109,7 +119,7 @@ export default function ProfileSettings({ user }) {
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                     >
                         <Save className="h-4 w-4" />
-                        {processing ? 'Saving...' : 'Save Profile'}
+                        {processing ? t('staff.stock.saving') : t('settings.profile.save_btn')}
                     </button>
                 </form>
             </div>

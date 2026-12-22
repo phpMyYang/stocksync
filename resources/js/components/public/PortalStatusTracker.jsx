@@ -1,6 +1,7 @@
 import { ClipboardList, Hash, RotateCcw, Search, SearchX } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import EmptyState from '../ui/EmptyState';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function PortalStatusTracker({
     trackInput = '',
@@ -12,11 +13,19 @@ export default function PortalStatusTracker({
     trackedRequisition = null,
     statusBadgeMap = {},
 }) {
+    const { t } = usePreferences();
+
+    const getStatusLabel = (status) => {
+        const key = `portal.status_${status}`;
+        const translated = t(key);
+        return translated === key ? String(status).replaceAll('_', ' ') : translated;
+    };
+
     return (
         <div className="max-w-2xl mx-auto space-y-5">
             <form onSubmit={onLookup} className="ss-card p-5 space-y-2">
                 <FieldLabel icon={Hash} required>
-                    Requisition Reference Number
+                    {t('portal.tracker_ref_label')}
                 </FieldLabel>
                 <div className="flex flex-col sm:flex-row gap-2.5">
                     <input
@@ -24,7 +33,7 @@ export default function PortalStatusTracker({
                         required
                         value={trackInput}
                         onChange={(e) => onTrackInputChange(e.target.value)}
-                        placeholder="Enter Reference Number (e.g., REQ-20261218-XXXXXX)"
+                        placeholder={t('portal.tracker_ref_placeholder')}
                         className="ss-input flex-1 font-mono uppercase"
                     />
                     <button
@@ -32,7 +41,7 @@ export default function PortalStatusTracker({
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                     >
                         <Search className="h-3.5 w-3.5" />
-                        Track Status
+                        {t('portal.tracker_btn')}
                     </button>
                 </div>
             </form>
@@ -42,12 +51,12 @@ export default function PortalStatusTracker({
                     <EmptyState
                         icon={Search}
                         tone="blue"
-                        title="Enter a Reference Number to track your request"
-                        description="Paste the REQ-... reference code issued after submitting your department requisition to view approval and pickup status."
+                        title={t('portal.tracker_idle_title')}
+                        description={t('portal.tracker_idle_desc')}
                         action={
                             onSwitchToRequest
                                 ? {
-                                      label: 'Submit a New Request',
+                                      label: t('portal.tracker_new_btn'),
                                       icon: ClipboardList,
                                       variant: 'secondary',
                                       onClick: onSwitchToRequest,
@@ -63,12 +72,12 @@ export default function PortalStatusTracker({
                     <EmptyState
                         icon={SearchX}
                         tone="rose"
-                        title={`Requisition "${trackedReference}" not found`}
-                        description="Double-check the reference number for typos or confirm it with the Supply Office."
+                        title={t('portal.tracker_not_found_title', { ref: trackedReference })}
+                        description={t('portal.tracker_not_found_desc')}
                         action={
                             onClearReference
                                 ? {
-                                      label: 'Try Another Reference',
+                                      label: t('portal.tracker_retry_btn'),
                                       icon: RotateCcw,
                                       variant: 'outline',
                                       onClick: onClearReference,
@@ -82,40 +91,46 @@ export default function PortalStatusTracker({
             {trackedRequisition && (
                 <div className="ss-card p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div>
+                        <div className="min-w-0">
                             <p className="font-mono text-base font-extrabold text-slate-900">
                                 {trackedRequisition.reference_number}
                             </p>
                             <p className="text-xs text-slate-500">
-                                {trackedRequisition.department} · Requested by{' '}
+                                {trackedRequisition.department} · {t('portal.tracker_requested_by')}{' '}
                                 {trackedRequisition.requester_name}
                             </p>
                         </div>
                         <span
-                            className={`uppercase text-xs font-bold px-3 py-1 rounded-full ${
+                            className={`uppercase text-xs font-bold px-3 py-1 rounded-full shrink-0 ${
                                 statusBadgeMap[trackedRequisition.status] ||
                                 'bg-slate-100 text-slate-700'
                             }`}
                         >
-                            {String(trackedRequisition.status).replaceAll('_', ' ')}
+                            {getStatusLabel(trackedRequisition.status)}
                         </span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-600">
                         <div>
-                            Submitted: <strong>{trackedRequisition.created_at}</strong>
+                            {t('portal.tracker_submitted')}{' '}
+                            <strong>{trackedRequisition.created_at}</strong>
                         </div>
                         <div>
-                            Reviewed: <strong>{trackedRequisition.reviewed_at || 'Pending'}</strong>
+                            {t('portal.tracker_reviewed')}{' '}
+                            <strong>
+                                {trackedRequisition.reviewed_at || t('portal.tracker_pending')}
+                            </strong>
                         </div>
                         <div>
-                            Released: <strong>{trackedRequisition.released_at || '-'}</strong>
+                            {t('portal.tracker_released')}{' '}
+                            <strong>{trackedRequisition.released_at || '-'}</strong>
                         </div>
                     </div>
 
                     {trackedRequisition.review_remarks && (
                         <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-700">
-                            <strong>Head Remarks:</strong> {trackedRequisition.review_remarks}
+                            <strong>{t('portal.tracker_remarks')}</strong>{' '}
+                            {trackedRequisition.review_remarks}
                         </div>
                     )}
 
@@ -124,10 +139,10 @@ export default function PortalStatusTracker({
                             <thead>
                                 <tr>
                                     <th className="ss-th-num">#</th>
-                                    <th>Supply Item</th>
-                                    <th className="text-right">Requested</th>
-                                    <th className="text-right">Approved</th>
-                                    <th className="text-right">Released</th>
+                                    <th>{t('portal.tracker_col_item')}</th>
+                                    <th className="text-right">{t('portal.tracker_col_req')}</th>
+                                    <th className="text-right">{t('portal.tracker_col_app')}</th>
+                                    <th className="text-right">{t('portal.tracker_col_rel')}</th>
                                 </tr>
                             </thead>
                             <tbody>

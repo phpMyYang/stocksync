@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
 import {
     Lock,
@@ -9,26 +8,29 @@ import {
     User,
     UserCheck,
     UserPlus,
-    UserX,
     Users,
+    UserX,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
-import { CardHeader } from '../../../components/ui/Card';
 import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 const PERMISSION_FIELDS = [
-    { key: 'can_access_pos', label: 'POS Counter' },
-    { key: 'can_release_free_supplies', label: 'Free Kit Release' },
-    { key: 'can_release_dept_requisitions', label: 'Dept Release' },
-    { key: 'can_encode_dept_requisitions', label: 'Dept Encode' },
-    { key: 'can_stock_in', label: 'Stock-In' },
+    { key: 'can_access_pos', labelKey: 'head.staff.perm_pos' },
+    { key: 'can_release_free_supplies', labelKey: 'head.staff.perm_free' },
+    { key: 'can_release_dept_requisitions', labelKey: 'head.staff.perm_dept_release' },
+    { key: 'can_encode_dept_requisitions', labelKey: 'head.staff.perm_dept_encode' },
+    { key: 'can_stock_in', labelKey: 'head.staff.perm_stock_in' },
 ];
 
 function StaffPermissionRow({ member, rowNumber }) {
+    const { t } = usePreferences();
     const confirm = useConfirm();
     const [perms, setPerms] = useState({ ...member.permissions });
     const [saving, setSaving] = useState(false);
@@ -38,15 +40,18 @@ function StaffPermissionRow({ member, rowNumber }) {
     };
 
     const savePermissions = async () => {
-        const enabled = PERMISSION_FIELDS.filter((f) => perms[f.key]).map((f) => f.label);
+        const enabled = PERMISSION_FIELDS.filter((f) => perms[f.key]).map((f) => t(f.labelKey));
         const ok = await confirm({
-            title: 'Save Staff Module Permissions?',
-            message: 'Updated module access toggles will apply immediately for this staff member.',
-            confirmLabel: 'Save Matrix',
+            title: t('head.staff.confirm_save_title'),
+            message: t('head.staff.confirm_save_msg'),
+            confirmLabel: t('head.staff.confirm_save_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Staff Member', value: member.name },
-                { label: 'Enabled Modules', value: enabled.length ? enabled.join(', ') : 'None' },
+                { label: t('head.staff.col_member'), value: member.name },
+                {
+                    label: t('head.staff.enabled_modules'),
+                    value: enabled.length ? enabled.join(', ') : t('head.staff.none'),
+                },
             ],
         });
         if (!ok) return;
@@ -59,13 +64,17 @@ function StaffPermissionRow({ member, rowNumber }) {
 
     const toggleActive = async () => {
         const ok = await confirm({
-            title: member.is_active ? 'Deactivate Staff Account?' : 'Activate Staff Account?',
+            title: member.is_active
+                ? t('head.staff.confirm_deactivate_title')
+                : t('head.staff.confirm_activate_title'),
             message: member.is_active
-                ? 'Deactivated staff members cannot sign in until reactivated.'
-                : 'This staff account will be allowed to sign in again.',
-            confirmLabel: member.is_active ? 'Deactivate' : 'Activate',
+                ? t('head.staff.confirm_deactivate_msg')
+                : t('head.staff.confirm_activate_msg'),
+            confirmLabel: member.is_active
+                ? t('head.staff.deactivate_short')
+                : t('head.staff.activate_short'),
             tone: member.is_active ? 'rose' : 'emerald',
-            details: [{ label: 'Staff Member', value: member.name }],
+            details: [{ label: t('head.staff.col_member'), value: member.name }],
         });
         if (!ok) return;
         router.patch(`/head/staff/${member.id}/toggle-status`, {}, { preserveScroll: true });
@@ -85,7 +94,7 @@ function StaffPermissionRow({ member, rowNumber }) {
                                 : 'bg-rose-100 text-rose-700'
                         }`}
                     >
-                        {member.is_active ? 'Active' : 'Inactive'}
+                        {member.is_active ? t('head.cat.active') : t('head.cat.inactive')}
                     </span>
                 </div>
             </td>
@@ -102,7 +111,7 @@ function StaffPermissionRow({ member, rowNumber }) {
                                 onChange={() => togglePerm(field.key)}
                                 className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                             />
-                            {field.label}
+                            {t(field.labelKey)}
                         </label>
                     ))}
                 </div>
@@ -112,7 +121,9 @@ function StaffPermissionRow({ member, rowNumber }) {
                     actions={[
                         {
                             key: 'save',
-                            label: saving ? 'Saving Matrix...' : 'Save Permission Matrix',
+                            label: saving
+                                ? t('head.staff.saving_matrix')
+                                : t('head.staff.save_matrix_btn'),
                             icon: Save,
                             tone: 'solidEmerald',
                             disabled: saving,
@@ -120,7 +131,9 @@ function StaffPermissionRow({ member, rowNumber }) {
                         },
                         {
                             key: 'status',
-                            label: member.is_active ? 'Deactivate Staff' : 'Activate Staff',
+                            label: member.is_active
+                                ? t('head.staff.deactivate_btn')
+                                : t('head.staff.activate_btn'),
                             icon: member.is_active ? UserX : UserCheck,
                             tone: member.is_active ? 'amber' : 'emerald',
                             onClick: toggleActive,
@@ -133,6 +146,7 @@ function StaffPermissionRow({ member, rowNumber }) {
 }
 
 export default function StaffIndex({ staffMembers = null }) {
+    const { t } = usePreferences();
     const confirm = useConfirm();
     const staffRows = Array.isArray(staffMembers) ? staffMembers : staffMembers?.data || [];
     const rowOffset = getRowOffset(staffMembers);
@@ -152,13 +166,13 @@ export default function StaffIndex({ staffMembers = null }) {
     const createStaff = async (e) => {
         e.preventDefault();
         const ok = await confirm({
-            title: 'Create New Staff Account?',
-            message: 'Provision this staff account with the selected module permissions?',
-            confirmLabel: 'Create Staff',
+            title: t('head.staff.confirm_create_title'),
+            message: t('head.staff.confirm_create_msg'),
+            confirmLabel: t('head.staff.create_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Full Name', value: data.name },
-                { label: 'Email', value: data.email },
+                { label: t('head.stu.col_fullname'), value: data.name },
+                { label: t('head.sup.email_label'), value: data.email },
             ],
         });
         if (!ok) return;
@@ -173,119 +187,115 @@ export default function StaffIndex({ staffMembers = null }) {
             <div className="ss-card overflow-hidden mb-6">
                 <CardHeader
                     icon={UserPlus}
-                    title="Create Staff Account"
-                    subtitle="Provision counter staff with granular module permissions"
-                    tone="emerald"
+                    title={t('head.staff.create_title')}
+                    subtitle={t('head.staff.create_sub')}
+                    tone="blue"
                 />
-                <div className="ss-card-body">
-                    <form onSubmit={createStaff} className="space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                            <div>
-                                <FieldLabel icon={User} required value={data.name} maxLength={255}>
-                                    Full Name
-                                </FieldLabel>
-                                <input
-                                    type="text"
-                                    required
-                                    maxLength={255}
-                                    value={data.name}
-                                    onChange={(e) => setData('name', e.target.value)}
-                                    className="ss-input"
-                                    placeholder="Juan Dela Cruz"
-                                />
-                                {errors.name && (
-                                    <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
-                                )}
-                            </div>
-                            <div>
-                                <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
-                                    Email
-                                </FieldLabel>
-                                <input
-                                    type="email"
-                                    required
-                                    maxLength={255}
-                                    value={data.email}
-                                    onChange={(e) => setData('email', e.target.value)}
-                                    className="ss-input"
-                                    placeholder="juan@stocksync.local"
-                                />
-                                {errors.email && (
-                                    <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
-                                )}
-                            </div>
-                            <div>
-                                <FieldLabel icon={Lock} required>
-                                    Password
-                                </FieldLabel>
-                                <input
-                                    type="password"
-                                    required
-                                    placeholder="Enter strong password"
-                                    value={data.password}
-                                    onChange={(e) => setData('password', e.target.value)}
-                                    className="ss-input"
-                                />
-                                {errors.password && (
-                                    <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
-                                )}
-                            </div>
-                            <div>
-                                <FieldLabel icon={ShieldCheck} required>
-                                    Confirm Password
-                                </FieldLabel>
-                                <input
-                                    type="password"
-                                    required
-                                    placeholder="Re-enter password"
-                                    value={data.password_confirmation}
-                                    onChange={(e) =>
-                                        setData('password_confirmation', e.target.value)
-                                    }
-                                    className="ss-input"
-                                />
-                            </div>
-                        </div>
-
+                <form onSubmit={createStaff} className="ss-card-body space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                         <div>
-                            <p className="text-xs font-semibold text-slate-600 mb-2">
-                                Initial Module Permissions:
-                            </p>
-                            <div className="flex flex-wrap gap-3">
-                                {PERMISSION_FIELDS.map((field) => (
-                                    <label
-                                        key={field.key}
-                                        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer"
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            checked={!!data[field.key]}
-                                            onChange={(e) => setData(field.key, e.target.checked)}
-                                            className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                                        />
-                                        {field.label}
-                                    </label>
-                                ))}
-                            </div>
+                            <FieldLabel icon={User} required value={data.name} maxLength={255}>
+                                {t('head.stu.col_fullname')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                required
+                                maxLength={255}
+                                value={data.name}
+                                onChange={(e) => setData('name', e.target.value)}
+                                className="ss-input"
+                                placeholder="Juan Dela Cruz"
+                            />
+                            {errors.name && (
+                                <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
+                            )}
                         </div>
+                        <div>
+                            <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
+                                {t('head.sup.email_label')}
+                            </FieldLabel>
+                            <input
+                                type="email"
+                                required
+                                maxLength={255}
+                                value={data.email}
+                                onChange={(e) => setData('email', e.target.value)}
+                                className="ss-input"
+                                placeholder="juan@stocksync.local"
+                            />
+                            {errors.email && (
+                                <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
+                            )}
+                        </div>
+                        <div>
+                            <FieldLabel icon={Lock} required>
+                                {t('auth.password')}
+                            </FieldLabel>
+                            <input
+                                type="password"
+                                required
+                                placeholder={t('head.staff.pw_placeholder')}
+                                value={data.password}
+                                onChange={(e) => setData('password', e.target.value)}
+                                className="ss-input"
+                            />
+                            {errors.password && (
+                                <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
+                            )}
+                        </div>
+                        <div>
+                            <FieldLabel icon={ShieldCheck} required>
+                                {t('auth.reset.confirm_password')}
+                            </FieldLabel>
+                            <input
+                                type="password"
+                                required
+                                placeholder={t('head.staff.pw_confirm_placeholder')}
+                                value={data.password_confirmation}
+                                onChange={(e) => setData('password_confirmation', e.target.value)}
+                                className="ss-input"
+                            />
+                        </div>
+                    </div>
 
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                        >
-                            <UserPlus className="h-3.5 w-3.5" />
-                            {processing ? 'Creating...' : 'Create Staff'}
-                        </button>
-                    </form>
-                </div>
+                    <div>
+                        <p className="text-xs font-semibold text-slate-600 mb-2">
+                            {t('head.staff.initial_perms')}
+                        </p>
+                        <div className="flex flex-wrap gap-3">
+                            {PERMISSION_FIELDS.map((field) => (
+                                <label
+                                    key={field.key}
+                                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={!!data[field.key]}
+                                        onChange={(e) => setData(field.key, e.target.checked)}
+                                        className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                                    />
+                                    {t(field.labelKey)}
+                                </label>
+                            ))}
+                        </div>
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                        <UserPlus className="h-3.5 w-3.5" />
+                        {processing ? t('head.staff.creating') : t('head.staff.create_btn')}
+                    </button>
+                </form>
             </div>
 
             <div className="ss-card overflow-hidden">
                 <CardHeader
-                    icon={ShieldCheck}
-                    title="Staff Permission Matrix"
-                    subtitle="Toggle counter modules and account status in real time"
+                    icon={Users}
+                    title={t('head.staff.matrix_title')}
+                    subtitle={t('head.staff.matrix_sub')}
                     tone="blue"
                 />
                 <div className="ss-card-body">
@@ -294,9 +304,11 @@ export default function StaffIndex({ staffMembers = null }) {
                             <thead>
                                 <tr>
                                     <th className="ss-th-num">#</th>
-                                    <th>Staff Member</th>
-                                    <th>Module Access Toggles</th>
-                                    <th className="ss-sticky-action-th">Actions</th>
+                                    <th>{t('head.staff.col_member')}</th>
+                                    <th>{t('head.staff.col_toggles')}</th>
+                                    <th className="ss-sticky-action-th">
+                                        {t('pos.sales.col_actions')}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -313,8 +325,8 @@ export default function StaffIndex({ staffMembers = null }) {
                                             <EmptyState
                                                 icon={Users}
                                                 tone="blue"
-                                                title="No staff accounts found yet"
-                                                description="Use the Create Staff Account form above to provision counter staff and assign module permissions."
+                                                title={t('head.staff.empty_title')}
+                                                description={t('head.staff.empty_desc')}
                                             />
                                         </td>
                                     </tr>
@@ -323,7 +335,7 @@ export default function StaffIndex({ staffMembers = null }) {
                         </table>
                     </div>
                 </div>
-                <ServerPagination paginator={staffMembers} itemLabel="staff members" />
+                <ServerPagination paginator={staffMembers} itemLabel={t('head.staff.item_label')} />
             </div>
         </AppLayout>
     );

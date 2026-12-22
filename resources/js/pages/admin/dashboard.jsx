@@ -1,13 +1,12 @@
 import { useForm } from '@inertiajs/react';
-import EmptyState from '../../components/ui/EmptyState';
 import {
     Activity,
     AlertOctagon,
     CheckCircle2,
-    Cpu,
     Database,
     HardDrive,
     MessageSquareWarning,
+    Server,
     ShieldAlert,
     ShieldCheck,
     Users,
@@ -15,9 +14,13 @@ import {
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 import { CardHeader, KpiCard } from '../../components/ui/Card';
+import EmptyState from '../../components/ui/EmptyState';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
+import { formatCompactNumber, formatNumber } from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function AdminDashboard({ health }) {
+    const { t } = usePreferences();
     const confirm = useConfirm();
     const env = health?.environment || {};
     const db = health?.database || {};
@@ -35,16 +38,22 @@ export default function AdminDashboard({ health }) {
     const submitMaintenance = async (e) => {
         e.preventDefault();
         const ok = await confirm({
-            title: data.enabled ? 'Enable Maintenance Mode?' : 'Disable Maintenance Mode?',
+            title: data.enabled
+                ? t('admin.dash.maint_enable_title')
+                : t('admin.dash.maint_disable_title'),
             message: data.enabled
-                ? 'Head, Staff, and Department Portal access will be locked immediately. Admin bypass stays active.'
-                : 'Normal access for Head, Staff, and the Department Portal will resume immediately.',
-            confirmLabel: data.enabled ? 'Lock System' : 'Go Live',
+                ? t('admin.dash.maint_enable_msg')
+                : t('admin.dash.maint_disable_msg'),
+            confirmLabel: data.enabled
+                ? t('admin.dash.maint_lock_btn')
+                : t('admin.dash.maint_live_btn'),
             tone: data.enabled ? 'amber' : 'emerald',
             details: [
                 {
-                    label: 'Target State',
-                    value: data.enabled ? 'MAINTENANCE ACTIVE' : 'SYSTEM LIVE',
+                    label: t('admin.dash.maint_target_state'),
+                    value: data.enabled
+                        ? t('admin.dash.maint_active_badge')
+                        : t('admin.dash.maint_live_badge'),
                 },
             ],
         });
@@ -58,63 +67,90 @@ export default function AdminDashboard({ health }) {
                 <KpiCard
                     icon={Database}
                     tone={db.connected ? 'emerald' : 'rose'}
-                    label="MariaDB Status"
-                    value={db.connected ? 'Connected' : 'Disconnected'}
-                    valueClassName="!text-xl"
-                    subtitle={`${db.size_mb ?? 0} MB · ${db.table_count ?? 0} tables`}
+                    label={t('admin.dash.kpi_db')}
+                    value={
+                        db.connected
+                            ? t('admin.dash.db_connected')
+                            : t('admin.dash.db_disconnected')
+                    }
+                    subtitle={t('admin.dash.db_sub', {
+                        size: db.size_mb ?? 0,
+                        tables: db.table_count ?? 0,
+                    })}
                 />
+
                 <KpiCard
                     icon={HardDrive}
-                    tone={Number(storage.used_percent ?? 0) >= 85 ? 'amber' : 'blue'}
-                    label="Storage Usage"
+                    tone={Number(storage.used_percent || 0) >= 85 ? 'amber' : 'blue'}
+                    label={t('admin.dash.kpi_storage')}
                     value={`${storage.used_percent ?? 0}%`}
-                    subtitle={`${storage.used_gb ?? 0} / ${storage.total_gb ?? 0} GB (${storage.free_gb ?? 0} GB free)`}
+                    subtitle={t('admin.dash.storage_sub', {
+                        used: storage.used_gb ?? 0,
+                        total: storage.total_gb ?? 0,
+                        free: storage.free_gb ?? 0,
+                    })}
                 />
+
                 <KpiCard
                     icon={Users}
-                    tone="violet"
-                    label="Users & Sessions"
-                    value={`${users.active ?? 0} Active`}
-                    valueClassName="!text-xl"
-                    subtitle={`${users.total ?? 0} total · ${users.active_sessions ?? 0} live (30m)`}
+                    tone="emerald"
+                    label={t('admin.dash.kpi_users')}
+                    value={t('admin.dash.users_active', {
+                        count: formatCompactNumber(users.active),
+                    })}
+                    fullValue={t('admin.dash.users_active', {
+                        count: formatNumber(users.active),
+                    })}
+                    subtitle={t('admin.dash.users_sub', {
+                        total: formatNumber(users.total),
+                        sessions: formatNumber(users.active_sessions),
+                    })}
                 />
+
                 <KpiCard
                     icon={Activity}
-                    tone={Number(queues.failed_jobs ?? 0) > 0 ? 'rose' : 'slate'}
-                    label="Queue & Audit (24h)"
-                    value={`${queues.pending_jobs ?? 0} Pending`}
-                    valueClassName="!text-xl"
-                    subtitle={`${queues.failed_jobs ?? 0} failed · ${health?.recent_audit_count ?? 0} audit events`}
+                    tone={Number(queues.failed_jobs || 0) > 0 ? 'rose' : 'violet'}
+                    label={t('admin.dash.kpi_queue')}
+                    value={t('admin.dash.queue_pending', {
+                        count: formatCompactNumber(queues.pending_jobs),
+                    })}
+                    fullValue={t('admin.dash.queue_pending', {
+                        count: formatNumber(queues.pending_jobs),
+                    })}
+                    subtitle={t('admin.dash.queue_sub', {
+                        failed: formatNumber(queues.failed_jobs),
+                        audits: formatNumber(health?.recent_audit_count),
+                    })}
                 />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                 <div className="ss-card overflow-hidden">
                     <CardHeader
-                        icon={Cpu}
-                        title="Runtime Stack & Active Term"
-                        subtitle="Live server environment and operational school year"
-                        tone="emerald"
+                        icon={Server}
+                        title={t('admin.dash.runtime_title')}
+                        subtitle={t('admin.dash.runtime_sub')}
+                        tone="blue"
                     />
                     <div className="ss-card-body">
-                        <dl className="grid grid-cols-2 gap-y-3 text-sm">
-                            <dt className="text-slate-500">Environment</dt>
+                        <dl className="grid grid-cols-2 gap-y-2.5 text-sm">
+                            <dt className="text-slate-500">{t('admin.dash.env_label')}</dt>
                             <dd className="font-semibold text-slate-900 uppercase">
                                 {env.app_env}
                             </dd>
-                            <dt className="text-slate-500">Laravel / PHP</dt>
+                            <dt className="text-slate-500">{t('admin.dash.stack_label')}</dt>
                             <dd className="font-semibold text-slate-900">
                                 v{env.laravel_version} / PHP {env.php_version}
                             </dd>
-                            <dt className="text-slate-500">Database / Queue</dt>
+                            <dt className="text-slate-500">{t('admin.dash.db_queue_label')}</dt>
                             <dd className="font-semibold text-slate-900">
                                 {env.database_driver} / {env.queue_driver}
                             </dd>
-                            <dt className="text-slate-500">Broadcast Driver</dt>
+                            <dt className="text-slate-500">{t('admin.dash.broadcast_label')}</dt>
                             <dd className="font-semibold text-slate-900">{env.broadcast_driver}</dd>
-                            <dt className="text-slate-500">Active School Year</dt>
+                            <dt className="text-slate-500">{t('admin.dash.active_sy_label')}</dt>
                             <dd className="font-semibold text-emerald-700">
-                                {sy?.name || 'Not configured'}
+                                {sy?.name || t('admin.dash.not_configured')}
                             </dd>
                         </dl>
                     </div>
@@ -123,73 +159,76 @@ export default function AdminDashboard({ health }) {
                 <div className="ss-card overflow-hidden">
                     <CardHeader
                         icon={ShieldAlert}
-                        title="Maintenance Mode Switch"
-                        subtitle="Temporarily lock non-admin traffic during maintenance"
+                        title={t('admin.dash.maint_title')}
+                        subtitle={t('admin.dash.maint_sub')}
                         tone={env.maintenance_mode ? 'amber' : 'emerald'}
                         action={
                             <span
-                                className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                                     env.maintenance_mode
                                         ? 'bg-amber-100 text-amber-800'
                                         : 'bg-emerald-100 text-emerald-800'
                                 }`}
                             >
-                                {env.maintenance_mode ? 'MAINTENANCE ACTIVE' : 'SYSTEM LIVE'}
+                                {env.maintenance_mode
+                                    ? t('admin.dash.maint_active_badge')
+                                    : t('admin.dash.maint_live_badge')}
                             </span>
                         }
                     />
-                    <div className="ss-card-body">
-                        <form onSubmit={submitMaintenance} className="space-y-4">
-                            <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={data.enabled}
-                                    onChange={(e) => setData('enabled', e.target.checked)}
-                                    className="ss-checkbox"
-                                />
-                                Lock Head, Staff &amp; Portal access (Admin bypass remains active)
-                            </label>
 
-                            <div>
-                                <FieldLabel
-                                    icon={MessageSquareWarning}
-                                    value={data.message}
-                                    maxLength={300}
-                                >
-                                    Maintenance Notice Message
-                                </FieldLabel>
-                                <textarea
-                                    rows={2}
-                                    maxLength={300}
-                                    value={data.message}
-                                    onChange={(e) => setData('message', e.target.value)}
-                                    className="ss-textarea"
-                                    placeholder="StockSync is undergoing scheduled maintenance..."
-                                />
-                            </div>
+                    <form onSubmit={submitMaintenance} className="ss-card-body space-y-4">
+                        <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={data.enabled}
+                                onChange={(e) => setData('enabled', e.target.checked)}
+                                className="rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+                            />
+                            {t('admin.dash.maint_toggle')}
+                        </label>
 
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className={`ss-btn text-white ${
-                                    data.enabled
-                                        ? 'bg-amber-600 hover:bg-amber-700'
-                                        : 'bg-emerald-600 hover:bg-emerald-700'
-                                }`}
+                        <div>
+                            <FieldLabel
+                                icon={MessageSquareWarning}
+                                value={data.message}
+                                maxLength={300}
                             >
-                                <ShieldCheck className="h-3.5 w-3.5" />
-                                {processing ? 'Updating...' : 'Apply Maintenance State'}
-                            </button>
-                        </form>
-                    </div>
+                                {t('admin.dash.maint_notice_label')}
+                            </FieldLabel>
+                            <textarea
+                                rows={2}
+                                maxLength={300}
+                                value={data.message}
+                                onChange={(e) => setData('message', e.target.value)}
+                                className="ss-textarea"
+                                placeholder={t('admin.dash.maint_notice_placeholder')}
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className={`ss-btn text-white ${
+                                data.enabled
+                                    ? 'bg-amber-600 hover:bg-amber-700'
+                                    : 'bg-emerald-600 hover:bg-emerald-700'
+                            }`}
+                        >
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                            {processing
+                                ? t('admin.dash.maint_updating')
+                                : t('admin.dash.maint_apply_btn')}
+                        </button>
+                    </form>
                 </div>
             </div>
 
             <div className="ss-card overflow-hidden">
                 <CardHeader
                     icon={AlertOctagon}
-                    title="Recent Critical / Error Log Entries"
-                    subtitle="Latest ERROR and CRITICAL lines scanned from laravel.log"
+                    title={t('admin.dash.errors_title')}
+                    subtitle={t('admin.dash.errors_sub')}
                     tone={errors.length > 0 ? 'rose' : 'emerald'}
                 />
                 <div className="ss-card-body">
@@ -198,15 +237,15 @@ export default function AdminDashboard({ health }) {
                             icon={CheckCircle2}
                             tone="emerald"
                             compact
-                            title="All Systems Clear"
-                            description="No recent ERROR or CRITICAL entries were detected in laravel.log."
+                            title={t('admin.dash.errors_empty_title')}
+                            description={t('admin.dash.errors_empty_desc')}
                         />
                     ) : (
                         <ul className="space-y-2 font-mono text-xs text-rose-800">
                             {errors.map((line, idx) => (
                                 <li
                                     key={idx}
-                                    className="rounded-xl bg-rose-50 border border-rose-100 px-3.5 py-2.5 break-all"
+                                    className="rounded-lg bg-rose-50 border border-rose-100 px-3 py-2 break-all"
                                 >
                                     {line}
                                 </li>

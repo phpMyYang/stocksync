@@ -1,0 +1,606 @@
+export const ADMIN_OPS_TRANSLATIONS = {
+    en: {
+        // Audit Trail
+        'admin.audit.all_modules': 'All Modules',
+        'admin.audit.search_label': 'Search Audit Logs',
+        'admin.audit.search_placeholder': 'Search action, description, or IP...',
+        'admin.audit.module_filter': 'Module Filter',
+        'admin.audit.module_search': 'Search module...',
+        'admin.audit.table_title': 'Immutable System Activity Logs',
+        'admin.audit.table_sub': 'Tamper-evident chronological audit records across all roles',
+        'admin.audit.col_timestamp': 'Timestamp',
+        'admin.audit.col_actor': 'Actor',
+        'admin.audit.col_module_action': 'Module / Action',
+        'admin.audit.col_desc': 'Description',
+        'admin.audit.col_ip': 'IP',
+        'admin.audit.empty_match_title': 'No matching audit entries',
+        'admin.audit.empty_match_desc':
+            'Try clearing or adjusting your search keywords, module filter, or date range.',
+        'admin.audit.empty_title': 'No audit entries recorded yet',
+        'admin.audit.empty_desc':
+            'System-wide security and operational actions will automatically appear here.',
+        'admin.audit.item_label': 'audit logs',
+
+        // Database Backups
+        'admin.bak.banner_prefix': 'Snapshots are generated with',
+        'admin.bak.banner_suffix':
+            'and verified using SHA-256 checksums before any restore is permitted.',
+        'admin.bak.generating': 'Generating Dump...',
+        'admin.bak.create_btn': 'Create Database Backup',
+        'admin.bak.restore_title': 'Confirm Database Restore:',
+        'admin.bak.restore_desc_prefix':
+            'This will overwrite the current MariaDB database with the selected verified snapshot. Type',
+        'admin.bak.restore_desc_suffix': 'to proceed.',
+        'admin.bak.type_restore_label': 'Type RESTORE to Confirm',
+        'admin.bak.type_restore_placeholder': 'Type RESTORE',
+        'admin.bak.restoring': 'Restoring...',
+        'admin.bak.execute_btn': 'Execute Restore',
+        'admin.bak.table_title': 'Stored MariaDB Snapshots',
+        'admin.bak.table_sub': 'Download, verify SHA-256 integrity, or restore database backups',
+        'admin.bak.col_filename': 'Filename',
+        'admin.bak.col_size': 'Size',
+        'admin.bak.col_created': 'Created',
+        'admin.bak.col_integrity': 'Integrity',
+        'admin.bak.verified': 'Verified',
+        'admin.bak.sha_verified': 'SHA-256 Verified',
+        'admin.bak.unverified': 'Unverified',
+        'admin.bak.checksum_error': 'Checksum Missing/Mismatch',
+        'admin.bak.download_action': 'Download Snapshot',
+        'admin.bak.restore_action': 'Restore Database',
+        'admin.bak.delete_action': 'Delete Backup',
+        'admin.bak.empty_title': 'No database backups stored yet',
+        'admin.bak.empty_desc':
+            'Create your first SHA-256 verified MariaDB snapshot so you can recover safely anytime.',
+        'admin.bak.item_label': 'backups',
+        'admin.bak.confirm_dl_title': 'Download Database Backup File?',
+        'admin.bak.confirm_dl_msg': 'Download this MariaDB SQL snapshot to your local machine.',
+        'admin.bak.confirm_create_title': 'Create Database Backup Snapshot?',
+        'admin.bak.confirm_create_msg':
+            'Generate a new SHA-256 verified MariaDB dump snapshot now?',
+        'admin.bak.confirm_create_btn': 'Create Backup',
+        'admin.bak.confirm_restore_title': 'Execute Full Database Restore?',
+        'admin.bak.confirm_restore_msg':
+            'WARNING: This will permanently overwrite the live MariaDB database with the selected backup.',
+        'admin.bak.backup_file': 'Backup File',
+        'admin.bak.confirm_del_title': 'Permanently Delete Backup File?',
+        'admin.bak.confirm_del_msg':
+            'This snapshot and its checksum file will be permanently removed from disk.',
+
+        // Recycle Bin
+        'admin.bin.all_types': 'All Record Types',
+        'admin.bin.filter_label': 'Record Type Filter',
+        'admin.bin.filter_search': 'Search record type...',
+        'admin.bin.retention_note': 'Auto-purge retention policy:',
+        'admin.bin.purge_expired_btn': 'Run Expired Purge Now',
+        'admin.bin.table_title': 'Archived & Soft-Deleted Records',
+        'admin.bin.table_sub': 'Restore records to active tables or purge them permanently',
+        'admin.bin.item_selected': 'trashed record(s)',
+        'admin.bin.item_label': 'trashed records',
+        'admin.bin.restore_selected': 'Restore Selected',
+        'admin.bin.purge_selected': 'Purge Selected',
+        'admin.bin.select_all_aria': 'Select all trashed records on this page',
+        'admin.bin.col_record': 'Record',
+        'admin.bin.col_deleted': 'Deleted At',
+        'admin.bin.col_purge': 'Scheduled Purge',
+        'admin.bin.restore_action': 'Restore Record',
+        'admin.bin.purge_action': 'Purge Permanently',
+        'admin.bin.empty_filtered_title': 'No archived records for this type',
+        'admin.bin.empty_filtered_desc':
+            'Switch back to All Record Types to view archived items from other modules.',
+        'admin.bin.empty_title': 'Recycle Bin is clean',
+        'admin.bin.empty_desc':
+            'Archived products, students, departments, and accounts will appear here before auto-purge.',
+        'admin.bin.show_all_types': 'Show All Record Types',
+        'admin.bin.confirm_bulk_restore_title': 'Restore Selected Records?',
+        'admin.bin.confirm_bulk_restore_msg':
+            'All selected archived records will be restored back to active tables.',
+        'admin.bin.confirm_bulk_restore_btn': 'Restore {count} Record(s)',
+        'admin.bin.confirm_bulk_purge_title': 'Permanently Purge Selected Records?',
+        'admin.bin.confirm_bulk_purge_msg':
+            'WARNING: Selected records will be permanently erased and cannot be recovered.',
+        'admin.bin.confirm_bulk_purge_btn': 'Purge {count} Record(s)',
+        'admin.bin.confirm_restore_title': 'Restore Archived Record?',
+        'admin.bin.confirm_restore_msg':
+            'This record will be restored back to active system tables.',
+        'admin.bin.confirm_purge_title': 'Permanently Purge Record?',
+        'admin.bin.confirm_purge_msg':
+            'This permanently erases the record from the database and cannot be undone.',
+        'admin.bin.confirm_expired_title': 'Purge All Expired Recycle Bin Records?',
+        'admin.bin.confirm_expired_msg':
+            'Records older than the {days}-day retention policy will be permanently erased.',
+        'admin.bin.confirm_expired_btn': 'Run Expired Purge',
+
+        // Support Inspection
+        'admin.insp.readonly_prefix': 'Read-Only Mode:',
+        'admin.insp.readonly_body':
+            'This inspection view lets System Admins debug operational data reported by Head or Staff without modifying live inventory, POS, or requisition records.',
+        'admin.insp.tab_inventory': 'Inventory Catalog',
+        'admin.insp.tab_pos': 'POS Sales',
+        'admin.insp.tab_requisitions': 'Dept Requisitions',
+        'admin.insp.tab_free': 'Free Supply Campaigns',
+        'admin.insp.table_sub': 'Read-only live operational snapshot for technical support',
+        'admin.insp.col_stock_min': 'Stock / Min',
+        'admin.insp.col_cashier': 'Cashier',
+        'admin.insp.col_claims': 'Claims',
+        'admin.insp.empty_title': 'No operational records yet',
+        'admin.insp.empty_desc':
+            'Once Head or Staff record activity in this module, read-only diagnostic rows will appear here.',
+        'admin.insp.item_label': 'records',
+
+        // Profile & Password Settings
+        'settings.profile.card_title': 'Profile Information',
+        'settings.profile.card_sub': 'Update your account display name, email, and avatar',
+        'settings.profile.name_placeholder': 'Enter your full name',
+        'settings.profile.avatar_label': 'Profile Avatar',
+        'settings.profile.new_avatar': 'New Avatar',
+        'settings.profile.save_btn': 'Save Profile',
+        'settings.profile.confirm_title': 'Save Profile Changes?',
+        'settings.profile.confirm_email_msg':
+            'Changing your email address will require re-verifying your new email before continuing.',
+        'settings.profile.confirm_msg': 'Apply these updates to your account profile information?',
+
+        'settings.pw.card_title': 'Security & Password Update',
+        'settings.pw.card_sub': 'Choose a strong password that satisfies all security rules',
+        'settings.pw.current_placeholder': 'Enter your current password',
+        'settings.pw.new_placeholder': 'Enter a strong new password',
+        'settings.pw.confirm_label': 'Confirm New Password',
+        'settings.pw.submit_btn': 'Update Password',
+        'settings.pw.confirm_title': 'Update Account Password?',
+        'settings.pw.confirm_msg':
+            'Your current password will be replaced with your new password immediately.',
+
+        // Help Center
+        'help.badge': '{role} Workspace Guide',
+        'help.hero_title': 'Operational Documentation & Quick Workflows',
+        'help.hero_sub':
+            'Browse step-by-step instructions tailored to your assigned role and modules.',
+        'help.search_label': 'Search Documentation',
+        'help.search_placeholder': 'Search topic, POS, PIN, backup...',
+        'help.staff_perms_title': 'Your Active Staff Module Permissions',
+        'help.open_module': 'Open Module',
+        'help.empty_title': 'No documentation matches "{query}"',
+        'help.empty_desc':
+            'Try a broader keyword like POS, barcode, requisition, backup, or clear the search filter.',
+        'help.tips_title': 'Interface & Productivity Tips',
+        'help.tip_1': 'Fields marked with a red asterisk (*) are required before submitting.',
+        'help.tip_2': 'Live character counters (x/x) show how close you are to each field limit.',
+        'help.tip_3':
+            'Use the floating << / >> button on the upper-right edge of the sidebar to collapse or expand navigation.',
+        'help.tip_4':
+            'Export CSV or use Print / Save PDF on supported reports, receipts, and issuance slips.',
+        'help.tip_5':
+            'Press Ctrl + K (or ⌘K) anywhere to launch Global Search and jump straight to modules or records.',
+        'help.tip_6':
+            'Use the Navbar switches anytime to change between Light, Dark, or System theme and English or Filipino.',
+    },
+    fil: {
+        // Audit Trail
+        'admin.audit.all_modules': 'Lahat ng Module',
+        'admin.audit.search_label': 'Maghanap sa Audit Logs',
+        'admin.audit.search_placeholder': 'Hanapin ang aksyon, deskripsyon, o IP...',
+        'admin.audit.module_filter': 'Filter ng Module',
+        'admin.audit.module_search': 'Maghanap ng module...',
+        'admin.audit.table_title': 'Hindi Nababagong Tala ng Aktibidad',
+        'admin.audit.table_sub':
+            'Kronolohikal na tala ng audit sa buong sistema at lahat ng tungkulín',
+        'admin.audit.col_timestamp': 'Petsa at Oras',
+        'admin.audit.col_actor': 'Gumawa',
+        'admin.audit.col_module_action': 'Module / Aksyon',
+        'admin.audit.col_desc': 'Deskripsyon',
+        'admin.audit.col_ip': 'IP',
+        'admin.audit.empty_match_title': 'Walang tugmang audit entry',
+        'admin.audit.empty_match_desc':
+            'Subukang burahin o baguhin ang iyong hinahanap, filter ng module, o petsa.',
+        'admin.audit.empty_title': 'Wala pang naitalang audit entry',
+        'admin.audit.empty_desc':
+            'Awtomatikong lalabas dito ang mga aktibidad sa seguridad at operasyon ng sistema.',
+        'admin.audit.item_label': 'mga audit log',
+
+        // Database Backups
+        'admin.bak.banner_prefix': 'Ang mga snapshot ay ginagawa gamit ang',
+        'admin.bak.banner_suffix':
+            'at bineberipika gamit ang SHA-256 checksum bago payagan ang anumang restore.',
+        'admin.bak.generating': 'Ginagawa ang Dump...',
+        'admin.bak.create_btn': 'Gumawa ng Database Backup',
+        'admin.bak.restore_title': 'Kumpirmahin ang Database Restore:',
+        'admin.bak.restore_desc_prefix':
+            'Papalitan nito ang kasalukuyang MariaDB database ng napiling beripikadong snapshot. I-type ang',
+        'admin.bak.restore_desc_suffix': 'upang magpatuloy.',
+        'admin.bak.type_restore_label': 'I-type ang RESTORE upang Kumpirmahin',
+        'admin.bak.type_restore_placeholder': 'I-type ang RESTORE',
+        'admin.bak.restoring': 'Nire-restore...',
+        'admin.bak.execute_btn': 'Isagawa ang Restore',
+        'admin.bak.table_title': 'Mga Nakaimbak na MariaDB Snapshot',
+        'admin.bak.table_sub': 'Mag-download, suriin ang SHA-256, o mag-restore ng database backup',
+        'admin.bak.col_filename': 'Pangalan ng File',
+        'admin.bak.col_size': 'Laki',
+        'admin.bak.col_created': 'Ginawa Noong',
+        'admin.bak.col_integrity': 'Integridad',
+        'admin.bak.verified': 'Beripikado',
+        'admin.bak.sha_verified': 'SHA-256 Beripikado',
+        'admin.bak.unverified': 'Hindi Beripikado',
+        'admin.bak.checksum_error': 'Nawawala / Mali ang Checksum',
+        'admin.bak.download_action': 'I-download ang Snapshot',
+        'admin.bak.restore_action': 'I-restore ang Database',
+        'admin.bak.delete_action': 'Burahin ang Backup',
+        'admin.bak.empty_title': 'Wala pang nakaimbak na database backup',
+        'admin.bak.empty_desc':
+            'Gumawa ng iyong unang SHA-256 verified na MariaDB snapshot upang ligtas na makapag-recover anumang oras.',
+        'admin.bak.item_label': 'mga backup',
+        'admin.bak.confirm_dl_title': 'I-download ang Database Backup File?',
+        'admin.bak.confirm_dl_msg': 'I-download ang MariaDB SQL snapshot na ito sa iyong computer.',
+        'admin.bak.confirm_create_title': 'Gumawa ng Database Backup Snapshot?',
+        'admin.bak.confirm_create_msg':
+            'Bumuo ng bagong SHA-256 verified na MariaDB dump snapshot ngayon?',
+        'admin.bak.confirm_create_btn': 'Gumawa ng Backup',
+        'admin.bak.confirm_restore_title': 'Isagawa ang Buong Database Restore?',
+        'admin.bak.confirm_restore_msg':
+            'BABALA: Permanenteng papalitan nito ang live na MariaDB database ng napiling backup.',
+        'admin.bak.backup_file': 'Backup File',
+        'admin.bak.confirm_del_title': 'Tuluyang Burahin ang Backup File?',
+        'admin.bak.confirm_del_msg':
+            'Permanenteng buburahin sa disk ang snapshot na ito at ang checksum file nito.',
+
+        // Recycle Bin
+        'admin.bin.all_types': 'Lahat ng Uri ng Tala',
+        'admin.bin.filter_label': 'Filter ng Uri ng Tala',
+        'admin.bin.filter_search': 'Maghanap ng uri ng tala...',
+        'admin.bin.retention_note': 'Patakaran sa auto-purge retention:',
+        'admin.bin.purge_expired_btn': 'Burahin ang mga Paso Ngayon',
+        'admin.bin.table_title': 'Mga Naka-archive at Soft-Deleted na Tala',
+        'admin.bin.table_sub': 'Ibalik ang mga tala sa aktibong listahan o tuluyang burahin',
+        'admin.bin.item_selected': 'naka-archive na tala',
+        'admin.bin.item_label': 'mga naka-archive na tala',
+        'admin.bin.restore_selected': 'Ibalik ang Napili',
+        'admin.bin.purge_selected': 'Tuluyang Burahin ang Napili',
+        'admin.bin.select_all_aria': 'Piliin lahat ng tala sa pahinang ito',
+        'admin.bin.col_record': 'Tala',
+        'admin.bin.col_deleted': 'Binura Noong',
+        'admin.bin.col_purge': 'Nakatakdang Purge',
+        'admin.bin.restore_action': 'Ibalik ang Tala',
+        'admin.bin.purge_action': 'Tuluyang Burahin',
+        'admin.bin.empty_filtered_title': 'Walang naka-archive na tala para sa uring ito',
+        'admin.bin.empty_filtered_desc':
+            'Bumalik sa Lahat ng Uri ng Tala upang makita ang mga naka-archive sa ibang module.',
+        'admin.bin.empty_title': 'Malinis ang Recycle Bin',
+        'admin.bin.empty_desc':
+            'Lalabas dito ang mga naka-archive na produkto, estudyante, departamento, at account bago ang auto-purge.',
+        'admin.bin.show_all_types': 'Ipakita Lahat ng Uri',
+        'admin.bin.confirm_bulk_restore_title': 'Ibalik ang mga Napiling Tala?',
+        'admin.bin.confirm_bulk_restore_msg':
+            'Ibabalik sa mga aktibong talahanayan ang lahat ng napiling naka-archive na tala.',
+        'admin.bin.confirm_bulk_restore_btn': 'Ibalik ang {count} Tala',
+        'admin.bin.confirm_bulk_purge_title': 'Tuluyang Burahin ang mga Napiling Tala?',
+        'admin.bin.confirm_bulk_purge_msg':
+            'BABALA: Permanenteng buburahin ang mga napiling tala at hindi na maibabalik.',
+        'admin.bin.confirm_bulk_purge_btn': 'Burahin ang {count} Tala',
+        'admin.bin.confirm_restore_title': 'Ibalik ang Naka-archive na Tala?',
+        'admin.bin.confirm_restore_msg':
+            'Ibabalik ang talang ito sa mga aktibong talahanayan ng sistema.',
+        'admin.bin.confirm_purge_title': 'Tuluyang Burahin ang Tala?',
+        'admin.bin.confirm_purge_msg':
+            'Permanenteng buburahin ang talang ito sa database at hindi na maaaring bawiin.',
+        'admin.bin.confirm_expired_title': 'Burahin Lahat ng Pasong Tala sa Recycle Bin?',
+        'admin.bin.confirm_expired_msg':
+            'Permanenteng buburahin ang mga talang lampas na sa {days}-araw na retention policy.',
+        'admin.bin.confirm_expired_btn': 'Patakbuhin ang Purge',
+
+        // Support Inspection
+        'admin.insp.readonly_prefix': 'Read-Only Mode:',
+        'admin.insp.readonly_body':
+            'Pinapayagan ng view na ito ang System Admin na magsuri ng mga datos na iniulat ng Head o Staff nang hindi binabago ang live na imbentaryo, POS, o requisition.',
+        'admin.insp.tab_inventory': 'Katalogo ng Imbentaryo',
+        'admin.insp.tab_pos': 'Mga Benta sa POS',
+        'admin.insp.tab_requisitions': 'Mga Requisition',
+        'admin.insp.tab_free': 'Mga Libreng Kampanya',
+        'admin.insp.table_sub': 'Read-only na live operational view para sa teknikal na suporta',
+        'admin.insp.col_stock_min': 'Stock / Min',
+        'admin.insp.col_cashier': 'Cashier',
+        'admin.insp.col_claims': 'Mga Claim',
+        'admin.insp.empty_title': 'Wala pang operational record',
+        'admin.insp.empty_desc':
+            'Kapag nagtala na ang Head o Staff sa module na ito, lalabas dito ang read-only na listahan.',
+        'admin.insp.item_label': 'mga tala',
+
+        // Profile & Password Settings
+        'settings.profile.card_title': 'Impormasyon ng Profile',
+        'settings.profile.card_sub': 'I-update ang iyong pangalan, email address, at avatar',
+        'settings.profile.name_placeholder': 'Ilagay ang iyong buong pangalan',
+        'settings.profile.avatar_label': 'Larawan ng Profile (Avatar)',
+        'settings.profile.new_avatar': 'Bagong Avatar',
+        'settings.profile.save_btn': 'I-save ang Profile',
+        'settings.profile.confirm_title': 'I-save ang Pagbabago sa Profile?',
+        'settings.profile.confirm_email_msg':
+            'Kakailanganing beripikahin muli ang iyong bagong email bago magpatuloy kung papalitan mo ito.',
+        'settings.profile.confirm_msg': 'Ilapat ang mga pagbabagong ito sa iyong account profile?',
+
+        'settings.pw.card_title': 'Seguridad at Pagpapalit ng Password',
+        'settings.pw.card_sub':
+            'Pumili ng malakas na password na tumutugon sa lahat ng patakaran sa seguridad',
+        'settings.pw.current_placeholder': 'Ilagay ang kasalukuyang password',
+        'settings.pw.new_placeholder': 'Ilagay ang bagong malakas na password',
+        'settings.pw.confirm_label': 'Kumpirmahin ang Bagong Password',
+        'settings.pw.submit_btn': 'I-update ang Password',
+        'settings.pw.confirm_title': 'I-update ang Password ng Account?',
+        'settings.pw.confirm_msg':
+            'Agad na papalitan ng iyong bagong password ang kasalukuyang password.',
+
+        // Help Center
+        'help.badge': 'Gabay ng {role}',
+        'help.hero_title': 'Dokumentasyon ng Operasyon at Mabilisang Proseso',
+        'help.hero_sub':
+            'Magbasa ng step-by-step na gabay na nakaayon sa iyong nakatalagang tungkulín at module.',
+        'help.search_label': 'Maghanap sa Dokumentasyon',
+        'help.search_placeholder': 'Maghanap ng paksa, POS, PIN, backup...',
+        'help.staff_perms_title': 'Mga Aktibo Mong Pahintulot sa Module',
+        'help.open_module': 'Buksan ang Module',
+        'help.empty_title': 'Walang paksang tugma sa "{query}"',
+        'help.empty_desc':
+            'Subukan ang mas malawak na salita tulad ng POS, barcode, requisition, backup, o burahin ang hanap.',
+        'help.tips_title': 'Mga Tip sa Interface at Produktibidad',
+        'help.tip_1': 'Ang mga field na may pulang asterisk (*) ay kinakailangan bago magsumite.',
+        'help.tip_2':
+            'Ipinapakita ng live character counter (x/x) kung malapit ka na sa limit ng bawat field.',
+        'help.tip_3':
+            'Gamitin ang floating << / >> button sa kanang itaas ng sidebar upang paliitin o palawakin ito.',
+        'help.tip_4':
+            'Mag-export ng CSV o gumamit ng Print / Save PDF sa mga ulat, resibo, at issuance slip.',
+        'help.tip_5':
+            'Pindutin ang Ctrl + K (o ⌘K) kahit saan upang buksan ang Global Search at pumunta agad sa mga module o tala.',
+        'help.tip_6':
+            'Gamitin ang mga switch sa Navbar anumang oras para magpalit ng Light/Dark/System theme at English/Filipino.',
+    },
+};
+
+export const HELP_CENTER_DOCS = {
+    en: {
+        admin: [
+            {
+                title: 'System Health & Maintenance Mode',
+                href: '/admin/dashboard',
+                summary:
+                    'Monitor MariaDB connection, disk usage, active sessions, and queue health. Toggle Maintenance Mode during upgrades while retaining Admin bypass.',
+                steps: [
+                    'Review MariaDB, storage, and failed jobs metrics on System Health.',
+                    'Enable Maintenance Mode with a custom notice before running restores or migrations.',
+                ],
+            },
+            {
+                title: 'Core Account Governance (Admin & Head)',
+                href: '/admin/accounts',
+                summary:
+                    'Create Operations Head and System Admin accounts, rotate passwords, deactivate users, or send inactive accounts to the Recycle Bin.',
+                steps: [
+                    'Assign a 6-digit Override PIN when provisioning an Operations Head.',
+                    'Deactivated accounts are automatically blocked from signing in.',
+                ],
+            },
+            {
+                title: 'Branding, Security & School Year Rollover',
+                href: '/admin/settings',
+                summary:
+                    'Upload the school logo, configure receipt headers/footers, set Portal PIN lockout rules, and manage active/archived School Years.',
+                steps: [
+                    'Create the next School Year before activating and archiving the previous term.',
+                    'All POS shifts, requisitions, and student rosters follow the active School Year.',
+                ],
+            },
+            {
+                title: 'Audit Trail, SHA-256 Backups & Recycle Bin',
+                href: '/admin/backups',
+                summary:
+                    'Inspect immutable activity logs, create checksum-verified MariaDB snapshots, and restore or purge soft-deleted records.',
+                steps: [
+                    'Always generate a fresh backup before restoring an older snapshot.',
+                    'Type RESTORE to confirm database overwrite.',
+                ],
+            },
+        ],
+        head: [
+            {
+                title: 'Master Catalog, Categories, Suppliers & Barcodes',
+                href: '/head/inventory/products',
+                summary:
+                    'Manage sale items, office supplies, and free student kit items with auto-generated barcodes and printable sticker sheets.',
+                steps: [
+                    'Classify each product accurately (School Supply Sale, Office Supply, or Free Student Kit).',
+                    'Use Barcode Labels to print batch sticker sheets for scanner checkout.',
+                ],
+            },
+            {
+                title: 'Stock Card Ledger & Adjustment Approvals',
+                href: '/head/inventory/ledger',
+                summary:
+                    'Record incoming supplier deliveries and review staff-submitted damage, loss, or audit variance adjustments.',
+                steps: [
+                    'Every movement automatically tracks Balance Before → Balance After.',
+                    'Negative stock deductions are blocked by the Stock Ledger service.',
+                ],
+            },
+            {
+                title: 'POS Oversight, Override PIN & Cash Remittance',
+                href: '/head/pos',
+                summary:
+                    'Configure your 6-digit Override PIN, approve or reject POS void requests, and verify closed cashier shift remittances.',
+                steps: [
+                    'Update your 6-digit Head Override PIN under POS & Remittance.',
+                    'Review declared cash vs. expected cash before verifying closed shifts.',
+                ],
+            },
+            {
+                title: 'Departments, Requisitions, Students & Free Kits',
+                href: '/head/requisitions',
+                summary:
+                    'Issue rotating 6-digit Department Portal PINs, approve supply requests, bulk-import student CSV rosters, and track free supply campaigns.',
+                steps: [
+                    'Rotate or unlock Department PINs anytime from the Departments module.',
+                    'Grant granular Staff permissions in Staff & Permissions.',
+                ],
+            },
+        ],
+        staff: [
+            {
+                title: 'Opening & Closing a POS Shift',
+                href: '/staff/pos',
+                summary:
+                    'Declare your opening cash float before selling, scan barcodes or search products, and submit end-of-shift cash count for Head verification.',
+                steps: [
+                    'Enter opening cash float to start a shift.',
+                    'Scan product barcodes and press Enter for instant cart add.',
+                    'Close your shift at end of day and record any variance notes.',
+                ],
+            },
+            {
+                title: 'POS Void Requests & Head Override PIN',
+                href: '/staff/pos',
+                summary:
+                    'Void completed receipts either immediately with a Head Override PIN or by submitting an approval request to the Operations Head.',
+                steps: [
+                    'Approved voids automatically return items to inventory and update shift totals.',
+                ],
+            },
+            {
+                title: 'Stock-In Receiving & Damage Reporting',
+                href: '/staff/stock-in',
+                summary:
+                    'Encode supplier deliveries directly into inventory and submit damaged or missing stock reports for Head review.',
+                steps: ['Always enter the DR/Invoice reference number when provided.'],
+            },
+            {
+                title: 'Department Requisitions & Free Student Kits',
+                href: '/staff/requisitions',
+                summary:
+                    'Encode walk-in department requests, verify pickup via Dept PIN or digital signature, and release free student kits with double-claim protection.',
+                steps: [
+                    'Partial kit releases track remaining balances automatically.',
+                    'Completed student claims are permanently locked against duplicate release.',
+                ],
+            },
+        ],
+    },
+    fil: {
+        admin: [
+            {
+                title: 'Kalusugan ng Sistema at Maintenance Mode',
+                href: '/admin/dashboard',
+                summary:
+                    'Subaybayan ang koneksyon ng MariaDB, storage, mga aktibong sesyon, at queue. I-toggle ang Maintenance Mode kapag may upgrade habang bukas ang Admin bypass.',
+                steps: [
+                    'Suriin ang sukatan ng MariaDB, storage, at failed jobs sa Kalusugan ng Sistema.',
+                    'I-on ang Maintenance Mode na may abiso bago mag-restore o mag-migrate.',
+                ],
+            },
+            {
+                title: 'Pamamahala ng Core Accounts (Admin at Head)',
+                href: '/admin/accounts',
+                summary:
+                    'Gumawa ng Operations Head at System Admin account, mag-reset ng password, mag-deactivate ng user, o maglipat sa Recycle Bin.',
+                steps: [
+                    'Magtalaga ng 6-digit Override PIN kapag gumagawa ng Operations Head account.',
+                    'Awtomatikong hinaharangan sa sign-in ang mga naka-deactivate na account.',
+                ],
+            },
+            {
+                title: 'Branding, Seguridad at School Year Rollover',
+                href: '/admin/settings',
+                summary:
+                    'Mag-upload ng logo ng paaralan, itakda ang header/footer ng resibo, patakaran sa Portal PIN, at aktibo o naka-archive na School Year.',
+                steps: [
+                    'Gumawa muna ng susunod na School Year bago i-activate at i-archive ang luma.',
+                    'Lahat ng POS shift, requisition, at student roster ay sumusunod sa aktibong School Year.',
+                ],
+            },
+            {
+                title: 'Audit Trail, SHA-256 Backups at Recycle Bin',
+                href: '/admin/backups',
+                summary:
+                    'Suriin ang immutable activity logs, gumawa ng checksum-verified na MariaDB snapshot, at ibalik o tuluyang burahin ang mga naka-archive na tala.',
+                steps: [
+                    'Laging gumawa ng bagong backup bago mag-restore ng mas lumang snapshot.',
+                    'I-type ang RESTORE upang kumpirmahin ang pagpalit ng database.',
+                ],
+            },
+        ],
+        head: [
+            {
+                title: 'Master Katalogo, Kategorya, Supplier at Barcode',
+                href: '/head/inventory/products',
+                summary:
+                    'Pamahalaan ang mga produktong ibinebenta, office supplies, at libreng kit na may awtomatikong barcode at napi-print na sticker.',
+                steps: [
+                    'Uriin nang tama ang bawat produkto (School Supply Sale, Office Supply, o Free Student Kit).',
+                    'Gamitin ang Mga Barcode Label upang mag-print ng sticker sheet para sa scanner.',
+                ],
+            },
+            {
+                title: 'Stock Card Ledger at Aprubasyon ng Adjustment',
+                href: '/head/inventory/ledger',
+                summary:
+                    'Itala ang mga bagong delivery mula sa supplier at suriin ang mga ulat ng sira, nawawala, o audit variance.',
+                steps: [
+                    'Awtomatikong itinatala ng bawat galaw ang Balanse Bago → Bagong Balanse.',
+                    'Hinaharangan ng Stock Ledger service ang negative stock deductions.',
+                ],
+            },
+            {
+                title: 'Pagsusuri ng POS, Override PIN at Cash Remittance',
+                href: '/head/pos',
+                summary:
+                    'Itakda ang iyong 6-digit Override PIN, aprubahan o tanggihan ang mga POS void request, at beripikahin ang remittance ng mga saradong shift.',
+                steps: [
+                    'I-update ang iyong 6-digit Head Override PIN sa ilalim ng POS at Remittance.',
+                    'Suriin ang idineklarang pera laban sa inaasahang pera bago beripikahin ang shift.',
+                ],
+            },
+            {
+                title: 'Mga Departamento, Requisition, Estudyante at Libreng Kit',
+                href: '/head/requisitions',
+                summary:
+                    'Magbigay ng 6-digit Department Portal PIN, mag-apruba ng supply request, mag-import ng CSV ng estudyante, at subaybayan ang mga libreng kampanya.',
+                steps: [
+                    'Palitan o i-unlock ang Department PIN anumang oras sa module ng Mga Departamento.',
+                    'Itakda ang granular permissions ng Staff sa Mga Kawani at Pahintulot.',
+                ],
+            },
+        ],
+        staff: [
+            {
+                title: 'Pagbukas at Pagsara ng POS Shift',
+                href: '/staff/pos',
+                summary:
+                    'Ideklara ang iyong panimulang cash float bago magbenta, mag-scan ng barcode o maghanap ng produkto, at magsumite ng cash count sa dulo ng shift.',
+                steps: [
+                    'Ilagay ang panimulang cash float upang magsimula ng shift.',
+                    'I-scan ang barcode ng produkto at pindutin ang Enter para agad maidagdag sa cart.',
+                    'Isara ang shift sa dulo ng araw at itala ang anumang paliwanag sa variance.',
+                ],
+            },
+            {
+                title: 'Mga POS Void Request at Head Override PIN',
+                href: '/staff/pos',
+                summary:
+                    'I-void ang natapos na resibo nang direkta gamit ang Head Override PIN o sa pamamagitan ng pagpapadala ng approval request sa Operations Head.',
+                steps: [
+                    'Awtomatikong ibinabalik sa imbentaryo ang mga item at ina-update ang shift cash kapag naaprubahan ang void.',
+                ],
+            },
+            {
+                title: 'Pagtanggap ng Stock-In at Pag-ulat ng Sira',
+                href: '/staff/stock-in',
+                summary:
+                    'Itala nang direkta ang mga delivery mula sa supplier at magsumite ng ulat ng sirang o nawawalang gamit para sa Head.',
+                steps: ['Laging ilagay ang DR/Invoice reference number kapag mayroon nito.'],
+            },
+            {
+                title: 'Requisition ng Departamento at Libreng Student Kit',
+                href: '/staff/requisitions',
+                summary:
+                    'Magtala ng walk-in department request, beripikahin ang pickup gamit ang Dept PIN o pirma, at maglabas ng libreng kit na may double-claim protection.',
+                steps: [
+                    'Awtomatikong binabantayan ng partial kit release ang natitirang balanse.',
+                    'Permanenteng naka-lock ang mga kumpletong student claim laban sa dobleng paglabas.',
+                ],
+            },
+        ],
+    },
+};

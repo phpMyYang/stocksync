@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Gift, PackageCheck, RotateCcw, StickyNote } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
-import { CardHeader } from '../ui/Card';
 import { TableCheckbox } from '../ui/TableUtils';
+import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function CampaignReleaseCard({ campaign, student }) {
+    const { t } = usePreferences();
+
     const buildInitialQuantities = () => {
         const map = {};
         (campaign.items || []).forEach((item) => {
@@ -70,15 +73,20 @@ export default function CampaignReleaseCard({ campaign, student }) {
             student.full_name ||
             [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' ');
         const ok = await confirm({
-            title: 'Confirm Free Kit Release?',
-            message:
-                'Selected kit items will be deducted from inventory and recorded for this student.',
-            confirmLabel: 'Release & Print Slip',
+            title: t('staff.free.modal_confirm_title'),
+            message: t('staff.free.modal_confirm_msg'),
+            confirmLabel: t('staff.free.modal_confirm_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Campaign', value: campaign.name },
-                { label: 'Student', value: `${student.student_number} — ${studentName}` },
-                { label: 'Total Units', value: `${totalToRelease} item(s)` },
+                { label: t('staff.free.col_campaign'), value: campaign.name },
+                {
+                    label: t('staff.free.col_student'),
+                    value: `${student.student_number} — ${studentName}`,
+                },
+                {
+                    label: t('staff.free.total_units'),
+                    value: t('staff.free.total_units_val', { count: totalToRelease }),
+                },
             ],
         });
         if (!ok) return;
@@ -103,7 +111,11 @@ export default function CampaignReleaseCard({ campaign, student }) {
     };
 
     return (
-        <div className={`ss-card overflow-hidden ${isLocked ? '!border-rose-200' : ''}`}>
+        <div
+            className={`ss-card overflow-hidden ${
+                isLocked ? '!border-rose-200 bg-rose-50/20' : ''
+            }`}
+        >
             <CardHeader
                 icon={Gift}
                 title={campaign.name}
@@ -120,20 +132,22 @@ export default function CampaignReleaseCard({ campaign, student }) {
                         }`}
                     >
                         {isLocked
-                            ? 'Already Claimed (Locked)'
+                            ? t('staff.free.badge_locked')
                             : campaign.claim_status === 'partial'
-                              ? 'Partially Claimed'
-                              : 'Eligible — Unclaimed'}
+                              ? t('staff.free.badge_partial')
+                              : t('staff.free.badge_eligible')}
                     </span>
                 }
             />
-            <div className="ss-card-body space-y-4">
+
+            <div className="ss-card-body">
                 {isLocked ? (
                     <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-800">
-                        <strong>DOUBLE-CLAIM LOCK ACTIVE:</strong> This student already received the
-                        complete kit under reference{' '}
-                        <strong className="font-mono">{campaign.claim_reference}</strong> on{' '}
-                        <strong>{campaign.claimed_at}</strong>. Further release is blocked.
+                        <strong>{t('staff.free.lock_heading')}</strong>{' '}
+                        {t('staff.free.lock_body_prefix')}{' '}
+                        <strong className="font-mono">{campaign.claim_reference}</strong>{' '}
+                        {t('staff.free.lock_body_on')} <strong>{campaign.claimed_at}</strong>.{' '}
+                        {t('staff.free.lock_body_suffix')}
                     </div>
                 ) : (
                     <form onSubmit={submitRelease} className="space-y-4">
@@ -147,15 +161,23 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                                 indeterminate={someItemsSelected}
                                                 disabled={selectableItems.length === 0}
                                                 onChange={toggleAllItems}
-                                                ariaLabel="Select all kit items to release"
+                                                ariaLabel={t('staff.free.select_all_aria')}
                                             />
                                         </th>
-                                        <th>Kit Item</th>
-                                        <th className="text-right">Entitled</th>
-                                        <th className="text-right">Claimed</th>
-                                        <th className="text-right">Remaining</th>
-                                        <th className="text-right">Stock</th>
-                                        <th className="ss-sticky-action-th">Release Now</th>
+                                        <th>{t('staff.free.col_kit_item')}</th>
+                                        <th className="text-right">
+                                            {t('staff.free.col_entitled')}
+                                        </th>
+                                        <th className="text-right">
+                                            {t('staff.free.col_claimed')}
+                                        </th>
+                                        <th className="text-right">
+                                            {t('staff.free.col_remaining')}
+                                        </th>
+                                        <th className="text-right">{t('staff.free.col_stock')}</th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('staff.free.col_release_now')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -175,7 +197,10 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                                         checked={isChecked}
                                                         disabled={maxRelease <= 0}
                                                         onChange={() => toggleItemSelect(item)}
-                                                        ariaLabel={`Select ${item.name} for release`}
+                                                        ariaLabel={t(
+                                                            'staff.free.select_item_aria',
+                                                            { name: item.name }
+                                                        )}
                                                     />
                                                 </td>
                                                 <td className="py-2 pr-3 font-medium text-slate-900">
@@ -207,7 +232,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                                 <td className="py-2 ss-sticky-action-td">
                                                     {item.remaining_qty === 0 ? (
                                                         <span className="text-[11px] font-semibold text-emerald-700">
-                                                            Done
+                                                            {t('staff.free.done')}
                                                         </span>
                                                     ) : (
                                                         <input
@@ -237,14 +262,14 @@ export default function CampaignReleaseCard({ campaign, student }) {
                         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-3 border-t border-slate-100">
                             <div className="flex-1 min-w-[220px]">
                                 <FieldLabel icon={StickyNote} value={remarks} maxLength={500}>
-                                    Release Remarks
+                                    {t('staff.free.remarks_label')}
                                 </FieldLabel>
                                 <input
                                     type="text"
                                     maxLength={500}
                                     value={remarks}
                                     onChange={(e) => setRemarks(e.target.value)}
-                                    placeholder="e.g., Partial release — ID lace pending..."
+                                    placeholder={t('staff.free.remarks_placeholder')}
                                     className="ss-input"
                                 />
                             </div>
@@ -255,7 +280,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                     className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                                 >
                                     <RotateCcw className="h-3.5 w-3.5" />
-                                    Fill Max Available
+                                    {t('staff.free.fill_max')}
                                 </button>
                                 <button
                                     type="submit"
@@ -263,7 +288,9 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                     className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                                 >
                                     <PackageCheck className="h-3.5 w-3.5" />
-                                    {submitting ? 'Releasing...' : 'Confirm Release & Print Slip'}
+                                    {submitting
+                                        ? t('staff.req.modal_releasing')
+                                        : t('staff.free.confirm_btn')}
                                 </button>
                             </div>
                         </div>

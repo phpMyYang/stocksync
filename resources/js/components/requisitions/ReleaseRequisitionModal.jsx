@@ -3,8 +3,10 @@ import { CheckCircle2, KeyRound, PenTool, User, X } from 'lucide-react';
 import SignaturePad from './SignaturePad';
 import FieldLabel from '../ui/FieldLabel';
 import { useConfirm } from '../ui/ConfirmationModal';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function ReleaseRequisitionModal({ requisition, onClose }) {
+    const { t } = usePreferences();
     const confirm = useConfirm();
     const form = useForm({
         received_by_name: requisition?.requester_name || '',
@@ -18,20 +20,20 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
     const submit = async (e) => {
         e.preventDefault();
         const ok = await confirm({
-            title: 'Confirm Supply Release & Deduct Stock?',
-            message: 'Approved quantities will be deducted from inventory and logged as released.',
-            confirmLabel: 'Confirm Release',
+            title: t('staff.req.modal_confirm_title'),
+            message: t('staff.req.modal_confirm_msg'),
+            confirmLabel: t('staff.req.modal_confirm_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Reference #', value: requisition.reference_number },
-                { label: 'Department', value: requisition.department?.name || '-' },
-                { label: 'Recipient', value: form.data.received_by_name },
+                { label: t('staff.req.col_ref'), value: requisition.reference_number },
+                { label: t('staff.req.col_dept'), value: requisition.department?.name || '-' },
+                { label: t('staff.req.modal_recipient'), value: form.data.received_by_name },
                 {
-                    label: 'Verification',
+                    label: t('staff.req.modal_verification'),
                     value:
                         form.data.verification_method === 'pin'
-                            ? 'Department PIN'
-                            : 'Digital Signature',
+                            ? t('staff.req.method_pin')
+                            : t('staff.req.method_signature'),
                 },
             ],
         });
@@ -49,25 +51,27 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 print:hidden">
             <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-lg p-6 max-h-[90vh] overflow-y-auto">
                 <h2 className="text-base font-bold text-slate-900">
-                    Verify Pickup &amp; Release:{' '}
+                    {t('staff.req.modal_title')}{' '}
                     <span className="font-mono">{requisition.reference_number}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                    Department: <strong>{requisition.department?.name}</strong>
+                    {t('staff.req.modal_dept')} <strong>{requisition.department?.name}</strong>
                 </p>
 
                 <div className="my-3 rounded-xl bg-emerald-50/60 border border-emerald-100 p-3 text-xs space-y-1">
                     <p className="font-semibold text-emerald-900 mb-1">
-                        Approved Items to Release:
+                        {t('staff.req.modal_items_heading')}
                     </p>
                     {(requisition.items || [])
                         .filter((i) => Number(i.approved_qty) > 0)
                         .map((i) => (
-                            <div key={i.id} className="flex justify-between">
+                            <div key={i.id} className="flex justify-between gap-2">
                                 <span>{i.product?.name}</span>
-                                <span className="font-mono font-bold">
-                                    {i.approved_qty} {i.product?.unit_of_measure} (On-hand:{' '}
-                                    {i.product?.stock_quantity})
+                                <span className="font-mono font-bold shrink-0">
+                                    {i.approved_qty} {i.product?.unit_of_measure}{' '}
+                                    {t('staff.req.modal_onhand', {
+                                        count: i.product?.stock_quantity,
+                                    })}
                                 </span>
                             </div>
                         ))}
@@ -87,13 +91,13 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                             value={form.data.received_by_name}
                             maxLength={150}
                         >
-                            Name of Person Receiving Supplies
+                            {t('staff.req.modal_receiver_label')}
                         </FieldLabel>
                         <input
                             type="text"
                             required
                             maxLength={150}
-                            placeholder="Enter recipient full name"
+                            placeholder={t('staff.req.modal_receiver_placeholder')}
                             value={form.data.received_by_name}
                             onChange={(e) => form.setData('received_by_name', e.target.value)}
                             className="ss-input"
@@ -116,7 +120,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                             }`}
                         >
                             <KeyRound className="h-3.5 w-3.5" />
-                            Verify via Dept PIN
+                            {t('staff.req.modal_verify_pin')}
                         </button>
                         <button
                             type="button"
@@ -128,7 +132,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                             }`}
                         >
                             <PenTool className="h-3.5 w-3.5" />
-                            Digital Signature Pad
+                            {t('staff.req.modal_verify_sig')}
                         </button>
                     </div>
 
@@ -140,7 +144,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                                 value={form.data.access_pin}
                                 maxLength={6}
                             >
-                                6-Digit Department Access PIN
+                                {t('staff.req.modal_pin_label')}
                             </FieldLabel>
                             <input
                                 type="password"
@@ -176,7 +180,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             <X className="h-3.5 w-3.5" />
-                            Cancel
+                            {t('pos.close.cancel')}
                         </button>
                         <button
                             type="submit"
@@ -184,7 +188,9 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                             className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                             <CheckCircle2 className="h-3.5 w-3.5" />
-                            {form.processing ? 'Releasing...' : 'Confirm Release & Deduct Stock'}
+                            {form.processing
+                                ? t('staff.req.modal_releasing')
+                                : t('staff.req.modal_submit')}
                         </button>
                     </div>
                 </form>

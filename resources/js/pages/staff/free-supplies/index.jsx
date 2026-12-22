@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import { Gift, Printer, ScanBarcode, Search, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import FieldLabel from '../../../components/ui/FieldLabel';
-import { CardHeader } from '../../../components/ui/Card';
 import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import CampaignReleaseCard from '../../../components/free-supplies/CampaignReleaseCard';
 import ClaimSlipModal from '../../../components/free-supplies/ClaimSlipModal';
 import { ClientPagination, ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import useClientPagination from '../../../hooks/use-client-pagination';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 function formatStudentName(student) {
     if (!student) return '-';
@@ -27,6 +28,7 @@ export default function StaffFreeSuppliesIndex({
     lastSlip = null,
     branding = {},
 }) {
+    const { t } = usePreferences();
     const [search, setSearch] = useState(initialSearch);
     const [slipTarget, setSlipTarget] = useState(lastSlip);
     const claimRows = Array.isArray(myClaims) ? myClaims : myClaims?.data || [];
@@ -60,12 +62,17 @@ export default function StaffFreeSuppliesIndex({
         );
     };
 
+    const clearStudentSelection = () => {
+        setSearch('');
+        router.get('/staff/free-supplies', {}, { replace: true });
+    };
+
     return (
         <AppLayout title="Free Student Supplies Releasing">
             <div className={slipTarget ? 'print:hidden' : ''}>
                 <form onSubmit={runLookup} className="ss-card p-5 mb-6 space-y-3">
                     <FieldLabel icon={ScanBarcode} size="md">
-                        Scan Student ID / LRN Barcode or Search Student Name
+                        {t('staff.free.scan_label')}
                     </FieldLabel>
                     <div className="flex flex-wrap gap-2">
                         <input
@@ -73,7 +80,7 @@ export default function StaffFreeSuppliesIndex({
                             autoFocus
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Scan LRN / Student ID or type name + Enter..."
+                            placeholder={t('staff.free.scan_placeholder')}
                             className="ss-input flex-1 min-w-[240px] border-emerald-300 bg-emerald-50/40 font-mono"
                         />
                         <button
@@ -81,7 +88,7 @@ export default function StaffFreeSuppliesIndex({
                             className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                         >
                             <Search className="h-3.5 w-3.5" />
-                            Find Student
+                            {t('staff.free.find_btn')}
                         </button>
                     </div>
 
@@ -108,29 +115,27 @@ export default function StaffFreeSuppliesIndex({
 
                 {selectedStudent && (
                     <div className="mb-6 space-y-4">
-                        <div className="rounded-xl bg-emerald-600 text-white p-4 flex flex-wrap items-center justify-between gap-3">
-                            <div>
+                        <div className="rounded-xl bg-emerald-600 text-white p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+                            <div className="min-w-0">
                                 <p className="text-xs uppercase font-semibold text-emerald-100">
-                                    Selected Student
+                                    {t('staff.free.selected_student')}
                                 </p>
-                                <p className="text-lg font-extrabold">
+                                <p className="text-lg font-extrabold truncate">
                                     {selectedStudent.full_name}
                                 </p>
                                 <p className="text-xs text-emerald-50 font-mono">
-                                    ID: {selectedStudent.student_number} ·{' '}
-                                    {selectedStudent.grade_level} — {selectedStudent.section}
+                                    {t('staff.free.student_id_prefix')}{' '}
+                                    {selectedStudent.student_number} · {selectedStudent.grade_level}{' '}
+                                    — {selectedStudent.section}
                                 </p>
                             </div>
                             <button
                                 type="button"
-                                onClick={() => {
-                                    setSearch('');
-                                    router.get('/staff/free-supplies', {}, { replace: true });
-                                }}
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 cursor-pointer"
+                                onClick={clearStudentSelection}
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 cursor-pointer shrink-0"
                             >
                                 <X className="h-3.5 w-3.5" />
-                                Clear Selection
+                                {t('staff.free.clear_selection')}
                             </button>
                         </div>
 
@@ -148,7 +153,7 @@ export default function StaffFreeSuppliesIndex({
                                         <ClientPagination
                                             pagination={campaignPagination}
                                             perPageOptions={[4, 8, 12]}
-                                            itemLabel="campaigns"
+                                            itemLabel={t('staff.free.item_campaigns')}
                                             compact
                                         />
                                     </div>
@@ -159,20 +164,16 @@ export default function StaffFreeSuppliesIndex({
                                 <EmptyState
                                     icon={Gift}
                                     tone="amber"
-                                    title="No eligible campaigns for this student"
-                                    description={`No active free supply kit campaigns currently apply to ${selectedStudent.grade_level} — ${selectedStudent.section}.`}
+                                    title={t('staff.free.no_campaigns_title')}
+                                    description={t('staff.free.no_campaigns_desc', {
+                                        grade: selectedStudent.grade_level,
+                                        section: selectedStudent.section,
+                                    })}
                                     action={{
-                                        label: 'Clear Selection',
+                                        label: t('staff.free.clear_selection'),
                                         icon: X,
                                         variant: 'outline',
-                                        onClick: () => {
-                                            setSearch('');
-                                            router.get(
-                                                '/staff/free-supplies',
-                                                {},
-                                                { replace: true }
-                                            );
-                                        },
+                                        onClick: clearStudentSelection,
                                     }}
                                 />
                             </div>
@@ -183,8 +184,8 @@ export default function StaffFreeSuppliesIndex({
                 <div className="ss-card overflow-hidden">
                     <CardHeader
                         icon={Gift}
-                        title="My Recent Free Kit Releases"
-                        subtitle="Student kit claims released and printable claim slips"
+                        title={t('staff.free.recent_title')}
+                        subtitle={t('staff.free.recent_sub')}
                         tone="violet"
                     />
                     <div className="ss-card-body">
@@ -193,11 +194,13 @@ export default function StaffFreeSuppliesIndex({
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Claim Ref #</th>
-                                        <th>Student</th>
-                                        <th>Campaign</th>
-                                        <th>Status</th>
-                                        <th className="ss-sticky-action-th">Claim Slip</th>
+                                        <th>{t('staff.free.col_claim_ref')}</th>
+                                        <th>{t('staff.free.col_student')}</th>
+                                        <th>{t('staff.free.col_campaign')}</th>
+                                        <th>{t('staff.req.col_status')}</th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('staff.free.col_slip')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -226,7 +229,9 @@ export default function StaffFreeSuppliesIndex({
                                                             : 'bg-amber-100 text-amber-800'
                                                     }`}
                                                 >
-                                                    {clm.status}
+                                                    {clm.status === 'claimed'
+                                                        ? t('staff.free.status_claimed')
+                                                        : t('staff.free.status_partial')}
                                                 </span>
                                             </td>
                                             <td className="py-2.5 ss-sticky-action-td">
@@ -234,7 +239,7 @@ export default function StaffFreeSuppliesIndex({
                                                     actions={[
                                                         {
                                                             key: 'print',
-                                                            label: 'Print Claim Slip',
+                                                            label: t('staff.free.print_slip'),
                                                             icon: Printer,
                                                             tone: 'default',
                                                             onClick: () => setSlipTarget(clm),
@@ -250,8 +255,8 @@ export default function StaffFreeSuppliesIndex({
                                                 <EmptyState
                                                     icon={Gift}
                                                     tone="violet"
-                                                    title="No student kits released yet"
-                                                    description="Scan a Student ID or search by name above to release eligible free supply kits."
+                                                    title={t('staff.free.empty_claims_title')}
+                                                    description={t('staff.free.empty_claims_desc')}
                                                 />
                                             </td>
                                         </tr>
@@ -264,7 +269,7 @@ export default function StaffFreeSuppliesIndex({
                         paginator={myClaims}
                         pageName="claims_page"
                         perPageParam="claims_per_page"
-                        itemLabel="claims"
+                        itemLabel={t('staff.free.item_claims')}
                     />
                 </div>
             </div>

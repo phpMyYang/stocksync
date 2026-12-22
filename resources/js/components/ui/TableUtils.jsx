@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckSquare, X } from 'lucide-react';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export function getRowOffset(paginatorOrPagination) {
     if (!paginatorOrPagination || Array.isArray(paginatorOrPagination)) {
@@ -85,6 +86,7 @@ export function useTableSelection(visibleKeys = []) {
 }
 
 export function TableSelectionBar({ count = 0, itemLabel = 'items', onClear, children }) {
+    const { t } = usePreferences();
     if (count <= 0) return null;
 
     return (
@@ -92,7 +94,7 @@ export function TableSelectionBar({ count = 0, itemLabel = 'items', onClear, chi
             <div className="inline-flex items-center gap-2 font-semibold text-emerald-900">
                 <CheckSquare className="h-4 w-4 text-emerald-600 shrink-0" />
                 <span>
-                    <strong>{count}</strong> {itemLabel} selected
+                    <strong>{count}</strong> {itemLabel} {t('table.selected')}
                 </span>
                 {onClear && (
                     <button
@@ -101,7 +103,7 @@ export function TableSelectionBar({ count = 0, itemLabel = 'items', onClear, chi
                         className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition cursor-pointer"
                     >
                         <X className="h-3 w-3" />
-                        Clear
+                        {t('table.clear')}
                     </button>
                 )}
             </div>

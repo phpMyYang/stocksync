@@ -2,13 +2,20 @@ import { usePage } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import FlashToaster from '../components/FlashToaster';
 import LegalFooterLinks from '../components/legal/LegalFooterLinks';
+import PreferencesControls from '../components/layout/PreferencesControls';
+import { usePreferences } from '../contexts/PreferencesContext';
 
 export default function AuthLayout({ title, subtitle, children }) {
     const { schoolName = 'StockSync Academy', schoolLogo = null } = usePage().props;
+    const { t } = usePreferences();
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-[#f4faf5] via-white to-emerald-50/70 text-slate-900 flex flex-col justify-between px-4 py-6 sm:py-10">
+        <div className="min-h-screen bg-gradient-to-br from-[#f4faf5] via-white to-emerald-50/70 dark:from-[#0b1410] dark:via-[#0f1b15] dark:to-[#0c1a14] text-slate-900 flex flex-col justify-between px-4 py-6 sm:py-8">
             <FlashToaster />
+
+            <div className="w-full max-w-md mx-auto flex justify-end mb-4">
+                <PreferencesControls compact />
+            </div>
 
             <main className="flex-1 flex items-center justify-center">
                 <div className="w-full max-w-md rounded-2xl bg-white border border-emerald-100 shadow-lg shadow-emerald-950/5 overflow-hidden">
@@ -35,7 +42,7 @@ export default function AuthLayout({ title, subtitle, children }) {
 
                         <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100/80 text-emerald-800 border border-emerald-200 shrink-0">
                             <ShieldCheck className="h-3 w-3 text-emerald-700" />
-                            v2 Operations Portal
+                            {t('auth.badge')}
                         </span>
                     </div>
 
@@ -54,7 +61,7 @@ export default function AuthLayout({ title, subtitle, children }) {
             <footer className="pt-6 text-center text-xs text-slate-500">
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
                     <span>
-                        © {new Date().getFullYear()} {schoolName}. All rights reserved.
+                        © {new Date().getFullYear()} {schoolName}. {t('auth.rights')}
                     </span>
                     <LegalFooterLinks />
                 </div>

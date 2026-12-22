@@ -1,64 +1,55 @@
 import { usePage } from '@inertiajs/react';
-import { BookOpen, CheckCircle2, Lock } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import { CardHeader } from '../../components/ui/Card';
-
-const MODULE_LIST = [
-    { key: 'can_access_pos', label: 'POS Counter' },
-    { key: 'can_release_free_supplies', label: 'Free Kit Releasing' },
-    { key: 'can_release_dept_requisitions', label: 'Dept Requisition Release' },
-    { key: 'can_encode_dept_requisitions', label: 'Dept Requisition Encoding' },
-    { key: 'can_stock_in', label: 'Stock-In Receiving' },
-];
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function QuickGuide() {
     const { auth } = usePage().props;
+    const { t } = usePreferences();
     const perms = auth?.permissions || {};
+
+    const items = [
+        { key: 'staff.guide.pos', enabled: Boolean(perms.can_access_pos) },
+        { key: 'staff.guide.free_kits', enabled: Boolean(perms.can_release_free_supplies) },
+        { key: 'staff.guide.req_release', enabled: Boolean(perms.can_release_dept_requisitions) },
+        { key: 'staff.guide.req_encode', enabled: Boolean(perms.can_encode_dept_requisitions) },
+        { key: 'staff.guide.stock_in', enabled: Boolean(perms.can_stock_in) },
+    ];
 
     return (
         <AppLayout title="Staff Quick Guide">
-            <div className="max-w-2xl ss-card overflow-hidden">
+            <div className="ss-card overflow-hidden">
                 <CardHeader
-                    icon={BookOpen}
-                    title="Assigned Module Permissions"
-                    subtitle="Your sidebar and module access are controlled by the Operations Head"
+                    icon={ShieldCheck}
+                    title={t('staff.guide.title')}
+                    subtitle={t('staff.guide.sub')}
                     tone="emerald"
                 />
                 <div className="ss-card-body space-y-4">
-                    <p className="text-sm text-slate-600">
-                        Only modules currently enabled for your account can be opened. Reach out to
-                        your Operations Head if you need additional counter access.
-                    </p>
+                    <p className="text-sm text-slate-600">{t('staff.guide.intro')}</p>
 
-                    <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 overflow-hidden">
-                        {MODULE_LIST.map((mod) => {
-                            const enabled = !!perms[mod.key];
-                            return (
-                                <li
-                                    key={mod.key}
-                                    className="px-4 py-3 flex items-center justify-between gap-3 bg-white text-sm"
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {items.map((item) => (
+                            <div
+                                key={item.key}
+                                className="flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-[#f4faf5]/50 px-4 py-3 text-sm"
+                            >
+                                <span className="font-semibold text-slate-800">{t(item.key)}</span>
+                                <span
+                                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                                        item.enabled
+                                            ? 'bg-emerald-100 text-emerald-800'
+                                            : 'bg-slate-200 text-slate-600'
+                                    }`}
                                 >
-                                    <span className="font-semibold text-slate-800">
-                                        {mod.label}
-                                    </span>
-                                    <span
-                                        className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${
-                                            enabled
-                                                ? 'bg-emerald-100 text-emerald-800'
-                                                : 'bg-slate-100 text-slate-500'
-                                        }`}
-                                    >
-                                        {enabled ? (
-                                            <CheckCircle2 className="h-3.5 w-3.5" />
-                                        ) : (
-                                            <Lock className="h-3.5 w-3.5" />
-                                        )}
-                                        {enabled ? 'Enabled' : 'Disabled'}
-                                    </span>
-                                </li>
-                            );
-                        })}
-                    </ul>
+                                    {item.enabled
+                                        ? t('staff.dash.badge_enabled')
+                                        : t('staff.dash.badge_disabled')}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
         </AppLayout>

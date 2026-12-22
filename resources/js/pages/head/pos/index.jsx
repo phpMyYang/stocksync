@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import { Ban, Banknote, Check, CheckCircle2, Clock, Receipt, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -8,14 +7,16 @@ import { getRowOffset } from '../../../components/ui/TableUtils';
 import { CharCounter } from '../../../components/ui/FieldLabel';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader, KpiCard } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import HeadOverridePinForm from '../../../components/pos/HeadOverridePinForm';
-import { KpiCard } from '../../../components/ui/Card';
 import {
     formatCompactCurrency,
     formatCompactNumber,
     formatCurrency,
     formatNumber,
 } from '../../../lib/format';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function HeadPosOversightIndex({
     activeTab = 'shifts',
@@ -25,6 +26,7 @@ export default function HeadPosOversightIndex({
     hasOverridePin = false,
     stats = {},
 }) {
+    const { t } = usePreferences();
     const [verifyNotes, setVerifyNotes] = useState({});
     const confirm = useConfirm();
     const shiftRows = Array.isArray(shifts) ? shifts : shifts?.data || [];
@@ -34,6 +36,13 @@ export default function HeadPosOversightIndex({
     const voidOffset = getRowOffset(voidRequests);
     const saleOffset = getRowOffset(recentSales);
 
+    const statusLabel = (st) => {
+        const direct = t(`status.${st}`);
+        if (direct !== `status.${st}`) return direct;
+        const portal = t(`portal.status_${st}`);
+        return portal !== `portal.status_${st}` ? portal : st;
+    };
+
     const switchTab = (tab) => {
         router.get('/head/pos', { tab }, { preserveState: true, replace: true });
     };
@@ -41,18 +50,15 @@ export default function HeadPosOversightIndex({
     const verifyShift = async (shiftId) => {
         const sh = shiftRows.find((s) => s.id === shiftId);
         const ok = await confirm({
-            title: 'Verify Closed Shift Cash Remittance?',
-            message: 'Mark this cashier shift remittance as counted and verified.',
-            confirmLabel: 'Verify Cash',
+            title: t('head.pos.verify_confirm_title'),
+            message: t('head.pos.verify_confirm_msg'),
+            confirmLabel: t('head.pos.verify_confirm_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Shift', value: sh?.shift_number || '-' },
+                { label: t('staff.shifts.col_shift_short'), value: sh?.shift_number || '-' },
                 {
-                    label: 'Declared Cash',
-                    value:
-                        sh?.declared_cash !== null
-                            ? `₱${Number(sh.declared_cash).toFixed(2)}`
-                            : '-',
+                    label: t('head.pos.declared_cash'),
+                    value: sh?.declared_cash !== null ? formatCurrency(sh.declared_cash) : '-',
                 },
             ],
         });
@@ -68,15 +74,13 @@ export default function HeadPosOversightIndex({
         const vr = voidRows.find((v) => v.id === voidId);
         const isApprove = decision === 'approve';
         const ok = await confirm({
-            title: isApprove ? 'Approve POS Sale Void?' : 'Reject Void Request?',
-            message: isApprove
-                ? 'Approving immediately voids the receipt, returns stock, and updates shift cash.'
-                : 'Rejecting keeps the sale valid and closes this void request.',
-            confirmLabel: isApprove ? 'Approve Void' : 'Reject Request',
+            title: isApprove ? t('head.pos.void_approve_title') : t('head.pos.void_reject_title'),
+            message: isApprove ? t('head.pos.void_approve_msg') : t('head.pos.void_reject_msg'),
+            confirmLabel: isApprove ? t('head.pos.approve_void') : t('head.pos.reject_request_btn'),
             tone: isApprove ? 'rose' : 'amber',
             details: [
-                { label: 'Receipt #', value: vr?.sale?.receipt_number || '-' },
-                { label: 'Amount', value: `₱${Number(vr?.sale?.total_amount || 0).toFixed(2)}` },
+                { label: t('staff.shifts.col_receipt'), value: vr?.sale?.receipt_number || '-' },
+                { label: t('pos.void.amount'), value: formatCurrency(vr?.sale?.total_amount) },
             ],
         });
         if (!ok) return;
@@ -93,26 +97,26 @@ export default function HeadPosOversightIndex({
                 <KpiCard
                     icon={Banknote}
                     tone="emerald"
-                    label="Today's POS Revenue"
+                    label={t('head.pos.kpi_revenue')}
                     value={formatCompactCurrency(stats.today_revenue)}
                     fullValue={formatCurrency(stats.today_revenue)}
-                    subtitle="Completed counter sales today"
+                    subtitle={t('head.pos.kpi_revenue_sub')}
                 />
                 <KpiCard
                     icon={Ban}
                     tone="amber"
-                    label="Pending Void Requests"
+                    label={t('head.pos.kpi_voids')}
                     value={formatCompactNumber(stats.pending_voids)}
                     fullValue={formatNumber(stats.pending_voids)}
-                    subtitle="Awaiting Head review"
+                    subtitle={t('head.pos.kpi_voids_sub')}
                 />
                 <KpiCard
                     icon={Clock}
                     tone="blue"
-                    label="Unverified Closed Shifts"
+                    label={t('head.pos.kpi_shifts')}
                     value={formatCompactNumber(stats.unverified_shifts)}
                     fullValue={formatNumber(stats.unverified_shifts)}
-                    subtitle="Pending cash remittance count"
+                    subtitle={t('head.pos.kpi_shifts_sub')}
                 />
             </div>
 
@@ -120,13 +124,13 @@ export default function HeadPosOversightIndex({
 
             <div className="flex flex-wrap gap-2 mb-4">
                 {[
-                    { id: 'shifts', label: 'Shift Remittances', icon: Clock },
+                    { id: 'shifts', label: t('head.pos.tab_shifts'), icon: Clock },
                     {
                         id: 'voids',
-                        label: `Void Requests (${stats.pending_voids || 0})`,
+                        label: t('head.pos.tab_voids', { count: stats.pending_voids || 0 }),
                         icon: Ban,
                     },
-                    { id: 'sales', label: 'Recent POS Sales', icon: Receipt },
+                    { id: 'sales', label: t('head.pos.tab_sales'), icon: Receipt },
                 ].map((tab) => {
                     const Icon = tab.icon;
                     return (
@@ -148,19 +152,47 @@ export default function HeadPosOversightIndex({
             </div>
 
             <div className="ss-card overflow-hidden">
-                <div className="p-5">
+                <CardHeader
+                    icon={activeTab === 'voids' ? Ban : activeTab === 'sales' ? Receipt : Clock}
+                    title={
+                        activeTab === 'voids'
+                            ? t('head.pos.voids_title')
+                            : activeTab === 'sales'
+                              ? t('head.pos.sales_title')
+                              : t('head.pos.shifts_title')
+                    }
+                    subtitle={
+                        activeTab === 'voids'
+                            ? t('head.pos.voids_sub')
+                            : activeTab === 'sales'
+                              ? t('head.pos.sales_sub')
+                              : t('head.pos.shifts_sub')
+                    }
+                    tone={
+                        activeTab === 'voids' ? 'amber' : activeTab === 'sales' ? 'emerald' : 'blue'
+                    }
+                />
+                <div className="ss-card-body">
                     {activeTab === 'shifts' && (
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[800px]">
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Shift / Cashier</th>
-                                        <th className="text-right">Expected</th>
-                                        <th className="text-right">Declared</th>
-                                        <th className="text-right">Variance</th>
-                                        <th>Status</th>
-                                        <th className="ss-sticky-action-th">Remittance Action</th>
+                                        <th>{t('head.pos.col_shift_cashier')}</th>
+                                        <th className="text-right">
+                                            {t('staff.shifts.col_expected')}
+                                        </th>
+                                        <th className="text-right">
+                                            {t('staff.shifts.col_declared')}
+                                        </th>
+                                        <th className="text-right">
+                                            {t('staff.shifts.col_variance')}
+                                        </th>
+                                        <th>{t('staff.shifts.col_status')}</th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('head.pos.col_remittance')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -172,7 +204,10 @@ export default function HeadPosOversightIndex({
                                                     {sh.shift_number}
                                                 </div>
                                                 <div className="text-slate-600">
-                                                    {sh.user?.name} · {sh.sales_count} sales
+                                                    {t('head.pos.sales_count', {
+                                                        name: sh.user?.name || '-',
+                                                        count: sh.sales_count ?? 0,
+                                                    })}
                                                 </div>
                                             </td>
                                             <td className="py-3 px-3 text-right ss-money">
@@ -201,7 +236,7 @@ export default function HeadPosOversightIndex({
                                                 )}
                                             </td>
                                             <td className="py-3 px-3 uppercase font-semibold">
-                                                {sh.status}
+                                                {statusLabel(sh.status)}
                                             </td>
                                             <td className="py-3 ss-sticky-action-td">
                                                 {sh.status === 'closed' ? (
@@ -213,7 +248,9 @@ export default function HeadPosOversightIndex({
                                                         <input
                                                             type="text"
                                                             maxLength={300}
-                                                            placeholder="Verify note..."
+                                                            placeholder={t(
+                                                                'head.pos.verify_note_placeholder'
+                                                            )}
                                                             value={verifyNotes[sh.id] || ''}
                                                             onChange={(e) =>
                                                                 setVerifyNotes((prev) => ({
@@ -227,7 +264,7 @@ export default function HeadPosOversightIndex({
                                                             actions={[
                                                                 {
                                                                     key: 'verify',
-                                                                    label: 'Verify Cash Remittance',
+                                                                    label: t('head.pos.verify_btn'),
                                                                     icon: CheckCircle2,
                                                                     tone: 'solidEmerald',
                                                                     onClick: () =>
@@ -239,8 +276,10 @@ export default function HeadPosOversightIndex({
                                                 ) : (
                                                     <span className="text-[11px] text-slate-400">
                                                         {sh.verifier
-                                                            ? `Verified by ${sh.verifier.name}`
-                                                            : 'Open'}
+                                                            ? t('head.pos.verified_by', {
+                                                                  name: sh.verifier.name,
+                                                              })
+                                                            : t('status.open')}
                                                     </span>
                                                 )}
                                             </td>
@@ -252,8 +291,8 @@ export default function HeadPosOversightIndex({
                                                 <EmptyState
                                                     icon={Clock}
                                                     tone="blue"
-                                                    title="No POS shifts recorded yet"
-                                                    description="Cashier shift openings, cash declarations, and remittance verifications will appear here."
+                                                    title={t('head.pos.empty_shifts_title')}
+                                                    description={t('head.pos.empty_shifts_desc')}
                                                 />
                                             </td>
                                         </tr>
@@ -269,11 +308,13 @@ export default function HeadPosOversightIndex({
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Receipt #</th>
-                                        <th>Requester</th>
-                                        <th>Reason</th>
-                                        <th>Status</th>
-                                        <th className="ss-sticky-action-th">Decision</th>
+                                        <th>{t('staff.shifts.col_receipt')}</th>
+                                        <th>{t('staff.req.col_requester')}</th>
+                                        <th>{t('staff.stock.reason_label')}</th>
+                                        <th>{t('staff.shifts.col_status')}</th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('head.pos.col_decision')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -284,16 +325,18 @@ export default function HeadPosOversightIndex({
                                                 <div className="font-mono font-semibold text-slate-900">
                                                     {vr.sale?.receipt_number}
                                                 </div>
-                                                <div className="font-mono text-[11px] text-slate-500">
-                                                    ₱{Number(vr.sale?.total_amount || 0).toFixed(2)}
+                                                <div className="ss-money text-[11px] text-slate-500">
+                                                    {formatCurrency(vr.sale?.total_amount)}
                                                 </div>
                                             </td>
                                             <td className="py-3 px-3">{vr.requester?.name}</td>
                                             <td className="py-3 px-3 text-slate-700">
-                                                {vr.reason}
+                                                <div title={vr.reason} className="ss-cell-clamp">
+                                                    {vr.reason}
+                                                </div>
                                             </td>
                                             <td className="py-3 px-3 uppercase font-semibold">
-                                                {vr.status}
+                                                {statusLabel(vr.status)}
                                             </td>
                                             <td className="py-3 ss-sticky-action-td">
                                                 {vr.status === 'pending' ? (
@@ -301,7 +344,7 @@ export default function HeadPosOversightIndex({
                                                         actions={[
                                                             {
                                                                 key: 'approve',
-                                                                label: 'Approve Void',
+                                                                label: t('head.pos.approve_void'),
                                                                 icon: Check,
                                                                 tone: 'solidRose',
                                                                 onClick: () =>
@@ -309,7 +352,7 @@ export default function HeadPosOversightIndex({
                                                             },
                                                             {
                                                                 key: 'reject',
-                                                                label: 'Reject Void Request',
+                                                                label: t('head.pos.reject_void'),
                                                                 icon: X,
                                                                 tone: 'default',
                                                                 onClick: () =>
@@ -319,7 +362,9 @@ export default function HeadPosOversightIndex({
                                                     />
                                                 ) : (
                                                     <span className="text-[11px] text-slate-400">
-                                                        By {vr.approver?.name || '-'}
+                                                        {t('head.pos.by_approver', {
+                                                            name: vr.approver?.name || '-',
+                                                        })}
                                                     </span>
                                                 )}
                                             </td>
@@ -331,8 +376,8 @@ export default function HeadPosOversightIndex({
                                                 <EmptyState
                                                     icon={CheckCircle2}
                                                     tone="emerald"
-                                                    title="No void requests pending"
-                                                    description="All POS transactions are clean. Cashier void requests awaiting approval will show up here."
+                                                    title={t('head.pos.empty_voids_title')}
+                                                    description={t('head.pos.empty_voids_desc')}
                                                 />
                                             </td>
                                         </tr>
@@ -348,11 +393,13 @@ export default function HeadPosOversightIndex({
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Receipt #</th>
-                                        <th>Date</th>
-                                        <th>Cashier / Shift</th>
-                                        <th>Status</th>
-                                        <th className="text-right">Total</th>
+                                        <th>{t('staff.shifts.col_receipt')}</th>
+                                        <th>{t('staff.shifts.col_date')}</th>
+                                        <th>{t('head.pos.col_cashier_shift')}</th>
+                                        <th>{t('staff.shifts.col_status')}</th>
+                                        <th className="text-right">
+                                            {t('staff.shifts.col_total')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -374,7 +421,7 @@ export default function HeadPosOversightIndex({
                                                 </div>
                                             </td>
                                             <td className="py-2.5 px-3 uppercase font-semibold">
-                                                {sale.status}
+                                                {statusLabel(sale.status)}
                                             </td>
                                             <td className="py-2.5 pl-3 text-right ss-money font-bold">
                                                 {formatCurrency(sale.total_amount)}
@@ -387,8 +434,8 @@ export default function HeadPosOversightIndex({
                                                 <EmptyState
                                                     icon={Receipt}
                                                     tone="slate"
-                                                    title="No POS sales recorded yet"
-                                                    description="Completed and voided counter sales receipts will automatically be listed here."
+                                                    title={t('head.pos.empty_sales_title')}
+                                                    description={t('head.pos.empty_sales_desc')}
                                                 />
                                             </td>
                                         </tr>
@@ -404,7 +451,7 @@ export default function HeadPosOversightIndex({
                         paginator={shifts}
                         pageName="shifts_page"
                         perPageParam="shifts_per_page"
-                        itemLabel="shifts"
+                        itemLabel={t('staff.shifts.item_shifts')}
                     />
                 )}
                 {activeTab === 'voids' && (
@@ -412,7 +459,7 @@ export default function HeadPosOversightIndex({
                         paginator={voidRequests}
                         pageName="voids_page"
                         perPageParam="voids_per_page"
-                        itemLabel="void requests"
+                        itemLabel={t('head.pos.item_voids')}
                     />
                 )}
                 {activeTab === 'sales' && (
@@ -420,7 +467,7 @@ export default function HeadPosOversightIndex({
                         paginator={recentSales}
                         pageName="sales_page"
                         perPageParam="sales_per_page"
-                        itemLabel="sales"
+                        itemLabel={t('head.pos.item_sales')}
                     />
                 )}
             </div>

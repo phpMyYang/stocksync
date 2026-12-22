@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function SignaturePad({ onChange }) {
+    const { t } = usePreferences();
     const canvasRef = useRef(null);
     const drawingRef = useRef(false);
     const [hasInk, setHasInk] = useState(false);
@@ -66,16 +68,14 @@ export default function SignaturePad({ onChange }) {
     return (
         <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-700">
-                    Receiver Digital Signature
-                </span>
+                <span className="text-xs font-medium text-slate-700">{t('sig.title')}</span>
                 <button
                     type="button"
                     onClick={clear}
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
                 >
                     <RotateCcw className="h-3 w-3" />
-                    Clear Pad
+                    {t('sig.clear')}
                 </button>
             </div>
             <canvas
@@ -89,9 +89,7 @@ export default function SignaturePad({ onChange }) {
                 className="w-full h-36 rounded-lg border-2 border-dashed border-slate-300 bg-white touch-none cursor-crosshair"
             />
             <p className="text-[11px] text-slate-400">
-                {hasInk
-                    ? 'Signature captured.'
-                    : 'Sign inside the box using mouse, finger, or stylus.'}
+                {hasInk ? t('sig.captured') : t('sig.hint')}
             </p>
         </div>
     );

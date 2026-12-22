@@ -1,8 +1,9 @@
 import { PackageSearch, Plus, RotateCcw, Search } from 'lucide-react';
-import EmptyState from '../ui/EmptyState';
 import useClientPagination from '../../hooks/use-client-pagination';
 import { ClientPagination } from '../ui/Pagination';
 import FieldLabel from '../ui/FieldLabel';
+import EmptyState from '../ui/EmptyState';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function PortalSupplyCatalog({
     supplies = [],
@@ -10,17 +11,24 @@ export default function PortalSupplyCatalog({
     onSearchChange,
     onAddSupply,
 }) {
+    const { t } = usePreferences();
     const pagination = useClientPagination(supplies, 10, `${supplySearch}|${supplies.length}`);
+
+    const getAvailabilityLabel = (availability) => {
+        const key = `portal.avail_${availability}`;
+        const translated = t(key);
+        return translated === key ? String(availability).replaceAll('_', ' ') : translated;
+    };
 
     return (
         <div className="lg:col-span-2 space-y-4">
             <div className="ss-card p-4">
-                <FieldLabel icon={Search}>Search Available Office Supplies</FieldLabel>
+                <FieldLabel icon={Search}>{t('portal.catalog_search_label')}</FieldLabel>
                 <input
                     type="text"
                     value={supplySearch}
                     onChange={(e) => onSearchChange(e.target.value)}
-                    placeholder="Type supply name or category..."
+                    placeholder={t('portal.catalog_search_placeholder')}
                     className="ss-input"
                 />
             </div>
@@ -29,13 +37,13 @@ export default function PortalSupplyCatalog({
                 {pagination.paginatedItems.map((item) => (
                     <div
                         key={item.id}
-                        className="ss-card hover:border-emerald-300 p-4 flex items-center justify-between gap-3"
+                        className="ss-card p-4 flex items-center justify-between gap-3"
                     >
                         <div className="min-w-0">
                             <p className="font-semibold text-sm text-slate-900 truncate">
                                 {item.name}
                             </p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-slate-500 truncate">
                                 {item.category} · {item.unit_of_measure}
                             </p>
                             <span
@@ -47,7 +55,7 @@ export default function PortalSupplyCatalog({
                                           : 'bg-rose-100 text-rose-700'
                                 }`}
                             >
-                                {item.availability.replaceAll('_', ' ')}
+                                {getAvailabilityLabel(item.availability)}
                             </span>
                         </div>
 
@@ -58,7 +66,7 @@ export default function PortalSupplyCatalog({
                             className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                         >
                             <Plus className="h-3.5 w-3.5" />
-                            Add
+                            {t('portal.add_btn')}
                         </button>
                     </div>
                 ))}
@@ -69,18 +77,18 @@ export default function PortalSupplyCatalog({
                             tone="amber"
                             title={
                                 supplySearch
-                                    ? 'No matching office supplies'
-                                    : 'No office supplies available'
+                                    ? t('portal.catalog_empty_match_title')
+                                    : t('portal.catalog_empty_title')
                             }
                             description={
                                 supplySearch
-                                    ? 'Try another item name or category, or clear your search filter.'
-                                    : 'There are currently no active office supplies listed for department requisitions.'
+                                    ? t('portal.catalog_empty_match_desc')
+                                    : t('portal.catalog_empty_desc')
                             }
                             action={
                                 supplySearch
                                     ? {
-                                          label: 'Clear Search',
+                                          label: t('portal.clear_search'),
                                           icon: RotateCcw,
                                           variant: 'outline',
                                           onClick: () => onSearchChange(''),
@@ -97,7 +105,7 @@ export default function PortalSupplyCatalog({
                     <ClientPagination
                         pagination={pagination}
                         perPageOptions={[8, 10, 20, 40]}
-                        itemLabel="supplies"
+                        itemLabel={t('portal.item_label_supplies')}
                         compact
                     />
                 </div>

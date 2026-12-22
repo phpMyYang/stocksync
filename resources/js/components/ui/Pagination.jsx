@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import PremiumSelect from './PremiumSelect';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 function buildPageWindow(current, last) {
     if (last <= 7) {
@@ -54,6 +55,7 @@ function PaginationBar({
 }) {
     if (total === 0) return null;
 
+    const { t } = usePreferences();
     const pages = buildPageWindow(currentPage, lastPage);
     const selectOptions = perPageOptions.map((opt) => ({
         value: String(opt),
@@ -84,8 +86,8 @@ function PaginationBar({
                 )}
 
                 <span>
-                    Showing <strong className="text-slate-900">{from}</strong>–
-                    <strong className="text-slate-900">{to}</strong> of{' '}
+                    {t('pagination.showing')} <strong className="text-slate-900">{from}</strong>–
+                    <strong className="text-slate-900">{to}</strong> {t('pagination.of')}{' '}
                     <strong className="text-slate-900">{total}</strong> {itemLabel}
                 </span>
             </div>
@@ -115,7 +117,7 @@ function PaginationBar({
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed font-semibold transition cursor-pointer"
                     >
                         <ChevronLeft className="h-3.5 w-3.5" />
-                        <span className="sm:hidden">Prev</span>
+                        <span className="sm:hidden">{t('pagination.prev')}</span>
                     </button>
 
                     <div className="hidden sm:flex items-center gap-1">
@@ -154,7 +156,7 @@ function PaginationBar({
                         aria-label="Next page"
                         className="inline-flex h-8 items-center gap-1 rounded-lg border border-emerald-200 bg-white px-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed font-semibold transition cursor-pointer"
                     >
-                        <span className="sm:hidden">Next</span>
+                        <span className="sm:hidden">{t('pagination.next')}</span>
                         <ChevronRight className="h-3.5 w-3.5" />
                     </button>
 

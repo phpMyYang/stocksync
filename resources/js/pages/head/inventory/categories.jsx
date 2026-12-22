@@ -1,16 +1,18 @@
 import { useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router, useForm } from '@inertiajs/react';
-import { Archive, FileText, FolderPlus, FolderTree, Pencil, Plus, Save, X } from 'lucide-react';
+import { Archive, FileText, FolderTree, Pencil, Plus, Save, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
-import { CardHeader } from '../../../components/ui/Card';
 import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function CategoriesIndex({ categories = null }) {
+    const { t } = usePreferences();
     const [editingId, setEditingId] = useState(null);
     const confirm = useConfirm();
     const categoryRows = Array.isArray(categories) ? categories : categories?.data || [];
@@ -39,13 +41,15 @@ export default function CategoriesIndex({ categories = null }) {
     const submit = async (e) => {
         e.preventDefault();
         const ok = await confirm({
-            title: editingId ? 'Update Category?' : 'Create Inventory Category?',
+            title: editingId
+                ? t('head.cat.confirm_update_title')
+                : t('head.cat.confirm_create_title'),
             message: editingId
-                ? 'Apply these updates to this inventory category?'
-                : 'Add this new category to organize catalog products?',
-            confirmLabel: editingId ? 'Update Category' : 'Create Category',
+                ? t('head.cat.confirm_update_msg')
+                : t('head.cat.confirm_create_msg'),
+            confirmLabel: editingId ? t('head.cat.update_btn') : t('head.cat.create_btn'),
             tone: 'emerald',
-            details: [{ label: 'Category', value: data.name }],
+            details: [{ label: t('head.prod.category_label'), value: data.name }],
         });
         if (!ok) return;
         if (editingId) {
@@ -63,11 +67,11 @@ export default function CategoriesIndex({ categories = null }) {
 
     const archive = async (cat) => {
         const ok = await confirm({
-            title: 'Archive Category to Recycle Bin?',
-            message: 'This category will be archived and can be restored from the Recycle Bin.',
-            confirmLabel: 'Move to Recycle Bin',
+            title: t('head.cat.archive_title'),
+            message: t('head.cat.archive_msg'),
+            confirmLabel: t('head.prod.archive_confirm_btn'),
             tone: 'rose',
-            details: [{ label: 'Category', value: cat.name }],
+            details: [{ label: t('head.prod.category_label'), value: cat.name }],
         });
         if (!ok) return;
         router.delete(`/head/inventory/categories/${cat.id}`, { preserveScroll: true });
@@ -76,89 +80,97 @@ export default function CategoriesIndex({ categories = null }) {
     return (
         <AppLayout title="Inventory Categories">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <form onSubmit={submit} className="ss-card p-5 space-y-4 h-fit">
+                <form onSubmit={submit} className="ss-card overflow-hidden h-fit">
                     <CardHeader
-                        icon={editingId ? Pencil : FolderPlus}
-                        title={editingId ? 'Edit Category' : 'Add Category'}
+                        icon={FolderTree}
+                        title={editingId ? t('head.cat.edit_title') : t('head.cat.add_title')}
+                        subtitle={t('head.cat.form_sub')}
                         tone={editingId ? 'amber' : 'emerald'}
-                        bordered={false}
                     />
-
-                    <div>
-                        <FieldLabel icon={FolderTree} required value={data.name} maxLength={120}>
-                            Category Name
-                        </FieldLabel>
-                        <input
-                            type="text"
-                            required
-                            maxLength={120}
-                            value={data.name}
-                            onChange={(e) => setData('name', e.target.value)}
-                            className="ss-input"
-                            placeholder="e.g., Art Materials"
-                        />
-                        {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
-                    </div>
-
-                    <div>
-                        <FieldLabel icon={FileText} value={data.description} maxLength={500}>
-                            Description
-                        </FieldLabel>
-                        <textarea
-                            rows={3}
-                            maxLength={500}
-                            value={data.description}
-                            onChange={(e) => setData('description', e.target.value)}
-                            placeholder="Short description of items in this category..."
-                            className="ss-textarea"
-                        />
-                    </div>
-
-                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={data.is_active}
-                            onChange={(e) => setData('is_active', e.target.checked)}
-                            className="rounded border-slate-300 text-emerald-600"
-                        />
-                        Active
-                    </label>
-
-                    <div className="flex gap-2">
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                        >
-                            {editingId ? (
-                                <Save className="h-3.5 w-3.5" />
-                            ) : (
-                                <Plus className="h-3.5 w-3.5" />
-                            )}
-                            {processing
-                                ? 'Saving...'
-                                : editingId
-                                  ? 'Update Category'
-                                  : 'Create Category'}
-                        </button>
-                        {editingId && (
-                            <button
-                                type="button"
-                                onClick={cancelEdit}
-                                className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                    <div className="ss-card-body space-y-4">
+                        <div>
+                            <FieldLabel
+                                icon={FolderTree}
+                                required
+                                value={data.name}
+                                maxLength={120}
                             >
-                                <X className="h-3.5 w-3.5" />
-                                Cancel
+                                {t('head.cat.name_label')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                required
+                                maxLength={120}
+                                value={data.name}
+                                onChange={(e) => setData('name', e.target.value)}
+                                className="ss-input"
+                                placeholder={t('head.cat.name_placeholder')}
+                            />
+                            {errors.name && (
+                                <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
+                            )}
+                        </div>
+
+                        <div>
+                            <FieldLabel icon={FileText} value={data.description} maxLength={500}>
+                                {t('head.prod.desc_label')}
+                            </FieldLabel>
+                            <textarea
+                                rows={3}
+                                maxLength={500}
+                                value={data.description}
+                                onChange={(e) => setData('description', e.target.value)}
+                                placeholder={t('head.cat.desc_placeholder')}
+                                className="ss-textarea"
+                            />
+                        </div>
+
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={data.is_active}
+                                onChange={(e) => setData('is_active', e.target.checked)}
+                                className="rounded border-slate-300 text-emerald-600"
+                            />
+                            {t('head.cat.active')}
+                        </label>
+
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                            >
+                                {editingId ? (
+                                    <Save className="h-3.5 w-3.5" />
+                                ) : (
+                                    <Plus className="h-3.5 w-3.5" />
+                                )}
+                                {processing
+                                    ? t('staff.stock.saving')
+                                    : editingId
+                                      ? t('head.cat.update_btn')
+                                      : t('head.cat.create_btn')}
                             </button>
-                        )}
+                            {editingId && (
+                                <button
+                                    type="button"
+                                    onClick={cancelEdit}
+                                    className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                >
+                                    <X className="h-3.5 w-3.5" />
+                                    {t('pos.close.cancel')}
+                                </button>
+                            )}
+                        </div>
                     </div>
                 </form>
 
                 <div className="lg:col-span-2 ss-card overflow-hidden h-fit">
                     <CardHeader
                         icon={FolderTree}
-                        title="Registered Categories"
-                        subtitle="Product groupings across school, office, and free supplies"
+                        title={t('head.cat.list_title')}
+                        subtitle={t('head.cat.list_sub')}
                         tone="emerald"
                     />
                     <div className="ss-card-body">
@@ -167,10 +179,12 @@ export default function CategoriesIndex({ categories = null }) {
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Name</th>
-                                        <th>Products</th>
-                                        <th>Status</th>
-                                        <th className="ss-sticky-action-th">Actions</th>
+                                        <th>{t('head.cat.col_name')}</th>
+                                        <th>{t('head.cat.col_products')}</th>
+                                        <th>{t('staff.req.col_status')}</th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('pos.sales.col_actions')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -182,7 +196,7 @@ export default function CategoriesIndex({ categories = null }) {
                                                     {cat.name}
                                                 </div>
                                                 {cat.description && (
-                                                    <div className="text-[11px] text-slate-500">
+                                                    <div className="text-[11px] text-slate-500 ss-cell-clamp">
                                                         {cat.description}
                                                     </div>
                                                 )}
@@ -198,7 +212,9 @@ export default function CategoriesIndex({ categories = null }) {
                                                             : 'bg-slate-200 text-slate-600'
                                                     }`}
                                                 >
-                                                    {cat.is_active ? 'Active' : 'Inactive'}
+                                                    {cat.is_active
+                                                        ? t('head.cat.active')
+                                                        : t('head.cat.inactive')}
                                                 </span>
                                             </td>
                                             <td className="py-3 ss-sticky-action-td">
@@ -206,14 +222,14 @@ export default function CategoriesIndex({ categories = null }) {
                                                     actions={[
                                                         {
                                                             key: 'edit',
-                                                            label: 'Edit Category',
+                                                            label: t('head.cat.edit_action'),
                                                             icon: Pencil,
                                                             tone: 'default',
                                                             onClick: () => startEdit(cat),
                                                         },
                                                         {
                                                             key: 'archive',
-                                                            label: 'Archive to Recycle Bin',
+                                                            label: t('head.prod.archive_btn'),
                                                             icon: Archive,
                                                             tone: 'rose',
                                                             onClick: () => archive(cat),
@@ -229,8 +245,8 @@ export default function CategoriesIndex({ categories = null }) {
                                                 <EmptyState
                                                     icon={FolderTree}
                                                     tone="emerald"
-                                                    title="No categories registered yet"
-                                                    description="Create your first inventory category on the left to organize school and office supplies."
+                                                    title={t('head.cat.empty_title')}
+                                                    description={t('head.cat.empty_desc')}
                                                 />
                                             </td>
                                         </tr>
@@ -239,7 +255,7 @@ export default function CategoriesIndex({ categories = null }) {
                             </table>
                         </div>
                     </div>
-                    <ServerPagination paginator={categories} itemLabel="categories" />
+                    <ServerPagination paginator={categories} itemLabel={t('head.cat.item_label')} />
                 </div>
             </div>
         </AppLayout>

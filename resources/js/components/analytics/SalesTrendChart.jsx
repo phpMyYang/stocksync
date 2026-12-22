@@ -1,8 +1,10 @@
 import { TrendingUp } from 'lucide-react';
 import { CardHeader } from '../ui/Card';
 import { formatCompactCurrency, formatCurrency } from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function SalesTrendChart({ data = [] }) {
+    const { t } = usePreferences();
     const maxVal = Math.max(1, ...data.map((d) => Number(d.revenue || 0)));
     const totalWeek = data.reduce((sum, d) => sum + Number(d.revenue || 0), 0);
 
@@ -10,15 +12,15 @@ export default function SalesTrendChart({ data = [] }) {
         <div className="ss-card overflow-hidden">
             <CardHeader
                 icon={TrendingUp}
-                title="7-Day POS Sales Trend"
-                subtitle="Completed school supplies checkout revenue"
+                title={t('head.chart.title')}
+                subtitle={t('head.chart.sub')}
                 tone="emerald"
                 action={
                     <span
-                        title={`7-Day Total: ${formatCurrency(totalWeek)}`}
+                        title={t('head.chart.total_tooltip', { amount: formatCurrency(totalWeek) })}
                         className="text-xs ss-money font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/70 max-w-full truncate"
                     >
-                        7d Total: {formatCompactCurrency(totalWeek)}
+                        {t('head.chart.total_7d', { amount: formatCompactCurrency(totalWeek) })}
                     </span>
                 }
             />
@@ -49,7 +51,11 @@ export default function SalesTrendChart({ data = [] }) {
                                 </span>
                                 <div className="w-full flex-1 flex items-end justify-center">
                                     <div
-                                        title={`${point.date}: ${formatCurrency(revenue)} (${point.count} sales)`}
+                                        title={t('head.chart.bar_tooltip', {
+                                            date: point.date,
+                                            amount: formatCurrency(revenue),
+                                            count: point.count,
+                                        })}
                                         className={`w-full max-w-[38px] rounded-t-lg transition-all ${
                                             revenue > 0
                                                 ? 'bg-gradient-to-t from-emerald-600 to-emerald-400 hover:from-emerald-700 hover:to-emerald-500 shadow-xs'

@@ -1,20 +1,28 @@
 import { Printer, X } from 'lucide-react';
 import { useConfirm } from '../ui/ConfirmationModal';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function IssuanceSlipModal({ slip, branding = {}, onClose }) {
+    const { t } = usePreferences();
     const confirm = useConfirm();
 
     if (!slip) return null;
 
+    const getMethodLabel = (method) => {
+        const key = `staff.req.method_${method}`;
+        const translated = t(key);
+        return translated === key ? method : translated;
+    };
+
     const handlePrint = async () => {
         const ok = await confirm({
-            title: 'Print Supply Issuance Slip?',
-            message: 'Open the print dialog for this department issuance slip.',
-            confirmLabel: 'Print Issuance Slip',
+            title: t('staff.req.slip_confirm_title'),
+            message: t('staff.req.slip_confirm_msg'),
+            confirmLabel: t('staff.req.print_slip_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Reference #', value: slip.reference_number },
-                { label: 'Department', value: slip.department?.name || '-' },
+                { label: t('staff.req.col_ref'), value: slip.reference_number },
+                { label: t('staff.req.col_dept'), value: slip.department?.name || '-' },
             ],
         });
         if (!ok) return;
@@ -36,29 +44,33 @@ export default function IssuanceSlipModal({ slip, branding = {}, onClose }) {
                         {branding.school_name || 'StockSync Academy'}
                     </h2>
                     <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 mt-0.5">
-                        Office Supplies Issuance Slip
+                        {t('staff.req.slip_heading')}
                     </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-y-1.5 text-xs mb-4 border-b border-slate-100 pb-3">
                     <div>
-                        <span className="text-slate-400 block">Reference #</span>
+                        <span className="text-slate-400 block">{t('staff.req.col_ref')}</span>
                         <span className="font-mono font-bold text-slate-900">
                             {slip.reference_number}
                         </span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Department</span>
+                        <span className="text-slate-400 block">{t('staff.req.col_dept')}</span>
                         <span className="font-semibold text-slate-900">
                             {slip.department?.name} ({slip.department?.code})
                         </span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Requested By</span>
+                        <span className="text-slate-400 block">
+                            {t('staff.req.slip_requested_by')}
+                        </span>
                         <span>{slip.requester_name}</span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Released At</span>
+                        <span className="text-slate-400 block">
+                            {t('staff.req.slip_released_at')}
+                        </span>
                         <span>
                             {String(slip.released_at || '')
                                 .replace('T', ' ')
@@ -66,11 +78,15 @@ export default function IssuanceSlipModal({ slip, branding = {}, onClose }) {
                         </span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Approved By (Head)</span>
+                        <span className="text-slate-400 block">
+                            {t('staff.req.slip_approved_by')}
+                        </span>
                         <span>{slip.reviewer?.name || '-'}</span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Released By (Staff)</span>
+                        <span className="text-slate-400 block">
+                            {t('staff.req.slip_released_by')}
+                        </span>
                         <span>{slip.releaser?.name || '-'}</span>
                     </div>
                 </div>
@@ -80,10 +96,10 @@ export default function IssuanceSlipModal({ slip, branding = {}, onClose }) {
                         <thead>
                             <tr>
                                 <th className="ss-th-num">#</th>
-                                <th>Supply Item</th>
-                                <th className="text-right">Req</th>
-                                <th className="text-right">Appr</th>
-                                <th className="text-right">Released</th>
+                                <th>{t('staff.req.slip_col_item')}</th>
+                                <th className="text-right">{t('staff.req.slip_col_req')}</th>
+                                <th className="text-right">{t('staff.req.slip_col_appr')}</th>
+                                <th className="text-right">{t('staff.req.slip_col_released')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -113,18 +129,20 @@ export default function IssuanceSlipModal({ slip, branding = {}, onClose }) {
 
                 <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs space-y-2">
                     <div className="flex justify-between">
-                        <span className="text-slate-500">Received By:</span>
+                        <span className="text-slate-500">{t('staff.req.slip_received_by')}</span>
                         <span className="font-bold text-slate-900">{slip.received_by_name}</span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-slate-500">Pickup Verification:</span>
+                        <span className="text-slate-500">{t('staff.req.slip_verification')}</span>
                         <span className="uppercase font-semibold text-emerald-700">
-                            {slip.pickup_verified_via}
+                            {getMethodLabel(slip.pickup_verified_via)}
                         </span>
                     </div>
                     {slip.signature_path && (
                         <div className="pt-2 border-t border-slate-200">
-                            <p className="text-[11px] text-slate-400 mb-1">Captured Signature:</p>
+                            <p className="text-[11px] text-slate-400 mb-1">
+                                {t('staff.req.slip_signature')}
+                            </p>
                             <img
                                 src={`/storage/${slip.signature_path}`}
                                 alt="Receiver signature"
@@ -141,7 +159,7 @@ export default function IssuanceSlipModal({ slip, branding = {}, onClose }) {
                         className="ss-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                         <Printer className="h-3.5 w-3.5" />
-                        Print Issuance Slip
+                        {t('staff.req.print_slip_btn')}
                     </button>
                     <button
                         type="button"
@@ -149,7 +167,7 @@ export default function IssuanceSlipModal({ slip, branding = {}, onClose }) {
                         className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     >
                         <X className="h-3.5 w-3.5" />
-                        Close
+                        {t('pos.receipt.close_btn')}
                     </button>
                 </div>
             </div>

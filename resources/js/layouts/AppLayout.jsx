@@ -37,6 +37,7 @@ import { useRealtimeEvents } from '../hooks/use-realtime-events';
 import { useNavigationLoading } from '../hooks/use-navigation-loading';
 import { WorkspacePageSkeleton } from '../components/ui/Skeleton';
 import { resolvePageMeta } from '../lib/pageMeta';
+import { usePreferences } from '../contexts/PreferencesContext';
 
 const SIDEBAR_STORAGE_KEY = 'stocksync_sidebar_collapsed';
 
@@ -65,6 +66,7 @@ export default function AppLayout({
     });
 
     const { url, props } = usePage();
+    const { locale, t } = usePreferences();
     const user = props.auth?.user;
     const perms = props.auth?.permissions || {};
     const role = user?.role;
@@ -115,72 +117,81 @@ export default function AppLayout({
 
     if (role === 'admin') {
         navItems.push(
-            { label: 'System Health', href: '/admin/dashboard', icon: Activity },
-            { label: 'Core Accounts', href: '/admin/accounts', icon: UserCog },
-            { label: 'Settings & School Year', href: '/admin/settings', icon: Settings },
-            { label: 'Audit Trail', href: '/admin/audit-logs', icon: FileSpreadsheet },
-            { label: 'DB Backups', href: '/admin/backups', icon: Database },
-            { label: 'Recycle Bin', href: '/admin/recycle-bin', icon: Trash2 },
-            { label: 'Support Inspection', href: '/admin/inspection', icon: Eye }
+            { label: t('nav.admin.dashboard'), href: '/admin/dashboard', icon: Activity },
+            { label: t('nav.admin.accounts'), href: '/admin/accounts', icon: UserCog },
+            { label: t('nav.admin.settings'), href: '/admin/settings', icon: Settings },
+            { label: t('nav.admin.audit_logs'), href: '/admin/audit-logs', icon: FileSpreadsheet },
+            { label: t('nav.admin.backups'), href: '/admin/backups', icon: Database },
+            { label: t('nav.admin.recycle_bin'), href: '/admin/recycle-bin', icon: Trash2 },
+            { label: t('nav.admin.inspection'), href: '/admin/inspection', icon: Eye }
         );
     } else if (role === 'head') {
         navItems.push(
-            { label: 'Head Dashboard', href: '/head/dashboard', icon: LayoutDashboard },
-            { label: 'Reports & Analytics', href: '/head/reports', icon: BarChart3 },
-            { label: 'Master Catalog', href: '/head/inventory/products', icon: Package },
-            { label: 'Categories', href: '/head/inventory/categories', icon: FolderTree },
-            { label: 'Suppliers', href: '/head/inventory/suppliers', icon: Truck },
-            { label: 'Stock Card Ledger', href: '/head/inventory/ledger', icon: ArrowLeftRight },
+            { label: t('nav.head.dashboard'), href: '/head/dashboard', icon: LayoutDashboard },
+            { label: t('nav.head.reports'), href: '/head/reports', icon: BarChart3 },
+            { label: t('nav.head.products'), href: '/head/inventory/products', icon: Package },
             {
-                label: 'Stock Adjustments',
+                label: t('nav.head.categories'),
+                href: '/head/inventory/categories',
+                icon: FolderTree,
+            },
+            { label: t('nav.head.suppliers'), href: '/head/inventory/suppliers', icon: Truck },
+            { label: t('nav.head.ledger'), href: '/head/inventory/ledger', icon: ArrowLeftRight },
+            {
+                label: t('nav.head.adjustments'),
                 href: '/head/inventory/adjustments',
                 icon: SlidersHorizontal,
             },
-            { label: 'Barcode Labels', href: '/head/inventory/barcodes', icon: Barcode },
-            { label: 'POS & Remittance', href: '/head/pos', icon: ShoppingCart },
-            { label: 'Departments', href: '/head/departments', icon: Building2 },
-            { label: 'Dept Requisitions', href: '/head/requisitions', icon: ClipboardList },
-            { label: 'Student Masterlist', href: '/head/students', icon: GraduationCap },
-            { label: 'Free Supply Kits', href: '/head/free-supplies', icon: Gift },
-            { label: 'Staff & Permissions', href: '/head/staff', icon: Users }
+            { label: t('nav.head.barcodes'), href: '/head/inventory/barcodes', icon: Barcode },
+            { label: t('nav.head.pos'), href: '/head/pos', icon: ShoppingCart },
+            { label: t('nav.head.departments'), href: '/head/departments', icon: Building2 },
+            { label: t('nav.head.requisitions'), href: '/head/requisitions', icon: ClipboardList },
+            { label: t('nav.head.students'), href: '/head/students', icon: GraduationCap },
+            { label: t('nav.head.free_supplies'), href: '/head/free-supplies', icon: Gift },
+            { label: t('nav.head.staff'), href: '/head/staff', icon: Users }
         );
     } else {
         navItems.push(
-            { label: 'Staff Dashboard', href: '/staff/dashboard', icon: LayoutDashboard },
-            { label: 'My Shift & Logs', href: '/staff/shifts', icon: Clock }
+            { label: t('nav.staff.dashboard'), href: '/staff/dashboard', icon: LayoutDashboard },
+            { label: t('nav.staff.shifts'), href: '/staff/shifts', icon: Clock }
         );
         if (perms.can_access_pos) {
-            navItems.push({ label: 'POS Counter', href: '/staff/pos', icon: ShoppingCart });
+            navItems.push({ label: t('nav.staff.pos'), href: '/staff/pos', icon: ShoppingCart });
         }
         if (perms.can_stock_in) {
             navItems.push({
-                label: 'Stock-In & Low Stock',
+                label: t('nav.staff.stock_in'),
                 href: '/staff/stock-in',
                 icon: PackagePlus,
             });
         }
         if (perms.can_release_dept_requisitions || perms.can_encode_dept_requisitions) {
             navItems.push({
-                label: 'Dept Requisitions',
+                label: t('nav.head.requisitions'),
                 href: '/staff/requisitions',
                 icon: ClipboardList,
             });
         }
         if (perms.can_release_free_supplies) {
             navItems.push({
-                label: 'Free Kit Releasing',
+                label: t('nav.staff.free_supplies'),
                 href: '/staff/free-supplies',
                 icon: Gift,
             });
         }
-        navItems.push({ label: 'Quick Guide', href: '/staff/quick-guide', icon: BookOpen });
+        navItems.push({
+            label: t('nav.staff.quick_guide'),
+            href: '/staff/quick-guide',
+            icon: BookOpen,
+        });
     }
 
     const isActive = (href) =>
         url === href || url.startsWith(`${href}?`) || url.startsWith(`${href}/`);
 
     const isCollapsed = sidebarCollapsed && !mobileMenuOpen;
-    const pageMeta = resolvePageMeta(url);
+    const pageMeta = resolvePageMeta(url, locale);
+    const resolvedTitle = pageMeta.title || title;
     const PageIcon = customIcon || pageMeta.icon;
     const pageDescription = description || pageMeta.description;
     const pageToneStyle =
@@ -216,8 +227,8 @@ export default function AppLayout({
                     <button
                         type="button"
                         onClick={toggleSidebarCollapsed}
-                        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                        title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                        aria-label={isCollapsed ? t('sidebar.expand') : t('sidebar.collapse')}
+                        title={isCollapsed ? t('sidebar.expand') : t('sidebar.collapse')}
                         className="hidden md:inline-flex items-center justify-center h-7 w-7 rounded-full border border-emerald-200 bg-white text-emerald-700 shadow-sm hover:bg-emerald-50 hover:border-emerald-300 hover:text-emerald-800 transition cursor-pointer absolute -right-3.5 top-4 z-20"
                     >
                         {isCollapsed ? (
@@ -235,7 +246,7 @@ export default function AppLayout({
                             />
                         ) : (
                             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-2">
-                                Workspace
+                                {t('sidebar.workspace')}
                             </p>
                         )}
                         <nav className="space-y-1">
@@ -296,7 +307,7 @@ export default function AppLayout({
                                 )}
                                 <div className="min-w-0 flex-1">
                                     <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 leading-tight">
-                                        {title}
+                                        {resolvedTitle}
                                     </h1>
                                     {pageDescription && (
                                         <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
@@ -314,7 +325,7 @@ export default function AppLayout({
             <footer className="border-t border-emerald-100 bg-white py-4 text-center text-xs text-slate-500 print:hidden">
                 <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
                     <span>
-                        © {new Date().getFullYear()} {schoolName}. Powered by StockSync.
+                        © {new Date().getFullYear()} {schoolName}. {t('footer.powered_by')}
                     </span>
                     <LegalFooterLinks />
                 </div>

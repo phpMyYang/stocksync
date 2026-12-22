@@ -23,6 +23,7 @@ import {
     X,
 } from 'lucide-react';
 import EmptyState from '../ui/EmptyState';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 const RECENT_KEY = 'stocksync_recent_searches';
 
@@ -88,6 +89,7 @@ function saveRecent(entry) {
 }
 
 export default function GlobalSearchModal({ open = false, onClose, navItems = [] }) {
+    const { t } = usePreferences();
     const [query, setQuery] = useState('');
     const [remoteGroups, setRemoteGroups] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -150,7 +152,7 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
             id: `nav-${item.href}`,
             title: item.label,
             subtitle: item.href,
-            badge: 'Module',
+            badge: t('search.badge_module'),
             href: item.href,
             iconComponent: item.icon,
         }));
@@ -171,12 +173,12 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
         if (!trimmed && recentItems.length > 0) {
             list.push({
                 key: 'recent',
-                label: 'Recent Visits',
+                label: t('search.recent'),
                 items: recentItems.map((r, idx) => ({
                     id: `recent-${idx}-${r.href}`,
                     title: r.title,
                     subtitle: r.subtitle || r.href,
-                    badge: 'Recent',
+                    badge: t('search.badge_recent'),
                     href: r.href,
                     iconComponent: Clock,
                 })),
@@ -186,7 +188,7 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
         if (moduleItems.length > 0) {
             list.push({
                 key: 'modules',
-                label: trimmed ? 'Matching Modules & Pages' : 'Quick Navigation',
+                label: trimmed ? t('search.matching_modules') : t('search.quick_nav'),
                 items: moduleItems,
             });
         }
@@ -276,7 +278,7 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search modules, products, SKU, students, receipts, or requisitions..."
+                        placeholder={t('search.placeholder')}
                         className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
                     />
                     {query && (
@@ -368,12 +370,12 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
                             icon={SearchX}
                             tone="amber"
                             compact
-                            title={`No results for "${query.trim()}"`}
-                            description="Try searching by product name, SKU, barcode, student LRN, requisition reference, or module name."
+                            title={t('search.empty_title', { query: query.trim() })}
+                            description={t('search.empty_desc')}
                             action={
                                 query
                                     ? {
-                                          label: 'Clear Search',
+                                          label: t('search.clear'),
                                           icon: X,
                                           variant: 'outline',
                                           onClick: () => setQuery(''),
@@ -390,27 +392,27 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
                             <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px]">
                                 ↑↓
                             </kbd>
-                            Navigate
+                            {t('search.hint_navigate')}
                         </span>
                         <span className="inline-flex items-center gap-1">
                             <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px]">
                                 Enter
                             </kbd>
-                            Open
+                            {t('search.hint_open')}
                         </span>
                         <span className="inline-flex items-center gap-1">
                             <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px]">
                                 Esc
                             </kbd>
-                            Close
+                            {t('search.hint_close')}
                         </span>
                     </div>
                     <span>
                         {query.trim().length < 2
-                            ? 'Type at least 2 characters to search live records'
+                            ? t('search.min_chars')
                             : loading
-                              ? 'Searching workspace...'
-                              : `${flatItems.length} result(s) found`}
+                              ? t('search.searching')
+                              : t('search.found_count', { count: flatItems.length })}
                     </span>
                 </div>
             </div>

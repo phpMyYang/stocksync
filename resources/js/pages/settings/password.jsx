@@ -8,10 +8,12 @@ import { useConfirm } from '../../components/ui/ConfirmationModal';
 import PasswordStrengthIndicator, {
     evaluatePasswordStrength,
 } from '../../components/auth/PasswordStrengthIndicator';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function PasswordSettings() {
-    const confirm = useConfirm();
+    const { t } = usePreferences();
     const [showPasswords, setShowPasswords] = useState(false);
+    const confirm = useConfirm();
     const { data, setData, put, processing, errors, reset } = useForm({
         current_password: '',
         password: '',
@@ -25,9 +27,9 @@ export default function PasswordSettings() {
     const submit = async (e) => {
         e.preventDefault();
         const ok = await confirm({
-            title: 'Update Account Password?',
-            message: 'Your new password will take effect immediately on your next sign-in.',
-            confirmLabel: 'Update Password',
+            title: t('settings.pw.confirm_title'),
+            message: t('settings.pw.confirm_msg'),
+            confirmLabel: t('settings.pw.submit_btn'),
             tone: 'amber',
         });
         if (!ok) return;
@@ -42,21 +44,21 @@ export default function PasswordSettings() {
             <div className="max-w-xl ss-card overflow-hidden">
                 <CardHeader
                     icon={KeyRound}
-                    title="Security & Password"
-                    subtitle="Use a strong, unique password to protect your StockSync account"
-                    tone="emerald"
+                    title={t('settings.pw.card_title')}
+                    subtitle={t('settings.pw.card_sub')}
+                    tone="amber"
                 />
                 <form onSubmit={submit} className="ss-card-body space-y-4">
                     <div>
                         <FieldLabel icon={Lock} required size="md">
-                            Current Password
+                            {t('head.pin.current_pw')}
                         </FieldLabel>
                         <input
                             type={showPasswords ? 'text' : 'password'}
                             required
                             value={data.current_password}
                             onChange={(e) => setData('current_password', e.target.value)}
-                            placeholder="Enter your current password"
+                            placeholder={t('settings.pw.current_placeholder')}
                             className="ss-input"
                         />
                         {errors.current_password && (
@@ -66,14 +68,14 @@ export default function PasswordSettings() {
 
                     <div>
                         <FieldLabel icon={KeyRound} required size="md">
-                            New Password
+                            {t('auth.reset.new_password')}
                         </FieldLabel>
                         <input
                             type={showPasswords ? 'text' : 'password'}
                             required
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
-                            placeholder="Enter a strong new password"
+                            placeholder={t('settings.pw.new_placeholder')}
                             className="ss-input"
                         />
                         {errors.password && (
@@ -83,14 +85,14 @@ export default function PasswordSettings() {
 
                     <div>
                         <FieldLabel icon={ShieldCheck} required size="md">
-                            Confirm New Password
+                            {t('settings.pw.confirm_label')}
                         </FieldLabel>
                         <input
                             type={showPasswords ? 'text' : 'password'}
                             required
                             value={data.password_confirmation}
                             onChange={(e) => setData('password_confirmation', e.target.value)}
-                            placeholder="Re-enter your new password"
+                            placeholder={t('auth.reset.confirm_placeholder')}
                             className="ss-input"
                         />
                     </div>
@@ -100,9 +102,9 @@ export default function PasswordSettings() {
                             type="checkbox"
                             checked={showPasswords}
                             onChange={(e) => setShowPasswords(e.target.checked)}
-                            className="ss-checkbox"
+                            className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                         />
-                        Show passwords
+                        {t('auth.show_passwords')}
                     </label>
 
                     <PasswordStrengthIndicator
@@ -116,7 +118,7 @@ export default function PasswordSettings() {
                         className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                     >
                         <Save className="h-4 w-4" />
-                        {processing ? 'Updating...' : 'Update Password'}
+                        {processing ? t('auth.reset.updating') : t('settings.pw.submit_btn')}
                     </button>
                 </form>
             </div>

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { Bell, Languages, Menu, Search, SunMoon, X } from 'lucide-react';
+import { Bell, Menu, Search, X } from 'lucide-react';
+import { usePreferences } from '../../contexts/PreferencesContext';
+import PreferencesControls from './PreferencesControls';
 
 export default function WorkspaceNavbar({
     dashboardHref = '/dashboard',
@@ -11,6 +13,7 @@ export default function WorkspaceNavbar({
     onOpenSearch,
 }) {
     const [logoFailed, setLogoFailed] = useState(false);
+    const { t } = usePreferences();
 
     return (
         <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-emerald-100 print:hidden">
@@ -20,7 +23,7 @@ export default function WorkspaceNavbar({
                         type="button"
                         onClick={onToggleMobileMenu}
                         className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition cursor-pointer shrink-0"
-                        aria-label="Toggle navigation menu"
+                        aria-label={t('navbar.toggle_menu')}
                     >
                         {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
                     </button>
@@ -54,13 +57,13 @@ export default function WorkspaceNavbar({
                     <button
                         type="button"
                         onClick={onOpenSearch}
-                        title="Global search (Ctrl + K)"
-                        aria-label="Open global search"
+                        title={t('navbar.search_title')}
+                        aria-label={t('navbar.search_title')}
                         className="hidden sm:flex items-center justify-between gap-2 w-52 lg:w-72 h-9 rounded-xl border border-emerald-200/80 bg-[#f6fbf7] hover:bg-emerald-50/70 hover:border-emerald-300 px-3 text-xs text-slate-500 transition cursor-pointer shadow-2xs"
                     >
                         <span className="inline-flex items-center gap-2 min-w-0">
                             <Search className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                            <span className="truncate">Search workspace...</span>
+                            <span className="truncate">{t('navbar.search_placeholder')}</span>
                         </span>
                         <kbd className="rounded-md border border-emerald-200/80 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 shrink-0">
                             Ctrl K
@@ -70,41 +73,21 @@ export default function WorkspaceNavbar({
                     <button
                         type="button"
                         onClick={onOpenSearch}
-                        title="Global search (Ctrl + K)"
-                        aria-label="Open global search"
+                        title={t('navbar.search_title')}
+                        aria-label={t('navbar.search_title')}
                         className="sm:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200/80 bg-[#f6fbf7] text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
                     >
                         <Search className="h-4 w-4" />
                     </button>
 
-                    <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
-                        title="Language switcher (Coming soon)"
-                        aria-label="Language switcher (Coming soon)"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50/90 text-slate-400 cursor-not-allowed opacity-75"
-                    >
-                        <Languages className="h-4 w-4" />
-                    </button>
+                    <PreferencesControls />
 
                     <button
                         type="button"
                         disabled
                         aria-disabled="true"
-                        title="Theme switcher (Coming soon)"
-                        aria-label="Theme switcher (Coming soon)"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50/90 text-slate-400 cursor-not-allowed opacity-75"
-                    >
-                        <SunMoon className="h-4 w-4" />
-                    </button>
-
-                    <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
-                        title="Notifications (Coming soon)"
-                        aria-label="Notifications (Coming soon)"
+                        title={t('navbar.notifications_soon')}
+                        aria-label={t('navbar.notifications_soon')}
                         className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50/90 text-slate-400 cursor-not-allowed opacity-75"
                     >
                         <Bell className="h-4 w-4" />

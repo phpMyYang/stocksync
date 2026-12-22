@@ -1,62 +1,78 @@
 import { router } from '@inertiajs/react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { ClipboardList, Eye, Gift, Package, ShoppingCart } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import { formatCurrency } from '../../../lib/format';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 const TABS = [
-    { id: 'inventory', label: 'Inventory Catalog', icon: Package },
-    { id: 'pos', label: 'POS Sales', icon: ShoppingCart },
-    { id: 'requisitions', label: 'Dept Requisitions', icon: ClipboardList },
-    { id: 'free_supplies', label: 'Free Supply Campaigns', icon: Gift },
+    { id: 'inventory', labelKey: 'admin.insp.tab_inventory', icon: Package },
+    { id: 'pos', labelKey: 'admin.insp.tab_pos', icon: ShoppingCart },
+    { id: 'requisitions', labelKey: 'admin.insp.tab_requisitions', icon: ClipboardList },
+    { id: 'free_supplies', labelKey: 'admin.insp.tab_free', icon: Gift },
 ];
 
 export default function SupportInspectionIndex({ activeTab = 'inventory', records = null }) {
+    const { t } = usePreferences();
     const rows = Array.isArray(records) ? records : records?.data || [];
     const rowOffset = getRowOffset(records);
+    const activeTabMeta = TABS.find((tab) => tab.id === activeTab) || TABS[0];
 
     const switchTab = (tab) => {
         router.get('/admin/inspection', { tab }, { preserveState: true, replace: true });
     };
 
+    const statusLabel = (st) => {
+        const direct = t(`status.${st}`);
+        if (direct !== `status.${st}`) return direct;
+        const portal = t(`portal.status_${st}`);
+        return portal !== `portal.status_${st}` ? portal : String(st).replaceAll('_', ' ');
+    };
+
     return (
         <AppLayout title="Support / Read-Only Operational Inspection">
             <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 mb-5 text-xs text-emerald-900">
-                <strong>Read-Only Mode:</strong> This inspection view lets System Admins debug
-                operational data reported by Head or Staff without modifying live inventory, POS, or
-                requisition records.
+                <strong>{t('admin.insp.readonly_prefix')}</strong> {t('admin.insp.readonly_body')}
             </div>
 
             <div className="flex flex-wrap gap-2 mb-5">
-                {TABS.map((t) => {
-                    const Icon = t.icon;
+                {TABS.map((tab) => {
+                    const Icon = tab.icon;
                     return (
                         <button
-                            key={t.id}
+                            key={tab.id}
                             type="button"
-                            onClick={() => switchTab(t.id)}
+                            onClick={() => switchTab(tab.id)}
                             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer transition ${
-                                activeTab === t.id
+                                activeTab === tab.id
                                     ? 'bg-emerald-600 text-white'
                                     : 'bg-white border border-emerald-100 text-slate-700 hover:bg-emerald-50'
                             }`}
                         >
                             <Icon className="h-3.5 w-3.5" />
-                            {t.label}
+                            {t(tab.labelKey)}
                         </button>
                     );
                 })}
             </div>
 
             <div className="ss-card overflow-hidden">
-                <div className="p-5">
+                <CardHeader
+                    icon={activeTabMeta.icon}
+                    title={t(activeTabMeta.labelKey)}
+                    subtitle={t('admin.insp.table_sub')}
+                    tone="slate"
+                />
+                <div className="ss-card-body">
                     {rows.length === 0 ? (
                         <EmptyState
                             icon={Eye}
                             tone="slate"
-                            title="No operational records yet"
-                            description="Once Head or Staff record activity in this module, read-only diagnostic rows will appear here."
+                            title={t('admin.insp.empty_title')}
+                            description={t('admin.insp.empty_desc')}
                         />
                     ) : activeTab === 'inventory' ? (
                         <div className="ss-table-wrap">
@@ -64,11 +80,13 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>SKU</th>
-                                        <th>Product</th>
-                                        <th>Category</th>
-                                        <th>Type</th>
-                                        <th className="text-right">Stock / Min</th>
+                                        <th>{t('staff.stock.col_sku')}</th>
+                                        <th>{t('head.prod.col_product')}</th>
+                                        <th>{t('staff.stock.col_category')}</th>
+                                        <th>{t('head.prod.col_type')}</th>
+                                        <th className="text-right">
+                                            {t('admin.insp.col_stock_min')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -83,7 +101,7 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
                                                 {item.category?.name || '-'}
                                             </td>
                                             <td className="py-2.5 px-3 uppercase">
-                                                {item.product_type}
+                                                {String(item.product_type).replaceAll('_', ' ')}
                                             </td>
                                             <td className="py-2.5 pl-3 text-right font-mono">
                                                 {item.stock_quantity} / {item.min_stock_level}
@@ -99,11 +117,13 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Receipt #</th>
-                                        <th>Shift</th>
-                                        <th>Cashier</th>
-                                        <th>Status</th>
-                                        <th className="text-right">Total</th>
+                                        <th>{t('staff.shifts.col_receipt')}</th>
+                                        <th>{t('staff.shifts.col_shift_short')}</th>
+                                        <th>{t('admin.insp.col_cashier')}</th>
+                                        <th>{t('staff.shifts.col_status')}</th>
+                                        <th className="text-right">
+                                            {t('staff.shifts.col_total')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -119,9 +139,11 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
                                             <td className="py-2.5 px-3">
                                                 {sale.cashier?.name || '-'}
                                             </td>
-                                            <td className="py-2.5 px-3 uppercase">{sale.status}</td>
-                                            <td className="py-2.5 pl-3 text-right font-semibold">
-                                                {sale.total_amount}
+                                            <td className="py-2.5 px-3 uppercase">
+                                                {statusLabel(sale.status)}
+                                            </td>
+                                            <td className="py-2.5 pl-3 text-right ss-money font-semibold">
+                                                {formatCurrency(sale.total_amount)}
                                             </td>
                                         </tr>
                                     ))}
@@ -134,10 +156,10 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Reference #</th>
-                                        <th>Department</th>
-                                        <th>Requester</th>
-                                        <th>Status</th>
+                                        <th>{t('staff.req.col_ref')}</th>
+                                        <th>{t('staff.req.col_dept')}</th>
+                                        <th>{t('staff.req.col_requester')}</th>
+                                        <th>{t('staff.req.col_status')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -151,7 +173,9 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
                                                 {req.department?.name || '-'}
                                             </td>
                                             <td className="py-2.5 px-3">{req.requester_name}</td>
-                                            <td className="py-2.5 pl-3 uppercase">{req.status}</td>
+                                            <td className="py-2.5 pl-3 uppercase">
+                                                {statusLabel(req.status)}
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -163,10 +187,10 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Campaign</th>
-                                        <th>School Year</th>
-                                        <th>Target Grade</th>
-                                        <th className="text-right">Claims</th>
+                                        <th>{t('staff.free.col_campaign')}</th>
+                                        <th>{t('head.reports.sy_label')}</th>
+                                        <th>{t('head.free.target_grade')}</th>
+                                        <th className="text-right">{t('admin.insp.col_claims')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -180,7 +204,7 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
                                                 {c.school_year?.name || '-'}
                                             </td>
                                             <td className="py-2.5 px-3">
-                                                {c.target_grade_level || 'All Grades'}
+                                                {c.target_grade_level || t('head.free.all_grades')}
                                             </td>
                                             <td className="py-2.5 pl-3 text-right font-mono">
                                                 {c.claims_count ?? 0}
@@ -192,7 +216,7 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
                         </div>
                     )}
                 </div>
-                <ServerPagination paginator={records} itemLabel="records" />
+                <ServerPagination paginator={records} itemLabel={t('admin.insp.item_label')} />
             </div>
         </AppLayout>
     );

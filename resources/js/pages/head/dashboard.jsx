@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import EmptyState from '../../components/ui/EmptyState';
 import {
     Activity,
     AlertTriangle,
@@ -10,24 +9,26 @@ import {
     CheckCircle2,
     ClipboardList,
     Clock,
-    Flame,
     Gift,
     ListChecks,
     Plus,
-    ShieldCheck,
     ShoppingBag,
+    Users,
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import SalesTrendChart from '../../components/analytics/SalesTrendChart';
 import { CardHeader, KpiCard } from '../../components/ui/Card';
+import EmptyState from '../../components/ui/EmptyState';
 import {
     formatCompactCurrency,
     formatCompactNumber,
     formatCurrency,
     formatNumber,
 } from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function HeadDashboard({ analytics = {} }) {
+    const { t } = usePreferences();
     const kpis = analytics.kpis || {};
     const lowStock = analytics.low_stock_items || [];
     const topSelling = analytics.top_selling || [];
@@ -40,8 +41,10 @@ export default function HeadDashboard({ analytics = {} }) {
         <AppLayout title="Head Executive Dashboard">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200/70">
-                    <Calendar className="h-3.5 w-3.5" />
-                    Active Term: {analytics.active_school_year || 'Not Set'}
+                    <Calendar className="h-3.5 w-3.5 text-emerald-600" />
+                    {t('head.dash.active_term', {
+                        term: analytics.active_school_year || t('head.dash.not_set'),
+                    })}
                 </span>
                 <div className="flex flex-wrap gap-2">
                     <Link
@@ -49,14 +52,14 @@ export default function HeadDashboard({ analytics = {} }) {
                         className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                         <BarChart3 className="h-3.5 w-3.5" />
-                        Open Reports &amp; Exports
+                        {t('head.dash.open_reports')}
                     </Link>
                     <Link
                         href="/head/staff"
                         className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     >
-                        <ShieldCheck className="h-3.5 w-3.5" />
-                        Staff Permission Matrix
+                        <Users className="h-3.5 w-3.5" />
+                        {t('head.dash.staff_matrix')}
                     </Link>
                 </div>
             </div>
@@ -65,59 +68,64 @@ export default function HeadDashboard({ analytics = {} }) {
                 <KpiCard
                     icon={Banknote}
                     tone="emerald"
-                    label="POS Sales Today"
+                    label={t('head.dash.kpi_sales')}
                     value={formatCompactCurrency(kpis.today_sales)}
                     fullValue={formatCurrency(kpis.today_sales)}
-                    subtitle={`Month-to-date: ${formatCompactCurrency(kpis.month_sales)}`}
-                    fullSubtitle={`Month-to-date: ${formatCurrency(kpis.month_sales)}`}
+                    subtitle={t('head.dash.kpi_mtd', {
+                        amount: formatCompactCurrency(kpis.month_sales),
+                    })}
+                    fullSubtitle={t('head.dash.kpi_mtd', {
+                        amount: formatCurrency(kpis.month_sales),
+                    })}
                 />
 
                 <KpiCard
                     icon={Boxes}
                     tone="slate"
-                    label="Inventory Valuation"
+                    label={t('head.dash.kpi_valuation')}
                     value={formatCompactCurrency(kpis.inventory_valuation)}
                     fullValue={formatCurrency(kpis.inventory_valuation)}
-                    subtitle="Active catalog at unit cost"
+                    subtitle={t('head.dash.kpi_valuation_sub')}
                 />
 
                 <KpiCard
                     icon={AlertTriangle}
                     tone="amber"
-                    label="Low / Out of Stock"
+                    label={t('head.dash.kpi_low_stock')}
                     value={formatCompactNumber(kpis.low_stock_count)}
                     fullValue={formatNumber(kpis.low_stock_count)}
                     href="/head/inventory/products?stock_state=low"
-                    subtitle="Review catalog alerts"
+                    subtitle={t('head.dash.kpi_low_stock_sub')}
                 />
 
-                <KpiCard icon={ListChecks} tone="blue" label="Action Queue">
+                <KpiCard icon={ListChecks} tone="blue" label={t('head.dash.kpi_queue')}>
                     <div className="mt-2 grid grid-cols-2 gap-1.5 text-[11px]">
                         <Link
                             href="/head/requisitions?status=pending"
-                            className="rounded-lg bg-slate-50 hover:bg-emerald-50 px-2 py-1 text-slate-700 hover:text-emerald-800 transition"
+                            className="text-slate-700 hover:text-emerald-700 truncate"
                         >
-                            Reqs:{' '}
+                            {t('head.dash.q_reqs')}{' '}
                             <strong className="font-mono">{kpis.pending_requisitions ?? 0}</strong>
                         </Link>
                         <Link
                             href="/head/inventory/adjustments?status=pending"
-                            className="rounded-lg bg-slate-50 hover:bg-emerald-50 px-2 py-1 text-slate-700 hover:text-emerald-800 transition"
+                            className="text-slate-700 hover:text-emerald-700 truncate"
                         >
-                            Adj:{' '}
+                            {t('head.dash.q_adj')}{' '}
                             <strong className="font-mono">{kpis.pending_adjustments ?? 0}</strong>
                         </Link>
                         <Link
                             href="/head/pos?tab=voids"
-                            className="rounded-lg bg-slate-50 hover:bg-emerald-50 px-2 py-1 text-slate-700 hover:text-emerald-800 transition"
+                            className="text-slate-700 hover:text-emerald-700 truncate"
                         >
-                            Voids: <strong className="font-mono">{kpis.pending_voids ?? 0}</strong>
+                            {t('head.dash.q_voids')}{' '}
+                            <strong className="font-mono">{kpis.pending_voids ?? 0}</strong>
                         </Link>
                         <Link
                             href="/head/pos?tab=shifts"
-                            className="rounded-lg bg-slate-50 hover:bg-emerald-50 px-2 py-1 text-slate-700 hover:text-emerald-800 transition"
+                            className="text-slate-700 hover:text-emerald-700 truncate"
                         >
-                            Shifts:{' '}
+                            {t('head.dash.q_shifts')}{' '}
                             <strong className="font-mono">{kpis.unverified_shifts ?? 0}</strong>
                         </Link>
                     </div>
@@ -132,32 +140,36 @@ export default function HeadDashboard({ analytics = {} }) {
                 <div className="ss-card overflow-hidden">
                     <CardHeader
                         icon={Gift}
-                        title="Free Supplies Progress"
-                        subtitle="Active student kit completion"
+                        title={t('head.dash.free_title')}
+                        subtitle={t('head.dash.free_sub')}
                         tone="emerald"
+                        compact
                     />
                     <div className="ss-card-body space-y-3.5">
                         {campaigns.map((c) => (
                             <div key={c.id}>
-                                <div className="flex justify-between text-xs mb-1">
-                                    <span className="font-semibold text-slate-800 truncate pr-2">
+                                <div className="flex justify-between text-xs mb-1 gap-2">
+                                    <span className="font-semibold text-slate-800 truncate">
                                         {c.name}
                                     </span>
-                                    <span className="font-mono font-bold text-emerald-700">
+                                    <span className="font-mono font-bold text-emerald-700 shrink-0">
                                         {c.completion_rate}%
                                     </span>
                                 </div>
                                 <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                                     <div
-                                        className="h-full bg-emerald-600 rounded-full"
+                                        className="h-full bg-emerald-600"
                                         style={{
                                             width: `${Math.min(100, Number(c.completion_rate || 0))}%`,
                                         }}
                                     />
                                 </div>
                                 <p className="text-[11px] text-slate-400 mt-0.5">
-                                    {c.claimed} claimed · {c.partial} partial / {c.total_eligible}{' '}
-                                    eligible
+                                    {t('head.dash.free_stats', {
+                                        claimed: c.claimed,
+                                        partial: c.partial,
+                                        eligible: c.total_eligible,
+                                    })}
                                 </p>
                             </div>
                         ))}
@@ -166,10 +178,10 @@ export default function HeadDashboard({ analytics = {} }) {
                                 icon={Gift}
                                 tone="emerald"
                                 compact
-                                title="No active campaigns"
-                                description="Create a free student supply kit campaign to track claiming progress here."
+                                title={t('head.dash.free_empty_title')}
+                                description={t('head.dash.free_empty_desc')}
                                 action={{
-                                    label: 'Create Campaign',
+                                    label: t('head.dash.create_campaign'),
                                     icon: Plus,
                                     variant: 'secondary',
                                     href: '/head/free-supplies',
@@ -184,7 +196,7 @@ export default function HeadDashboard({ analytics = {} }) {
                 <div className="ss-card overflow-hidden">
                     <CardHeader
                         icon={ShoppingBag}
-                        title="Top Selling Supplies (30d)"
+                        title={t('head.dash.top_selling_title')}
                         tone="emerald"
                         compact
                     />
@@ -196,7 +208,7 @@ export default function HeadDashboard({ analytics = {} }) {
                                         {item.name}
                                     </span>
                                     <span className="font-mono font-bold text-emerald-700 shrink-0">
-                                        {item.total_qty} sold
+                                        {t('head.dash.sold_count', { count: item.total_qty })}
                                     </span>
                                 </li>
                             ))}
@@ -206,8 +218,8 @@ export default function HeadDashboard({ analytics = {} }) {
                                         icon={ShoppingBag}
                                         tone="slate"
                                         compact
-                                        title="No POS sales yet"
-                                        description="Top-selling school supplies from the last 30 days will rank here."
+                                        title={t('head.dash.top_selling_empty_title')}
+                                        description={t('head.dash.top_selling_empty_desc')}
                                     />
                                 </li>
                             )}
@@ -218,7 +230,7 @@ export default function HeadDashboard({ analytics = {} }) {
                 <div className="ss-card overflow-hidden">
                     <CardHeader
                         icon={ClipboardList}
-                        title="Most Requested Office Supplies"
+                        title={t('head.dash.top_req_title')}
                         tone="blue"
                         compact
                     />
@@ -230,7 +242,10 @@ export default function HeadDashboard({ analytics = {} }) {
                                         {item.name}
                                     </span>
                                     <span className="font-mono font-semibold text-slate-700 shrink-0">
-                                        {item.total_req} req / {item.total_rel} rel
+                                        {t('head.dash.req_rel_count', {
+                                            req: item.total_req,
+                                            rel: item.total_rel,
+                                        })}
                                     </span>
                                 </li>
                             ))}
@@ -240,8 +255,8 @@ export default function HeadDashboard({ analytics = {} }) {
                                         icon={ClipboardList}
                                         tone="slate"
                                         compact
-                                        title="No department requests yet"
-                                        description="Most requested office supplies over the last 30 days will appear here."
+                                        title={t('head.dash.top_req_empty_title')}
+                                        description={t('head.dash.top_req_empty_desc')}
                                     />
                                 </li>
                             )}
@@ -251,9 +266,9 @@ export default function HeadDashboard({ analytics = {} }) {
 
                 <div className="ss-card overflow-hidden">
                     <CardHeader
-                        icon={Flame}
-                        title="Low-Stock Watchlist"
-                        tone={lowStock.length > 0 ? 'rose' : 'emerald'}
+                        icon={AlertTriangle}
+                        title={t('head.dash.watchlist_title')}
+                        tone="amber"
                         compact
                     />
                     <div className="ss-card-body">
@@ -274,8 +289,8 @@ export default function HeadDashboard({ analytics = {} }) {
                                         icon={CheckCircle2}
                                         tone="emerald"
                                         compact
-                                        title="Stock levels are healthy"
-                                        description="All active catalog items are currently above their minimum stock threshold."
+                                        title={t('head.dash.watchlist_empty_title')}
+                                        description={t('head.dash.watchlist_empty_desc')}
                                     />
                                 </li>
                             )}
@@ -288,8 +303,8 @@ export default function HeadDashboard({ analytics = {} }) {
                 <div className="ss-card overflow-hidden">
                     <CardHeader
                         icon={Clock}
-                        title={`Active POS Shifts (${openShifts.length})`}
-                        tone="amber"
+                        title={t('head.dash.shifts_title', { count: openShifts.length })}
+                        tone="blue"
                         compact
                     />
                     <div className="ss-card-body">
@@ -305,8 +320,10 @@ export default function HeadDashboard({ analytics = {} }) {
                                         </span>
                                     </div>
                                     <div className="font-mono text-[11px] text-slate-400">
-                                        {sh.shift_number} · Opened{' '}
-                                        {String(sh.opened_at).slice(11, 16)}
+                                        {t('head.dash.shift_opened', {
+                                            shift: sh.shift_number,
+                                            time: String(sh.opened_at).slice(11, 16),
+                                        })}
                                     </div>
                                 </li>
                             ))}
@@ -316,8 +333,8 @@ export default function HeadDashboard({ analytics = {} }) {
                                         icon={Clock}
                                         tone="slate"
                                         compact
-                                        title="No active POS shifts"
-                                        description="Open cashier shifts and expected drawer cash will display here live."
+                                        title={t('head.dash.shifts_empty_title')}
+                                        description={t('head.dash.shifts_empty_desc')}
                                     />
                                 </li>
                             )}
@@ -328,8 +345,9 @@ export default function HeadDashboard({ analytics = {} }) {
                 <div className="lg:col-span-2 ss-card overflow-hidden">
                     <CardHeader
                         icon={Activity}
-                        title="Live Staff Activity Monitor"
-                        tone="violet"
+                        title={t('head.dash.activity_title')}
+                        subtitle={t('head.dash.activity_sub')}
+                        tone="emerald"
                         compact
                     />
                     <div className="ss-card-body">
@@ -346,7 +364,7 @@ export default function HeadDashboard({ analytics = {} }) {
                                         </span>{' '}
                                         <span className="text-slate-600">{log.description}</span>
                                     </span>
-                                    <span className="font-mono text-[11px] text-slate-400">
+                                    <span className="font-mono text-[11px] text-slate-400 shrink-0">
                                         {String(log.created_at).replace('T', ' ').slice(5, 16)}
                                     </span>
                                 </li>
@@ -357,8 +375,8 @@ export default function HeadDashboard({ analytics = {} }) {
                                         icon={Activity}
                                         tone="slate"
                                         compact
-                                        title="No staff activity yet"
-                                        description="Recent cashier checkouts, stock-ins, and kit releases will stream here."
+                                        title={t('head.dash.activity_empty_title')}
+                                        description={t('head.dash.activity_empty_desc')}
                                     />
                                 </li>
                             )}

@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
-import { formatCurrency } from '../../../lib/format';
 import { router, useForm } from '@inertiajs/react';
 import {
     Archive,
@@ -21,11 +19,15 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
-import { CardHeader } from '../../../components/ui/Card';
 import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { formatCurrency } from '../../../lib/format';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function DepartmentsIndex({ departments = null, revealedPin = null }) {
+    const { t } = usePreferences();
     const [editingId, setEditingId] = useState(null);
     const confirm = useConfirm();
     const departmentRows = Array.isArray(departments) ? departments : departments?.data || [];
@@ -60,15 +62,17 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
     const submit = async (e) => {
         e.preventDefault();
         const ok = await confirm({
-            title: editingId ? 'Update Department Details?' : 'Register New Department?',
+            title: editingId
+                ? t('head.dept.confirm_update_title')
+                : t('head.dept.confirm_create_title'),
             message: editingId
-                ? 'Save these changes to the department record?'
-                : 'A 6-digit Portal Access PIN will be generated for this department.',
-            confirmLabel: editingId ? 'Update Department' : 'Create & Generate PIN',
+                ? t('head.dept.confirm_update_msg')
+                : t('head.dept.confirm_create_msg'),
+            confirmLabel: editingId ? t('head.dept.update_btn') : t('head.dept.create_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Department', value: form.data.name },
-                { label: 'Code', value: form.data.code },
+                { label: t('staff.req.col_dept'), value: form.data.name },
+                { label: t('head.dept.code_label'), value: form.data.code },
             ],
         });
         if (!ok) return;
@@ -87,12 +91,11 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
 
     const rotatePin = async (dept) => {
         const ok = await confirm({
-            title: 'Rotate Department Access PIN?',
-            message:
-                'A new 6-digit PIN will be generated and the old PIN will stop working immediately.',
-            confirmLabel: 'Rotate PIN',
+            title: t('head.dept.rotate_title'),
+            message: t('head.dept.rotate_msg'),
+            confirmLabel: t('head.dept.rotate_pin'),
             tone: 'amber',
-            details: [{ label: 'Department', value: `${dept.code} — ${dept.name}` }],
+            details: [{ label: t('staff.req.col_dept'), value: `${dept.code} — ${dept.name}` }],
         });
         if (!ok) return;
         router.post(`/head/departments/${dept.id}/rotate-pin`, {}, { preserveScroll: true });
@@ -100,11 +103,11 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
 
     const unlockPin = async (dept) => {
         const ok = await confirm({
-            title: 'Unlock Department PIN?',
-            message: 'This clears the current lockout and resets failed PIN attempts.',
-            confirmLabel: 'Unlock PIN',
+            title: t('head.dept.unlock_title'),
+            message: t('head.dept.unlock_msg'),
+            confirmLabel: t('head.dept.unlock_pin'),
             tone: 'amber',
-            details: [{ label: 'Department', value: `${dept.code} — ${dept.name}` }],
+            details: [{ label: t('staff.req.col_dept'), value: `${dept.code} — ${dept.name}` }],
         });
         if (!ok) return;
         router.post(`/head/departments/${dept.id}/unlock-pin`, {}, { preserveScroll: true });
@@ -112,11 +115,11 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
 
     const archiveDept = async (dept) => {
         const ok = await confirm({
-            title: 'Archive Department to Recycle Bin?',
-            message: 'This department will be archived and removed from active portal selection.',
-            confirmLabel: 'Move to Recycle Bin',
+            title: t('head.dept.archive_title'),
+            message: t('head.dept.archive_msg'),
+            confirmLabel: t('head.prod.archive_confirm_btn'),
             tone: 'rose',
-            details: [{ label: 'Department', value: `${dept.code} — ${dept.name}` }],
+            details: [{ label: t('staff.req.col_dept'), value: `${dept.code} — ${dept.name}` }],
         });
         if (!ok) return;
         router.delete(`/head/departments/${dept.id}`, { preserveScroll: true });
@@ -125,17 +128,16 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
     return (
         <AppLayout title="Department Directory & Access PINs">
             {revealedPin && (
-                <div className="mb-6 rounded-xl bg-emerald-600 text-white p-5 flex flex-wrap items-center justify-between gap-4">
+                <div className="mb-6 rounded-xl bg-emerald-600 text-white p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
                     <div>
                         <p className="text-xs uppercase font-semibold text-emerald-100">
-                            One-Time Department Access PIN ({revealedPin.department})
+                            {t('head.dept.revealed_title', { dept: revealedPin.department })}
                         </p>
                         <p className="text-3xl font-mono font-extrabold tracking-widest mt-1">
                             {revealedPin.pin}
                         </p>
                         <p className="text-xs text-emerald-100 mt-1">
-                            Valid until {revealedPin.expires_at}. Copy and share securely—this PIN
-                            is hashed and will not be shown again.
+                            {t('head.dept.revealed_desc', { date: revealedPin.expires_at })}
                         </p>
                     </div>
                     <button
@@ -144,157 +146,173 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                         className="ss-btn bg-white text-emerald-800 hover:bg-emerald-50 font-bold"
                     >
                         <Copy className="h-3.5 w-3.5" />
-                        Copy PIN
+                        {t('head.dept.copy_pin')}
                     </button>
                 </div>
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <form onSubmit={submit} className="ss-card p-5 space-y-4 h-fit">
+                <form onSubmit={submit} className="ss-card overflow-hidden h-fit">
                     <CardHeader
-                        icon={editingId ? Pencil : Plus}
-                        title={editingId ? 'Edit Department' : 'Register Department'}
-                        tone={editingId ? 'amber' : 'emerald'}
-                        bordered={false}
+                        icon={Building2}
+                        title={editingId ? t('head.dept.edit_title') : t('head.dept.add_title')}
+                        subtitle={t('head.dept.form_sub')}
+                        tone={editingId ? 'amber' : 'blue'}
                     />
-
-                    <div>
-                        <FieldLabel
-                            icon={Building2}
-                            required
-                            value={form.data.name}
-                            maxLength={150}
-                        >
-                            Department Name
-                        </FieldLabel>
-                        <input
-                            type="text"
-                            required
-                            maxLength={150}
-                            value={form.data.name}
-                            onChange={(e) => form.setData('name', e.target.value)}
-                            placeholder="e.g., Registrar Office"
-                            className="ss-input"
-                        />
-                        {form.errors.name && (
-                            <p className="text-xs text-rose-600 mt-1">{form.errors.name}</p>
-                        )}
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="ss-card-body space-y-4">
                         <div>
-                            <FieldLabel icon={Hash} required value={form.data.code} maxLength={30}>
-                                Code
+                            <FieldLabel
+                                icon={Building2}
+                                required
+                                value={form.data.name}
+                                maxLength={150}
+                            >
+                                {t('head.dept.name_label')}
                             </FieldLabel>
                             <input
                                 type="text"
                                 required
-                                maxLength={30}
-                                value={form.data.code}
-                                onChange={(e) => form.setData('code', e.target.value)}
-                                placeholder="REG"
-                                className="ss-input font-mono uppercase"
+                                maxLength={150}
+                                value={form.data.name}
+                                onChange={(e) => form.setData('name', e.target.value)}
+                                placeholder={t('head.dept.name_placeholder')}
+                                className="ss-input"
                             />
-                            {form.errors.code && (
-                                <p className="text-xs text-rose-600 mt-1">{form.errors.code}</p>
+                            {form.errors.name && (
+                                <p className="text-xs text-rose-600 mt-1">{form.errors.name}</p>
                             )}
                         </div>
-                        <div>
-                            <FieldLabel icon={Banknote}>Monthly Quota (₱)</FieldLabel>
-                            <input
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                value={form.data.monthly_quota}
-                                onChange={(e) => form.setData('monthly_quota', e.target.value)}
-                                placeholder="e.g., 5000.00"
-                                className="ss-input font-mono"
-                            />
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <FieldLabel
+                                    icon={Hash}
+                                    required
+                                    value={form.data.code}
+                                    maxLength={30}
+                                >
+                                    {t('head.dept.code_label')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    required
+                                    maxLength={30}
+                                    value={form.data.code}
+                                    onChange={(e) => form.setData('code', e.target.value)}
+                                    placeholder="REG"
+                                    className="ss-input font-mono uppercase"
+                                />
+                                {form.errors.code && (
+                                    <p className="text-xs text-rose-600 mt-1">{form.errors.code}</p>
+                                )}
+                            </div>
+                            <div>
+                                <FieldLabel icon={Banknote}>
+                                    {t('head.dept.quota_label')}
+                                </FieldLabel>
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    value={form.data.monthly_quota}
+                                    onChange={(e) => form.setData('monthly_quota', e.target.value)}
+                                    placeholder={t('head.dept.quota_placeholder')}
+                                    className="ss-input font-mono"
+                                />
+                            </div>
                         </div>
-                    </div>
 
-                    <div>
-                        <FieldLabel icon={User} value={form.data.contact_person} maxLength={120}>
-                            Contact Representative
-                        </FieldLabel>
-                        <input
-                            type="text"
-                            maxLength={120}
-                            placeholder="e.g., Ms. Elena Cruz"
-                            value={form.data.contact_person}
-                            onChange={(e) => form.setData('contact_person', e.target.value)}
-                            className="ss-input"
-                        />
-                    </div>
-
-                    {!editingId && (
                         <div>
-                            <FieldLabel icon={KeyRound} value={form.data.custom_pin} maxLength={6}>
-                                Custom 6-Digit PIN
+                            <FieldLabel
+                                icon={User}
+                                value={form.data.contact_person}
+                                maxLength={120}
+                            >
+                                {t('head.dept.contact_label')}
                             </FieldLabel>
                             <input
                                 type="text"
-                                inputMode="numeric"
-                                maxLength={6}
-                                value={form.data.custom_pin}
-                                onChange={(e) => form.setData('custom_pin', e.target.value)}
-                                placeholder="Auto 6 digits if blank"
-                                className="ss-input font-mono tracking-widest"
+                                maxLength={120}
+                                placeholder={t('head.dept.contact_placeholder')}
+                                value={form.data.contact_person}
+                                onChange={(e) => form.setData('contact_person', e.target.value)}
+                                className="ss-input"
                             />
-                            {form.errors.custom_pin && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {form.errors.custom_pin}
-                                </p>
+                        </div>
+
+                        {!editingId && (
+                            <div>
+                                <FieldLabel
+                                    icon={KeyRound}
+                                    value={form.data.custom_pin}
+                                    maxLength={6}
+                                >
+                                    {t('head.dept.custom_pin_label')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    maxLength={6}
+                                    value={form.data.custom_pin}
+                                    onChange={(e) => form.setData('custom_pin', e.target.value)}
+                                    placeholder={t('head.dept.custom_pin_placeholder')}
+                                    className="ss-input font-mono tracking-widest"
+                                />
+                                {form.errors.custom_pin && (
+                                    <p className="text-xs text-rose-600 mt-1">
+                                        {form.errors.custom_pin}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={form.data.is_active}
+                                onChange={(e) => form.setData('is_active', e.target.checked)}
+                                className="rounded border-slate-300 text-emerald-600"
+                            />
+                            {t('head.dept.active_toggle')}
+                        </label>
+
+                        <div className="flex flex-wrap gap-2 pt-1">
+                            <button
+                                type="submit"
+                                disabled={form.processing}
+                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                            >
+                                {editingId ? (
+                                    <Save className="h-3.5 w-3.5" />
+                                ) : (
+                                    <Plus className="h-3.5 w-3.5" />
+                                )}
+                                {form.processing
+                                    ? t('staff.stock.saving')
+                                    : editingId
+                                      ? t('head.dept.update_btn')
+                                      : t('head.dept.create_btn')}
+                            </button>
+                            {editingId && (
+                                <button
+                                    type="button"
+                                    onClick={cancelEdit}
+                                    className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                >
+                                    <X className="h-3.5 w-3.5" />
+                                    {t('pos.close.cancel')}
+                                </button>
                             )}
                         </div>
-                    )}
-
-                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={form.data.is_active}
-                            onChange={(e) => form.setData('is_active', e.target.checked)}
-                            className="rounded border-slate-300 text-emerald-600"
-                        />
-                        Active in Public Portal
-                    </label>
-
-                    <div className="flex gap-2 pt-1">
-                        <button
-                            type="submit"
-                            disabled={form.processing}
-                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                        >
-                            {editingId ? (
-                                <Save className="h-3.5 w-3.5" />
-                            ) : (
-                                <Plus className="h-3.5 w-3.5" />
-                            )}
-                            {form.processing
-                                ? 'Saving...'
-                                : editingId
-                                  ? 'Update Department'
-                                  : 'Create & Generate PIN'}
-                        </button>
-                        {editingId && (
-                            <button
-                                type="button"
-                                onClick={cancelEdit}
-                                className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                            >
-                                <X className="h-3.5 w-3.5" />
-                                Cancel
-                            </button>
-                        )}
                     </div>
                 </form>
 
                 <div className="lg:col-span-2 ss-card overflow-hidden h-fit">
                     <CardHeader
                         icon={Building2}
-                        title="Registered Departments"
-                        subtitle="Active campus departments, PIN security, and requisition counts"
-                        tone="emerald"
+                        title={t('head.dept.list_title')}
+                        subtitle={t('head.dept.list_sub')}
+                        tone="blue"
                     />
                     <div className="ss-card-body">
                         <div className="ss-table-wrap">
@@ -302,10 +320,14 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
-                                        <th>Department</th>
-                                        <th>PIN Security</th>
-                                        <th className="text-right">Requests</th>
-                                        <th className="ss-sticky-action-th">Actions</th>
+                                        <th>{t('staff.req.col_dept')}</th>
+                                        <th>{t('head.dept.col_pin_security')}</th>
+                                        <th className="text-right">
+                                            {t('head.dept.col_requests')}
+                                        </th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('pos.sales.col_actions')}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -320,24 +342,32 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                                     </span>
                                                 </div>
                                                 <div className="text-[11px] text-slate-500">
-                                                    {d.contact_person || 'No contact'}
+                                                    {d.contact_person || t('head.dept.no_contact')}
                                                     {d.monthly_quota
-                                                        ? ` · Quota: ${formatCurrency(d.monthly_quota)}`
+                                                        ? t('head.dept.quota_inline', {
+                                                              amount: formatCurrency(
+                                                                  d.monthly_quota
+                                                              ),
+                                                          })
                                                         : ''}
                                                 </div>
                                             </td>
                                             <td className="py-3 px-3">
                                                 {d.is_locked ? (
                                                     <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">
-                                                        Locked until {d.pin_locked_until}
+                                                        {t('head.dept.locked_until', {
+                                                            date: d.pin_locked_until,
+                                                        })}
                                                     </span>
                                                 ) : d.is_pin_expired ? (
                                                     <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
-                                                        PIN Expired
+                                                        {t('head.dept.pin_expired')}
                                                     </span>
                                                 ) : (
                                                     <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-                                                        Valid until {d.pin_expires_at || '-'}
+                                                        {t('head.dept.valid_until', {
+                                                            date: d.pin_expires_at || '-',
+                                                        })}
                                                     </span>
                                                 )}
                                             </td>
@@ -349,14 +379,14 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                                     actions={[
                                                         {
                                                             key: 'rotate',
-                                                            label: 'Rotate PIN',
+                                                            label: t('head.dept.rotate_pin'),
                                                             icon: RefreshCw,
                                                             tone: 'emerald',
                                                             onClick: () => rotatePin(d),
                                                         },
                                                         {
                                                             key: 'unlock',
-                                                            label: 'Unlock PIN',
+                                                            label: t('head.dept.unlock_pin'),
                                                             icon: Unlock,
                                                             tone: 'amber',
                                                             hidden: !d.is_locked,
@@ -364,14 +394,14 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                                         },
                                                         {
                                                             key: 'edit',
-                                                            label: 'Edit Department',
+                                                            label: t('head.dept.edit_action'),
                                                             icon: Pencil,
                                                             tone: 'default',
                                                             onClick: () => startEdit(d),
                                                         },
                                                         {
                                                             key: 'archive',
-                                                            label: 'Archive to Recycle Bin',
+                                                            label: t('head.prod.archive_btn'),
                                                             icon: Archive,
                                                             tone: 'rose',
                                                             onClick: () => archiveDept(d),
@@ -387,8 +417,8 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                                 <EmptyState
                                                     icon={Building2}
                                                     tone="blue"
-                                                    title="No departments registered yet"
-                                                    description="Register a campus department using the form on the left to automatically generate its Portal PIN."
+                                                    title={t('head.dept.empty_title')}
+                                                    description={t('head.dept.empty_desc')}
                                                 />
                                             </td>
                                         </tr>
@@ -397,7 +427,10 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                             </table>
                         </div>
                     </div>
-                    <ServerPagination paginator={departments} itemLabel="departments" />
+                    <ServerPagination
+                        paginator={departments}
+                        itemLabel={t('head.dept.item_label')}
+                    />
                 </div>
             </div>
         </AppLayout>

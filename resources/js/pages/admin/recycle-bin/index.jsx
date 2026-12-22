@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import { Filter, Flame, RotateCcw, Trash2 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -13,7 +12,10 @@ import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function RecycleBinIndex({
     items = [],
@@ -21,6 +23,7 @@ export default function RecycleBinIndex({
     selectedType = 'all',
     types = [],
 }) {
+    const { t } = usePreferences();
     const confirm = useConfirm();
     const itemPagination = useClientPagination(items, 10, `${selectedType}|${items.length}`);
     const pageItems = itemPagination.paginatedItems;
@@ -35,11 +38,18 @@ export default function RecycleBinIndex({
     const bulkRestore = async () => {
         if (selection.selectedCount === 0) return;
         const ok = await confirm({
-            title: 'Restore Selected Records?',
-            message: 'All selected archived records will be restored back to active tables.',
-            confirmLabel: `Restore ${selection.selectedCount} Record(s)`,
+            title: t('admin.bin.confirm_bulk_restore_title'),
+            message: t('admin.bin.confirm_bulk_restore_msg'),
+            confirmLabel: t('admin.bin.confirm_bulk_restore_btn', {
+                count: selection.selectedCount,
+            }),
             tone: 'emerald',
-            details: [{ label: 'Selected Records', value: `${selection.selectedCount} item(s)` }],
+            details: [
+                {
+                    label: t('head.stu.selected_records'),
+                    value: t('staff.free.total_units_val', { count: selection.selectedCount }),
+                },
+            ],
         });
         if (!ok) return;
         router.post(
@@ -52,12 +62,18 @@ export default function RecycleBinIndex({
     const bulkPurge = async () => {
         if (selection.selectedCount === 0) return;
         const ok = await confirm({
-            title: 'Permanently Purge Selected Records?',
-            message:
-                'WARNING: Selected records will be permanently erased and cannot be recovered.',
-            confirmLabel: `Purge ${selection.selectedCount} Record(s)`,
+            title: t('admin.bin.confirm_bulk_purge_title'),
+            message: t('admin.bin.confirm_bulk_purge_msg'),
+            confirmLabel: t('admin.bin.confirm_bulk_purge_btn', {
+                count: selection.selectedCount,
+            }),
             tone: 'rose',
-            details: [{ label: 'Selected Records', value: `${selection.selectedCount} item(s)` }],
+            details: [
+                {
+                    label: t('head.stu.selected_records'),
+                    value: t('staff.free.total_units_val', { count: selection.selectedCount }),
+                },
+            ],
         });
         if (!ok) return;
         router.post(
@@ -69,10 +85,10 @@ export default function RecycleBinIndex({
 
     const typeOptions = useMemo(
         () => [
-            { value: 'all', label: 'All Record Types' },
-            ...types.map((t) => ({ value: t.value, label: t.label })),
+            { value: 'all', label: t('admin.bin.all_types') },
+            ...types.map((item) => ({ value: item.value, label: item.label })),
         ],
-        [types]
+        [types, t]
     );
 
     const changeFilter = (value) => {
@@ -85,13 +101,13 @@ export default function RecycleBinIndex({
 
     const restoreItem = async (item) => {
         const ok = await confirm({
-            title: 'Restore Archived Record?',
-            message: 'This record will be restored back to active system tables.',
-            confirmLabel: 'Restore Record',
+            title: t('admin.bin.confirm_restore_title'),
+            message: t('admin.bin.confirm_restore_msg'),
+            confirmLabel: t('admin.bin.restore_action'),
             tone: 'emerald',
             details: [
-                { label: 'Type', value: item.type_label },
-                { label: 'Record', value: item.display_name },
+                { label: t('head.prod.col_type'), value: item.type_label },
+                { label: t('admin.bin.col_record'), value: item.display_name },
             ],
         });
         if (!ok) return;
@@ -104,13 +120,13 @@ export default function RecycleBinIndex({
 
     const purgeItem = async (item) => {
         const ok = await confirm({
-            title: 'Permanently Purge Record?',
-            message: 'This permanently erases the record from the database and cannot be undone.',
-            confirmLabel: 'Purge Permanently',
+            title: t('admin.bin.confirm_purge_title'),
+            message: t('admin.bin.confirm_purge_msg'),
+            confirmLabel: t('admin.bin.purge_action'),
             tone: 'rose',
             details: [
-                { label: 'Type', value: item.type_label },
-                { label: 'Record', value: item.display_name },
+                { label: t('head.prod.col_type'), value: item.type_label },
+                { label: t('admin.bin.col_record'), value: item.display_name },
             ],
         });
         if (!ok) return;
@@ -119,9 +135,9 @@ export default function RecycleBinIndex({
 
     const purgeExpired = async () => {
         const ok = await confirm({
-            title: 'Purge All Expired Recycle Bin Records?',
-            message: `Records older than the ${retentionDays}-day retention policy will be permanently erased.`,
-            confirmLabel: 'Run Expired Purge',
+            title: t('admin.bin.confirm_expired_title'),
+            message: t('admin.bin.confirm_expired_msg', { days: retentionDays }),
+            confirmLabel: t('admin.bin.confirm_expired_btn'),
             tone: 'rose',
         });
         if (!ok) return;
@@ -133,18 +149,19 @@ export default function RecycleBinIndex({
             <div className="ss-card p-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1">
                     <div className="w-full sm:w-64">
-                        <FieldLabel icon={Filter}>Record Type Filter</FieldLabel>
+                        <FieldLabel icon={Filter}>{t('admin.bin.filter_label')}</FieldLabel>
                         <PremiumSelect
                             searchable
                             value={selectedType}
                             onChange={changeFilter}
                             options={typeOptions}
-                            placeholder="All Record Types"
-                            searchPlaceholder="Search record type..."
+                            placeholder={t('admin.bin.all_types')}
+                            searchPlaceholder={t('admin.bin.filter_search')}
                         />
                     </div>
                     <span className="text-xs text-slate-500 sm:pb-2.5">
-                        Auto-purge retention policy: <strong>{retentionDays} days</strong>
+                        {t('admin.bin.retention_note')}{' '}
+                        <strong>{t('admin.set.days_val', { count: retentionDays })}</strong>
                     </span>
                 </div>
 
@@ -154,15 +171,21 @@ export default function RecycleBinIndex({
                     className="ss-btn border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 shrink-0"
                 >
                     <Flame className="h-3.5 w-3.5" />
-                    Run Expired Purge Now
+                    {t('admin.bin.purge_expired_btn')}
                 </button>
             </div>
 
             <div className="ss-card overflow-hidden">
-                <div className="p-5">
+                <CardHeader
+                    icon={Trash2}
+                    title={t('admin.bin.table_title')}
+                    subtitle={t('admin.bin.table_sub')}
+                    tone="rose"
+                />
+                <div className="ss-card-body">
                     <TableSelectionBar
                         count={selection.selectedCount}
-                        itemLabel="trashed record(s)"
+                        itemLabel={t('admin.bin.item_selected')}
                         onClear={selection.clear}
                     >
                         <button
@@ -171,7 +194,7 @@ export default function RecycleBinIndex({
                             className="ss-btn-sm bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                             <RotateCcw className="h-3.5 w-3.5" />
-                            Restore Selected
+                            {t('admin.bin.restore_selected')}
                         </button>
                         <button
                             type="button"
@@ -179,7 +202,7 @@ export default function RecycleBinIndex({
                             className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
                         >
                             <Trash2 className="h-3.5 w-3.5" />
-                            Purge Selected
+                            {t('admin.bin.purge_selected')}
                         </button>
                     </TableSelectionBar>
 
@@ -193,14 +216,16 @@ export default function RecycleBinIndex({
                                             indeterminate={selection.someSelected}
                                             disabled={pageItems.length === 0}
                                             onChange={selection.toggleAll}
-                                            ariaLabel="Select all trashed records on this page"
+                                            ariaLabel={t('admin.bin.select_all_aria')}
                                         />
                                     </th>
-                                    <th>Type</th>
-                                    <th>Record</th>
-                                    <th>Deleted At</th>
-                                    <th>Scheduled Purge</th>
-                                    <th className="ss-sticky-action-th">Actions</th>
+                                    <th>{t('head.prod.col_type')}</th>
+                                    <th>{t('admin.bin.col_record')}</th>
+                                    <th>{t('admin.bin.col_deleted')}</th>
+                                    <th>{t('admin.bin.col_purge')}</th>
+                                    <th className="ss-sticky-action-th">
+                                        {t('pos.sales.col_actions')}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -216,7 +241,9 @@ export default function RecycleBinIndex({
                                                 <TableCheckbox
                                                     checked={checked}
                                                     onChange={() => selection.toggle(rowKey)}
-                                                    ariaLabel={`Select ${item.display_name}`}
+                                                    ariaLabel={t('head.prod.select_one_aria', {
+                                                        name: item.display_name,
+                                                    })}
                                                 />
                                             </td>
                                             <td className="py-3 pr-3">
@@ -238,14 +265,14 @@ export default function RecycleBinIndex({
                                                     actions={[
                                                         {
                                                             key: 'restore',
-                                                            label: 'Restore Record',
+                                                            label: t('admin.bin.restore_action'),
                                                             icon: RotateCcw,
                                                             tone: 'solidEmerald',
                                                             onClick: () => restoreItem(item),
                                                         },
                                                         {
                                                             key: 'purge',
-                                                            label: 'Purge Permanently',
+                                                            label: t('admin.bin.purge_action'),
                                                             icon: Trash2,
                                                             tone: 'rose',
                                                             onClick: () => purgeItem(item),
@@ -264,18 +291,18 @@ export default function RecycleBinIndex({
                                                 tone="emerald"
                                                 title={
                                                     selectedType !== 'all'
-                                                        ? 'No archived records for this type'
-                                                        : 'Recycle Bin is clean'
+                                                        ? t('admin.bin.empty_filtered_title')
+                                                        : t('admin.bin.empty_title')
                                                 }
                                                 description={
                                                     selectedType !== 'all'
-                                                        ? 'Switch back to All Record Types to view archived items from other modules.'
-                                                        : 'Archived products, students, departments, and accounts will appear here before auto-purge.'
+                                                        ? t('admin.bin.empty_filtered_desc')
+                                                        : t('admin.bin.empty_desc')
                                                 }
                                                 action={
                                                     selectedType !== 'all'
                                                         ? {
-                                                              label: 'Show All Record Types',
+                                                              label: t('admin.bin.show_all_types'),
                                                               icon: Filter,
                                                               variant: 'outline',
                                                               onClick: () => changeFilter('all'),
@@ -293,7 +320,7 @@ export default function RecycleBinIndex({
                 <ClientPagination
                     pagination={itemPagination}
                     perPageOptions={[10, 15, 25, 50]}
-                    itemLabel="trashed records"
+                    itemLabel={t('admin.bin.item_label')}
                 />
             </div>
         </AppLayout>

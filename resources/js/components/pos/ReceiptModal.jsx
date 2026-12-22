@@ -1,6 +1,7 @@
 import { Printer, X } from 'lucide-react';
-import { formatCurrency } from '../../lib/format';
 import { useConfirm } from '../ui/ConfirmationModal';
+import { formatCurrency } from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function ReceiptModal({
     sale,
@@ -9,19 +10,20 @@ export default function ReceiptModal({
     fallbackShift = '',
     onClose,
 }) {
+    const { t } = usePreferences();
     const confirm = useConfirm();
 
     if (!sale) return null;
 
     const handlePrint = async () => {
         const ok = await confirm({
-            title: 'Print POS Sales Receipt?',
-            message: 'Open the print dialog for this customer receipt.',
-            confirmLabel: 'Print Receipt',
+            title: t('pos.receipt.confirm_title'),
+            message: t('pos.receipt.confirm_msg'),
+            confirmLabel: t('pos.receipt.print_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Receipt #', value: sale.receipt_number },
-                { label: 'Total', value: formatCurrency(sale.total_amount) },
+                { label: t('staff.shifts.col_receipt'), value: sale.receipt_number },
+                { label: t('staff.shifts.col_total'), value: formatCurrency(sale.total_amount) },
             ],
         });
         if (!ok) return;
@@ -51,34 +53,34 @@ export default function ReceiptModal({
 
                 <div className="text-xs space-y-1 border-b border-dashed border-slate-300 pb-3 mb-3">
                     <div className="flex justify-between">
-                        <span className="text-slate-500">Receipt #:</span>
+                        <span className="text-slate-500">{t('staff.shifts.col_receipt')}:</span>
                         <span className="font-mono font-bold text-slate-900">
                             {sale.receipt_number}
                         </span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-slate-500">Shift:</span>
+                        <span className="text-slate-500">{t('staff.shifts.col_shift_short')}:</span>
                         <span className="font-mono">
                             {sale.shift?.shift_number || fallbackShift || '-'}
                         </span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-slate-500">Cashier:</span>
+                        <span className="text-slate-500">{t('pos.receipt.cashier')}</span>
                         <span>{sale.cashier?.name || fallbackCashier || '-'}</span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-slate-500">Date:</span>
+                        <span className="text-slate-500">{t('pos.receipt.date')}</span>
                         <span>{String(sale.created_at).replace('T', ' ').slice(0, 19)}</span>
                     </div>
                     {sale.customer_name && (
                         <div className="flex justify-between">
-                            <span className="text-slate-500">Customer:</span>
+                            <span className="text-slate-500">{t('pos.receipt.customer')}</span>
                             <span>{sale.customer_name}</span>
                         </div>
                     )}
                     {sale.status === 'voided' && (
                         <div className="mt-2 text-center font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded py-1 uppercase">
-                            VOIDED RECEIPT
+                            {t('pos.receipt.voided_banner')}
                         </div>
                     )}
                 </div>
@@ -88,9 +90,9 @@ export default function ReceiptModal({
                         <thead>
                             <tr>
                                 <th className="ss-th-num">#</th>
-                                <th>Item</th>
-                                <th className="text-center">Qty</th>
-                                <th className="text-right">Total</th>
+                                <th>{t('pos.receipt.col_item')}</th>
+                                <th className="text-center">{t('pos.receipt.col_qty')}</th>
+                                <th className="text-right">{t('staff.shifts.col_total')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -99,14 +101,16 @@ export default function ReceiptModal({
                                     <td className="ss-td-num">{idx + 1}</td>
                                     <td>
                                         <div className="font-medium text-slate-900">
-                                            {item.product?.name || 'Item'}
+                                            {item.product?.name || t('pos.receipt.col_item')}
                                         </div>
                                         <div className="text-[10px] text-slate-400">
-                                            {formatCurrency(item.unit_price)} ea
+                                            {t('pos.receipt.each', {
+                                                price: formatCurrency(item.unit_price),
+                                            })}
                                         </div>
                                     </td>
                                     <td className="text-center font-mono">{item.quantity}</td>
-                                    <td className="text-right font-mono font-semibold">
+                                    <td className="text-right ss-money font-semibold">
                                         {formatCurrency(item.line_total)}
                                     </td>
                                 </tr>
@@ -117,16 +121,16 @@ export default function ReceiptModal({
 
                 <div className="text-xs space-y-1 border-t border-dashed border-slate-300 pt-3">
                     <div className="flex justify-between text-sm font-bold text-slate-900">
-                        <span>TOTAL</span>
-                        <span className="font-mono">{formatCurrency(sale.total_amount)}</span>
+                        <span>{t('pos.receipt.total_upper')}</span>
+                        <span className="ss-money">{formatCurrency(sale.total_amount)}</span>
                     </div>
                     <div className="flex justify-between text-slate-600">
-                        <span>Cash Tendered</span>
-                        <span className="font-mono">{formatCurrency(sale.amount_tendered)}</span>
+                        <span>{t('pos.receipt.cash_tendered')}</span>
+                        <span className="ss-money">{formatCurrency(sale.amount_tendered)}</span>
                     </div>
                     <div className="flex justify-between font-semibold text-emerald-700">
-                        <span>Change</span>
-                        <span className="font-mono">{formatCurrency(sale.change_amount)}</span>
+                        <span>{t('pos.cart.change_label')}</span>
+                        <span className="ss-money">{formatCurrency(sale.change_amount)}</span>
                     </div>
                 </div>
 
@@ -143,7 +147,7 @@ export default function ReceiptModal({
                         className="ss-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
                         <Printer className="h-3.5 w-3.5" />
-                        Print Receipt
+                        {t('pos.receipt.print_btn')}
                     </button>
                     <button
                         type="button"
@@ -151,7 +155,7 @@ export default function ReceiptModal({
                         className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     >
                         <X className="h-3.5 w-3.5" />
-                        Close
+                        {t('pos.receipt.close_btn')}
                     </button>
                 </div>
             </div>

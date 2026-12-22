@@ -12,11 +12,13 @@ import {
     User,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
-import { CardHeader } from '../ui/Card';
 import PremiumSelect from '../ui/PremiumSelect';
+import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function WalkInRequisitionForm({ departments = [], officeSupplies = [] }) {
+    const { t } = usePreferences();
     const [departmentId, setDepartmentId] = useState('');
     const [requesterName, setRequesterName] = useState('');
     const [purpose, setPurpose] = useState('');
@@ -84,14 +86,20 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
         const dept = departments.find((d) => String(d.id) === String(departmentId));
         const totalQty = items.reduce((s, i) => s + Number(i.quantity || 0), 0);
         const ok = await confirm({
-            title: 'Submit Walk-In Requisition?',
-            message: 'This request will enter the Operations Head approval queue as Pending.',
-            confirmLabel: 'Submit Request',
+            title: t('staff.req.walkin_confirm_title'),
+            message: t('staff.req.walkin_confirm_msg'),
+            confirmLabel: t('staff.req.walkin_confirm_btn'),
             tone: 'emerald',
             details: [
-                { label: 'Department', value: dept ? `${dept.code} — ${dept.name}` : '-' },
-                { label: 'Requester', value: requesterName },
-                { label: 'Items', value: `${items.length} line(s) · ${totalQty} total qty` },
+                {
+                    label: t('staff.req.col_dept'),
+                    value: dept ? `${dept.code} — ${dept.name}` : '-',
+                },
+                { label: t('staff.req.col_requester'), value: requesterName },
+                {
+                    label: t('portal.confirm_items'),
+                    value: t('portal.confirm_items_val', { lines: items.length, units: totalQty }),
+                },
             ],
         });
         if (!ok) return;
@@ -120,18 +128,18 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
     };
 
     return (
-        <form onSubmit={submit} className="ss-card overflow-hidden mb-6">
+        <form onSubmit={submit} className="ss-card mb-6 overflow-hidden">
             <CardHeader
                 icon={ClipboardPlus}
-                title="Encode Walk-In Department Request"
-                subtitle="Walk-in requests still enter Head's Approval Queue as Pending before supplies can be released."
+                title={t('staff.req.walkin_title')}
+                subtitle={t('staff.req.walkin_sub')}
                 tone="emerald"
             />
             <div className="ss-card-body space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
                         <FieldLabel icon={Building2} required>
-                            Department
+                            {t('staff.req.col_dept')}
                         </FieldLabel>
                         <PremiumSelect
                             required
@@ -139,13 +147,13 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                             value={departmentId}
                             onChange={setDepartmentId}
                             options={departmentOptions}
-                            placeholder="Select department..."
-                            searchPlaceholder="Search department or code..."
+                            placeholder={t('staff.req.dept_placeholder')}
+                            searchPlaceholder={t('staff.req.dept_search')}
                         />
                     </div>
                     <div>
                         <FieldLabel icon={User} required value={requesterName} maxLength={150}>
-                            Requester Name
+                            {t('staff.req.requester_label')}
                         </FieldLabel>
                         <input
                             type="text"
@@ -153,20 +161,20 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                             maxLength={150}
                             value={requesterName}
                             onChange={(e) => setRequesterName(e.target.value)}
-                            placeholder="Faculty / Office staff name"
+                            placeholder={t('staff.req.requester_placeholder')}
                             className="ss-input"
                         />
                     </div>
                     <div>
                         <FieldLabel icon={FileText} value={purpose} maxLength={500}>
-                            Purpose
+                            {t('staff.req.purpose_label')}
                         </FieldLabel>
                         <input
                             type="text"
                             maxLength={500}
                             value={purpose}
                             onChange={(e) => setPurpose(e.target.value)}
-                            placeholder="e.g., Monthly office restock"
+                            placeholder={t('staff.req.purpose_placeholder')}
                             className="ss-input"
                         />
                     </div>
@@ -175,20 +183,20 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                     <div className="sm:col-span-7">
                         <FieldLabel icon={Package} required>
-                            Office Supply
+                            {t('staff.req.supply_label')}
                         </FieldLabel>
                         <PremiumSelect
                             searchable
                             value={selectedProductId}
                             onChange={setSelectedProductId}
                             options={supplyOptions}
-                            placeholder="Select office supply..."
-                            searchPlaceholder="Search supply name or SKU..."
+                            placeholder={t('staff.req.supply_placeholder')}
+                            searchPlaceholder={t('staff.req.supply_search')}
                         />
                     </div>
                     <div className="sm:col-span-2">
                         <FieldLabel icon={Hash} required>
-                            Qty
+                            {t('staff.req.qty_short')}
                         </FieldLabel>
                         <input
                             type="number"
@@ -208,7 +216,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                             className="ss-btn w-full border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                         >
                             <Plus className="h-3.5 w-3.5" />
-                            Add Item
+                            {t('staff.req.add_item')}
                         </button>
                     </div>
                 </div>
@@ -218,7 +226,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                         {items.map((i) => (
                             <div
                                 key={i.product_id}
-                                className="px-3.5 py-2.5 flex items-center justify-between"
+                                className="px-3.5 py-2.5 flex items-center justify-between gap-2"
                             >
                                 <span>
                                     <strong>{i.name}</strong> — {i.quantity} {i.unit}
@@ -226,9 +234,9 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                                 <button
                                     type="button"
                                     onClick={() => removeItem(i.product_id)}
-                                    title="Remove item"
-                                    aria-label={`Remove ${i.name}`}
-                                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition cursor-pointer"
+                                    title={t('staff.req.remove_item')}
+                                    aria-label={`${t('staff.req.remove_item')}: ${i.name}`}
+                                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition cursor-pointer shrink-0"
                                 >
                                     <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -243,7 +251,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                     className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
                     <Send className="h-3.5 w-3.5" />
-                    {submitting ? 'Submitting...' : 'Submit Walk-In Request for Head Approval'}
+                    {submitting ? t('staff.req.submitting') : t('staff.req.walkin_submit')}
                 </button>
             </div>
         </form>

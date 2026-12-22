@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
 import { useConfirm } from '../ui/ConfirmationModal';
+import { usePreferences } from '../../contexts/PreferencesContext';
 import { BookOpen, ChevronsUpDown, KeyRound, LogOut, User } from 'lucide-react';
 
 const ROLE_LABELS = {
@@ -21,6 +22,7 @@ export default function SidebarUserMenu({ user, currentUrl = '', collapsed = fal
     const [avatarFailed, setAvatarFailed] = useState(false);
     const menuRef = useRef(null);
     const confirm = useConfirm();
+    const { t } = usePreferences();
 
     useEffect(() => {
         if (!open) return;
@@ -45,7 +47,10 @@ export default function SidebarUserMenu({ user, currentUrl = '', collapsed = fal
 
     if (!user) return null;
 
-    const roleLabel = ROLE_LABELS[user.role] || user.role || 'User';
+    const roleLabel =
+        t(`role.${user.role}`) !== `role.${user.role}`
+            ? t(`role.${user.role}`)
+            : ROLE_LABELS[user.role] || user.role || 'User';
     const isActive = (href) =>
         currentUrl === href ||
         currentUrl.startsWith(`${href}?`) ||
@@ -54,13 +59,13 @@ export default function SidebarUserMenu({ user, currentUrl = '', collapsed = fal
     const handleLogout = async () => {
         setOpen(false);
         const ok = await confirm({
-            title: 'Sign Out of StockSync?',
-            message: 'You will be logged out of your current workspace session.',
-            confirmLabel: 'Yes, Sign Out',
+            title: t('logout.title'),
+            message: t('logout.message'),
+            confirmLabel: t('logout.confirm'),
             tone: 'rose',
             details: [
-                { label: 'Account', value: user.name },
-                { label: 'Role', value: roleLabel },
+                { label: t('logout.account'), value: user.name },
+                { label: t('logout.role'), value: roleLabel },
             ],
         });
         if (!ok) return;
@@ -100,7 +105,7 @@ export default function SidebarUserMenu({ user, currentUrl = '', collapsed = fal
                         }`}
                     >
                         <User className="h-3.5 w-3.5 shrink-0" />
-                        Profile
+                        {t('menu.profile')}
                     </Link>
 
                     <Link
@@ -114,7 +119,7 @@ export default function SidebarUserMenu({ user, currentUrl = '', collapsed = fal
                         }`}
                     >
                         <KeyRound className="h-3.5 w-3.5 shrink-0" />
-                        Change Password
+                        {t('menu.password')}
                     </Link>
 
                     <Link
@@ -128,7 +133,7 @@ export default function SidebarUserMenu({ user, currentUrl = '', collapsed = fal
                         }`}
                     >
                         <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                        Help Center &amp; Docs
+                        {t('menu.help')}
                     </Link>
 
                     <div className="my-1 border-t border-slate-100" />
@@ -140,7 +145,7 @@ export default function SidebarUserMenu({ user, currentUrl = '', collapsed = fal
                         className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition cursor-pointer"
                     >
                         <LogOut className="h-3.5 w-3.5 shrink-0" />
-                        Sign Out
+                        {t('menu.sign_out')}
                     </button>
                 </div>
             )}

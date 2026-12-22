@@ -1,15 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
-import { CalendarCheck, CalendarDays, FileSearch, Filter, RotateCcw, Search } from 'lucide-react';
+import {
+    CalendarCheck,
+    CalendarDays,
+    FileSearch,
+    FileSpreadsheet,
+    Filter,
+    RotateCcw,
+    Search,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
+    const { t } = usePreferences();
     const [search, setSearch] = useState(filters.search || '');
     const [moduleFilter, setModuleFilter] = useState(filters.module || '');
     const [dateFrom, setDateFrom] = useState(filters.date_from || '');
@@ -18,10 +29,10 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
 
     const moduleOptions = useMemo(
         () => [
-            { value: '', label: 'All Modules' },
+            { value: '', label: t('admin.audit.all_modules') },
             ...modules.map((mod) => ({ value: mod, label: mod })),
         ],
-        [modules]
+        [modules, t]
     );
 
     useEffect(() => {
@@ -48,66 +59,73 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
 
     const rows = logs?.data || [];
     const rowOffset = getRowOffset(logs);
+    const hasFilters = Boolean(search || moduleFilter || dateFrom || dateTo);
 
     return (
         <AppLayout title="Immutable Audit Trail & System Logs">
             <div className="ss-card p-4 mb-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div>
-                        <FieldLabel icon={Search}>Search Audit Logs</FieldLabel>
+                        <FieldLabel icon={Search}>{t('admin.audit.search_label')}</FieldLabel>
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search action, description, or IP..."
+                            placeholder={t('admin.audit.search_placeholder')}
                             className="ss-input"
                         />
                     </div>
                     <div>
-                        <FieldLabel icon={Filter}>Module Filter</FieldLabel>
+                        <FieldLabel icon={Filter}>{t('admin.audit.module_filter')}</FieldLabel>
                         <PremiumSelect
                             searchable
                             clearable
                             value={moduleFilter}
                             onChange={setModuleFilter}
                             options={moduleOptions}
-                            placeholder="All Modules"
-                            searchPlaceholder="Search module..."
+                            placeholder={t('admin.audit.all_modules')}
+                            searchPlaceholder={t('admin.audit.module_search')}
                         />
                     </div>
                     <div>
-                        <FieldLabel icon={CalendarDays}>Date From</FieldLabel>
+                        <FieldLabel icon={CalendarDays}>{t('head.reports.date_from')}</FieldLabel>
                         <PremiumDatePicker
                             value={dateFrom}
                             onChange={setDateFrom}
                             max={dateTo || ''}
-                            placeholder="Select start date..."
+                            placeholder={t('head.reports.date_from_placeholder')}
                         />
                     </div>
                     <div>
-                        <FieldLabel icon={CalendarCheck}>Date To</FieldLabel>
+                        <FieldLabel icon={CalendarCheck}>{t('head.reports.date_to')}</FieldLabel>
                         <PremiumDatePicker
                             value={dateTo}
                             onChange={setDateTo}
                             min={dateFrom || ''}
-                            placeholder="Select end date..."
+                            placeholder={t('head.reports.date_to_placeholder')}
                         />
                     </div>
                 </div>
             </div>
 
             <div className="ss-card overflow-hidden">
-                <div className="p-5">
+                <CardHeader
+                    icon={FileSpreadsheet}
+                    title={t('admin.audit.table_title')}
+                    subtitle={t('admin.audit.table_sub')}
+                    tone="violet"
+                />
+                <div className="ss-card-body">
                     <div className="ss-table-wrap">
                         <table className="ss-table min-w-[760px]">
                             <thead>
                                 <tr>
                                     <th className="ss-th-num">#</th>
-                                    <th>Timestamp</th>
-                                    <th>Actor</th>
-                                    <th>Module / Action</th>
-                                    <th>Description</th>
-                                    <th>IP</th>
+                                    <th>{t('admin.audit.col_timestamp')}</th>
+                                    <th>{t('admin.audit.col_actor')}</th>
+                                    <th>{t('admin.audit.col_module_action')}</th>
+                                    <th>{t('admin.audit.col_desc')}</th>
+                                    <th>{t('admin.audit.col_ip')}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -119,7 +137,7 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
                                         </td>
                                         <td className="py-2.5 px-3 whitespace-nowrap">
                                             <div className="font-semibold text-slate-900">
-                                                {log.user?.name || 'System'}
+                                                {log.user?.name || t('head.led.system_actor')}
                                             </div>
                                             <div className="text-[11px] text-slate-400 uppercase">
                                                 {log.user?.role || '-'}
@@ -134,9 +152,9 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
                                             </div>
                                         </td>
                                         <td className="py-2.5 px-3 text-slate-700">
-                                            <p title={log.description} className="ss-cell-clamp">
+                                            <div title={log.description} className="ss-cell-clamp">
                                                 {log.description}
-                                            </p>
+                                            </div>
                                         </td>
                                         <td className="py-2.5 pl-3 font-mono text-slate-500">
                                             {log.ip_address || '-'}
@@ -150,19 +168,19 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
                                                 icon={FileSearch}
                                                 tone="violet"
                                                 title={
-                                                    search || moduleFilter || dateFrom || dateTo
-                                                        ? 'No matching audit entries'
-                                                        : 'No audit entries recorded yet'
+                                                    hasFilters
+                                                        ? t('admin.audit.empty_match_title')
+                                                        : t('admin.audit.empty_title')
                                                 }
                                                 description={
-                                                    search || moduleFilter || dateFrom || dateTo
-                                                        ? 'Try clearing or adjusting your search keywords, module filter, or date range.'
-                                                        : 'System-wide security and operational actions will automatically appear here.'
+                                                    hasFilters
+                                                        ? t('admin.audit.empty_match_desc')
+                                                        : t('admin.audit.empty_desc')
                                                 }
                                                 action={
-                                                    search || moduleFilter || dateFrom || dateTo
+                                                    hasFilters
                                                         ? {
-                                                              label: 'Reset Filters',
+                                                              label: t('head.prod.reset_filters'),
                                                               icon: RotateCcw,
                                                               variant: 'outline',
                                                               onClick: () => {
@@ -182,7 +200,7 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
                         </table>
                     </div>
                 </div>
-                <ServerPagination paginator={logs} itemLabel="audit logs" />
+                <ServerPagination paginator={logs} itemLabel={t('admin.audit.item_label')} />
             </div>
         </AppLayout>
     );

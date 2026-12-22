@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import EmptyState from '../../../components/ui/EmptyState';
 import { router } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -7,6 +6,7 @@ import {
     Boxes,
     FolderTree,
     Layers,
+    Package,
     PackageSearch,
     PackageX,
     Pencil,
@@ -22,17 +22,13 @@ import {
     useTableSelection,
 } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
-import { KpiCard } from '../../../components/ui/Card';
-import { formatCompactNumber, formatCurrency, formatNumber } from '../../../lib/format';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader, KpiCard } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
-
-const STOCK_LEVEL_OPTIONS = [
-    { value: '', label: 'All Stock Levels' },
-    { value: 'low', label: 'Low Stock' },
-    { value: 'out', label: 'Out of Stock' },
-];
+import { formatCompactNumber, formatCurrency, formatNumber } from '../../../lib/format';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function ProductsIndex({
     products,
@@ -41,6 +37,7 @@ export default function ProductsIndex({
     filters = {},
     stats = {},
 }) {
+    const { t } = usePreferences();
     const [search, setSearch] = useState(filters.search || '');
     const [categoryId, setCategoryId] = useState(filters.category_id || '');
     const [productType, setProductType] = useState(filters.product_type || '');
@@ -49,20 +46,29 @@ export default function ProductsIndex({
     const firstRender = useRef(true);
     const confirm = useConfirm();
 
+    const stockLevelOptions = useMemo(
+        () => [
+            { value: '', label: t('head.prod.all_stock') },
+            { value: 'low', label: t('head.prod.low_stock') },
+            { value: 'out', label: t('head.prod.out_stock') },
+        ],
+        [t]
+    );
+
     const categoryFilterOptions = useMemo(
         () => [
-            { value: '', label: 'All Categories' },
+            { value: '', label: t('head.prod.all_categories') },
             ...categories.map((c) => ({ value: c.id, label: c.name })),
         ],
-        [categories]
+        [categories, t]
     );
 
     const typeFilterOptions = useMemo(
         () => [
-            { value: '', label: 'All Classifications' },
-            ...productTypes.map((t) => ({ value: t.value, label: t.label })),
+            { value: '', label: t('head.prod.all_types') },
+            ...productTypes.map((pt) => ({ value: pt.value, label: pt.label })),
         ],
-        [productTypes]
+        [productTypes, t]
     );
 
     useEffect(() => {
@@ -70,7 +76,7 @@ export default function ProductsIndex({
             firstRender.current = false;
             return;
         }
-        const t = setTimeout(() => {
+        const timer = setTimeout(() => {
             router.get(
                 '/head/inventory/products',
                 {
@@ -82,20 +88,22 @@ export default function ProductsIndex({
                 { preserveState: true, replace: true }
             );
         }, 350);
-        return () => clearTimeout(t);
+        return () => clearTimeout(timer);
     }, [search, categoryId, productType, stockState]);
 
     const archive = async (p) => {
         const ok = await confirm({
-            title: 'Archive Product to Recycle Bin?',
-            message:
-                'The product will be removed from active catalog lists and can be restored from the Recycle Bin.',
-            confirmLabel: 'Move to Recycle Bin',
+            title: t('head.prod.archive_confirm_title'),
+            message: t('head.prod.archive_confirm_msg'),
+            confirmLabel: t('head.prod.archive_confirm_btn'),
             tone: 'rose',
             details: [
-                { label: 'SKU', value: p.sku },
-                { label: 'Product', value: p.name },
-                { label: 'Current Stock', value: `${p.stock_quantity} ${p.unit_of_measure}` },
+                { label: t('head.prod.sku_label'), value: p.sku },
+                { label: t('head.prod.col_product'), value: p.name },
+                {
+                    label: t('head.prod.current_stock'),
+                    value: `${p.stock_quantity} ${p.unit_of_measure}`,
+                },
             ],
         });
         if (!ok) return;
@@ -108,12 +116,16 @@ export default function ProductsIndex({
     const bulkArchive = async () => {
         if (selection.selectedCount === 0) return;
         const ok = await confirm({
-            title: 'Archive Selected Products?',
-            message:
-                'Selected products will be moved to the Recycle Bin and can be restored anytime.',
-            confirmLabel: `Archive ${selection.selectedCount} Product(s)`,
+            title: t('head.prod.bulk_confirm_title'),
+            message: t('head.prod.bulk_confirm_msg'),
+            confirmLabel: t('head.prod.bulk_confirm_btn', { count: selection.selectedCount }),
             tone: 'rose',
-            details: [{ label: 'Selected Items', value: `${selection.selectedCount} product(s)` }],
+            details: [
+                {
+                    label: t('head.prod.selected_items'),
+                    value: `${selection.selectedCount} ${t('head.prod.item_selected')}`,
+                },
+            ],
         });
         if (!ok) return;
         router.post(
@@ -126,32 +138,34 @@ export default function ProductsIndex({
         );
     };
 
+    const hasActiveFilters = Boolean(search || categoryId || productType || stockState);
+
     return (
         <AppLayout title="Master Product Catalog">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
                 <KpiCard
                     icon={Boxes}
                     tone="emerald"
-                    label="Total Catalog Items"
+                    label={t('head.prod.kpi_total')}
                     value={formatCompactNumber(stats.total)}
                     fullValue={formatNumber(stats.total)}
-                    subtitle="Registered master products"
+                    subtitle={t('head.prod.kpi_total_sub')}
                 />
                 <KpiCard
                     icon={AlertTriangle}
                     tone="amber"
-                    label="Low Stock Alerts"
+                    label={t('head.prod.kpi_low')}
                     value={formatCompactNumber(stats.low_stock)}
                     fullValue={formatNumber(stats.low_stock)}
-                    subtitle="At or below minimum level"
+                    subtitle={t('head.prod.kpi_low_sub')}
                 />
                 <KpiCard
                     icon={PackageX}
                     tone="rose"
-                    label="Out of Stock"
+                    label={t('head.prod.kpi_out')}
                     value={formatCompactNumber(stats.out_of_stock)}
                     fullValue={formatNumber(stats.out_of_stock)}
-                    subtitle="Needs immediate restock"
+                    subtitle={t('head.prod.kpi_out_sub')}
                 />
             </div>
 
@@ -166,56 +180,62 @@ export default function ProductsIndex({
 
             <div className="ss-card p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
-                    <FieldLabel icon={Search}>Search Catalog</FieldLabel>
+                    <FieldLabel icon={Search}>{t('head.prod.search_label')}</FieldLabel>
                     <input
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search name, SKU, or barcode..."
+                        placeholder={t('head.prod.search_placeholder')}
                         className="ss-input"
                     />
                 </div>
                 <div>
-                    <FieldLabel icon={FolderTree}>Category Filter</FieldLabel>
+                    <FieldLabel icon={FolderTree}>{t('head.prod.cat_filter')}</FieldLabel>
                     <PremiumSelect
                         searchable
                         clearable
                         value={categoryId}
                         onChange={setCategoryId}
                         options={categoryFilterOptions}
-                        placeholder="All Categories"
-                        searchPlaceholder="Search category..."
+                        placeholder={t('head.prod.all_categories')}
+                        searchPlaceholder={t('head.prod.cat_search')}
                     />
                 </div>
                 <div>
-                    <FieldLabel icon={Layers}>Classification Filter</FieldLabel>
+                    <FieldLabel icon={Layers}>{t('head.prod.type_filter')}</FieldLabel>
                     <PremiumSelect
                         searchable={false}
                         clearable
                         value={productType}
                         onChange={setProductType}
                         options={typeFilterOptions}
-                        placeholder="All Classifications"
+                        placeholder={t('head.prod.all_types')}
                     />
                 </div>
                 <div>
-                    <FieldLabel icon={AlertTriangle}>Stock Level Filter</FieldLabel>
+                    <FieldLabel icon={AlertTriangle}>{t('head.prod.stock_filter')}</FieldLabel>
                     <PremiumSelect
                         searchable={false}
                         clearable
                         value={stockState}
                         onChange={setStockState}
-                        options={STOCK_LEVEL_OPTIONS}
-                        placeholder="All Stock Levels"
+                        options={stockLevelOptions}
+                        placeholder={t('head.prod.all_stock')}
                     />
                 </div>
             </div>
 
             <div className="ss-card overflow-hidden">
-                <div className="p-5">
+                <CardHeader
+                    icon={Package}
+                    title={t('head.prod.table_title')}
+                    subtitle={t('head.prod.table_sub')}
+                    tone="emerald"
+                />
+                <div className="ss-card-body">
                     <TableSelectionBar
                         count={selection.selectedCount}
-                        itemLabel="product(s)"
+                        itemLabel={t('head.prod.item_selected')}
                         onClear={selection.clear}
                     >
                         <button
@@ -224,7 +244,7 @@ export default function ProductsIndex({
                             className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
                         >
                             <Archive className="h-3.5 w-3.5" />
-                            Archive Selected
+                            {t('head.prod.archive_selected')}
                         </button>
                     </TableSelectionBar>
 
@@ -238,15 +258,17 @@ export default function ProductsIndex({
                                             indeterminate={selection.someSelected}
                                             disabled={rows.length === 0}
                                             onChange={selection.toggleAll}
-                                            ariaLabel="Select all products on this page"
+                                            ariaLabel={t('head.prod.select_all_aria')}
                                         />
                                     </th>
-                                    <th>Product</th>
-                                    <th>SKU / Barcode</th>
-                                    <th>Type</th>
-                                    <th className="text-right">Cost / Sell</th>
-                                    <th className="text-right">Stock</th>
-                                    <th className="ss-sticky-action-th">Actions</th>
+                                    <th>{t('head.prod.col_product')}</th>
+                                    <th>{t('head.prod.col_sku_barcode')}</th>
+                                    <th>{t('head.prod.col_type')}</th>
+                                    <th className="text-right">{t('head.prod.col_cost_sell')}</th>
+                                    <th className="text-right">{t('head.prod.col_stock')}</th>
+                                    <th className="ss-sticky-action-th">
+                                        {t('pos.sales.col_actions')}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -259,7 +281,9 @@ export default function ProductsIndex({
                                                 <TableCheckbox
                                                     checked={checked}
                                                     onChange={() => selection.toggle(p.id)}
-                                                    ariaLabel={`Select ${p.name}`}
+                                                    ariaLabel={t('head.prod.select_one_aria', {
+                                                        name: p.name,
+                                                    })}
                                                 />
                                             </td>
                                             <td className="py-3 pr-3">
@@ -268,14 +292,14 @@ export default function ProductsIndex({
                                                         <img
                                                             src={`/storage/${p.image_path}`}
                                                             alt={p.name}
-                                                            className="h-9 w-9 rounded-lg object-cover border border-slate-200"
+                                                            className="h-9 w-9 rounded-lg object-cover border border-slate-200 shrink-0"
                                                         />
                                                     ) : (
-                                                        <span className="h-9 w-9 rounded-lg bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-[11px]">
+                                                        <span className="h-9 w-9 rounded-lg bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-[11px] shrink-0">
                                                             {p.name.slice(0, 2).toUpperCase()}
                                                         </span>
                                                     )}
-                                                    <div>
+                                                    <div className="min-w-0">
                                                         <div className="font-semibold text-slate-900">
                                                             {p.name}
                                                         </div>
@@ -318,14 +342,14 @@ export default function ProductsIndex({
                                                     actions={[
                                                         {
                                                             key: 'edit',
-                                                            label: 'Edit Product',
+                                                            label: t('head.prod.edit_btn'),
                                                             icon: Pencil,
                                                             tone: 'default',
                                                             onClick: () => setEditingProduct(p),
                                                         },
                                                         {
                                                             key: 'archive',
-                                                            label: 'Archive to Recycle Bin',
+                                                            label: t('head.prod.archive_btn'),
                                                             icon: Archive,
                                                             tone: 'rose',
                                                             onClick: () => archive(p),
@@ -343,28 +367,19 @@ export default function ProductsIndex({
                                                 icon={PackageSearch}
                                                 tone="emerald"
                                                 title={
-                                                    search ||
-                                                    categoryId ||
-                                                    productType ||
-                                                    stockState
-                                                        ? 'No matching products found'
-                                                        : 'Your master catalog is empty'
+                                                    hasActiveFilters
+                                                        ? t('head.prod.empty_match_title')
+                                                        : t('head.prod.empty_title')
                                                 }
                                                 description={
-                                                    search ||
-                                                    categoryId ||
-                                                    productType ||
-                                                    stockState
-                                                        ? 'Try clearing or adjusting your search query, category, product type, or stock alert filter.'
-                                                        : 'Add your first school supply, office item, or free kit product using the form above.'
+                                                    hasActiveFilters
+                                                        ? t('head.prod.empty_match_desc')
+                                                        : t('head.prod.empty_desc')
                                                 }
                                                 action={
-                                                    search ||
-                                                    categoryId ||
-                                                    productType ||
-                                                    stockState
+                                                    hasActiveFilters
                                                         ? {
-                                                              label: 'Reset Filters',
+                                                              label: t('head.prod.reset_filters'),
                                                               icon: RotateCcw,
                                                               variant: 'outline',
                                                               onClick: () => {
@@ -384,7 +399,7 @@ export default function ProductsIndex({
                         </table>
                     </div>
                 </div>
-                <ServerPagination paginator={products} itemLabel="products" />
+                <ServerPagination paginator={products} itemLabel={t('pos.item_products')} />
             </div>
         </AppLayout>
     );

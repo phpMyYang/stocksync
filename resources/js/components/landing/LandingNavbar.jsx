@@ -11,13 +11,15 @@ import {
     Users,
     X,
 } from 'lucide-react';
+import { usePreferences } from '../../contexts/PreferencesContext';
+import PreferencesControls from '../layout/PreferencesControls';
 
 const NAV_LINKS = [
-    { id: 'home', label: 'Home', href: '#home', icon: Home },
-    { id: 'modules', label: 'Modules', href: '#modules', icon: LayoutGrid },
-    { id: 'workflow', label: 'Workflow', href: '#workflow', icon: ListChecks },
-    { id: 'roles', label: 'Roles', href: '#roles', icon: Users },
-    { id: 'faq', label: 'FAQ', href: '#faq', icon: HelpCircle },
+    { id: 'home', labelKey: 'landing.nav.home', href: '#home', icon: Home },
+    { id: 'modules', labelKey: 'landing.nav.modules', href: '#modules', icon: LayoutGrid },
+    { id: 'workflow', labelKey: 'landing.nav.workflow', href: '#workflow', icon: ListChecks },
+    { id: 'roles', labelKey: 'landing.nav.roles', href: '#roles', icon: Users },
+    { id: 'faq', labelKey: 'landing.nav.faq', href: '#faq', icon: HelpCircle },
 ];
 
 export default function LandingNavbar({
@@ -28,6 +30,7 @@ export default function LandingNavbar({
     onSelectSection,
 }) {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const { t } = usePreferences();
 
     const handleNavClick = (sectionId) => {
         onSelectSection?.(sectionId);
@@ -84,7 +87,7 @@ export default function LandingNavbar({
                                 <Icon
                                     className={`h-3.5 w-3.5 ${isActive ? 'text-emerald-600' : 'text-slate-400'}`}
                                 />
-                                <span>{item.label}</span>
+                                <span>{t(item.labelKey)}</span>
                                 {isActive && (
                                     <span className="absolute inset-x-2.5 -bottom-[9px] h-0.5 rounded-full bg-emerald-600" />
                                 )}
@@ -93,32 +96,37 @@ export default function LandingNavbar({
                     })}
                 </nav>
 
-                <div className="hidden md:flex items-center gap-2">
+                <div className="hidden md:flex items-center gap-2 shrink-0">
+                    <PreferencesControls compact />
+
                     <Link
                         href="/request-supplies"
                         className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition"
                     >
                         <Building2 className="h-3.5 w-3.5" />
-                        Dept Portal
+                        {t('landing.nav.dept_portal')}
                     </Link>
 
                     <Link
                         href={dashboardUrl || '/login'}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition"
                     >
-                        {dashboardUrl ? 'Dashboard' : 'Sign In'}
+                        {dashboardUrl ? t('landing.nav.dashboard') : t('landing.nav.sign_in')}
                         <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => setMobileOpen((prev) => !prev)}
-                    className="md:hidden inline-flex items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-800 cursor-pointer"
-                    aria-label="Toggle navigation"
-                >
-                    {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-                </button>
+                <div className="flex md:hidden items-center gap-1.5 shrink-0">
+                    <PreferencesControls compact showLanguageLabel={false} />
+                    <button
+                        type="button"
+                        onClick={() => setMobileOpen((prev) => !prev)}
+                        className="inline-flex items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 p-1.5 text-emerald-800 cursor-pointer"
+                        aria-label={t('navbar.toggle_menu')}
+                    >
+                        {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                    </button>
+                </div>
             </div>
 
             {mobileOpen && (
@@ -140,7 +148,7 @@ export default function LandingNavbar({
                                 >
                                     <span className="inline-flex items-center gap-2">
                                         <Icon className="h-4 w-4" />
-                                        {item.label}
+                                        {t(item.labelKey)}
                                     </span>
                                     {isActive && (
                                         <span className="h-1.5 w-1.5 rounded-full bg-white" />
@@ -156,14 +164,14 @@ export default function LandingNavbar({
                             className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800"
                         >
                             <Building2 className="h-3.5 w-3.5" />
-                            Dept Portal
+                            {t('landing.nav.dept_portal')}
                         </Link>
                         <Link
                             href={dashboardUrl || '/login'}
                             onClick={() => setMobileOpen(false)}
                             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white"
                         >
-                            {dashboardUrl ? 'Dashboard' : 'Sign In'}
+                            {dashboardUrl ? t('landing.nav.dashboard') : t('landing.nav.sign_in')}
                             <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                     </div>

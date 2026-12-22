@@ -1,17 +1,41 @@
+import { useMemo } from 'react';
 import { useForm } from '@inertiajs/react';
+import { Ban, KeyRound, MessageSquareWarning, Send, UserCheck, X } from 'lucide-react';
+import FieldLabel from '../ui/FieldLabel';
+import PremiumSelect from '../ui/PremiumSelect';
+import { useConfirm } from '../ui/ConfirmationModal';
+import { formatCurrency } from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function VoidSaleModal({ sale, heads = [], onClose }) {
+    const { t } = usePreferences();
+    const confirm = useConfirm();
     const form = useForm({
         mode: heads.length > 0 ? 'pin' : 'request',
-        head_id: heads[0]?.id || '',
+        head_id: '',
         override_pin: '',
         reason: '',
     });
 
+    const headOptions = useMemo(() => heads.map((h) => ({ value: h.id, label: h.name })), [heads]);
+
     if (!sale) return null;
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const isPin = form.data.mode === 'pin';
+        const ok = await confirm({
+            title: isPin ? t('pos.void.confirm_pin_title') : t('pos.void.confirm_req_title'),
+            message: isPin ? t('pos.void.confirm_pin_msg') : t('pos.void.confirm_req_msg'),
+            confirmLabel: isPin ? t('pos.void.confirm_pin_btn') : t('pos.void.confirm_req_btn'),
+            tone: isPin ? 'rose' : 'amber',
+            details: [
+                { label: t('staff.shifts.col_receipt'), value: sale.receipt_number },
+                { label: t('pos.void.amount'), value: formatCurrency(sale.total_amount) },
+                { label: t('pos.void.reason'), value: form.data.reason },
+            ],
+        });
+        if (!ok) return;
         form.post(`/staff/pos/sales/${sale.id}/void`, {
             preserveScroll: true,
             onSuccess: () => {
@@ -25,64 +49,68 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 print:hidden">
             <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-lg p-6">
                 <h2 className="text-base font-bold text-slate-900">
-                    Void Sale: <span className="font-mono">{sale.receipt_number}</span>
+                    {t('pos.void.title')} <span className="font-mono">{sale.receipt_number}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
-                    Amount: <strong>₱{Number(sale.total_amount).toFixed(2)}</strong>. Voiding
-                    automatically returns all items back to inventory and recalculates your shift
-                    cash.
+                    {t('pos.void.subtitle_prefix')}{' '}
+                    <strong className="ss-money">{formatCurrency(sale.total_amount)}</strong>.{' '}
+                    {t('pos.void.subtitle_suffix')}
                 </p>
 
-                <form onSubmit={submit} className="mt-4 space-y-3.5">
+                <form onSubmit={submit} className="mt-4 space-y-4">
                     <div className="grid grid-cols-2 gap-2">
                         <button
                             type="button"
                             disabled={heads.length === 0}
                             onClick={() => form.setData('mode', 'pin')}
-                            className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer disabled:opacity-40 ${
+                            className={`ss-btn border ${
                                 form.data.mode === 'pin'
                                     ? 'bg-emerald-600 text-white border-emerald-600'
-                                    : 'bg-white text-slate-700 border-slate-300'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                         >
-                            Head Override PIN
+                            <KeyRound className="h-3.5 w-3.5" />
+                            {t('pos.void.mode_pin')}
                         </button>
                         <button
                             type="button"
                             onClick={() => form.setData('mode', 'request')}
-                            className={`rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer ${
+                            className={`ss-btn border ${
                                 form.data.mode === 'request'
                                     ? 'bg-amber-600 text-white border-amber-600'
-                                    : 'bg-white text-slate-700 border-slate-300'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                             }`}
                         >
-                            Send Approval Request
+                            <Send className="h-3.5 w-3.5" />
+                            {t('pos.void.mode_request')}
                         </button>
                     </div>
 
                     {form.data.mode === 'pin' && (
                         <>
                             <div>
-                                <label className="block text-xs font-medium text-slate-700 mb-1">
-                                    Authorizing Head
-                                </label>
-                                <select
+                                <FieldLabel icon={UserCheck} required>
+                                    {t('pos.void.head_label')}
+                                </FieldLabel>
+                                <PremiumSelect
                                     required
+                                    searchable
                                     value={form.data.head_id}
-                                    onChange={(e) => form.setData('head_id', e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                                >
-                                    {heads.map((h) => (
-                                        <option key={h.id} value={h.id}>
-                                            {h.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={(val) => form.setData('head_id', val)}
+                                    options={headOptions}
+                                    placeholder={t('pos.void.head_placeholder')}
+                                    searchPlaceholder={t('pos.void.head_search')}
+                                />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-slate-700 mb-1">
-                                    6-Digit Head Override PIN
-                                </label>
+                                <FieldLabel
+                                    icon={KeyRound}
+                                    required
+                                    value={form.data.override_pin}
+                                    maxLength={6}
+                                >
+                                    {t('pos.void.pin_label')}
+                                </FieldLabel>
                                 <input
                                     type="password"
                                     inputMode="numeric"
@@ -91,7 +119,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                     value={form.data.override_pin}
                                     onChange={(e) => form.setData('override_pin', e.target.value)}
                                     placeholder="••••••"
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono tracking-widest"
+                                    className="ss-input font-mono tracking-widest"
                                 />
                                 {form.errors.override_pin && (
                                     <p className="text-xs text-rose-600 mt-1">
@@ -103,17 +131,23 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                     )}
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Void Reason
-                        </label>
+                        <FieldLabel
+                            icon={MessageSquareWarning}
+                            required
+                            value={form.data.reason}
+                            maxLength={500}
+                        >
+                            {t('pos.void.reason_label')}
+                        </FieldLabel>
                         <textarea
                             rows={2}
                             required
                             minLength={5}
+                            maxLength={500}
                             value={form.data.reason}
                             onChange={(e) => form.setData('reason', e.target.value)}
-                            placeholder="Explain why this transaction is being voided..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                            placeholder={t('pos.void.reason_placeholder')}
+                            className="ss-textarea"
                         />
                         {form.errors.reason && (
                             <p className="text-xs text-rose-600 mt-1">{form.errors.reason}</p>
@@ -124,20 +158,22 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                            className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
-                            Cancel
+                            <X className="h-3.5 w-3.5" />
+                            {t('pos.close.cancel')}
                         </button>
                         <button
                             type="submit"
                             disabled={form.processing}
-                            className="rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                            className="ss-btn bg-rose-600 hover:bg-rose-700 text-white"
                         >
+                            <Ban className="h-3.5 w-3.5" />
                             {form.processing
-                                ? 'Processing...'
+                                ? t('pos.void.processing')
                                 : form.data.mode === 'pin'
-                                  ? 'Authorize & Void Now'
-                                  : 'Submit Void Request'}
+                                  ? t('pos.void.submit_pin')
+                                  : t('pos.void.submit_req')}
                         </button>
                     </div>
                 </form>

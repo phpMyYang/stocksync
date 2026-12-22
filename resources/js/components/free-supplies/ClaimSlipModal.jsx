@@ -1,3 +1,7 @@
+import { Printer, X } from 'lucide-react';
+import { useConfirm } from '../ui/ConfirmationModal';
+import { usePreferences } from '../../contexts/PreferencesContext';
+
 function formatStudentName(student) {
     if (!student) return '-';
     if (student.full_name) return student.full_name;
@@ -5,7 +9,27 @@ function formatStudentName(student) {
 }
 
 export default function ClaimSlipModal({ slip, branding = {}, onClose }) {
+    const { t } = usePreferences();
+    const confirm = useConfirm();
+
     if (!slip) return null;
+
+    const claimRef = slip.reference_number || slip.claim_reference || '-';
+
+    const handlePrint = async () => {
+        const ok = await confirm({
+            title: t('staff.free.slip_print_title'),
+            message: t('staff.free.slip_print_msg'),
+            confirmLabel: t('staff.free.print_slip'),
+            tone: 'emerald',
+            details: [
+                { label: t('staff.free.col_claim_ref'), value: claimRef },
+                { label: t('staff.free.col_student'), value: formatStudentName(slip.student) },
+            ],
+        });
+        if (!ok) return;
+        setTimeout(() => window.print(), 80);
+    };
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 print:static print:bg-white print:p-0">
@@ -22,55 +46,65 @@ export default function ClaimSlipModal({ slip, branding = {}, onClose }) {
                         {branding.school_name || 'StockSync Academy'}
                     </h2>
                     <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 mt-0.5">
-                        Free Student Supplies Claim Slip
+                        {t('staff.free.slip_heading')}
                     </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-y-1.5 text-xs mb-4 border-b border-dashed border-slate-300 pb-3">
                     <div>
-                        <span className="text-slate-400 block">Claim Ref #</span>
-                        <span className="font-mono font-bold text-slate-900">
-                            {slip.reference_number}
+                        <span className="text-slate-400 block">
+                            {t('staff.free.col_claim_ref')}
                         </span>
+                        <span className="font-mono font-bold text-slate-900">{claimRef}</span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Status</span>
+                        <span className="text-slate-400 block">{t('staff.req.col_status')}</span>
                         <span
                             className={`uppercase font-bold ${
                                 slip.status === 'claimed' ? 'text-emerald-700' : 'text-amber-700'
                             }`}
                         >
-                            {slip.status === 'claimed' ? 'FULLY CLAIMED' : 'PARTIAL CLAIM'}
+                            {slip.status === 'claimed'
+                                ? t('staff.free.slip_fully_claimed')
+                                : t('staff.free.slip_partial_claim')}
                         </span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Student ID / LRN</span>
+                        <span className="text-slate-400 block">{t('staff.free.slip_lrn')}</span>
                         <span className="font-mono font-semibold">
                             {slip.student?.student_number}
                         </span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Student Name</span>
+                        <span className="text-slate-400 block">
+                            {t('staff.free.slip_student_name')}
+                        </span>
                         <span className="font-semibold text-slate-900">
                             {formatStudentName(slip.student)}
                         </span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Grade &amp; Section</span>
+                        <span className="text-slate-400 block">
+                            {t('staff.free.slip_grade_section')}
+                        </span>
                         <span>
                             {slip.student?.grade_level} — {slip.student?.section}
                         </span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Campaign</span>
+                        <span className="text-slate-400 block">{t('staff.free.col_campaign')}</span>
                         <span className="font-semibold">{slip.campaign?.name}</span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Released By</span>
+                        <span className="text-slate-400 block">
+                            {t('staff.free.slip_released_by')}
+                        </span>
                         <span>{slip.releaser?.name || '-'}</span>
                     </div>
                     <div>
-                        <span className="text-slate-400 block">Date / Time</span>
+                        <span className="text-slate-400 block">
+                            {t('staff.free.slip_datetime')}
+                        </span>
                         <span>
                             {String(slip.claimed_at || '')
                                 .replace('T', ' ')
@@ -79,75 +113,83 @@ export default function ClaimSlipModal({ slip, branding = {}, onClose }) {
                     </div>
                 </div>
 
-                <table className="w-full text-xs mb-4 border-collapse">
-                    <thead>
-                        <tr className="border-b border-slate-200 uppercase text-slate-500">
-                            <th className="py-1.5 text-left">Kit Item</th>
-                            <th className="py-1.5 text-right">Entitled</th>
-                            <th className="py-1.5 text-right">Claimed</th>
-                            <th className="py-1.5 text-right">Balance</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {(slip.items || []).map((item) => {
-                            const balance = Math.max(
-                                0,
-                                Number(item.required_qty) - Number(item.claimed_qty)
-                            );
-                            return (
-                                <tr key={item.id} className="border-b border-slate-100">
-                                    <td className="py-1.5 pr-2 font-medium text-slate-900">
-                                        {item.product?.name}{' '}
-                                        <span className="text-[10px] text-slate-400">
-                                            ({item.product?.unit_of_measure})
-                                        </span>
-                                    </td>
-                                    <td className="py-1.5 text-right font-mono">
-                                        {item.required_qty}
-                                    </td>
-                                    <td className="py-1.5 text-right font-mono font-bold text-emerald-700">
-                                        {item.claimed_qty}
-                                    </td>
-                                    <td className="py-1.5 text-right font-mono text-amber-700">
-                                        {balance}
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
+                <div className="ss-table-wrap mb-4">
+                    <table className="ss-table">
+                        <thead>
+                            <tr>
+                                <th className="ss-th-num">#</th>
+                                <th>{t('staff.free.col_kit_item')}</th>
+                                <th className="text-right">{t('staff.free.col_entitled')}</th>
+                                <th className="text-right">{t('staff.free.col_claimed')}</th>
+                                <th className="text-right">{t('staff.free.slip_col_balance')}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {(slip.items || []).map((item, idx) => {
+                                const balance = Math.max(
+                                    0,
+                                    Number(item.required_qty) - Number(item.claimed_qty)
+                                );
+                                return (
+                                    <tr key={item.id}>
+                                        <td className="ss-td-num">{idx + 1}</td>
+                                        <td className="font-medium text-slate-900">
+                                            {item.product?.name}{' '}
+                                            <span className="text-[10px] text-slate-400">
+                                                ({item.product?.unit_of_measure})
+                                            </span>
+                                        </td>
+                                        <td className="text-right font-mono">
+                                            {item.required_qty}
+                                        </td>
+                                        <td className="text-right font-mono font-bold text-emerald-700">
+                                            {item.claimed_qty}
+                                        </td>
+                                        <td className="text-right font-mono text-amber-700">
+                                            {balance}
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
 
                 {slip.remarks && (
                     <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-4">
-                        <strong>Remarks:</strong> {slip.remarks}
+                        <strong>{t('staff.free.slip_remarks')}</strong> {slip.remarks}
                     </p>
                 )}
 
                 <div className="pt-6 grid grid-cols-2 gap-6 text-center text-[11px] text-slate-500">
                     <div>
                         <div className="border-t border-slate-400 pt-1">
-                            Student / Guardian Signature
+                            {t('staff.free.slip_sig_student')}
                         </div>
                     </div>
                     <div>
-                        <div className="border-t border-slate-400 pt-1">Releasing Staff</div>
+                        <div className="border-t border-slate-400 pt-1">
+                            {t('staff.free.slip_sig_staff')}
+                        </div>
                     </div>
                 </div>
 
                 <div className="mt-5 flex gap-2 print:hidden">
                     <button
                         type="button"
-                        onClick={() => window.print()}
-                        className="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 cursor-pointer"
+                        onClick={handlePrint}
+                        className="ss-btn flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
-                        Print Claim Slip
+                        <Printer className="h-3.5 w-3.5" />
+                        {t('staff.free.print_slip')}
                     </button>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     >
-                        Close
+                        <X className="h-3.5 w-3.5" />
+                        {t('pos.receipt.close_btn')}
                     </button>
                 </div>
             </div>

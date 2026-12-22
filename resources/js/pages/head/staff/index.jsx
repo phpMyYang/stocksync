@@ -1,16 +1,37 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import {
+    Lock,
+    Mail,
+    Save,
+    ShieldCheck,
+    User,
+    UserCheck,
+    UserPlus,
+    Users,
+    UserX,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 const PERMISSION_FIELDS = [
-    { key: 'can_access_pos', label: 'POS Counter' },
-    { key: 'can_release_free_supplies', label: 'Free Kit Release' },
-    { key: 'can_release_dept_requisitions', label: 'Dept Release' },
-    { key: 'can_encode_dept_requisitions', label: 'Dept Encode' },
-    { key: 'can_stock_in', label: 'Stock-In' },
+    { key: 'can_access_pos', labelKey: 'head.staff.perm_pos' },
+    { key: 'can_release_free_supplies', labelKey: 'head.staff.perm_free' },
+    { key: 'can_release_dept_requisitions', labelKey: 'head.staff.perm_dept_release' },
+    { key: 'can_encode_dept_requisitions', labelKey: 'head.staff.perm_dept_encode' },
+    { key: 'can_stock_in', labelKey: 'head.staff.perm_stock_in' },
 ];
 
-function StaffPermissionRow({ member }) {
+function StaffPermissionRow({ member, rowNumber }) {
+    const { t } = usePreferences();
+    const confirm = useConfirm();
     const [perms, setPerms] = useState({ ...member.permissions });
     const [saving, setSaving] = useState(false);
 
@@ -18,7 +39,22 @@ function StaffPermissionRow({ member }) {
         setPerms((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
-    const savePermissions = () => {
+    const savePermissions = async () => {
+        const enabled = PERMISSION_FIELDS.filter((f) => perms[f.key]).map((f) => t(f.labelKey));
+        const ok = await confirm({
+            title: t('head.staff.confirm_save_title'),
+            message: t('head.staff.confirm_save_msg'),
+            confirmLabel: t('head.staff.confirm_save_btn'),
+            tone: 'emerald',
+            details: [
+                { label: t('head.staff.col_member'), value: member.name },
+                {
+                    label: t('head.staff.enabled_modules'),
+                    value: enabled.length ? enabled.join(', ') : t('head.staff.none'),
+                },
+            ],
+        });
+        if (!ok) return;
         setSaving(true);
         router.put(`/head/staff/${member.id}/permissions`, perms, {
             preserveScroll: true,
@@ -26,12 +62,27 @@ function StaffPermissionRow({ member }) {
         });
     };
 
-    const toggleActive = () => {
+    const toggleActive = async () => {
+        const ok = await confirm({
+            title: member.is_active
+                ? t('head.staff.confirm_deactivate_title')
+                : t('head.staff.confirm_activate_title'),
+            message: member.is_active
+                ? t('head.staff.confirm_deactivate_msg')
+                : t('head.staff.confirm_activate_msg'),
+            confirmLabel: member.is_active
+                ? t('head.staff.deactivate_short')
+                : t('head.staff.activate_short'),
+            tone: member.is_active ? 'rose' : 'emerald',
+            details: [{ label: t('head.staff.col_member'), value: member.name }],
+        });
+        if (!ok) return;
         router.patch(`/head/staff/${member.id}/toggle-status`, {}, { preserveScroll: true });
     };
 
     return (
-        <tr className="border-t border-slate-100 align-top">
+        <tr className="align-top">
+            <td className="ss-td-num">{rowNumber}</td>
             <td className="py-3.5 pr-4">
                 <div className="font-semibold text-slate-900">{member.name}</div>
                 <div className="text-xs text-slate-500">{member.email}</div>
@@ -43,7 +94,7 @@ function StaffPermissionRow({ member }) {
                                 : 'bg-rose-100 text-rose-700'
                         }`}
                     >
-                        {member.is_active ? 'Active' : 'Inactive'}
+                        {member.is_active ? t('head.cat.active') : t('head.cat.inactive')}
                     </span>
                 </div>
             </td>
@@ -60,33 +111,46 @@ function StaffPermissionRow({ member }) {
                                 onChange={() => togglePerm(field.key)}
                                 className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                             />
-                            {field.label}
+                            {t(field.labelKey)}
                         </label>
                     ))}
                 </div>
             </td>
-            <td className="py-3.5 pl-3 text-right whitespace-nowrap space-x-2">
-                <button
-                    type="button"
-                    disabled={saving}
-                    onClick={savePermissions}
-                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-3 py-1.5 cursor-pointer"
-                >
-                    {saving ? 'Saving...' : 'Save Matrix'}
-                </button>
-                <button
-                    type="button"
-                    onClick={toggleActive}
-                    className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-1.5 cursor-pointer"
-                >
-                    {member.is_active ? 'Deactivate' : 'Activate'}
-                </button>
+            <td className="py-3.5 ss-sticky-action-td">
+                <ActionButtons
+                    actions={[
+                        {
+                            key: 'save',
+                            label: saving
+                                ? t('head.staff.saving_matrix')
+                                : t('head.staff.save_matrix_btn'),
+                            icon: Save,
+                            tone: 'solidEmerald',
+                            disabled: saving,
+                            onClick: savePermissions,
+                        },
+                        {
+                            key: 'status',
+                            label: member.is_active
+                                ? t('head.staff.deactivate_btn')
+                                : t('head.staff.activate_btn'),
+                            icon: member.is_active ? UserX : UserCheck,
+                            tone: member.is_active ? 'amber' : 'emerald',
+                            onClick: toggleActive,
+                        },
+                    ]}
+                />
             </td>
         </tr>
     );
 }
 
-export default function StaffIndex({ staffMembers = [] }) {
+export default function StaffIndex({ staffMembers = null }) {
+    const { t } = usePreferences();
+    const confirm = useConfirm();
+    const staffRows = Array.isArray(staffMembers) ? staffMembers : staffMembers?.data || [];
+    const rowOffset = getRowOffset(staffMembers);
+
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
@@ -99,8 +163,19 @@ export default function StaffIndex({ staffMembers = [] }) {
         can_stock_in: false,
     });
 
-    const createStaff = (e) => {
+    const createStaff = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: t('head.staff.confirm_create_title'),
+            message: t('head.staff.confirm_create_msg'),
+            confirmLabel: t('head.staff.create_btn'),
+            tone: 'emerald',
+            details: [
+                { label: t('head.stu.col_fullname'), value: data.name },
+                { label: t('head.sup.email_label'), value: data.email },
+            ],
+        });
+        if (!ok) return;
         post('/head/staff', {
             preserveScroll: true,
             onSuccess: () => reset(),
@@ -109,20 +184,26 @@ export default function StaffIndex({ staffMembers = [] }) {
 
     return (
         <AppLayout title="Staff & Module Permission Matrix">
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 mb-6">
-                <h2 className="text-base font-bold text-slate-900 mb-3">Create Staff Account</h2>
-                <form onSubmit={createStaff} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="ss-card overflow-hidden mb-6">
+                <CardHeader
+                    icon={UserPlus}
+                    title={t('head.staff.create_title')}
+                    subtitle={t('head.staff.create_sub')}
+                    tone="blue"
+                />
+                <form onSubmit={createStaff} className="ss-card-body space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Full Name
-                            </label>
+                            <FieldLabel icon={User} required value={data.name} maxLength={255}>
+                                {t('head.stu.col_fullname')}
+                            </FieldLabel>
                             <input
                                 type="text"
                                 required
+                                maxLength={255}
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                                 placeholder="Juan Dela Cruz"
                             />
                             {errors.name && (
@@ -130,15 +211,16 @@ export default function StaffIndex({ staffMembers = [] }) {
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Email
-                            </label>
+                            <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
+                                {t('head.sup.email_label')}
+                            </FieldLabel>
                             <input
                                 type="email"
                                 required
+                                maxLength={255}
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                                 placeholder="juan@stocksync.local"
                             />
                             {errors.email && (
@@ -146,37 +228,39 @@ export default function StaffIndex({ staffMembers = [] }) {
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Password
-                            </label>
+                            <FieldLabel icon={Lock} required>
+                                {t('auth.password')}
+                            </FieldLabel>
                             <input
                                 type="password"
                                 required
+                                placeholder={t('head.staff.pw_placeholder')}
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                             {errors.password && (
                                 <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Confirm Password
-                            </label>
+                            <FieldLabel icon={ShieldCheck} required>
+                                {t('auth.reset.confirm_password')}
+                            </FieldLabel>
                             <input
                                 type="password"
                                 required
+                                placeholder={t('head.staff.pw_confirm_placeholder')}
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                         </div>
                     </div>
 
                     <div>
                         <p className="text-xs font-semibold text-slate-600 mb-2">
-                            Initial Module Permissions:
+                            {t('head.staff.initial_perms')}
                         </p>
                         <div className="flex flex-wrap gap-3">
                             {PERMISSION_FIELDS.map((field) => (
@@ -190,7 +274,7 @@ export default function StaffIndex({ staffMembers = [] }) {
                                         onChange={(e) => setData(field.key, e.target.checked)}
                                         className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                                     />
-                                    {field.label}
+                                    {t(field.labelKey)}
                                 </label>
                             ))}
                         </div>
@@ -199,36 +283,59 @@ export default function StaffIndex({ staffMembers = [] }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
-                        {processing ? 'Creating...' : 'Create Staff'}
+                        <UserPlus className="h-3.5 w-3.5" />
+                        {processing ? t('head.staff.creating') : t('head.staff.create_btn')}
                     </button>
                 </form>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                <h2 className="text-base font-bold text-slate-900 mb-3">Staff Permission Matrix</h2>
-                <table className="w-full text-left border-collapse min-w-[640px]">
-                    <thead>
-                        <tr className="border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
-                            <th className="py-2.5 pr-4">Staff Member</th>
-                            <th className="py-2.5 px-3">Module Access Toggles</th>
-                            <th className="py-2.5 pl-3 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {staffMembers.map((member) => (
-                            <StaffPermissionRow key={member.id} member={member} />
-                        ))}
-                        {staffMembers.length === 0 && (
-                            <tr>
-                                <td colSpan={3} className="py-6 text-center text-sm text-slate-500">
-                                    No staff accounts found yet.
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
+            <div className="ss-card overflow-hidden">
+                <CardHeader
+                    icon={Users}
+                    title={t('head.staff.matrix_title')}
+                    subtitle={t('head.staff.matrix_sub')}
+                    tone="blue"
+                />
+                <div className="ss-card-body">
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[680px]">
+                            <thead>
+                                <tr>
+                                    <th className="ss-th-num">#</th>
+                                    <th>{t('head.staff.col_member')}</th>
+                                    <th>{t('head.staff.col_toggles')}</th>
+                                    <th className="ss-sticky-action-th">
+                                        {t('pos.sales.col_actions')}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {staffRows.map((member, idx) => (
+                                    <StaffPermissionRow
+                                        key={member.id}
+                                        member={member}
+                                        rowNumber={rowOffset + idx + 1}
+                                    />
+                                ))}
+                                {staffRows.length === 0 && (
+                                    <tr>
+                                        <td colSpan={4} className="ss-td-empty">
+                                            <EmptyState
+                                                icon={Users}
+                                                tone="blue"
+                                                title={t('head.staff.empty_title')}
+                                                description={t('head.staff.empty_desc')}
+                                            />
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <ServerPagination paginator={staffMembers} itemLabel={t('head.staff.item_label')} />
             </div>
         </AppLayout>
     );

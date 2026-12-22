@@ -1,152 +1,56 @@
-import { useState } from 'react';
-import { router, useForm, usePage } from '@inertiajs/react';
+import { useMemo } from 'react';
+import { useForm, usePage } from '@inertiajs/react';
+import { KeyRound, Lock, Mail, Shield, ShieldCheck, User, UserCog, UserPlus } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import CoreAccountRow from '../../../components/admin/CoreAccountRow';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
-function AccountRow({ account, isSelf }) {
-    const [resetting, setResetting] = useState(false);
-    const { data, setData, put, processing, errors, reset } = useForm({
-        password: '',
-        password_confirmation: '',
-    });
-
-    const submitReset = (e) => {
-        e.preventDefault();
-        put(`/admin/accounts/${account.id}/reset-password`, {
-            preserveScroll: true,
-            onSuccess: () => {
-                reset();
-                setResetting(false);
-            },
-        });
-    };
-
-    const toggleStatus = () => {
-        router.patch(`/admin/accounts/${account.id}/toggle-status`, {}, { preserveScroll: true });
-    };
-
-    const softDelete = () => {
-        if (window.confirm(`Move ${account.name} to the Recycle Bin?`)) {
-            router.delete(`/admin/accounts/${account.id}`, { preserveScroll: true });
-        }
-    };
-
-    return (
-        <>
-            <tr className="border-t border-slate-100">
-                <td className="py-3 pr-4">
-                    <div className="font-semibold text-slate-900">
-                        {account.name}{' '}
-                        {isSelf && (
-                            <span className="text-[11px] text-emerald-700 font-medium">(You)</span>
-                        )}
-                    </div>
-                    <div className="text-xs text-slate-500">{account.email}</div>
-                </td>
-                <td className="py-3 px-3">
-                    <span className="uppercase text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                        {account.role}
-                    </span>
-                </td>
-                <td className="py-3 px-3">
-                    <span
-                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                            account.is_active
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-rose-100 text-rose-700'
-                        }`}
-                    >
-                        {account.is_active ? 'Active' : 'Inactive'}
-                    </span>
-                </td>
-                <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                    <button
-                        type="button"
-                        onClick={() => setResetting((prev) => !prev)}
-                        className="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold px-2.5 py-1.5 text-slate-700 cursor-pointer"
-                    >
-                        {resetting ? 'Cancel Reset' : 'Reset Password'}
-                    </button>
-                    {!isSelf && (
-                        <>
-                            <button
-                                type="button"
-                                onClick={toggleStatus}
-                                className="rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold px-2.5 py-1.5 text-emerald-800 cursor-pointer"
-                            >
-                                {account.is_active ? 'Deactivate' : 'Activate'}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={softDelete}
-                                className="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold px-2.5 py-1.5 text-rose-700 cursor-pointer"
-                            >
-                                Recycle Bin
-                            </button>
-                        </>
-                    )}
-                </td>
-            </tr>
-            {resetting && (
-                <tr className="bg-slate-50/70">
-                    <td colSpan={4} className="p-3">
-                        <form onSubmit={submitReset} className="flex flex-wrap items-end gap-3">
-                            <div>
-                                <label className="block text-xs font-medium text-slate-600 mb-1">
-                                    New Password
-                                </label>
-                                <input
-                                    type="password"
-                                    required
-                                    value={data.password}
-                                    onChange={(e) => setData('password', e.target.value)}
-                                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
-                                />
-                                {errors.password && (
-                                    <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
-                                )}
-                            </div>
-                            <div>
-                                <label className="block text-xs font-medium text-slate-600 mb-1">
-                                    Confirm
-                                </label>
-                                <input
-                                    type="password"
-                                    required
-                                    value={data.password_confirmation}
-                                    onChange={(e) =>
-                                        setData('password_confirmation', e.target.value)
-                                    }
-                                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
-                                />
-                            </div>
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-1.5 cursor-pointer"
-                            >
-                                {processing ? 'Saving...' : 'Save New Password'}
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-            )}
-        </>
-    );
-}
-
-export default function CoreAccountsIndex({ accounts = [] }) {
+export default function CoreAccountsIndex({ accounts = null }) {
+    const { t } = usePreferences();
+    const confirm = useConfirm();
+    const accountRows = Array.isArray(accounts) ? accounts : accounts?.data || [];
     const currentUserId = usePage().props.auth?.user?.id;
+    const rowOffset = getRowOffset(accounts);
+
+    const roleOptions = useMemo(
+        () => [
+            { value: 'head', label: t('role.head') },
+            { value: 'admin', label: t('role.admin') },
+        ],
+        [t]
+    );
+
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
-        role: 'head',
+        role: '',
         password: '',
         password_confirmation: '',
         override_pin: '',
     });
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const selectedRole = roleOptions.find((r) => r.value === data.role)?.label || data.role;
+        const ok = await confirm({
+            title: t('admin.acc.confirm_create_title'),
+            message: t('admin.acc.confirm_create_msg'),
+            confirmLabel: t('admin.acc.create_btn'),
+            tone: 'emerald',
+            details: [
+                { label: t('head.stu.col_fullname'), value: data.name },
+                { label: t('head.sup.email_label'), value: data.email },
+                { label: t('admin.acc.role_label'), value: selectedRole },
+            ],
+        });
+        if (!ok) return;
         post('/admin/accounts', {
             preserveScroll: true,
             onSuccess: () => reset(),
@@ -155,96 +59,107 @@ export default function CoreAccountsIndex({ accounts = [] }) {
 
     return (
         <AppLayout title="Core Account Management (Admin & Head)">
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 mb-6">
-                <h2 className="text-base font-bold text-slate-900 mb-3">Create Core Account</h2>
-                <form onSubmit={submit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="ss-card overflow-hidden mb-6">
+                <CardHeader
+                    icon={UserPlus}
+                    title={t('admin.acc.create_title')}
+                    subtitle={t('admin.acc.create_sub')}
+                    tone="blue"
+                />
+                <form onSubmit={submit} className="ss-card-body space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Full Name
-                            </label>
+                            <FieldLabel icon={User} required value={data.name} maxLength={255}>
+                                {t('head.stu.col_fullname')}
+                            </FieldLabel>
                             <input
                                 type="text"
                                 required
+                                maxLength={255}
+                                placeholder="Maria Clara Santos"
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                             {errors.name && (
                                 <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Email
-                            </label>
+                            <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
+                                {t('head.sup.email_label')}
+                            </FieldLabel>
                             <input
                                 type="email"
                                 required
+                                maxLength={255}
+                                placeholder="name@school.edu.ph"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                             {errors.email && (
                                 <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Role
-                            </label>
-                            <select
+                            <FieldLabel icon={Shield} required>
+                                {t('admin.acc.role_label')}
+                            </FieldLabel>
+                            <PremiumSelect
+                                required
+                                searchable={false}
                                 value={data.role}
-                                onChange={(e) => setData('role', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                            >
-                                <option value="head">Operations Head</option>
-                                <option value="admin">System Admin</option>
-                            </select>
+                                onChange={(val) => setData('role', val)}
+                                options={roleOptions}
+                                placeholder={t('admin.acc.role_placeholder')}
+                            />
                             {errors.role && (
                                 <p className="text-xs text-rose-600 mt-1">{errors.role}</p>
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Password
-                            </label>
+                            <FieldLabel icon={Lock} required>
+                                {t('auth.password')}
+                            </FieldLabel>
                             <input
                                 type="password"
                                 required
+                                placeholder={t('head.staff.pw_placeholder')}
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                             {errors.password && (
                                 <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
                             )}
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Confirm Password
-                            </label>
+                            <FieldLabel icon={ShieldCheck} required>
+                                {t('auth.reset.confirm_password')}
+                            </FieldLabel>
                             <input
                                 type="password"
                                 required
+                                placeholder={t('head.staff.pw_confirm_placeholder')}
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                className="ss-input"
                             />
                         </div>
                         {data.role === 'head' && (
                             <div>
-                                <label className="block text-xs font-medium text-slate-700 mb-1">
-                                    Head Override PIN (Optional 6 digits)
-                                </label>
+                                <FieldLabel icon={KeyRound} value={data.override_pin} maxLength={6}>
+                                    {t('admin.acc.override_pin_label')}
+                                </FieldLabel>
                                 <input
                                     type="password"
                                     inputMode="numeric"
                                     maxLength={6}
                                     value={data.override_pin}
                                     onChange={(e) => setData('override_pin', e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                                    placeholder="123456"
+                                    className="ss-input font-mono tracking-widest"
+                                    placeholder="••••••"
                                 />
                                 {errors.override_pin && (
                                     <p className="text-xs text-rose-600 mt-1">
@@ -258,36 +173,62 @@ export default function CoreAccountsIndex({ accounts = [] }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
-                        {processing ? 'Creating...' : 'Create Account'}
+                        <UserPlus className="h-3.5 w-3.5" />
+                        {processing ? t('head.staff.creating') : t('admin.acc.create_btn')}
                     </button>
                 </form>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                <h2 className="text-base font-bold text-slate-900 mb-3">
-                    Registered Core Accounts
-                </h2>
-                <table className="w-full text-left border-collapse min-w-[640px]">
-                    <thead>
-                        <tr className="border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
-                            <th className="py-2.5 pr-4">Account</th>
-                            <th className="py-2.5 px-3">Role</th>
-                            <th className="py-2.5 px-3">Status</th>
-                            <th className="py-2.5 pl-3 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {accounts.map((acc) => (
-                            <AccountRow
-                                key={acc.id}
-                                account={acc}
-                                isSelf={acc.id === currentUserId}
-                            />
-                        ))}
-                    </tbody>
-                </table>
+            <div className="ss-card overflow-hidden">
+                <CardHeader
+                    icon={UserCog}
+                    title={t('admin.acc.list_title')}
+                    subtitle={t('admin.acc.list_sub')}
+                    tone="blue"
+                />
+                <div className="ss-card-body">
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[680px]">
+                            <thead>
+                                <tr>
+                                    <th className="ss-th-num">#</th>
+                                    <th>{t('admin.acc.col_account')}</th>
+                                    <th>{t('admin.acc.role_label')}</th>
+                                    <th>{t('staff.req.col_status')}</th>
+                                    <th className="ss-sticky-action-th">
+                                        {t('pos.sales.col_actions')}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {accountRows.map((acc, idx) => (
+                                    <CoreAccountRow
+                                        key={acc.id}
+                                        account={acc}
+                                        isSelf={acc.id === currentUserId}
+                                        rowNumber={rowOffset + idx + 1}
+                                    />
+                                ))}
+                                {accountRows.length === 0 && (
+                                    <tr>
+                                        <td colSpan={5} className="ss-td-empty">
+                                            <EmptyState
+                                                icon={UserCog}
+                                                tone="blue"
+                                                compact
+                                                title={t('admin.acc.empty_title')}
+                                                description={t('admin.acc.empty_desc')}
+                                            />
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <ServerPagination paginator={accounts} itemLabel={t('admin.acc.item_label')} />
             </div>
         </AppLayout>
     );

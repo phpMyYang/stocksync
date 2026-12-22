@@ -20,6 +20,7 @@ use App\Models\Product;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -30,7 +31,7 @@ class PosController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
-        $search = $request->string('search')->toString();
+        $search = trim($request->string('search')->toString());
 
         $activeShift = PosShift::query()
             ->where('user_id', $user->id)
@@ -49,7 +50,6 @@ class PosController extends Controller
                 });
             })
             ->orderBy('name')
-            ->limit(120)
             ->get(['id', 'category_id', 'sku', 'barcode', 'name', 'image_path', 'unit_of_measure', 'selling_price', 'stock_quantity']);
 
         $shiftSales = $activeShift
@@ -57,9 +57,9 @@ class PosController extends Controller
                 ->with(['items.product:id,name,sku,unit_of_measure', 'voidRequests:id,pos_sale_id,status'])
                 ->where('pos_shift_id', $activeShift->id)
                 ->latest()
-                ->limit(25)
-                ->get()
-            : collect();
+                ->paginate(PerPage::resolve($request, 10, 'sales_per_page'), ['*'], 'sales_page')
+                ->withQueryString()
+            : null;
 
         $heads = User::query()
             ->where('role', UserRole::HEAD)

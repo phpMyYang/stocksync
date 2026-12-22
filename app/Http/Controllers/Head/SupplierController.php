@@ -6,18 +6,21 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\StoreSupplierRequest;
 use App\Models\Supplier;
 use App\Services\AuditLogger;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class SupplierController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $suppliers = Supplier::query()
             ->withCount('stockMovements')
             ->orderBy('name')
-            ->get();
+            ->paginate(PerPage::resolve($request, 10))
+            ->withQueryString();
 
         return Inertia::render('head/inventory/suppliers', [
             'suppliers' => $suppliers,

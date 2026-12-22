@@ -1,12 +1,43 @@
-import { router, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
+import {
+    AlertTriangle,
+    Building2,
+    Clock,
+    FileText,
+    Globe,
+    Image,
+    KeyRound,
+    Mail,
+    MapPin,
+    Phone,
+    Receipt,
+    Save,
+    Settings,
+    Smartphone,
+    Trash2,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import { CardHeader } from '../../../components/ui/Card';
+import SchoolYearManagerCard from '../../../components/admin/SchoolYearManagerCard';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
+    const { t } = usePreferences();
+    const confirm = useConfirm();
     const configForm = useForm({
         school_name: settings?.school_name || 'StockSync Academy',
         receipt_header: settings?.receipt_header || '',
         receipt_footer: settings?.receipt_footer || '',
         school_logo: null,
+        school_address: settings?.school_address || '',
+        school_mobile: settings?.school_mobile || '',
+        school_telephone: settings?.school_telephone || '',
+        school_email: settings?.school_email || '',
+        social_facebook: settings?.social_facebook || '',
+        social_instagram: settings?.social_instagram || '',
+        social_whatsapp: settings?.social_whatsapp || '',
         portal_turnstile_enabled: !!settings?.portal_turnstile_enabled,
         portal_max_pin_attempts: settings?.portal_max_pin_attempts ?? 5,
         portal_lockout_minutes: settings?.portal_lockout_minutes ?? 15,
@@ -14,15 +45,30 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
         recycle_bin_retention_days: settings?.recycle_bin_retention_days ?? 30,
     });
 
-    const syForm = useForm({
-        name: '',
-        starts_at: '',
-        ends_at: '',
-        set_active: false,
-    });
-
-    const saveSettings = (e) => {
+    const saveSettings = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: t('admin.set.confirm_title'),
+            message: t('admin.set.confirm_msg'),
+            confirmLabel: t('admin.set.confirm_btn'),
+            tone: 'emerald',
+            details: [
+                { label: t('admin.set.school_name'), value: configForm.data.school_name },
+                {
+                    label: t('admin.set.turnstile_detail'),
+                    value: configForm.data.portal_turnstile_enabled
+                        ? t('staff.dash.badge_enabled')
+                        : t('staff.dash.badge_disabled'),
+                },
+                {
+                    label: t('admin.set.retention_detail'),
+                    value: t('admin.set.days_val', {
+                        count: configForm.data.recycle_bin_retention_days,
+                    }),
+                },
+            ],
+        });
+        if (!ok) return;
         configForm.transform((data) => ({
             ...data,
             portal_turnstile_enabled: data.portal_turnstile_enabled ? 1 : 0,
@@ -33,329 +79,368 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
         });
     };
 
-    const createSchoolYear = (e) => {
-        e.preventDefault();
-        syForm.post('/admin/school-years', {
-            preserveScroll: true,
-            onSuccess: () => syForm.reset(),
-        });
-    };
-
     return (
         <AppLayout title="System Configuration, Security & School Years">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                <form
-                    onSubmit={saveSettings}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4"
-                >
-                    <h2 className="text-base font-bold text-slate-900">
-                        Branding, Portal Security &amp; Retention
-                    </h2>
-
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            School Name
-                        </label>
-                        <input
-                            type="text"
-                            required
-                            value={configForm.data.school_name}
-                            onChange={(e) => configForm.setData('school_name', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                        {configForm.errors.school_name && (
-                            <p className="text-xs text-rose-600 mt-1">
-                                {configForm.errors.school_name}
-                            </p>
-                        )}
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <form onSubmit={saveSettings} className="ss-card overflow-hidden">
+                    <CardHeader
+                        icon={Settings}
+                        title={t('admin.set.form_title')}
+                        subtitle={t('admin.set.form_sub')}
+                        tone="emerald"
+                    />
+                    <div className="ss-card-body space-y-4">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Receipt Header
-                            </label>
+                            <FieldLabel
+                                icon={Building2}
+                                required
+                                value={configForm.data.school_name}
+                                maxLength={150}
+                            >
+                                {t('admin.set.school_name')}
+                            </FieldLabel>
                             <input
                                 type="text"
-                                value={configForm.data.receipt_header}
-                                onChange={(e) =>
-                                    configForm.setData('receipt_header', e.target.value)
-                                }
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                required
+                                maxLength={150}
+                                placeholder="StockSync Academy"
+                                value={configForm.data.school_name}
+                                onChange={(e) => configForm.setData('school_name', e.target.value)}
+                                className="ss-input"
                             />
+                            {configForm.errors.school_name && (
+                                <p className="text-xs text-rose-600 mt-1">
+                                    {configForm.errors.school_name}
+                                </p>
+                            )}
                         </div>
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Receipt Footer
-                            </label>
-                            <input
-                                type="text"
-                                value={configForm.data.receipt_footer}
-                                onChange={(e) =>
-                                    configForm.setData('receipt_footer', e.target.value)
-                                }
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
-                        </div>
-                    </div>
 
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            School Logo (Optional)
-                        </label>
-                        {settings?.school_logo && (
-                            <img
-                                src={`/storage/${settings.school_logo}`}
-                                alt="School logo"
-                                className="h-12 w-12 rounded-lg object-cover border border-slate-200 mb-2"
-                            />
-                        )}
-                        <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) =>
-                                configForm.setData('school_logo', e.target.files?.[0] || null)
-                            }
-                            className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:font-semibold file:text-emerald-700"
-                        />
-                    </div>
-
-                    <div className="pt-3 border-t border-slate-100 space-y-3">
-                        <p className="text-xs font-bold uppercase text-slate-500">
-                            Department Portal Security Controls
-                        </p>
-                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={configForm.data.portal_turnstile_enabled}
-                                onChange={(e) =>
-                                    configForm.setData('portal_turnstile_enabled', e.target.checked)
-                                }
-                                className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                            />
-                            Enforce Cloudflare Turnstile on Department Portal
-                        </label>
-
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                                    Max PIN Tries
-                                </label>
-                                <input
-                                    type="number"
-                                    min={3}
-                                    max={20}
-                                    value={configForm.data.portal_max_pin_attempts}
-                                    onChange={(e) =>
-                                        configForm.setData(
-                                            'portal_max_pin_attempts',
-                                            e.target.value
-                                        )
-                                    }
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                                    Lockout (min)
-                                </label>
-                                <input
-                                    type="number"
-                                    min={1}
-                                    max={1440}
-                                    value={configForm.data.portal_lockout_minutes}
-                                    onChange={(e) =>
-                                        configForm.setData('portal_lockout_minutes', e.target.value)
-                                    }
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                                    PIN Expiry (days)
-                                </label>
-                                <input
-                                    type="number"
-                                    min={7}
-                                    max={365}
-                                    value={configForm.data.portal_pin_expiry_days}
-                                    onChange={(e) =>
-                                        configForm.setData('portal_pin_expiry_days', e.target.value)
-                                    }
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                                    Bin Retention (d)
-                                </label>
-                                <input
-                                    type="number"
-                                    min={1}
-                                    max={365}
-                                    value={configForm.data.recycle_bin_retention_days}
-                                    onChange={(e) =>
-                                        configForm.setData(
-                                            'recycle_bin_retention_days',
-                                            e.target.value
-                                        )
-                                    }
-                                    className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={configForm.processing}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                    >
-                        {configForm.processing ? 'Saving...' : 'Save System Settings'}
-                    </button>
-                </form>
-
-                <div className="rounded-xl bg-white border border-emerald-100 p-5 space-y-5">
-                    <div>
-                        <h2 className="text-base font-bold text-slate-900 mb-3">Add School Year</h2>
-                        <form onSubmit={createSchoolYear} className="space-y-3">
-                            <div>
-                                <label className="block text-xs font-medium text-slate-700 mb-1">
-                                    School Year Label
-                                </label>
+                                <FieldLabel
+                                    icon={Receipt}
+                                    value={configForm.data.receipt_header}
+                                    maxLength={255}
+                                >
+                                    {t('admin.set.receipt_header')}
+                                </FieldLabel>
                                 <input
                                     type="text"
-                                    required
-                                    placeholder="SY 2027-2028"
-                                    value={syForm.data.name}
-                                    onChange={(e) => syForm.setData('name', e.target.value)}
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                    maxLength={255}
+                                    placeholder={t('admin.set.receipt_header_placeholder')}
+                                    value={configForm.data.receipt_header}
+                                    onChange={(e) =>
+                                        configForm.setData('receipt_header', e.target.value)
+                                    }
+                                    className="ss-input"
                                 />
-                                {syForm.errors.name && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {syForm.errors.name}
-                                    </p>
-                                )}
                             </div>
+                            <div>
+                                <FieldLabel
+                                    icon={FileText}
+                                    value={configForm.data.receipt_footer}
+                                    maxLength={255}
+                                >
+                                    {t('admin.set.receipt_footer')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    maxLength={255}
+                                    placeholder={t('admin.set.receipt_footer_placeholder')}
+                                    value={configForm.data.receipt_footer}
+                                    onChange={(e) =>
+                                        configForm.setData('receipt_footer', e.target.value)
+                                    }
+                                    className="ss-input"
+                                />
+                            </div>
+                        </div>
 
-                            <div className="grid grid-cols-2 gap-3">
+                        <div>
+                            <FieldLabel icon={Image}>{t('admin.set.school_logo')}</FieldLabel>
+                            {settings?.school_logo && (
+                                <img
+                                    src={`/storage/${settings.school_logo}`}
+                                    alt="School logo"
+                                    className="h-12 w-12 rounded-xl object-cover border border-slate-200 mb-2"
+                                />
+                            )}
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) =>
+                                    configForm.setData('school_logo', e.target.files?.[0] || null)
+                                }
+                                className="ss-file"
+                            />
+                        </div>
+
+                        <div className="pt-3 border-t border-slate-100 space-y-3.5">
+                            <p className="text-xs font-bold uppercase text-slate-500">
+                                {t('admin.set.contacts_heading')}
+                            </p>
+                            <div>
+                                <FieldLabel
+                                    icon={MapPin}
+                                    value={configForm.data.school_address}
+                                    maxLength={255}
+                                >
+                                    {t('admin.set.campus_address')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    maxLength={255}
+                                    value={configForm.data.school_address}
+                                    onChange={(e) =>
+                                        configForm.setData('school_address', e.target.value)
+                                    }
+                                    placeholder="Supply Office, Main Campus, Rodriguez, Rizal"
+                                    className="ss-input"
+                                />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                                        Starts At
-                                    </label>
+                                    <FieldLabel
+                                        icon={Smartphone}
+                                        size="xs"
+                                        value={configForm.data.school_mobile}
+                                        maxLength={50}
+                                    >
+                                        {t('admin.set.cellphone')}
+                                    </FieldLabel>
                                     <input
-                                        type="date"
-                                        required
-                                        value={syForm.data.starts_at}
+                                        type="text"
+                                        maxLength={50}
+                                        value={configForm.data.school_mobile}
                                         onChange={(e) =>
-                                            syForm.setData('starts_at', e.target.value)
+                                            configForm.setData('school_mobile', e.target.value)
                                         }
-                                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                        placeholder="+63 917 000 0000"
+                                        className="ss-input"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                                        Ends At
-                                    </label>
+                                    <FieldLabel
+                                        icon={Phone}
+                                        size="xs"
+                                        value={configForm.data.school_telephone}
+                                        maxLength={50}
+                                    >
+                                        {t('admin.set.telephone')}
+                                    </FieldLabel>
                                     <input
-                                        type="date"
-                                        required
-                                        value={syForm.data.ends_at}
-                                        onChange={(e) => syForm.setData('ends_at', e.target.value)}
-                                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                        type="text"
+                                        maxLength={50}
+                                        value={configForm.data.school_telephone}
+                                        onChange={(e) =>
+                                            configForm.setData('school_telephone', e.target.value)
+                                        }
+                                        placeholder="(02) 8123-4567"
+                                        className="ss-input"
                                     />
-                                    {syForm.errors.ends_at && (
-                                        <p className="text-xs text-rose-600 mt-1">
-                                            {syForm.errors.ends_at}
-                                        </p>
-                                    )}
+                                </div>
+                                <div>
+                                    <FieldLabel
+                                        icon={Mail}
+                                        size="xs"
+                                        value={configForm.data.school_email}
+                                        maxLength={120}
+                                    >
+                                        {t('head.sup.email_label')}
+                                    </FieldLabel>
+                                    <input
+                                        type="email"
+                                        maxLength={120}
+                                        value={configForm.data.school_email}
+                                        onChange={(e) =>
+                                            configForm.setData('school_email', e.target.value)
+                                        }
+                                        placeholder="supplies@school.edu.ph"
+                                        className="ss-input"
+                                    />
                                 </div>
                             </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <FieldLabel
+                                        icon={Globe}
+                                        size="xs"
+                                        value={configForm.data.social_facebook}
+                                        maxLength={255}
+                                    >
+                                        {t('admin.set.facebook_url')}
+                                    </FieldLabel>
+                                    <input
+                                        type="url"
+                                        maxLength={255}
+                                        value={configForm.data.social_facebook}
+                                        onChange={(e) =>
+                                            configForm.setData('social_facebook', e.target.value)
+                                        }
+                                        placeholder="https://facebook.com/..."
+                                        className="ss-input"
+                                    />
+                                </div>
+                                <div>
+                                    <FieldLabel
+                                        icon={Globe}
+                                        size="xs"
+                                        value={configForm.data.social_instagram}
+                                        maxLength={255}
+                                    >
+                                        {t('admin.set.instagram_url')}
+                                    </FieldLabel>
+                                    <input
+                                        type="url"
+                                        maxLength={255}
+                                        value={configForm.data.social_instagram}
+                                        onChange={(e) =>
+                                            configForm.setData('social_instagram', e.target.value)
+                                        }
+                                        placeholder="https://instagram.com/..."
+                                        className="ss-input"
+                                    />
+                                </div>
+                                <div>
+                                    <FieldLabel
+                                        icon={Globe}
+                                        size="xs"
+                                        value={configForm.data.social_whatsapp}
+                                        maxLength={255}
+                                    >
+                                        {t('admin.set.whatsapp_url')}
+                                    </FieldLabel>
+                                    <input
+                                        type="url"
+                                        maxLength={255}
+                                        value={configForm.data.social_whatsapp}
+                                        onChange={(e) =>
+                                            configForm.setData('social_whatsapp', e.target.value)
+                                        }
+                                        placeholder="https://wa.me/639..."
+                                        className="ss-input"
+                                    />
+                                </div>
+                            </div>
+                        </div>
 
+                        <div className="pt-3 border-t border-slate-100 space-y-3.5">
+                            <p className="text-xs font-bold uppercase text-slate-500">
+                                {t('admin.set.security_heading')}
+                            </p>
                             <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
                                 <input
                                     type="checkbox"
-                                    checked={syForm.data.set_active}
-                                    onChange={(e) => syForm.setData('set_active', e.target.checked)}
-                                    className="rounded border-slate-300 text-emerald-600"
+                                    checked={configForm.data.portal_turnstile_enabled}
+                                    onChange={(e) =>
+                                        configForm.setData(
+                                            'portal_turnstile_enabled',
+                                            e.target.checked
+                                        )
+                                    }
+                                    className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                                 />
-                                Immediately activate this School Year
+                                {t('admin.set.turnstile_toggle')}
                             </label>
 
-                            <div>
-                                <button
-                                    type="submit"
-                                    disabled={syForm.processing}
-                                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                                >
-                                    {syForm.processing ? 'Creating...' : 'Create School Year'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <div className="pt-4 border-t border-slate-100">
-                        <h3 className="text-sm font-bold text-slate-900 mb-2">
-                            School Year Rollover &amp; Archive
-                        </h3>
-                        <div className="space-y-2">
-                            {schoolYears.map((sy) => (
-                                <div
-                                    key={sy.id}
-                                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-xs"
-                                >
-                                    <div>
-                                        <span className="font-bold text-slate-900">{sy.name}</span>
-                                        <span className="text-slate-500 ml-2">
-                                            {String(sy.starts_at).slice(0, 10)} →{' '}
-                                            {String(sy.ends_at).slice(0, 10)}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        {sy.is_active ? (
-                                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-                                                Active
-                                            </span>
-                                        ) : sy.is_archived ? (
-                                            <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">
-                                                Archived
-                                            </span>
-                                        ) : (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        router.patch(
-                                                            `/admin/school-years/${sy.id}/activate`,
-                                                            {},
-                                                            { preserveScroll: true }
-                                                        )
-                                                    }
-                                                    className="rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 cursor-pointer"
-                                                >
-                                                    Activate
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        router.patch(
-                                                            `/admin/school-years/${sy.id}/archive`,
-                                                            {},
-                                                            { preserveScroll: true }
-                                                        )
-                                                    }
-                                                    className="rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold px-2.5 py-1 cursor-pointer"
-                                                >
-                                                    Archive
-                                                </button>
-                                            </>
-                                        )}
-                                    </div>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div>
+                                    <FieldLabel icon={AlertTriangle} required size="xs">
+                                        {t('admin.set.max_pin_tries')}
+                                    </FieldLabel>
+                                    <input
+                                        type="number"
+                                        min={3}
+                                        max={20}
+                                        required
+                                        placeholder="5"
+                                        value={configForm.data.portal_max_pin_attempts}
+                                        onChange={(e) =>
+                                            configForm.setData(
+                                                'portal_max_pin_attempts',
+                                                e.target.value
+                                            )
+                                        }
+                                        className="ss-input font-mono"
+                                    />
                                 </div>
-                            ))}
+                                <div>
+                                    <FieldLabel icon={Clock} required size="xs">
+                                        {t('admin.set.lockout_min')}
+                                    </FieldLabel>
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        max={1440}
+                                        required
+                                        placeholder="15"
+                                        value={configForm.data.portal_lockout_minutes}
+                                        onChange={(e) =>
+                                            configForm.setData(
+                                                'portal_lockout_minutes',
+                                                e.target.value
+                                            )
+                                        }
+                                        className="ss-input font-mono"
+                                    />
+                                </div>
+                                <div>
+                                    <FieldLabel icon={KeyRound} required size="xs">
+                                        {t('admin.set.pin_expiry_d')}
+                                    </FieldLabel>
+                                    <input
+                                        type="number"
+                                        min={7}
+                                        max={365}
+                                        required
+                                        placeholder="90"
+                                        value={configForm.data.portal_pin_expiry_days}
+                                        onChange={(e) =>
+                                            configForm.setData(
+                                                'portal_pin_expiry_days',
+                                                e.target.value
+                                            )
+                                        }
+                                        className="ss-input font-mono"
+                                    />
+                                </div>
+                                <div>
+                                    <FieldLabel icon={Trash2} required size="xs">
+                                        {t('admin.set.retention_d')}
+                                    </FieldLabel>
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        max={365}
+                                        required
+                                        placeholder="30"
+                                        value={configForm.data.recycle_bin_retention_days}
+                                        onChange={(e) =>
+                                            configForm.setData(
+                                                'recycle_bin_retention_days',
+                                                e.target.value
+                                            )
+                                        }
+                                        className="ss-input font-mono"
+                                    />
+                                </div>
+                            </div>
                         </div>
+
+                        <button
+                            type="submit"
+                            disabled={configForm.processing}
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            <Save className="h-3.5 w-3.5" />
+                            {configForm.processing
+                                ? t('staff.stock.saving')
+                                : t('admin.set.save_btn')}
+                        </button>
                     </div>
-                </div>
+                </form>
+
+                <SchoolYearManagerCard schoolYears={schoolYears} />
             </div>
         </AppLayout>
     );

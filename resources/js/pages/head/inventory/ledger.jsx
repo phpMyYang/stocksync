@@ -1,6 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, router, useForm } from '@inertiajs/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { router, useForm } from '@inertiajs/react';
+import {
+    ArrowLeftRight,
+    Banknote,
+    FileText,
+    Hash,
+    Package,
+    PackagePlus,
+    RotateCcw,
+    Search,
+    StickyNote,
+    Truck,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function StockLedgerIndex({
     movements,
@@ -9,13 +29,15 @@ export default function StockLedgerIndex({
     movementTypes = [],
     filters = {},
 }) {
+    const { t } = usePreferences();
     const [productId, setProductId] = useState(filters.product_id || '');
     const [movementType, setMovementType] = useState(filters.movement_type || '');
     const [search, setSearch] = useState(filters.search || '');
     const firstRender = useRef(true);
+    const confirm = useConfirm();
 
     const stockInForm = useForm({
-        product_id: products[0]?.id || '',
+        product_id: '',
         supplier_id: '',
         quantity: '1',
         unit_cost: '',
@@ -23,12 +45,45 @@ export default function StockLedgerIndex({
         remarks: '',
     });
 
+    const productOptions = useMemo(
+        () =>
+            products.map((p) => ({
+                value: p.id,
+                label: p.name,
+                sublabel: `SKU: ${p.sku}`,
+                badge: t('staff.stock.stock_badge', { count: p.stock_quantity }),
+                keywords: p.sku,
+            })),
+        [products, t]
+    );
+
+    const productFilterOptions = useMemo(
+        () => [{ value: '', label: t('head.led.all_products') }, ...productOptions],
+        [productOptions, t]
+    );
+
+    const supplierOptions = useMemo(
+        () => [
+            { value: '', label: t('staff.stock.direct_supplier') },
+            ...suppliers.map((s) => ({ value: s.id, label: s.name })),
+        ],
+        [suppliers, t]
+    );
+
+    const movementTypeOptions = useMemo(
+        () => [
+            { value: '', label: t('head.led.all_types') },
+            ...movementTypes.map((m) => ({ value: m.value, label: m.label })),
+        ],
+        [movementTypes, t]
+    );
+
     useEffect(() => {
         if (firstRender.current) {
             firstRender.current = false;
             return;
         }
-        const t = setTimeout(() => {
+        const timer = setTimeout(() => {
             router.get(
                 '/head/inventory/ledger',
                 {
@@ -39,11 +94,30 @@ export default function StockLedgerIndex({
                 { preserveState: true, replace: true }
             );
         }, 350);
-        return () => clearTimeout(t);
+        return () => clearTimeout(timer);
     }, [productId, movementType, search]);
 
-    const submitStockIn = (e) => {
+    const submitStockIn = async (e) => {
         e.preventDefault();
+        const prod = products.find((p) => String(p.id) === String(stockInForm.data.product_id));
+        const ok = await confirm({
+            title: t('head.led.confirm_title'),
+            message: t('head.led.confirm_msg'),
+            confirmLabel: t('head.led.record_btn'),
+            tone: 'emerald',
+            details: [
+                {
+                    label: t('staff.stock.product_label'),
+                    value: prod ? `${prod.sku} — ${prod.name}` : '-',
+                },
+                { label: t('staff.stock.quantity_label'), value: `+${stockInForm.data.quantity}` },
+                {
+                    label: t('head.led.dr_invoice'),
+                    value: stockInForm.data.reference_number || t('staff.stock.ref_auto'),
+                },
+            ],
+        });
+        if (!ok) return;
         stockInForm.post('/head/inventory/stock-in', {
             preserveScroll: true,
             onSuccess: () =>
@@ -52,242 +126,278 @@ export default function StockLedgerIndex({
     };
 
     const rows = movements?.data || [];
+    const rowOffset = getRowOffset(movements);
+    const hasFilters = Boolean(productId || movementType || search);
 
     return (
         <AppLayout title="Digital Stock Card & Stock-In Receiving">
-            <form
-                onSubmit={submitStockIn}
-                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-3"
-            >
-                <h2 className="text-base font-bold text-slate-900">Record Stock-In Delivery</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-                    <div className="lg:col-span-2">
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Product
-                        </label>
-                        <select
-                            required
-                            value={stockInForm.data.product_id}
-                            onChange={(e) => stockInForm.setData('product_id', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            {products.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                    {p.sku} — {p.name} (Stock: {p.stock_quantity})
-                                </option>
-                            ))}
-                        </select>
+            <form onSubmit={submitStockIn} className="ss-card overflow-hidden mb-6">
+                <CardHeader
+                    icon={PackagePlus}
+                    title={t('head.led.form_title')}
+                    subtitle={t('head.led.form_sub')}
+                    tone="emerald"
+                />
+                <div className="ss-card-body space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+                        <div className="sm:col-span-2 lg:col-span-5">
+                            <FieldLabel icon={Package} required>
+                                {t('staff.stock.product_label')}
+                            </FieldLabel>
+                            <PremiumSelect
+                                required
+                                searchable
+                                value={stockInForm.data.product_id}
+                                onChange={(val) => stockInForm.setData('product_id', val)}
+                                options={productOptions}
+                                placeholder={t('staff.stock.product_placeholder')}
+                                searchPlaceholder={t('staff.stock.product_search')}
+                            />
+                        </div>
+                        <div className="lg:col-span-3">
+                            <FieldLabel icon={Truck}>{t('staff.stock.supplier_label')}</FieldLabel>
+                            <PremiumSelect
+                                searchable
+                                clearable
+                                value={stockInForm.data.supplier_id}
+                                onChange={(val) => stockInForm.setData('supplier_id', val)}
+                                options={supplierOptions}
+                                placeholder={t('staff.stock.supplier_placeholder')}
+                                searchPlaceholder={t('staff.stock.supplier_search')}
+                            />
+                        </div>
+                        <div className="lg:col-span-2">
+                            <FieldLabel icon={Hash} required>
+                                {t('staff.stock.qty_plus')}
+                            </FieldLabel>
+                            <input
+                                type="number"
+                                min="1"
+                                required
+                                placeholder={t('staff.stock.qty_placeholder')}
+                                value={stockInForm.data.quantity}
+                                onChange={(e) => stockInForm.setData('quantity', e.target.value)}
+                                className="ss-input font-mono"
+                            />
+                        </div>
+                        <div className="lg:col-span-2">
+                            <FieldLabel icon={Banknote}>{t('head.led.unit_cost')}</FieldLabel>
+                            <input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                value={stockInForm.data.unit_cost}
+                                onChange={(e) => stockInForm.setData('unit_cost', e.target.value)}
+                                placeholder="0.00"
+                                className="ss-input font-mono"
+                            />
+                        </div>
                     </div>
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Supplier
-                        </label>
-                        <select
-                            value={stockInForm.data.supplier_id}
-                            onChange={(e) => stockInForm.setData('supplier_id', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            <option value="">-- Direct / None --</option>
-                            {suppliers.map((s) => (
-                                <option key={s.id} value={s.id}>
-                                    {s.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Quantity (+)
-                        </label>
-                        <input
-                            type="number"
-                            min="1"
-                            required
-                            value={stockInForm.data.quantity}
-                            onChange={(e) => stockInForm.setData('quantity', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Unit Cost (₱)
-                        </label>
-                        <input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            value={stockInForm.data.unit_cost}
-                            onChange={(e) => stockInForm.setData('unit_cost', e.target.value)}
-                            placeholder="Optional"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            DR / Invoice #
-                        </label>
-                        <input
-                            type="text"
-                            value={stockInForm.data.reference_number}
-                            onChange={(e) =>
-                                stockInForm.setData('reference_number', e.target.value)
-                            }
-                            placeholder="Auto if blank"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono"
-                        />
-                    </div>
-                </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <input
-                        type="text"
-                        value={stockInForm.data.remarks}
-                        onChange={(e) => stockInForm.setData('remarks', e.target.value)}
-                        placeholder="Delivery remarks (optional)..."
-                        className="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                    />
-                    <button
-                        type="submit"
-                        disabled={stockInForm.processing || products.length === 0}
-                        className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                    >
-                        {stockInForm.processing ? 'Recording...' : '+ Record Stock-In'}
-                    </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
+                        <div className="sm:col-span-3">
+                            <FieldLabel
+                                icon={FileText}
+                                value={stockInForm.data.reference_number}
+                                maxLength={100}
+                            >
+                                {t('head.led.dr_invoice')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={100}
+                                value={stockInForm.data.reference_number}
+                                onChange={(e) =>
+                                    stockInForm.setData('reference_number', e.target.value)
+                                }
+                                placeholder={t('staff.stock.ref_placeholder')}
+                                className="ss-input font-mono"
+                            />
+                        </div>
+                        <div className="sm:col-span-6">
+                            <FieldLabel
+                                icon={StickyNote}
+                                value={stockInForm.data.remarks}
+                                maxLength={500}
+                            >
+                                {t('head.led.delivery_remarks')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={500}
+                                value={stockInForm.data.remarks}
+                                onChange={(e) => stockInForm.setData('remarks', e.target.value)}
+                                placeholder={t('staff.stock.remarks_placeholder')}
+                                className="ss-input"
+                            />
+                        </div>
+                        <div className="sm:col-span-3">
+                            <button
+                                type="submit"
+                                disabled={stockInForm.processing || products.length === 0}
+                                className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                            >
+                                <PackagePlus className="h-3.5 w-3.5" />
+                                {stockInForm.processing
+                                    ? t('head.led.recording')
+                                    : t('head.led.record_btn')}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </form>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <select
-                    value={productId}
-                    onChange={(e) => setProductId(e.target.value)}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                >
-                    <option value="">All Products</option>
-                    {products.map((p) => (
-                        <option key={p.id} value={p.id}>
-                            {p.sku} — {p.name}
-                        </option>
-                    ))}
-                </select>
-                <select
-                    value={movementType}
-                    onChange={(e) => setMovementType(e.target.value)}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                >
-                    <option value="">All Movement Types</option>
-                    {movementTypes.map((m) => (
-                        <option key={m.value} value={m.value}>
-                            {m.label}
-                        </option>
-                    ))}
-                </select>
-                <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search Ref # or remarks..."
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                />
+            <div className="ss-card p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                    <FieldLabel icon={Package}>{t('head.led.filter_product')}</FieldLabel>
+                    <PremiumSelect
+                        searchable
+                        clearable
+                        value={productId}
+                        onChange={setProductId}
+                        options={productFilterOptions}
+                        placeholder={t('head.led.all_products')}
+                        searchPlaceholder={t('staff.stock.product_search')}
+                    />
+                </div>
+                <div>
+                    <FieldLabel icon={ArrowLeftRight}>{t('head.led.filter_type')}</FieldLabel>
+                    <PremiumSelect
+                        searchable={false}
+                        clearable
+                        value={movementType}
+                        onChange={setMovementType}
+                        options={movementTypeOptions}
+                        placeholder={t('head.led.all_types')}
+                    />
+                </div>
+                <div>
+                    <FieldLabel icon={Search}>{t('head.led.filter_search')}</FieldLabel>
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder={t('head.led.search_placeholder')}
+                        className="ss-input"
+                    />
+                </div>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[780px] text-xs">
-                    <thead>
-                        <tr className="border-b border-slate-200 uppercase text-slate-500">
-                            <th className="py-2 pr-3">Date</th>
-                            <th className="py-2 px-3">Product</th>
-                            <th className="py-2 px-3">Type / Ref</th>
-                            <th className="py-2 px-3 text-right">Change</th>
-                            <th className="py-2 px-3 text-right">Before → After</th>
-                            <th className="py-2 pl-3">Performed By / Remarks</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {rows.map((m) => (
-                            <tr key={m.id} className="border-t border-slate-100 align-top">
-                                <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
-                                    {String(m.created_at).replace('T', ' ').slice(0, 19)}
-                                </td>
-                                <td className="py-2.5 px-3">
-                                    <div className="font-semibold text-slate-900">
-                                        {m.product?.name}
-                                    </div>
-                                    <div className="font-mono text-[11px] text-slate-400">
-                                        {m.product?.sku}
-                                    </div>
-                                </td>
-                                <td className="py-2.5 px-3">
-                                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold uppercase">
-                                        {String(m.movement_type).replaceAll('_', ' ')}
-                                    </span>
-                                    <div className="font-mono text-[11px] text-slate-500 mt-0.5">
-                                        {m.reference_number || '-'}
-                                    </div>
-                                </td>
-                                <td className="py-2.5 px-3 text-right font-mono font-bold">
-                                    <span
-                                        className={
-                                            m.quantity_change > 0
-                                                ? 'text-emerald-700'
-                                                : 'text-rose-700'
-                                        }
-                                    >
-                                        {m.quantity_change > 0
-                                            ? `+${m.quantity_change}`
-                                            : m.quantity_change}
-                                    </span>
-                                </td>
-                                <td className="py-2.5 px-3 text-right font-mono text-slate-600">
-                                    {m.balance_before} → <strong>{m.balance_after}</strong>
-                                </td>
-                                <td className="py-2.5 pl-3 text-slate-600">
-                                    <div className="font-medium text-slate-800">
-                                        {m.performer?.name || 'System'}
-                                        {m.supplier?.name ? ` · ${m.supplier.name}` : ''}
-                                    </div>
-                                    {m.remarks && (
-                                        <div className="text-[11px] text-slate-500">
-                                            {m.remarks}
-                                        </div>
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
-                        {rows.length === 0 && (
-                            <tr>
-                                <td colSpan={6} className="py-6 text-center text-sm text-slate-500">
-                                    No stock ledger entries yet.
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
-
-                {movements?.links?.length > 3 && (
-                    <div className="mt-4 flex flex-wrap gap-1.5 justify-end">
-                        {movements.links.map((link, idx) =>
-                            link.url ? (
-                                <Link
-                                    key={idx}
-                                    href={link.url}
-                                    preserveState
-                                    className={`px-2.5 py-1 rounded text-xs font-medium border ${
-                                        link.active
-                                            ? 'bg-emerald-600 text-white border-emerald-600'
-                                            : 'bg-white text-slate-700 border-slate-300'
-                                    }`}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
-                                />
-                            ) : (
-                                <span
-                                    key={idx}
-                                    className="px-2.5 py-1 rounded text-xs text-slate-400 border border-slate-200"
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
-                                />
-                            )
-                        )}
+            <div className="ss-card overflow-hidden">
+                <CardHeader
+                    icon={ArrowLeftRight}
+                    title={t('head.led.table_title')}
+                    subtitle={t('head.led.table_sub')}
+                    tone="violet"
+                />
+                <div className="ss-card-body">
+                    <div className="ss-table-wrap">
+                        <table className="ss-table min-w-[820px]">
+                            <thead>
+                                <tr>
+                                    <th className="ss-th-num">#</th>
+                                    <th>{t('staff.shifts.col_date')}</th>
+                                    <th>{t('head.prod.col_product')}</th>
+                                    <th>{t('head.led.col_type_ref')}</th>
+                                    <th className="text-right">{t('head.led.col_change')}</th>
+                                    <th className="text-right">{t('head.led.col_balance')}</th>
+                                    <th>{t('head.led.col_actor')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.map((m, idx) => (
+                                    <tr key={m.id} className="align-top">
+                                        <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                        <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
+                                            {String(m.created_at).replace('T', ' ').slice(0, 19)}
+                                        </td>
+                                        <td className="py-2.5 px-3">
+                                            <div className="font-semibold text-slate-900">
+                                                {m.product?.name}
+                                            </div>
+                                            <div className="font-mono text-[11px] text-slate-400">
+                                                {m.product?.sku}
+                                            </div>
+                                        </td>
+                                        <td className="py-2.5 px-3">
+                                            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold uppercase">
+                                                {String(m.movement_type).replaceAll('_', ' ')}
+                                            </span>
+                                            <div className="font-mono text-[11px] text-slate-500 mt-0.5">
+                                                {m.reference_number || '-'}
+                                            </div>
+                                        </td>
+                                        <td className="py-2.5 px-3 text-right font-mono font-bold">
+                                            <span
+                                                className={
+                                                    m.quantity_change > 0
+                                                        ? 'text-emerald-700'
+                                                        : 'text-rose-700'
+                                                }
+                                            >
+                                                {m.quantity_change > 0
+                                                    ? `+${m.quantity_change}`
+                                                    : m.quantity_change}
+                                            </span>
+                                        </td>
+                                        <td className="py-2.5 px-3 text-right font-mono text-slate-600">
+                                            {m.balance_before} → <strong>{m.balance_after}</strong>
+                                        </td>
+                                        <td className="py-2.5 pl-3 text-slate-600">
+                                            <div className="font-medium text-slate-800">
+                                                {m.performer?.name || t('head.led.system_actor')}
+                                                {m.supplier?.name ? ` · ${m.supplier.name}` : ''}
+                                            </div>
+                                            {m.remarks && (
+                                                <div
+                                                    title={m.remarks}
+                                                    className="text-[11px] text-slate-500 ss-cell-clamp"
+                                                >
+                                                    {m.remarks}
+                                                </div>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                                {rows.length === 0 && (
+                                    <tr>
+                                        <td colSpan={7} className="ss-td-empty">
+                                            <EmptyState
+                                                icon={ArrowLeftRight}
+                                                tone="violet"
+                                                title={
+                                                    hasFilters
+                                                        ? t('head.led.empty_match_title')
+                                                        : t('head.led.empty_title')
+                                                }
+                                                description={
+                                                    hasFilters
+                                                        ? t('head.led.empty_match_desc')
+                                                        : t('head.led.empty_desc')
+                                                }
+                                                action={
+                                                    hasFilters
+                                                        ? {
+                                                              label: t('head.prod.reset_filters'),
+                                                              icon: RotateCcw,
+                                                              variant: 'outline',
+                                                              onClick: () => {
+                                                                  setProductId('');
+                                                                  setMovementType('');
+                                                                  setSearch('');
+                                                              },
+                                                          }
+                                                        : null
+                                                }
+                                            />
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
                     </div>
-                )}
+                </div>
+                <ServerPagination paginator={movements} itemLabel={t('head.led.item_label')} />
             </div>
         </AppLayout>
     );

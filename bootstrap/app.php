@@ -5,9 +5,12 @@ use App\Http\Middleware\EnsureStaffHasPermission;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -69,6 +72,16 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (Exception $e, Request $request) {
+            if (
+                $e instanceof ValidationException
+                || $e instanceof AuthenticationException
+                || $e instanceof AuthorizationException
+                || $e instanceof HttpResponseException
+                || $e instanceof HttpExceptionInterface
+            ) {
+                return null;
+            }
+
             if ($request->is('api/*') || $request->expectsJson()) {
                 return response()->json([
                     'message' => app()->isLocal() ? $e->getMessage() : 'Internal server error.',
@@ -76,7 +89,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], 500);
             }
 
-            if (! app()->environment('local')) {
+            if (! app()->environment(['local', 'testing'])) {
                 return Inertia::render('ErrorPage', [
                     'status' => 500,
                     'message' => 'Something went wrong on our end.',

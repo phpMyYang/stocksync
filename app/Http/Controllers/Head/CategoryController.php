@@ -6,19 +6,22 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\StoreCategoryRequest;
 use App\Models\Category;
 use App\Services\AuditLogger;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class CategoryController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $categories = Category::query()
             ->withCount('products')
             ->orderBy('name')
-            ->get();
+            ->paginate(PerPage::resolve($request, 10))
+            ->withQueryString();
 
         return Inertia::render('head/inventory/categories', [
             'categories' => $categories,

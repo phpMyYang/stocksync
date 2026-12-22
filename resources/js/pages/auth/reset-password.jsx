@@ -1,7 +1,16 @@
-import { useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import { Head, useForm } from '@inertiajs/react';
+import { CheckCircle2, KeyRound, Lock, Mail } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
+import FieldLabel from '../../components/ui/FieldLabel';
+import PasswordStrengthIndicator, {
+    evaluatePasswordStrength,
+} from '../../components/auth/PasswordStrengthIndicator';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function ResetPassword({ token, email }) {
+    const { t } = usePreferences();
+    const [showPassword, setShowPassword] = useState(false);
     const { data, setData, post, processing, errors } = useForm({
         token: token || '',
         email: email || '',
@@ -9,49 +18,49 @@ export default function ResetPassword({ token, email }) {
         password_confirmation: '',
     });
 
+    const { isStrong } = evaluatePasswordStrength(data.password);
+    const passwordsMatch =
+        data.password_confirmation.length > 0 && data.password === data.password_confirmation;
+
     const submit = (e) => {
         e.preventDefault();
         post('/reset-password');
     };
 
     return (
-        <AuthLayout
-            title="Set a new password"
-            subtitle="Choose a strong password for your StockSync account."
-        >
+        <AuthLayout title={t('auth.reset.title')} subtitle={t('auth.reset.subtitle')}>
+            <Head title={t('auth.reset.head')} />
+
             <form onSubmit={submit} className="space-y-4">
                 <div>
-                    <label
-                        htmlFor="email"
-                        className="block text-sm font-medium text-slate-700 mb-1"
-                    >
-                        Email Address
-                    </label>
+                    <FieldLabel icon={Mail} htmlFor="email" required size="md">
+                        {t('auth.email')}
+                    </FieldLabel>
                     <input
                         id="email"
                         type="email"
                         required
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                        placeholder="you@school.edu.ph"
+                        className="ss-input"
                     />
                     {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email}</p>}
                 </div>
 
                 <div>
-                    <label
-                        htmlFor="password"
-                        className="block text-sm font-medium text-slate-700 mb-1"
-                    >
-                        New Password
-                    </label>
+                    <FieldLabel icon={Lock} htmlFor="password" required size="md">
+                        {t('auth.reset.new_password')}
+                    </FieldLabel>
                     <input
                         id="password"
-                        type="password"
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="new-password"
                         required
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                        className="ss-input"
+                        placeholder={t('auth.reset.new_placeholder')}
                     />
                     {errors.password && (
                         <p className="mt-1 text-xs text-rose-600">{errors.password}</p>
@@ -59,28 +68,43 @@ export default function ResetPassword({ token, email }) {
                 </div>
 
                 <div>
-                    <label
-                        htmlFor="password_confirmation"
-                        className="block text-sm font-medium text-slate-700 mb-1"
-                    >
-                        Confirm Password
-                    </label>
+                    <FieldLabel icon={KeyRound} htmlFor="password_confirmation" required size="md">
+                        {t('auth.reset.confirm_password')}
+                    </FieldLabel>
                     <input
                         id="password_confirmation"
-                        type="password"
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="new-password"
                         required
                         value={data.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                        className="ss-input"
+                        placeholder={t('auth.reset.confirm_placeholder')}
                     />
                 </div>
 
+                <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-600 cursor-pointer select-none">
+                    <input
+                        type="checkbox"
+                        checked={showPassword}
+                        onChange={(e) => setShowPassword(e.target.checked)}
+                        className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    />
+                    {t('auth.show_passwords')}
+                </label>
+
+                <PasswordStrengthIndicator
+                    password={data.password}
+                    confirmation={data.password_confirmation}
+                />
+
                 <button
                     type="submit"
-                    disabled={processing}
-                    className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold py-2.5 text-sm transition cursor-pointer"
+                    disabled={processing || !isStrong || !passwordsMatch}
+                    className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                 >
-                    {processing ? 'Updating...' : 'Reset Password'}
+                    <CheckCircle2 className="h-4 w-4" />
+                    {processing ? t('auth.reset.updating') : t('auth.reset.submit')}
                 </button>
             </form>
         </AuthLayout>

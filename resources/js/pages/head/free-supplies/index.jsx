@@ -1,23 +1,60 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
+import {
+    Calendar,
+    CalendarCheck,
+    FileText,
+    Gift,
+    GraduationCap,
+    Hash,
+    Package,
+    Plus,
+    Rocket,
+    Trash2,
+    Users,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
+import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import CampaignProgressCard from '../../../components/free-supplies/CampaignProgressCard';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function FreeSupplyCampaignsIndex({
-    campaigns = [],
+    campaigns = null,
     kitProducts = [],
     gradeLevels = [],
     activeSchoolYear = null,
 }) {
+    const { t } = usePreferences();
+    const campaignRows = Array.isArray(campaigns) ? campaigns : campaigns?.data || [];
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [targetGrade, setTargetGrade] = useState('');
     const [targetSection, setTargetSection] = useState('');
     const [startsAt, setStartsAt] = useState('');
     const [endsAt, setEndsAt] = useState('');
-    const [selectedProdId, setSelectedProdId] = useState(kitProducts[0]?.id || '');
+    const [selectedProdId, setSelectedProdId] = useState('');
     const [qtyPerStudent, setQtyPerStudent] = useState('1');
     const [kitItems, setKitItems] = useState([]);
     const [submitting, setSubmitting] = useState(false);
+    const confirm = useConfirm();
+
+    const kitProductOptions = useMemo(
+        () =>
+            kitProducts.map((p) => ({
+                value: p.id,
+                label: p.name,
+                sublabel: `SKU: ${p.sku}`,
+                badge: `${p.stock_quantity} ${p.unit_of_measure}`,
+                keywords: `${p.sku} ${p.unit_of_measure}`,
+            })),
+        [kitProducts]
+    );
 
     const addKitItem = () => {
         if (!selectedProdId || Number(qtyPerStudent) < 1) return;
@@ -53,9 +90,28 @@ export default function FreeSupplyCampaignsIndex({
         setKitItems((prev) => prev.filter((i) => i.product_id !== productId));
     };
 
-    const createCampaign = (e) => {
+    const createCampaign = async (e) => {
         e.preventDefault();
         if (!name.trim() || kitItems.length === 0) return;
+
+        const ok = await confirm({
+            title: t('head.free.confirm_launch_title'),
+            message: t('head.free.confirm_launch_msg'),
+            confirmLabel: t('head.free.confirm_launch_btn'),
+            tone: 'emerald',
+            details: [
+                { label: t('staff.free.col_campaign'), value: name },
+                {
+                    label: t('head.free.target_label'),
+                    value: targetGrade || t('head.free.all_grades'),
+                },
+                {
+                    label: t('head.free.kit_items_label'),
+                    value: t('head.bar.products_val', { count: kitItems.length }),
+                },
+            ],
+        });
+        if (!ok) return;
 
         setSubmitting(true);
         router.post(
@@ -82,6 +138,7 @@ export default function FreeSupplyCampaignsIndex({
                     setTargetSection('');
                     setStartsAt('');
                     setEndsAt('');
+                    setSelectedProdId('');
                     setKitItems([]);
                 },
                 onFinish: () => setSubmitting(false),
@@ -89,316 +146,242 @@ export default function FreeSupplyCampaignsIndex({
         );
     };
 
-    const toggleCampaign = (c) => {
+    const toggleCampaign = async (c) => {
+        const ok = await confirm({
+            title: c.is_active
+                ? t('head.free.confirm_pause_title')
+                : t('head.free.confirm_resume_title'),
+            message: c.is_active
+                ? t('head.free.confirm_pause_msg')
+                : t('head.free.confirm_resume_msg'),
+            confirmLabel: c.is_active ? t('head.free.pause_btn') : t('head.free.resume_btn'),
+            tone: c.is_active ? 'amber' : 'emerald',
+            details: [{ label: t('staff.free.col_campaign'), value: c.name }],
+        });
+        if (!ok) return;
         router.patch(`/head/free-supplies/${c.id}/toggle`, {}, { preserveScroll: true });
     };
 
-    const archiveCampaign = (c) => {
-        if (window.confirm(`Move campaign "${c.name}" to Recycle Bin?`)) {
-            router.delete(`/head/free-supplies/${c.id}`, { preserveScroll: true });
-        }
+    const archiveCampaign = async (c) => {
+        const ok = await confirm({
+            title: t('head.free.confirm_archive_title'),
+            message: t('head.free.confirm_archive_msg'),
+            confirmLabel: t('head.prod.archive_confirm_btn'),
+            tone: 'rose',
+            details: [{ label: t('staff.free.col_campaign'), value: c.name }],
+        });
+        if (!ok) return;
+        router.delete(`/head/free-supplies/${c.id}`, { preserveScroll: true });
     };
 
     return (
         <AppLayout title="Free Student Supplies Campaigns & Progress Tracker">
-            <form
-                onSubmit={createCampaign}
-                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-4"
-            >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-base font-bold text-slate-900">
-                        Build Free Supply Kit Campaign
-                    </h2>
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800">
-                        {activeSchoolYear?.name || 'No Active SY'}
-                    </span>
-                </div>
+            <form onSubmit={createCampaign} className="ss-card overflow-hidden mb-6">
+                <CardHeader
+                    icon={Gift}
+                    title={t('head.free.form_title')}
+                    subtitle={t('head.free.form_sub')}
+                    tone="emerald"
+                    action={
+                        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/70">
+                            {activeSchoolYear?.name || t('head.free.no_active_sy')}
+                        </span>
+                    }
+                />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="lg:col-span-2">
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Campaign Name
-                        </label>
-                        <input
-                            type="text"
-                            required
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder="e.g., SY 2026-2027 Grade 11 Starter Kit"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
+                <div className="ss-card-body space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div className="lg:col-span-2">
+                            <FieldLabel icon={Gift} required value={name} maxLength={150}>
+                                {t('head.free.name_label')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                required
+                                maxLength={150}
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                placeholder={t('head.free.name_placeholder')}
+                                className="ss-input"
+                            />
+                        </div>
+                        <div>
+                            <FieldLabel icon={GraduationCap} value={targetGrade} maxLength={50}>
+                                {t('head.free.target_grade')}
+                            </FieldLabel>
+                            <input
+                                list="grade-levels-list"
+                                maxLength={50}
+                                value={targetGrade}
+                                onChange={(e) => setTargetGrade(e.target.value)}
+                                placeholder={t('head.free.target_grade_placeholder')}
+                                className="ss-input"
+                            />
+                            <datalist id="grade-levels-list">
+                                {gradeLevels.map((g) => (
+                                    <option key={g} value={g} />
+                                ))}
+                            </datalist>
+                        </div>
+                        <div>
+                            <FieldLabel icon={Users} value={targetSection} maxLength={80}>
+                                {t('head.free.target_section')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={80}
+                                value={targetSection}
+                                onChange={(e) => setTargetSection(e.target.value)}
+                                placeholder={t('head.free.target_section_placeholder')}
+                                className="ss-input"
+                            />
+                        </div>
+                        <div className="lg:col-span-2">
+                            <FieldLabel icon={FileText} value={description} maxLength={500}>
+                                {t('head.prod.desc_label')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={500}
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                                placeholder={t('head.free.desc_placeholder')}
+                                className="ss-input"
+                            />
+                        </div>
+                        <div>
+                            <FieldLabel icon={Calendar}>{t('head.free.starts_at')}</FieldLabel>
+                            <PremiumDatePicker
+                                value={startsAt}
+                                onChange={setStartsAt}
+                                max={endsAt || ''}
+                                placeholder={t('head.reports.date_from_placeholder')}
+                            />
+                        </div>
+                        <div>
+                            <FieldLabel icon={CalendarCheck}>{t('head.free.ends_at')}</FieldLabel>
+                            <PremiumDatePicker
+                                value={endsAt}
+                                onChange={setEndsAt}
+                                min={startsAt || ''}
+                                placeholder={t('head.reports.date_to_placeholder')}
+                            />
+                        </div>
                     </div>
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Target Grade (Blank = All)
-                        </label>
-                        <input
-                            list="grade-levels-list"
-                            value={targetGrade}
-                            onChange={(e) => setTargetGrade(e.target.value)}
-                            placeholder="All Grades"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                        <datalist id="grade-levels-list">
-                            {gradeLevels.map((g) => (
-                                <option key={g} value={g} />
-                            ))}
-                        </datalist>
-                    </div>
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Target Section (Optional)
-                        </label>
-                        <input
-                            type="text"
-                            value={targetSection}
-                            onChange={(e) => setTargetSection(e.target.value)}
-                            placeholder="All Sections"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                    </div>
-                    <div className="lg:col-span-2">
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Description
-                        </label>
-                        <input
-                            type="text"
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                            placeholder="Brief notes about this distribution kit..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Starts At
-                        </label>
-                        <input
-                            type="date"
-                            value={startsAt}
-                            onChange={(e) => setStartsAt(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Ends At
-                        </label>
-                        <input
-                            type="date"
-                            value={endsAt}
-                            onChange={(e) => setEndsAt(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                    </div>
-                </div>
 
-                <div className="flex flex-wrap items-end gap-2 pt-2 border-t border-slate-100">
-                    <div className="flex-1 min-w-[220px]">
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Free Student Kit Item (from Master Catalog)
-                        </label>
-                        <select
-                            value={selectedProdId}
-                            onChange={(e) => setSelectedProdId(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
-                        >
-                            {kitProducts.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                    {p.sku} — {p.name} (Stock: {p.stock_quantity}{' '}
-                                    {p.unit_of_measure})
-                                </option>
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end pt-3 border-t border-slate-100">
+                        <div className="sm:col-span-7">
+                            <FieldLabel icon={Package} required>
+                                {t('head.free.kit_item_label')}
+                            </FieldLabel>
+                            <PremiumSelect
+                                searchable
+                                value={selectedProdId}
+                                onChange={setSelectedProdId}
+                                options={kitProductOptions}
+                                placeholder={t('head.free.kit_item_placeholder')}
+                                searchPlaceholder={t('head.free.kit_item_search')}
+                            />
+                        </div>
+                        <div className="sm:col-span-2">
+                            <FieldLabel icon={Hash} required>
+                                {t('head.free.qty_per_student')}
+                            </FieldLabel>
+                            <input
+                                type="number"
+                                min="1"
+                                max="100"
+                                placeholder="1"
+                                value={qtyPerStudent}
+                                onChange={(e) => setQtyPerStudent(e.target.value)}
+                                className="ss-input font-mono"
+                            />
+                        </div>
+                        <div className="sm:col-span-3">
+                            <button
+                                type="button"
+                                disabled={kitProducts.length === 0 || !selectedProdId}
+                                onClick={addKitItem}
+                                className="ss-btn w-full border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+                            >
+                                <Plus className="h-3.5 w-3.5" />
+                                {t('head.free.add_to_kit')}
+                            </button>
+                        </div>
+                    </div>
+
+                    {kitItems.length > 0 && (
+                        <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 text-xs">
+                            {kitItems.map((item) => (
+                                <div
+                                    key={item.product_id}
+                                    className="px-3.5 py-2.5 flex items-center justify-between gap-2"
+                                >
+                                    <span>
+                                        <strong>{item.name}</strong> —{' '}
+                                        {t('head.free.per_student', {
+                                            qty: item.quantity_per_student,
+                                            unit: item.unit,
+                                        })}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => removeKitItem(item.product_id)}
+                                        title={t('staff.req.remove_item')}
+                                        aria-label={`${t('staff.req.remove_item')}: ${item.name}`}
+                                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition cursor-pointer shrink-0"
+                                    >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
                             ))}
-                        </select>
-                    </div>
-                    <div className="w-28">
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Qty / Student
-                        </label>
-                        <input
-                            type="number"
-                            min="1"
-                            max="100"
-                            value={qtyPerStudent}
-                            onChange={(e) => setQtyPerStudent(e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
-                        />
-                    </div>
+                        </div>
+                    )}
+
                     <button
-                        type="button"
-                        disabled={kitProducts.length === 0}
-                        onClick={addKitItem}
-                        className="rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold px-3.5 py-2 cursor-pointer"
+                        type="submit"
+                        disabled={submitting || kitItems.length === 0 || !name.trim()}
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                     >
-                        + Add to Kit
+                        <Rocket className="h-3.5 w-3.5" />
+                        {submitting ? t('head.free.creating') : t('head.free.launch_btn')}
                     </button>
                 </div>
-
-                {kitItems.length > 0 && (
-                    <div className="rounded-lg border border-slate-200 divide-y divide-slate-100 text-xs">
-                        {kitItems.map((item) => (
-                            <div
-                                key={item.product_id}
-                                className="px-3 py-2 flex items-center justify-between"
-                            >
-                                <span>
-                                    <strong>{item.name}</strong> — {item.quantity_per_student}{' '}
-                                    {item.unit} per student
-                                </span>
-                                <button
-                                    type="button"
-                                    onClick={() => removeKitItem(item.product_id)}
-                                    className="text-rose-600 font-semibold cursor-pointer"
-                                >
-                                    Remove
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-                )}
-
-                <button
-                    type="submit"
-                    disabled={submitting || kitItems.length === 0 || !name.trim()}
-                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                >
-                    {submitting ? 'Creating Campaign...' : 'Launch Free Supplies Campaign'}
-                </button>
             </form>
 
             <div className="space-y-5">
-                {campaigns.map((c) => {
-                    const prog = c.progress || {};
-                    return (
-                        <div
-                            key={c.id}
-                            className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4"
-                        >
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                                <div>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <h3 className="text-base font-bold text-slate-900">
-                                            {c.name}
-                                        </h3>
-                                        <span
-                                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                                                c.is_active
-                                                    ? 'bg-emerald-100 text-emerald-800'
-                                                    : 'bg-slate-200 text-slate-600'
-                                            }`}
-                                        >
-                                            {c.is_active ? 'Active' : 'Paused'}
-                                        </span>
-                                    </div>
-                                    <p className="text-xs text-slate-500 mt-0.5">
-                                        {c.school_year} · Target:{' '}
-                                        {c.target_grade_level || 'All Grades'}
-                                        {c.target_section ? ` (${c.target_section})` : ''}
-                                    </p>
-                                </div>
-
-                                <div className="space-x-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleCampaign(c)}
-                                        className="rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold px-2.5 py-1 text-slate-700 cursor-pointer"
-                                    >
-                                        {c.is_active ? 'Pause' : 'Resume'}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => archiveCampaign(c)}
-                                        className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold px-2.5 py-1 text-rose-700 cursor-pointer"
-                                    >
-                                        Archive
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div className="flex flex-wrap gap-2 text-xs">
-                                {(c.items || []).map((item) => (
-                                    <span
-                                        key={item.id}
-                                        className="rounded-lg bg-emerald-50 border border-emerald-100 px-2.5 py-1 text-emerald-900"
-                                    >
-                                        <strong>{item.quantity_per_student}×</strong> {item.name}{' '}
-                                        (Stock: {item.stock_quantity})
-                                    </span>
-                                ))}
-                            </div>
-
-                            <div>
-                                <div className="flex justify-between text-xs mb-1">
-                                    <span className="font-semibold text-slate-700">
-                                        Distribution Progress: {prog.claimed ?? 0} Claimed ·{' '}
-                                        {prog.partial ?? 0} Partial · {prog.unclaimed ?? 0}{' '}
-                                        Unclaimed (of {prog.total_eligible ?? 0} eligible)
-                                    </span>
-                                    <span className="font-mono font-bold text-emerald-700">
-                                        {prog.completion_rate ?? 0}%
-                                    </span>
-                                </div>
-                                <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                                    <div
-                                        className="h-full bg-emerald-600 transition-all"
-                                        style={{
-                                            width: `${Math.min(100, Number(prog.completion_rate || 0))}%`,
-                                        }}
-                                    />
-                                </div>
-                            </div>
-
-                            {(prog.by_grade_section || []).length > 0 && (
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-left border-collapse min-w-[500px] text-xs">
-                                        <thead>
-                                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                                <th className="py-1.5 pr-3">Grade / Section</th>
-                                                <th className="py-1.5 px-2 text-right">Eligible</th>
-                                                <th className="py-1.5 px-2 text-right text-emerald-700">
-                                                    Claimed
-                                                </th>
-                                                <th className="py-1.5 px-2 text-right text-amber-700">
-                                                    Partial
-                                                </th>
-                                                <th className="py-1.5 pl-2 text-right text-slate-500">
-                                                    Unclaimed
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {prog.by_grade_section.map((row, idx) => (
-                                                <tr key={idx} className="border-t border-slate-100">
-                                                    <td className="py-1.5 pr-3 font-medium text-slate-800">
-                                                        {row.grade_level} — {row.section}
-                                                    </td>
-                                                    <td className="py-1.5 px-2 text-right font-mono">
-                                                        {row.eligible}
-                                                    </td>
-                                                    <td className="py-1.5 px-2 text-right font-mono font-bold text-emerald-700">
-                                                        {row.claimed}
-                                                    </td>
-                                                    <td className="py-1.5 px-2 text-right font-mono text-amber-700">
-                                                        {row.partial}
-                                                    </td>
-                                                    <td className="py-1.5 pl-2 text-right font-mono text-slate-500">
-                                                        {row.unclaimed}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            )}
-                        </div>
-                    );
-                })}
-                {campaigns.length === 0 && (
-                    <div className="rounded-xl bg-white border border-emerald-100 p-8 text-center text-sm text-slate-500">
-                        No free supply campaigns created yet. Tag products as &ldquo;Free Student
-                        Kit&rdquo; in Master Catalog, then build a bundle above.
+                {campaignRows.map((c) => (
+                    <CampaignProgressCard
+                        key={c.id}
+                        campaign={c}
+                        onToggle={toggleCampaign}
+                        onArchive={archiveCampaign}
+                    />
+                ))}
+                {campaignRows.length === 0 && (
+                    <div className="ss-card p-6">
+                        <EmptyState
+                            icon={Gift}
+                            tone="emerald"
+                            title={t('head.free.empty_title')}
+                            description={t('head.free.empty_desc')}
+                            action={{
+                                label: t('head.free.open_catalog'),
+                                icon: Package,
+                                variant: 'secondary',
+                                href: '/head/inventory/products',
+                            }}
+                        />
                     </div>
                 )}
+            </div>
+
+            <div className="mt-5 ss-card overflow-hidden">
+                <ServerPagination
+                    paginator={campaigns}
+                    perPageOptions={[5, 10, 15, 25]}
+                    itemLabel={t('staff.free.item_campaigns')}
+                />
             </div>
         </AppLayout>
     );

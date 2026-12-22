@@ -32,8 +32,9 @@ class ReportsAndAnalyticsTest extends TestCase
         $this->assertStringContainsString('text/csv', (string) $csv->headers->get('content-type'));
     }
 
-    public function test_public_department_portal_loads_without_authentication(): void
+    public function test_public_landing_and_department_portal_load_without_authentication(): void
     {
+        $this->get('/')->assertOk();
         $this->get('/request-supplies')->assertOk();
     }
 }

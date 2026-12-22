@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Services\AuditLogger;
 use App\Services\Inventory\StockLedgerService;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ class ProductController extends Controller
             ->when(($filters['stock_state'] ?? null) === 'low', fn ($q) => $q->whereColumn('stock_quantity', '<=', 'min_stock_level')->where('stock_quantity', '>', 0))
             ->when(($filters['stock_state'] ?? null) === 'out', fn ($q) => $q->where('stock_quantity', '<=', 0))
             ->orderBy('name')
-            ->paginate(15)
+            ->paginate(PerPage::resolve($request, 15))
             ->withQueryString();
 
         return Inertia::render('head/inventory/products', [
@@ -144,20 +145,42 @@ class ProductController extends Controller
         return back()->with('warning', "Product '{$product->name}' moved to Recycle Bin.");
     }
 
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['uuid', 'exists:products,id'],
+        ]);
+
+        $count = DB::transaction(function () use ($validated) {
+            $items = Product::query()->whereIn('id', $validated['ids'])->get();
+            foreach ($items as $item) {
+                $item->delete();
+            }
+
+            return $items->count();
+        });
+
+        AuditLogger::log('inventory', 'bulk_deleted_products', "Moved {$count} product(s) to Recycle Bin.", null, ['count' => $count]);
+
+        return back()->with('warning', "{$count} product(s) moved to Recycle Bin.");
+    }
+
     public function barcodes(Request $request): Response
     {
-        $search = $request->string('search')->toString();
+        $search = trim($request->string('search')->toString());
 
         $products = Product::query()
             ->with('category:id,name')
             ->where('is_active', true)
             ->when($search !== '', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('sku', 'like', "%{$search}%")
-                    ->orWhere('barcode', 'like', "%{$search}%");
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('name', 'like', "%{$search}%")
+                        ->orWhere('sku', 'like', "%{$search}%")
+                        ->orWhere('barcode', 'like', "%{$search}%");
+                });
             })
             ->orderBy('name')
-            ->limit(60)
             ->get(['id', 'category_id', 'sku', 'barcode', 'name', 'selling_price', 'product_type', 'unit_of_measure']);
 
         return Inertia::render('head/inventory/barcodes', [

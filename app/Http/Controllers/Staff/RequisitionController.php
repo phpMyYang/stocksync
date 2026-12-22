@@ -13,6 +13,7 @@ use App\Models\Department;
 use App\Models\Product;
 use App\Models\Requisition;
 use App\Models\SystemSetting;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -40,9 +41,9 @@ class RequisitionController extends Controller
                     RequisitionStatus::READY_FOR_PICKUP,
                 ])
                 ->latest('reviewed_at')
-                ->limit(40)
-                ->get()
-            : collect();
+                ->paginate(PerPage::resolve($request, 10, 'releasable_per_page'), ['*'], 'releasable_page')
+                ->withQueryString()
+            : null;
 
         $myReleased = Requisition::query()
             ->with([
@@ -53,8 +54,8 @@ class RequisitionController extends Controller
             ])
             ->where('released_by', $user->id)
             ->latest('released_at')
-            ->limit(25)
-            ->get();
+            ->paginate(PerPage::resolve($request, 10, 'released_per_page'), ['*'], 'released_page')
+            ->withQueryString();
 
         $lastSlipId = $request->session()->pull('last_issuance_slip_id');
         $lastSlip = $lastSlipId

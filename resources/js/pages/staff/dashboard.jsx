@@ -1,8 +1,29 @@
 import { Link, usePage } from '@inertiajs/react';
+import {
+    Activity,
+    Banknote,
+    ClipboardList,
+    Clock,
+    Gift,
+    LayoutGrid,
+    Lock,
+    PackagePlus,
+    ShoppingCart,
+} from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
+import { CardHeader, KpiCard } from '../../components/ui/Card';
+import EmptyState from '../../components/ui/EmptyState';
+import {
+    formatCompactCurrency,
+    formatCompactNumber,
+    formatCurrency,
+    formatNumber,
+} from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function StaffDashboard({ summary = {} }) {
     const { auth } = usePage().props;
+    const { t } = usePreferences();
     const perms = auth?.permissions || {};
     const kpis = summary.kpis || {};
     const activeShift = summary.active_shift;
@@ -11,140 +32,168 @@ export default function StaffDashboard({ summary = {} }) {
     const shortcuts = [];
     if (perms.can_access_pos) {
         shortcuts.push({
-            title: 'POS Counter',
+            icon: ShoppingCart,
+            title: t('nav.staff.pos'),
             desc: activeShift
-                ? `Open shift: ${activeShift.shift_number}`
-                : 'Open a shift & sell supplies',
+                ? t('staff.dash.mod_pos_open', { shift: activeShift.shift_number })
+                : t('staff.dash.mod_pos_closed'),
             href: '/staff/pos',
-            badge: activeShift ? 'Shift Open' : 'Ready',
+            badge: activeShift ? t('staff.dash.badge_shift_open') : t('staff.dash.badge_ready'),
         });
     }
     if (perms.can_release_free_supplies) {
         shortcuts.push({
-            title: 'Free Kit Releasing',
-            desc: `${kpis.claims_today ?? 0} kit(s) released by you today`,
+            icon: Gift,
+            title: t('nav.staff.free_supplies'),
+            desc: t('staff.dash.mod_kits_desc', { count: kpis.claims_today ?? 0 }),
             href: '/staff/free-supplies',
-            badge: 'Enabled',
+            badge: t('staff.dash.badge_enabled'),
         });
     }
     if (perms.can_release_dept_requisitions || perms.can_encode_dept_requisitions) {
         shortcuts.push({
-            title: 'Dept Requisitions',
-            desc: `${kpis.ready_requisitions ?? 0} Head-approved request(s) waiting`,
+            icon: ClipboardList,
+            title: t('nav.staff.requisitions'),
+            desc: t('staff.dash.mod_reqs_desc', { count: kpis.ready_requisitions ?? 0 }),
             href: '/staff/requisitions',
-            badge: 'Enabled',
+            badge: t('staff.dash.badge_enabled'),
         });
     }
     if (perms.can_stock_in) {
         shortcuts.push({
-            title: 'Stock-In Receiving',
-            desc: `${kpis.low_stock_count ?? 0} low-stock item(s) to monitor`,
+            icon: PackagePlus,
+            title: t('staff.guide.stock_in'),
+            desc: t('staff.dash.mod_stock_desc', { count: kpis.low_stock_count ?? 0 }),
             href: '/staff/stock-in',
-            badge: 'Enabled',
+            badge: t('staff.dash.badge_enabled'),
         });
     }
 
     return (
         <AppLayout title="Staff Operations Dashboard">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                    <p className="text-xs font-semibold uppercase text-slate-400">
-                        My POS Sales Today
-                    </p>
-                    <p className="text-2xl font-extrabold font-mono text-emerald-700 mt-1">
-                        ₱{Number(kpis.today_sales || 0).toFixed(2)}
-                    </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                        {kpis.today_tx_count ?? 0} receipt(s)
-                    </p>
-                </div>
-
-                <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                    <p className="text-xs font-semibold uppercase text-slate-400">
-                        Ready Dept Pickups
-                    </p>
-                    <p className="text-2xl font-extrabold font-mono text-slate-900 mt-1">
-                        {kpis.ready_requisitions ?? 0}
-                    </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">Head-approved requests</p>
-                </div>
-
-                <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                    <p className="text-xs font-semibold uppercase text-slate-400">
-                        Free Kits Released Today
-                    </p>
-                    <p className="text-2xl font-extrabold font-mono text-slate-900 mt-1">
-                        {kpis.claims_today ?? 0}
-                    </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">Student claims processed</p>
-                </div>
-
-                <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                    <p className="text-xs font-semibold uppercase text-slate-400">
-                        Active Shift Status
-                    </p>
-                    <p className="text-lg font-extrabold font-mono text-emerald-700 mt-1">
-                        {activeShift ? activeShift.shift_number : 'No Open Shift'}
-                    </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                        {activeShift
-                            ? `Drawer: ₱${Number(activeShift.expected_cash).toFixed(2)}`
-                            : 'Open in POS Counter'}
-                    </p>
-                </div>
+                <KpiCard
+                    icon={Banknote}
+                    tone="emerald"
+                    label={t('staff.dash.kpi_sales')}
+                    value={formatCompactCurrency(kpis.today_sales)}
+                    fullValue={formatCurrency(kpis.today_sales)}
+                    subtitle={t('staff.dash.kpi_sales_sub', {
+                        count: formatNumber(kpis.today_tx_count),
+                    })}
+                />
+                <KpiCard
+                    icon={ClipboardList}
+                    tone="blue"
+                    label={t('staff.dash.kpi_pickups')}
+                    value={formatCompactNumber(kpis.ready_requisitions)}
+                    fullValue={formatNumber(kpis.ready_requisitions)}
+                    subtitle={t('staff.dash.kpi_pickups_sub')}
+                />
+                <KpiCard
+                    icon={Gift}
+                    tone="violet"
+                    label={t('staff.dash.kpi_kits')}
+                    value={formatCompactNumber(kpis.claims_today)}
+                    fullValue={formatNumber(kpis.claims_today)}
+                    subtitle={t('staff.dash.kpi_kits_sub')}
+                />
+                <KpiCard
+                    icon={Clock}
+                    tone={activeShift ? 'emerald' : 'amber'}
+                    label={t('staff.dash.kpi_shift')}
+                    value={activeShift ? activeShift.shift_number : t('staff.dash.no_open_shift')}
+                    subtitle={
+                        activeShift
+                            ? t('staff.dash.drawer_sub', {
+                                  amount: formatCurrency(activeShift.expected_cash),
+                              })
+                            : t('staff.dash.open_in_pos')
+                    }
+                />
             </div>
 
-            <div className="mb-6">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
-                    My Enabled Operational Modules
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {shortcuts.map((card) => (
-                        <Link
-                            key={card.href}
-                            href={card.href}
-                            className="rounded-xl bg-white border border-emerald-100 hover:border-emerald-400 p-4 transition block"
-                        >
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="font-bold text-sm text-slate-900">
-                                    {card.title}
-                                </span>
-                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                                    {card.badge}
-                                </span>
+            <div className="ss-card overflow-hidden mb-6">
+                <CardHeader
+                    icon={LayoutGrid}
+                    title={t('staff.dash.modules_title')}
+                    subtitle={t('staff.dash.modules_sub')}
+                    tone="emerald"
+                />
+                <div className="ss-card-body">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {shortcuts.map((card) => {
+                            const Icon = card.icon;
+                            return (
+                                <Link
+                                    key={card.href}
+                                    href={card.href}
+                                    className="rounded-xl bg-[#f4faf5]/60 border border-emerald-100 hover:border-emerald-400 hover:bg-emerald-50/50 p-4 transition block"
+                                >
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="inline-flex items-center gap-2 font-bold text-sm text-slate-900 min-w-0">
+                                            <Icon className="h-4 w-4 text-emerald-600 shrink-0" />
+                                            <span className="truncate">{card.title}</span>
+                                        </span>
+                                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">
+                                            {card.badge}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-slate-500 mt-1.5">{card.desc}</p>
+                                </Link>
+                            );
+                        })}
+                        {shortcuts.length === 0 && (
+                            <div className="col-span-full rounded-xl bg-slate-50/70 border border-slate-200/80">
+                                <EmptyState
+                                    icon={Lock}
+                                    tone="amber"
+                                    compact
+                                    title={t('staff.dash.no_modules_title')}
+                                    description={t('staff.dash.no_modules_desc')}
+                                />
                             </div>
-                            <p className="text-xs text-slate-500 mt-1.5">{card.desc}</p>
-                        </Link>
-                    ))}
-                    {shortcuts.length === 0 && (
-                        <div className="col-span-full rounded-xl bg-white border border-emerald-100 p-6 text-sm text-slate-500">
-                            No counter modules are currently enabled for your account. Contact your
-                            Operations Head.
-                        </div>
-                    )}
+                        )}
+                    </div>
                 </div>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-5">
-                <h2 className="text-sm font-bold text-slate-900 mb-3">My Recent Activity Log</h2>
-                <ul className="divide-y divide-slate-100 text-xs">
-                    {activity.map((log) => (
-                        <li key={log.id} className="py-2 flex flex-wrap justify-between gap-2">
-                            <span>
-                                <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-[10px] mr-1.5">
-                                    {log.module}
+            <div className="ss-card overflow-hidden">
+                <CardHeader
+                    icon={Activity}
+                    title={t('staff.dash.activity_title')}
+                    subtitle={t('staff.dash.activity_sub')}
+                    tone="blue"
+                    compact
+                />
+                <div className="ss-card-body">
+                    <ul className="divide-y divide-slate-100 text-xs">
+                        {activity.map((log) => (
+                            <li key={log.id} className="py-2 flex flex-wrap justify-between gap-2">
+                                <span className="min-w-0 flex-1 break-words">
+                                    <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-[10px] mr-1.5">
+                                        {log.module}
+                                    </span>
+                                    <span className="text-slate-700">{log.description}</span>
                                 </span>
-                                <span className="text-slate-700">{log.description}</span>
-                            </span>
-                            <span className="font-mono text-[11px] text-slate-400">
-                                {String(log.created_at).replace('T', ' ').slice(5, 16)}
-                            </span>
-                        </li>
-                    ))}
-                    {activity.length === 0 && (
-                        <li className="py-3 text-slate-400">No operations recorded yet today.</li>
-                    )}
-                </ul>
+                                <span className="font-mono text-[11px] text-slate-400 shrink-0">
+                                    {String(log.created_at).replace('T', ' ').slice(5, 16)}
+                                </span>
+                            </li>
+                        ))}
+                        {activity.length === 0 && (
+                            <li>
+                                <EmptyState
+                                    icon={Activity}
+                                    tone="slate"
+                                    compact
+                                    title={t('staff.dash.activity_empty_title')}
+                                    description={t('staff.dash.activity_empty_desc')}
+                                />
+                            </li>
+                        )}
+                    </ul>
+                </div>
             </div>
         </AppLayout>
     );

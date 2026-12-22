@@ -1,9 +1,23 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import { Archive, FileText, FolderTree, Pencil, Plus, Save, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
-export default function CategoriesIndex({ categories = [] }) {
+export default function CategoriesIndex({ categories = null }) {
+    const { t } = usePreferences();
     const [editingId, setEditingId] = useState(null);
+    const confirm = useConfirm();
+    const categoryRows = Array.isArray(categories) ? categories : categories?.data || [];
+    const rowOffset = getRowOffset(categories);
+
     const { data, setData, post, put, processing, errors, reset } = useForm({
         name: '',
         description: '',
@@ -24,8 +38,20 @@ export default function CategoriesIndex({ categories = [] }) {
         reset();
     };
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: editingId
+                ? t('head.cat.confirm_update_title')
+                : t('head.cat.confirm_create_title'),
+            message: editingId
+                ? t('head.cat.confirm_update_msg')
+                : t('head.cat.confirm_create_msg'),
+            confirmLabel: editingId ? t('head.cat.update_btn') : t('head.cat.create_btn'),
+            tone: 'emerald',
+            details: [{ label: t('head.prod.category_label'), value: data.name }],
+        });
+        if (!ok) return;
         if (editingId) {
             put(`/head/inventory/categories/${editingId}`, {
                 preserveScroll: true,
@@ -39,144 +65,197 @@ export default function CategoriesIndex({ categories = [] }) {
         }
     };
 
-    const archive = (cat) => {
-        if (window.confirm(`Move category "${cat.name}" to Recycle Bin?`)) {
-            router.delete(`/head/inventory/categories/${cat.id}`, { preserveScroll: true });
-        }
+    const archive = async (cat) => {
+        const ok = await confirm({
+            title: t('head.cat.archive_title'),
+            message: t('head.cat.archive_msg'),
+            confirmLabel: t('head.prod.archive_confirm_btn'),
+            tone: 'rose',
+            details: [{ label: t('head.prod.category_label'), value: cat.name }],
+        });
+        if (!ok) return;
+        router.delete(`/head/inventory/categories/${cat.id}`, { preserveScroll: true });
     };
 
     return (
         <AppLayout title="Inventory Categories">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <form
-                    onSubmit={submit}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4 h-fit"
-                >
-                    <h2 className="text-base font-bold text-slate-900">
-                        {editingId ? 'Edit Category' : 'Add Category'}
-                    </h2>
-
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Category Name
-                        </label>
-                        <input
-                            type="text"
-                            required
-                            value={data.name}
-                            onChange={(e) => setData('name', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            placeholder="e.g., Art Materials"
-                        />
-                        {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
-                    </div>
-
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Description
-                        </label>
-                        <textarea
-                            rows={3}
-                            value={data.description}
-                            onChange={(e) => setData('description', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                    </div>
-
-                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={data.is_active}
-                            onChange={(e) => setData('is_active', e.target.checked)}
-                            className="rounded border-slate-300 text-emerald-600"
-                        />
-                        Active
-                    </label>
-
-                    <div className="flex gap-2">
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                        >
-                            {processing
-                                ? 'Saving...'
-                                : editingId
-                                  ? 'Update Category'
-                                  : 'Create Category'}
-                        </button>
-                        {editingId && (
-                            <button
-                                type="button"
-                                onClick={cancelEdit}
-                                className="rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold px-3 py-2 cursor-pointer"
+                <form onSubmit={submit} className="ss-card overflow-hidden h-fit">
+                    <CardHeader
+                        icon={FolderTree}
+                        title={editingId ? t('head.cat.edit_title') : t('head.cat.add_title')}
+                        subtitle={t('head.cat.form_sub')}
+                        tone={editingId ? 'amber' : 'emerald'}
+                    />
+                    <div className="ss-card-body space-y-4">
+                        <div>
+                            <FieldLabel
+                                icon={FolderTree}
+                                required
+                                value={data.name}
+                                maxLength={120}
                             >
-                                Cancel
+                                {t('head.cat.name_label')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                required
+                                maxLength={120}
+                                value={data.name}
+                                onChange={(e) => setData('name', e.target.value)}
+                                className="ss-input"
+                                placeholder={t('head.cat.name_placeholder')}
+                            />
+                            {errors.name && (
+                                <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
+                            )}
+                        </div>
+
+                        <div>
+                            <FieldLabel icon={FileText} value={data.description} maxLength={500}>
+                                {t('head.prod.desc_label')}
+                            </FieldLabel>
+                            <textarea
+                                rows={3}
+                                maxLength={500}
+                                value={data.description}
+                                onChange={(e) => setData('description', e.target.value)}
+                                placeholder={t('head.cat.desc_placeholder')}
+                                className="ss-textarea"
+                            />
+                        </div>
+
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={data.is_active}
+                                onChange={(e) => setData('is_active', e.target.checked)}
+                                className="rounded border-slate-300 text-emerald-600"
+                            />
+                            {t('head.cat.active')}
+                        </label>
+
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                            >
+                                {editingId ? (
+                                    <Save className="h-3.5 w-3.5" />
+                                ) : (
+                                    <Plus className="h-3.5 w-3.5" />
+                                )}
+                                {processing
+                                    ? t('staff.stock.saving')
+                                    : editingId
+                                      ? t('head.cat.update_btn')
+                                      : t('head.cat.create_btn')}
                             </button>
-                        )}
+                            {editingId && (
+                                <button
+                                    type="button"
+                                    onClick={cancelEdit}
+                                    className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                >
+                                    <X className="h-3.5 w-3.5" />
+                                    {t('pos.close.cancel')}
+                                </button>
+                            )}
+                        </div>
                     </div>
                 </form>
 
-                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                    <h2 className="text-base font-bold text-slate-900 mb-3">
-                        Registered Categories
-                    </h2>
-                    <table className="w-full text-left border-collapse min-w-[520px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Name</th>
-                                <th className="py-2 px-3">Products</th>
-                                <th className="py-2 px-3">Status</th>
-                                <th className="py-2 pl-3 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {categories.map((cat) => (
-                                <tr key={cat.id} className="border-t border-slate-100">
-                                    <td className="py-3 pr-3">
-                                        <div className="font-semibold text-slate-900">
-                                            {cat.name}
-                                        </div>
-                                        {cat.description && (
-                                            <div className="text-[11px] text-slate-500">
-                                                {cat.description}
-                                            </div>
-                                        )}
-                                    </td>
-                                    <td className="py-3 px-3 font-mono">
-                                        {cat.products_count ?? 0}
-                                    </td>
-                                    <td className="py-3 px-3">
-                                        <span
-                                            className={`px-2 py-0.5 rounded-full font-semibold ${
-                                                cat.is_active
-                                                    ? 'bg-emerald-100 text-emerald-800'
-                                                    : 'bg-slate-200 text-slate-600'
-                                            }`}
-                                        >
-                                            {cat.is_active ? 'Active' : 'Inactive'}
-                                        </span>
-                                    </td>
-                                    <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => startEdit(cat)}
-                                            className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                        >
-                                            Edit
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => archive(cat)}
-                                            className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                        >
-                                            Archive
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                <div className="lg:col-span-2 ss-card overflow-hidden h-fit">
+                    <CardHeader
+                        icon={FolderTree}
+                        title={t('head.cat.list_title')}
+                        subtitle={t('head.cat.list_sub')}
+                        tone="emerald"
+                    />
+                    <div className="ss-card-body">
+                        <div className="ss-table-wrap">
+                            <table className="ss-table min-w-[560px]">
+                                <thead>
+                                    <tr>
+                                        <th className="ss-th-num">#</th>
+                                        <th>{t('head.cat.col_name')}</th>
+                                        <th>{t('head.cat.col_products')}</th>
+                                        <th>{t('staff.req.col_status')}</th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('pos.sales.col_actions')}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {categoryRows.map((cat, idx) => (
+                                        <tr key={cat.id}>
+                                            <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                            <td className="py-3 pr-3">
+                                                <div className="font-semibold text-slate-900">
+                                                    {cat.name}
+                                                </div>
+                                                {cat.description && (
+                                                    <div className="text-[11px] text-slate-500 ss-cell-clamp">
+                                                        {cat.description}
+                                                    </div>
+                                                )}
+                                            </td>
+                                            <td className="py-3 px-3 font-mono">
+                                                {cat.products_count ?? 0}
+                                            </td>
+                                            <td className="py-3 px-3">
+                                                <span
+                                                    className={`px-2 py-0.5 rounded-full font-semibold ${
+                                                        cat.is_active
+                                                            ? 'bg-emerald-100 text-emerald-800'
+                                                            : 'bg-slate-200 text-slate-600'
+                                                    }`}
+                                                >
+                                                    {cat.is_active
+                                                        ? t('head.cat.active')
+                                                        : t('head.cat.inactive')}
+                                                </span>
+                                            </td>
+                                            <td className="py-3 ss-sticky-action-td">
+                                                <ActionButtons
+                                                    actions={[
+                                                        {
+                                                            key: 'edit',
+                                                            label: t('head.cat.edit_action'),
+                                                            icon: Pencil,
+                                                            tone: 'default',
+                                                            onClick: () => startEdit(cat),
+                                                        },
+                                                        {
+                                                            key: 'archive',
+                                                            label: t('head.prod.archive_btn'),
+                                                            icon: Archive,
+                                                            tone: 'rose',
+                                                            onClick: () => archive(cat),
+                                                        },
+                                                    ]}
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {categoryRows.length === 0 && (
+                                        <tr>
+                                            <td colSpan={5} className="ss-td-empty">
+                                                <EmptyState
+                                                    icon={FolderTree}
+                                                    tone="emerald"
+                                                    title={t('head.cat.empty_title')}
+                                                    description={t('head.cat.empty_desc')}
+                                                />
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <ServerPagination paginator={categories} itemLabel={t('head.cat.item_label')} />
                 </div>
             </div>
         </AppLayout>

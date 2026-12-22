@@ -8,6 +8,7 @@ use App\Jobs\ImportStudentsJob;
 use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Services\AuditLogger;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -41,7 +42,7 @@ class StudentController extends Controller
             ->orderBy('grade_level')
             ->orderBy('section')
             ->orderBy('last_name')
-            ->paginate(20)
+            ->paginate(PerPage::resolve($request, 15))
             ->withQueryString();
 
         $gradeLevels = Student::query()
@@ -110,6 +111,24 @@ class StudentController extends Controller
         AuditLogger::log('students', 'deleted_student', "Moved student {$student->student_number} to Recycle Bin.", $student);
 
         return back()->with('warning', "Student {$student->student_number} moved to Recycle Bin.");
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['uuid', 'exists:students,id'],
+        ]);
+
+        $items = Student::query()->whereIn('id', $validated['ids'])->get();
+        foreach ($items as $item) {
+            $item->delete();
+        }
+        $count = $items->count();
+
+        AuditLogger::log('students', 'bulk_deleted_students', "Moved {$count} student record(s) to Recycle Bin.", null, ['count' => $count]);
+
+        return back()->with('warning', "{$count} student(s) moved to Recycle Bin.");
     }
 
     public function importCsv(Request $request): RedirectResponse

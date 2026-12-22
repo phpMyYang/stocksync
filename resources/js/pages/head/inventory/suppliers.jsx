@@ -1,9 +1,35 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
+import {
+    Archive,
+    Building2,
+    Mail,
+    MapPin,
+    Pencil,
+    Phone,
+    Plus,
+    Save,
+    Truck,
+    User,
+    X,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import { ServerPagination } from '../../../components/ui/Pagination';
+import { getRowOffset } from '../../../components/ui/TableUtils';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import ActionButtons from '../../../components/ui/ActionButtons';
+import { CardHeader } from '../../../components/ui/Card';
+import EmptyState from '../../../components/ui/EmptyState';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { usePreferences } from '../../../contexts/PreferencesContext';
 
-export default function SuppliersIndex({ suppliers = [] }) {
+export default function SuppliersIndex({ suppliers = null }) {
+    const { t } = usePreferences();
     const [editingId, setEditingId] = useState(null);
+    const confirm = useConfirm();
+    const supplierRows = Array.isArray(suppliers) ? suppliers : suppliers?.data || [];
+    const rowOffset = getRowOffset(suppliers);
+
     const { data, setData, post, put, processing, errors, reset } = useForm({
         name: '',
         contact_person: '',
@@ -30,8 +56,21 @@ export default function SuppliersIndex({ suppliers = [] }) {
         reset();
     };
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+            title: editingId ? t('head.sup.confirm_update_title') : t('head.sup.confirm_add_title'),
+            message: editingId ? t('head.sup.confirm_update_msg') : t('head.sup.confirm_add_msg'),
+            confirmLabel: editingId ? t('head.sup.update_btn') : t('head.sup.add_btn'),
+            tone: 'emerald',
+            details: [
+                { label: t('head.sup.col_supplier'), value: data.name },
+                ...(data.contact_person
+                    ? [{ label: t('head.sup.col_contact'), value: data.contact_person }]
+                    : []),
+            ],
+        });
+        if (!ok) return;
         if (editingId) {
             put(`/head/inventory/suppliers/${editingId}`, {
                 preserveScroll: true,
@@ -45,185 +84,230 @@ export default function SuppliersIndex({ suppliers = [] }) {
         }
     };
 
-    const archive = (sup) => {
-        if (window.confirm(`Move supplier "${sup.name}" to Recycle Bin?`)) {
-            router.delete(`/head/inventory/suppliers/${sup.id}`, { preserveScroll: true });
-        }
+    const archive = async (sup) => {
+        const ok = await confirm({
+            title: t('head.sup.archive_title'),
+            message: t('head.sup.archive_msg'),
+            confirmLabel: t('head.prod.archive_confirm_btn'),
+            tone: 'rose',
+            details: [{ label: t('head.sup.col_supplier'), value: sup.name }],
+        });
+        if (!ok) return;
+        router.delete(`/head/inventory/suppliers/${sup.id}`, { preserveScroll: true });
     };
 
     return (
         <AppLayout title="Supplier Directory">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <form
-                    onSubmit={submit}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3 h-fit"
-                >
-                    <h2 className="text-base font-bold text-slate-900">
-                        {editingId ? 'Edit Supplier' : 'Add Supplier'}
-                    </h2>
-
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Company / Name
-                        </label>
-                        <input
-                            type="text"
-                            required
-                            value={data.name}
-                            onChange={(e) => setData('name', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                        {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
-                    </div>
-
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Contact Person
-                        </label>
-                        <input
-                            type="text"
-                            value={data.contact_person}
-                            onChange={(e) => setData('contact_person', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <form onSubmit={submit} className="ss-card overflow-hidden h-fit">
+                    <CardHeader
+                        icon={Truck}
+                        title={editingId ? t('head.sup.edit_title') : t('head.sup.add_title')}
+                        subtitle={t('head.sup.form_sub')}
+                        tone={editingId ? 'amber' : 'blue'}
+                    />
+                    <div className="ss-card-body space-y-4">
                         <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Email
-                            </label>
-                            <input
-                                type="email"
-                                value={data.email}
-                                onChange={(e) => setData('email', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-xs font-medium text-slate-700 mb-1">
-                                Phone
-                            </label>
+                            <FieldLabel icon={Building2} required value={data.name} maxLength={150}>
+                                {t('head.sup.name_label')}
+                            </FieldLabel>
                             <input
                                 type="text"
-                                value={data.phone}
-                                onChange={(e) => setData('phone', e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                                required
+                                maxLength={150}
+                                placeholder={t('head.sup.name_placeholder')}
+                                value={data.name}
+                                onChange={(e) => setData('name', e.target.value)}
+                                className="ss-input"
+                            />
+                            {errors.name && (
+                                <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
+                            )}
+                        </div>
+
+                        <div>
+                            <FieldLabel icon={User} value={data.contact_person} maxLength={120}>
+                                {t('head.sup.contact_label')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={120}
+                                placeholder={t('head.sup.contact_placeholder')}
+                                value={data.contact_person}
+                                onChange={(e) => setData('contact_person', e.target.value)}
+                                className="ss-input"
                             />
                         </div>
-                    </div>
 
-                    <div>
-                        <label className="block text-xs font-medium text-slate-700 mb-1">
-                            Address
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <FieldLabel icon={Mail} value={data.email} maxLength={150}>
+                                    {t('head.sup.email_label')}
+                                </FieldLabel>
+                                <input
+                                    type="email"
+                                    maxLength={150}
+                                    placeholder="sales@supplier.com"
+                                    value={data.email}
+                                    onChange={(e) => setData('email', e.target.value)}
+                                    className="ss-input"
+                                />
+                            </div>
+                            <div>
+                                <FieldLabel icon={Phone} value={data.phone} maxLength={40}>
+                                    {t('head.sup.phone_label')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    maxLength={40}
+                                    placeholder="+63 917 000 0000"
+                                    value={data.phone}
+                                    onChange={(e) => setData('phone', e.target.value)}
+                                    className="ss-input"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <FieldLabel icon={MapPin} value={data.address} maxLength={500}>
+                                {t('head.sup.address_label')}
+                            </FieldLabel>
+                            <textarea
+                                rows={2}
+                                maxLength={500}
+                                placeholder={t('head.sup.address_placeholder')}
+                                value={data.address}
+                                onChange={(e) => setData('address', e.target.value)}
+                                className="ss-textarea"
+                            />
+                        </div>
+
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={data.is_active}
+                                onChange={(e) => setData('is_active', e.target.checked)}
+                                className="rounded border-slate-300 text-emerald-600"
+                            />
+                            {t('head.sup.active_toggle')}
                         </label>
-                        <textarea
-                            rows={2}
-                            value={data.address}
-                            onChange={(e) => setData('address', e.target.value)}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                        />
-                    </div>
 
-                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={data.is_active}
-                            onChange={(e) => setData('is_active', e.target.checked)}
-                            className="rounded border-slate-300 text-emerald-600"
-                        />
-                        Active Supplier
-                    </label>
-
-                    <div className="flex gap-2 pt-1">
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-                        >
-                            {processing
-                                ? 'Saving...'
-                                : editingId
-                                  ? 'Update Supplier'
-                                  : 'Add Supplier'}
-                        </button>
-                        {editingId && (
+                        <div className="flex flex-wrap gap-2 pt-1">
                             <button
-                                type="button"
-                                onClick={cancelEdit}
-                                className="rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold px-3 py-2 cursor-pointer"
+                                type="submit"
+                                disabled={processing}
+                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                             >
-                                Cancel
+                                {editingId ? (
+                                    <Save className="h-3.5 w-3.5" />
+                                ) : (
+                                    <Plus className="h-3.5 w-3.5" />
+                                )}
+                                {processing
+                                    ? t('staff.stock.saving')
+                                    : editingId
+                                      ? t('head.sup.update_btn')
+                                      : t('head.sup.add_btn')}
                             </button>
-                        )}
+                            {editingId && (
+                                <button
+                                    type="button"
+                                    onClick={cancelEdit}
+                                    className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                >
+                                    <X className="h-3.5 w-3.5" />
+                                    {t('pos.close.cancel')}
+                                </button>
+                            )}
+                        </div>
                     </div>
                 </form>
 
-                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 p-5 overflow-x-auto">
-                    <h2 className="text-base font-bold text-slate-900 mb-3">
-                        Registered Suppliers
-                    </h2>
-                    <table className="w-full text-left border-collapse min-w-[560px] text-xs">
-                        <thead>
-                            <tr className="border-b border-slate-200 uppercase text-slate-500">
-                                <th className="py-2 pr-3">Supplier</th>
-                                <th className="py-2 px-3">Contact</th>
-                                <th className="py-2 px-3">Deliveries</th>
-                                <th className="py-2 pl-3 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {suppliers.map((sup) => (
-                                <tr key={sup.id} className="border-t border-slate-100 align-top">
-                                    <td className="py-3 pr-3">
-                                        <div className="font-semibold text-slate-900">
-                                            {sup.name}
-                                        </div>
-                                        {sup.address && (
-                                            <div className="text-[11px] text-slate-500">
-                                                {sup.address}
-                                            </div>
-                                        )}
-                                    </td>
-                                    <td className="py-3 px-3 text-slate-600">
-                                        <div>{sup.contact_person || '-'}</div>
-                                        <div className="text-[11px] text-slate-400">
-                                            {[sup.phone, sup.email].filter(Boolean).join(' · ')}
-                                        </div>
-                                    </td>
-                                    <td className="py-3 px-3 font-mono">
-                                        {sup.stock_movements_count ?? 0}
-                                    </td>
-                                    <td className="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => startEdit(sup)}
-                                            className="rounded border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 cursor-pointer"
-                                        >
-                                            Edit
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => archive(sup)}
-                                            className="rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 font-semibold text-rose-700 cursor-pointer"
-                                        >
-                                            Archive
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                            {suppliers.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={4}
-                                        className="py-6 text-center text-sm text-slate-500"
-                                    >
-                                        No suppliers registered yet.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+                <div className="lg:col-span-2 ss-card overflow-hidden h-fit">
+                    <CardHeader
+                        icon={Truck}
+                        title={t('head.sup.list_title')}
+                        subtitle={t('head.sup.list_sub')}
+                        tone="blue"
+                    />
+                    <div className="ss-card-body">
+                        <div className="ss-table-wrap">
+                            <table className="ss-table min-w-[600px]">
+                                <thead>
+                                    <tr>
+                                        <th className="ss-th-num">#</th>
+                                        <th>{t('head.sup.col_supplier')}</th>
+                                        <th>{t('head.sup.col_contact')}</th>
+                                        <th>{t('head.sup.col_deliveries')}</th>
+                                        <th className="ss-sticky-action-th">
+                                            {t('pos.sales.col_actions')}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {supplierRows.map((sup, idx) => (
+                                        <tr key={sup.id} className="align-top">
+                                            <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                            <td className="py-3 pr-3">
+                                                <div className="font-semibold text-slate-900">
+                                                    {sup.name}
+                                                </div>
+                                                {sup.address && (
+                                                    <div className="text-[11px] text-slate-500 ss-cell-clamp">
+                                                        {sup.address}
+                                                    </div>
+                                                )}
+                                            </td>
+                                            <td className="py-3 px-3 text-slate-600">
+                                                <div>{sup.contact_person || '-'}</div>
+                                                <div className="text-[11px] text-slate-400">
+                                                    {[sup.phone, sup.email]
+                                                        .filter(Boolean)
+                                                        .join(' · ')}
+                                                </div>
+                                            </td>
+                                            <td className="py-3 px-3 font-mono">
+                                                {sup.stock_movements_count ?? 0}
+                                            </td>
+                                            <td className="py-3 ss-sticky-action-td">
+                                                <ActionButtons
+                                                    actions={[
+                                                        {
+                                                            key: 'edit',
+                                                            label: t('head.sup.edit_action'),
+                                                            icon: Pencil,
+                                                            tone: 'default',
+                                                            onClick: () => startEdit(sup),
+                                                        },
+                                                        {
+                                                            key: 'archive',
+                                                            label: t('head.prod.archive_btn'),
+                                                            icon: Archive,
+                                                            tone: 'rose',
+                                                            onClick: () => archive(sup),
+                                                        },
+                                                    ]}
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {supplierRows.length === 0 && (
+                                        <tr>
+                                            <td colSpan={5} className="ss-td-empty">
+                                                <EmptyState
+                                                    icon={Truck}
+                                                    tone="blue"
+                                                    title={t('head.sup.empty_title')}
+                                                    description={t('head.sup.empty_desc')}
+                                                />
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <ServerPagination paginator={suppliers} itemLabel={t('head.sup.item_label')} />
                 </div>
             </div>
         </AppLayout>

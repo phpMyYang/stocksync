@@ -42,7 +42,23 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
         });
     };
 
-    const setAllCopies = (value) => {
+    const setAllCopies = async (value) => {
+        if (products.length === 0) return;
+        const isClear = value === 0;
+        const ok = await confirm({
+            title: isClear ? 'Clear All Sticker Quantities?' : 'Reset All Sticker Quantities to 1?',
+            message: isClear
+                ? 'This will set every listed product sticker quantity to 0 and empty the print queue.'
+                : 'This will overwrite any custom sticker counts and reset every listed product to 1 copy.',
+            confirmLabel: isClear ? 'Clear All (0)' : 'Reset All to 1',
+            tone: isClear ? 'rose' : 'amber',
+            details: [
+                { label: 'Products Affected', value: `${products.length} product(s)` },
+                { label: 'Current Labels Queued', value: `${labels.length} label(s)` },
+            ],
+        });
+        if (!ok) return;
+
         const next = {};
         products.forEach((p) => {
             next[p.id] = value;

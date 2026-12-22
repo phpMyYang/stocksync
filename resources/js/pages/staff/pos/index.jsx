@@ -133,6 +133,26 @@ export default function StaffPosIndex({
         [cart]
     );
 
+    const clearCart = async () => {
+        if (cart.length === 0) return;
+        const itemCount = cart.reduce((sum, i) => sum + i.quantity, 0);
+        const ok = await confirm({
+            title: 'Clear Current POS Cart?',
+            message: 'All scanned items in the current cart will be removed.',
+            confirmLabel: 'Clear Cart',
+            tone: 'rose',
+            details: [
+                {
+                    label: 'Items in Cart',
+                    value: `${itemCount} pc(s) across ${cart.length} line(s)`,
+                },
+                { label: 'Cart Total', value: formatCurrency(cartTotal) },
+            ],
+        });
+        if (!ok) return;
+        setCart([]);
+    };
+
     const tenderedNum = Number(amountTendered || 0);
     const changeAmount = Math.max(0, tenderedNum - cartTotal);
 
@@ -298,7 +318,7 @@ export default function StaffPosIndex({
                                         cart.length > 0 && (
                                             <button
                                                 type="button"
-                                                onClick={() => setCart([])}
+                                                onClick={clearCart}
                                                 className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
                                             >
                                                 <Trash2 className="h-3.5 w-3.5" />

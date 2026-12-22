@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Ban, Check, CheckCircle2, Clock, Receipt, X } from 'lucide-react';
+import { Ban, Banknote, Check, CheckCircle2, Clock, Receipt, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
@@ -8,6 +8,13 @@ import { CharCounter } from '../../../components/ui/FieldLabel';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import HeadOverridePinForm from '../../../components/pos/HeadOverridePinForm';
+import { KpiCard } from '../../../components/ui/Card';
+import {
+    formatCompactCurrency,
+    formatCompactNumber,
+    formatCurrency,
+    formatNumber,
+} from '../../../lib/format';
 
 export default function HeadPosOversightIndex({
     activeTab = 'shifts',
@@ -82,30 +89,30 @@ export default function HeadPosOversightIndex({
     return (
         <AppLayout title="POS Oversight, Void Approvals & Cash Remittance">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                    <p className="text-xs font-semibold uppercase text-slate-400">
-                        Today&rsquo;s POS Revenue
-                    </p>
-                    <p className="text-2xl font-bold font-mono text-emerald-700 mt-1">
-                        ₱{Number(stats.today_revenue || 0).toFixed(2)}
-                    </p>
-                </div>
-                <div className="rounded-xl bg-white border border-amber-200 p-4">
-                    <p className="text-xs font-semibold uppercase text-amber-600">
-                        Pending Void Requests
-                    </p>
-                    <p className="text-2xl font-bold font-mono text-amber-700 mt-1">
-                        {stats.pending_voids || 0}
-                    </p>
-                </div>
-                <div className="rounded-xl bg-white border border-blue-200 p-4">
-                    <p className="text-xs font-semibold uppercase text-blue-600">
-                        Unverified Closed Shifts
-                    </p>
-                    <p className="text-2xl font-bold font-mono text-blue-700 mt-1">
-                        {stats.unverified_shifts || 0}
-                    </p>
-                </div>
+                <KpiCard
+                    icon={Banknote}
+                    tone="emerald"
+                    label="Today's POS Revenue"
+                    value={formatCompactCurrency(stats.today_revenue)}
+                    fullValue={formatCurrency(stats.today_revenue)}
+                    subtitle="Completed counter sales today"
+                />
+                <KpiCard
+                    icon={Ban}
+                    tone="amber"
+                    label="Pending Void Requests"
+                    value={formatCompactNumber(stats.pending_voids)}
+                    fullValue={formatNumber(stats.pending_voids)}
+                    subtitle="Awaiting Head review"
+                />
+                <KpiCard
+                    icon={Clock}
+                    tone="blue"
+                    label="Unverified Closed Shifts"
+                    value={formatCompactNumber(stats.unverified_shifts)}
+                    fullValue={formatNumber(stats.unverified_shifts)}
+                    subtitle="Pending cash remittance count"
+                />
             </div>
 
             <HeadOverridePinForm hasOverridePin={hasOverridePin} />
@@ -139,7 +146,7 @@ export default function HeadPosOversightIndex({
                 })}
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+            <div className="ss-card overflow-hidden">
                 <div className="p-5">
                     {activeTab === 'shifts' && (
                         <div className="ss-table-wrap">
@@ -167,15 +174,15 @@ export default function HeadPosOversightIndex({
                                                     {sh.user?.name} · {sh.sales_count} sales
                                                 </div>
                                             </td>
-                                            <td className="py-3 px-3 text-right font-mono">
-                                                ₱{Number(sh.expected_cash).toFixed(2)}
+                                            <td className="py-3 px-3 text-right ss-money">
+                                                {formatCurrency(sh.expected_cash)}
                                             </td>
-                                            <td className="py-3 px-3 text-right font-mono">
+                                            <td className="py-3 px-3 text-right ss-money">
                                                 {sh.declared_cash !== null
-                                                    ? `₱${Number(sh.declared_cash).toFixed(2)}`
+                                                    ? formatCurrency(sh.declared_cash)
                                                     : '-'}
                                             </td>
-                                            <td className="py-3 px-3 text-right font-mono font-bold">
+                                            <td className="py-3 px-3 text-right ss-money font-bold">
                                                 {sh.variance !== null ? (
                                                     <span
                                                         className={
@@ -186,7 +193,7 @@ export default function HeadPosOversightIndex({
                                                                   : 'text-emerald-700'
                                                         }
                                                     >
-                                                        ₱{Number(sh.variance).toFixed(2)}
+                                                        {formatCurrency(sh.variance)}
                                                     </span>
                                                 ) : (
                                                     '-'
@@ -358,8 +365,8 @@ export default function HeadPosOversightIndex({
                                             <td className="py-2.5 px-3 uppercase font-semibold">
                                                 {sale.status}
                                             </td>
-                                            <td className="py-2.5 pl-3 text-right font-mono font-bold">
-                                                ₱{Number(sale.total_amount).toFixed(2)}
+                                            <td className="py-2.5 pl-3 text-right ss-money font-bold">
+                                                {formatCurrency(sale.total_amount)}
                                             </td>
                                         </tr>
                                     ))}

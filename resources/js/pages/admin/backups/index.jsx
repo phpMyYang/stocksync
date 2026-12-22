@@ -93,7 +93,7 @@ export default function BackupsIndex({ backups = [] }) {
 
     return (
         <AppLayout title="Database Backup & Restore (SHA-256 Verified)">
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="ss-card p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-sm text-slate-600">
                     Snapshots are generated with{' '}
                     <code className="font-mono text-xs">mariadb-dump</code> and verified using
@@ -166,7 +166,7 @@ export default function BackupsIndex({ backups = [] }) {
                 </form>
             )}
 
-            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+            <div className="ss-card overflow-hidden">
                 <div className="p-5">
                     <div className="ss-table-wrap">
                         <table className="ss-table min-w-[720px]">

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { PackageCheck, RotateCcw, StickyNote } from 'lucide-react';
+import { Gift, PackageCheck, RotateCcw, StickyNote } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import { CardHeader } from '../ui/Card';
 import { TableCheckbox } from '../ui/TableUtils';
 import { useConfirm } from '../ui/ConfirmationModal';
 
@@ -102,175 +103,173 @@ export default function CampaignReleaseCard({ campaign, student }) {
     };
 
     return (
-        <div
-            className={`rounded-xl bg-white border p-5 space-y-4 ${
-                isLocked ? 'border-rose-200 bg-rose-50/20' : 'border-emerald-100'
-            }`}
-        >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h3 className="text-base font-bold text-slate-900">{campaign.name}</h3>
-                    {campaign.description && (
-                        <p className="text-xs text-slate-500 mt-0.5">{campaign.description}</p>
-                    )}
-                </div>
-                <span
-                    className={`uppercase text-xs font-bold px-3 py-1 rounded-full ${
-                        isLocked
-                            ? 'bg-rose-100 text-rose-700'
+        <div className={`ss-card overflow-hidden ${isLocked ? '!border-rose-200' : ''}`}>
+            <CardHeader
+                icon={Gift}
+                title={campaign.name}
+                subtitle={campaign.description || ''}
+                tone={isLocked ? 'rose' : campaign.claim_status === 'partial' ? 'amber' : 'emerald'}
+                action={
+                    <span
+                        className={`uppercase text-xs font-bold px-3 py-1 rounded-full ${
+                            isLocked
+                                ? 'bg-rose-100 text-rose-700'
+                                : campaign.claim_status === 'partial'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-emerald-100 text-emerald-800'
+                        }`}
+                    >
+                        {isLocked
+                            ? 'Already Claimed (Locked)'
                             : campaign.claim_status === 'partial'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-emerald-100 text-emerald-800'
-                    }`}
-                >
-                    {isLocked
-                        ? 'Already Claimed (Locked)'
-                        : campaign.claim_status === 'partial'
-                          ? 'Partially Claimed'
-                          : 'Eligible — Unclaimed'}
-                </span>
-            </div>
-
-            {isLocked ? (
-                <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-800">
-                    <strong>DOUBLE-CLAIM LOCK ACTIVE:</strong> This student already received the
-                    complete kit under reference{' '}
-                    <strong className="font-mono">{campaign.claim_reference}</strong> on{' '}
-                    <strong>{campaign.claimed_at}</strong>. Further release is blocked.
-                </div>
-            ) : (
-                <form onSubmit={submitRelease} className="space-y-4">
-                    <div className="ss-table-wrap">
-                        <table className="ss-table min-w-[580px]">
-                            <thead>
-                                <tr>
-                                    <th className="ss-th-check">
-                                        <TableCheckbox
-                                            checked={allItemsSelected}
-                                            indeterminate={someItemsSelected}
-                                            disabled={selectableItems.length === 0}
-                                            onChange={toggleAllItems}
-                                            ariaLabel="Select all kit items to release"
-                                        />
-                                    </th>
-                                    <th>Kit Item</th>
-                                    <th className="text-right">Entitled</th>
-                                    <th className="text-right">Claimed</th>
-                                    <th className="text-right">Remaining</th>
-                                    <th className="text-right">Stock</th>
-                                    <th className="ss-sticky-action-th">Release Now</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {(campaign.items || []).map((item) => {
-                                    const maxRelease = Math.min(
-                                        item.remaining_qty,
-                                        item.stock_quantity
-                                    );
-                                    const isChecked = Number(qtyMap[item.product_id] || 0) > 0;
-                                    return (
-                                        <tr
-                                            key={item.product_id}
-                                            className={isChecked ? 'ss-row-selected' : ''}
-                                        >
-                                            <td className="ss-td-check">
-                                                <TableCheckbox
-                                                    checked={isChecked}
-                                                    disabled={maxRelease <= 0}
-                                                    onChange={() => toggleItemSelect(item)}
-                                                    ariaLabel={`Select ${item.name} for release`}
-                                                />
-                                            </td>
-                                            <td className="py-2 pr-3 font-medium text-slate-900">
-                                                {item.name}{' '}
-                                                <span className="text-[11px] text-slate-400">
-                                                    ({item.unit})
-                                                </span>
-                                            </td>
-                                            <td className="py-2 px-2 text-right font-mono">
-                                                {item.required_qty}
-                                            </td>
-                                            <td className="py-2 px-2 text-right font-mono text-emerald-700">
-                                                {item.claimed_qty}
-                                            </td>
-                                            <td className="py-2 px-2 text-right font-mono font-bold">
-                                                {item.remaining_qty}
-                                            </td>
-                                            <td className="py-2 px-2 text-right font-mono">
-                                                <span
-                                                    className={
-                                                        item.stock_quantity < item.remaining_qty
-                                                            ? 'text-rose-600 font-bold'
-                                                            : 'text-slate-600'
-                                                    }
-                                                >
-                                                    {item.stock_quantity}
-                                                </span>
-                                            </td>
-                                            <td className="py-2 ss-sticky-action-td">
-                                                {item.remaining_qty === 0 ? (
-                                                    <span className="text-[11px] font-semibold text-emerald-700">
-                                                        Done
-                                                    </span>
-                                                ) : (
-                                                    <input
-                                                        type="number"
-                                                        min="0"
-                                                        max={maxRelease}
-                                                        placeholder="0"
-                                                        value={qtyMap[item.product_id] ?? 0}
-                                                        onChange={(e) =>
-                                                            setQtyMap((prev) => ({
-                                                                ...prev,
-                                                                [item.product_id]: e.target.value,
-                                                            }))
-                                                        }
-                                                        className="ss-input-sm w-20 text-right font-mono"
+                              ? 'Partially Claimed'
+                              : 'Eligible — Unclaimed'}
+                    </span>
+                }
+            />
+            <div className="ss-card-body space-y-4">
+                {isLocked ? (
+                    <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-800">
+                        <strong>DOUBLE-CLAIM LOCK ACTIVE:</strong> This student already received the
+                        complete kit under reference{' '}
+                        <strong className="font-mono">{campaign.claim_reference}</strong> on{' '}
+                        <strong>{campaign.claimed_at}</strong>. Further release is blocked.
+                    </div>
+                ) : (
+                    <form onSubmit={submitRelease} className="space-y-4">
+                        <div className="ss-table-wrap">
+                            <table className="ss-table min-w-[580px]">
+                                <thead>
+                                    <tr>
+                                        <th className="ss-th-check">
+                                            <TableCheckbox
+                                                checked={allItemsSelected}
+                                                indeterminate={someItemsSelected}
+                                                disabled={selectableItems.length === 0}
+                                                onChange={toggleAllItems}
+                                                ariaLabel="Select all kit items to release"
+                                            />
+                                        </th>
+                                        <th>Kit Item</th>
+                                        <th className="text-right">Entitled</th>
+                                        <th className="text-right">Claimed</th>
+                                        <th className="text-right">Remaining</th>
+                                        <th className="text-right">Stock</th>
+                                        <th className="ss-sticky-action-th">Release Now</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {(campaign.items || []).map((item) => {
+                                        const maxRelease = Math.min(
+                                            item.remaining_qty,
+                                            item.stock_quantity
+                                        );
+                                        const isChecked = Number(qtyMap[item.product_id] || 0) > 0;
+                                        return (
+                                            <tr
+                                                key={item.product_id}
+                                                className={isChecked ? 'ss-row-selected' : ''}
+                                            >
+                                                <td className="ss-td-check">
+                                                    <TableCheckbox
+                                                        checked={isChecked}
+                                                        disabled={maxRelease <= 0}
+                                                        onChange={() => toggleItemSelect(item)}
+                                                        ariaLabel={`Select ${item.name} for release`}
                                                     />
-                                                )}
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
-                    </div>
+                                                </td>
+                                                <td className="py-2 pr-3 font-medium text-slate-900">
+                                                    {item.name}{' '}
+                                                    <span className="text-[11px] text-slate-400">
+                                                        ({item.unit})
+                                                    </span>
+                                                </td>
+                                                <td className="py-2 px-2 text-right font-mono">
+                                                    {item.required_qty}
+                                                </td>
+                                                <td className="py-2 px-2 text-right font-mono text-emerald-700">
+                                                    {item.claimed_qty}
+                                                </td>
+                                                <td className="py-2 px-2 text-right font-mono font-bold">
+                                                    {item.remaining_qty}
+                                                </td>
+                                                <td className="py-2 px-2 text-right font-mono">
+                                                    <span
+                                                        className={
+                                                            item.stock_quantity < item.remaining_qty
+                                                                ? 'text-rose-600 font-bold'
+                                                                : 'text-slate-600'
+                                                        }
+                                                    >
+                                                        {item.stock_quantity}
+                                                    </span>
+                                                </td>
+                                                <td className="py-2 ss-sticky-action-td">
+                                                    {item.remaining_qty === 0 ? (
+                                                        <span className="text-[11px] font-semibold text-emerald-700">
+                                                            Done
+                                                        </span>
+                                                    ) : (
+                                                        <input
+                                                            type="number"
+                                                            min="0"
+                                                            max={maxRelease}
+                                                            placeholder="0"
+                                                            value={qtyMap[item.product_id] ?? 0}
+                                                            onChange={(e) =>
+                                                                setQtyMap((prev) => ({
+                                                                    ...prev,
+                                                                    [item.product_id]:
+                                                                        e.target.value,
+                                                                }))
+                                                            }
+                                                            className="ss-input-sm w-20 text-right font-mono"
+                                                        />
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-3 border-t border-slate-100">
-                        <div className="flex-1 min-w-[220px]">
-                            <FieldLabel icon={StickyNote} value={remarks} maxLength={500}>
-                                Release Remarks
-                            </FieldLabel>
-                            <input
-                                type="text"
-                                maxLength={500}
-                                value={remarks}
-                                onChange={(e) => setRemarks(e.target.value)}
-                                placeholder="e.g., Partial release — ID lace pending..."
-                                className="ss-input"
-                            />
+                        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-3 border-t border-slate-100">
+                            <div className="flex-1 min-w-[220px]">
+                                <FieldLabel icon={StickyNote} value={remarks} maxLength={500}>
+                                    Release Remarks
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    maxLength={500}
+                                    value={remarks}
+                                    onChange={(e) => setRemarks(e.target.value)}
+                                    placeholder="e.g., Partial release — ID lace pending..."
+                                    className="ss-input"
+                                />
+                            </div>
+                            <div className="flex flex-wrap gap-2 shrink-0">
+                                <button
+                                    type="button"
+                                    onClick={() => setQtyMap(buildInitialQuantities())}
+                                    className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    Fill Max Available
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={submitting || totalToRelease <= 0}
+                                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                                >
+                                    <PackageCheck className="h-3.5 w-3.5" />
+                                    {submitting ? 'Releasing...' : 'Confirm Release & Print Slip'}
+                                </button>
+                            </div>
                         </div>
-                        <div className="flex flex-wrap gap-2 shrink-0">
-                            <button
-                                type="button"
-                                onClick={() => setQtyMap(buildInitialQuantities())}
-                                className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                            >
-                                <RotateCcw className="h-3.5 w-3.5" />
-                                Fill Max Available
-                            </button>
-                            <button
-                                type="submit"
-                                disabled={submitting || totalToRelease <= 0}
-                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                            >
-                                <PackageCheck className="h-3.5 w-3.5" />
-                                {submitting ? 'Releasing...' : 'Confirm Release & Print Slip'}
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            )}
+                    </form>
+                )}
+            </div>
         </div>
     );
 }

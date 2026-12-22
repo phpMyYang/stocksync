@@ -11,13 +11,16 @@ import {
     Image,
     Layers,
     Package,
-    Ruler,
+    PackagePlus,
+    Pencil,
     Plus,
+    Ruler,
     Save,
     Tag,
     X,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import { CardHeader } from '../ui/Card';
 import PremiumSelect from '../ui/PremiumSelect';
 import { useConfirm } from '../ui/ConfirmationModal';
 
@@ -93,25 +96,25 @@ export default function ProductForm({
     };
 
     return (
-        <form
-            onSubmit={submit}
-            className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-4"
-        >
-            <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-slate-900">
-                    {isEdit ? `Edit Product: ${product.sku}` : 'Add Product to Master Catalog'}
-                </h2>
-                {(isEdit || onCancel) && (
-                    <button
-                        type="button"
-                        onClick={onCancel || onDone}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
-                    >
-                        <X className="h-3.5 w-3.5" />
-                        {isEdit ? 'Cancel Editing' : 'Close Form'}
-                    </button>
-                )}
-            </div>
+        <form onSubmit={submit} className="ss-card p-5 mb-6 space-y-4">
+            <CardHeader
+                icon={isEdit ? Pencil : PackagePlus}
+                title={isEdit ? `Edit Product: ${product.sku}` : 'Add Product to Master Catalog'}
+                tone={isEdit ? 'amber' : 'emerald'}
+                bordered={false}
+                action={
+                    (isEdit || onCancel) && (
+                        <button
+                            type="button"
+                            onClick={onCancel || onDone}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
+                        >
+                            <X className="h-3.5 w-3.5" />
+                            {isEdit ? 'Cancel Editing' : 'Close Form'}
+                        </button>
+                    )
+                }
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div className="sm:col-span-2">

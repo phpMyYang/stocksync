@@ -1,5 +1,7 @@
 import { Ban, Receipt } from 'lucide-react';
+import { formatCurrency } from '../../lib/format';
 import { ServerPagination } from '../ui/Pagination';
+import { CardHeader } from '../ui/Card';
 import { getRowOffset } from '../ui/TableUtils';
 import ActionButtons from '../ui/ActionButtons';
 
@@ -8,11 +10,14 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
     const rowOffset = getRowOffset(shiftSales);
 
     return (
-        <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-            <div className="p-5">
-                <h2 className="text-base font-bold text-slate-900 mb-3">
-                    Current Shift Transactions
-                </h2>
+        <div className="ss-card overflow-hidden">
+            <CardHeader
+                icon={Receipt}
+                title="Current Shift Transactions"
+                subtitle="Live receipts recorded under your active POS shift"
+                tone="emerald"
+            />
+            <div className="ss-card-body">
                 <div className="ss-table-wrap">
                     <table className="ss-table min-w-[680px]">
                         <thead>
@@ -54,8 +59,8 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
                                                     : s.status}
                                             </span>
                                         </td>
-                                        <td className="py-2.5 px-3 text-right font-mono font-bold">
-                                            ₱{Number(s.total_amount).toFixed(2)}
+                                        <td className="py-2.5 px-3 text-right ss-money font-bold">
+                                            {formatCurrency(s.total_amount)}
                                         </td>
                                         <td className="py-2.5 ss-sticky-action-td">
                                             <ActionButtons

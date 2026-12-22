@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
 import {
+    Archive,
     Calendar,
     CalendarCheck,
     FileText,
@@ -8,7 +9,6 @@ import {
     GraduationCap,
     Hash,
     Package,
-    Archive,
     Pause,
     Play,
     Plus,
@@ -19,6 +19,7 @@ import {
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { CardHeader } from '../../../components/ui/Card';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
 import ActionButtons from '../../../components/ui/ActionButtons';
@@ -167,18 +168,18 @@ export default function FreeSupplyCampaignsIndex({
 
     return (
         <AppLayout title="Free Student Supplies Campaigns & Progress Tracker">
-            <form
-                onSubmit={createCampaign}
-                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-4"
-            >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-base font-bold text-slate-900">
-                        Build Free Supply Kit Campaign
-                    </h2>
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800">
-                        {activeSchoolYear?.name || 'No Active SY'}
-                    </span>
-                </div>
+            <form onSubmit={createCampaign} className="ss-card p-5 mb-6 space-y-4">
+                <CardHeader
+                    icon={Gift}
+                    title="Build Free Supply Kit Campaign"
+                    tone="emerald"
+                    bordered={false}
+                    action={
+                        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800">
+                            {activeSchoolYear?.name || 'No Active SY'}
+                        </span>
+                    }
+                />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div className="lg:col-span-2">
@@ -339,10 +340,7 @@ export default function FreeSupplyCampaignsIndex({
                 {campaignRows.map((c) => {
                     const prog = c.progress || {};
                     return (
-                        <div
-                            key={c.id}
-                            className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4"
-                        >
+                        <div key={c.id} className="ss-card p-5 space-y-4">
                             <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div>
                                     <div className="flex flex-wrap items-center gap-2">
@@ -467,14 +465,14 @@ export default function FreeSupplyCampaignsIndex({
                     );
                 })}
                 {campaignRows.length === 0 && (
-                    <div className="rounded-xl bg-white border border-emerald-100 p-8 text-center text-sm text-slate-500">
+                    <div className="ss-card p-8 text-center text-sm text-slate-500">
                         No free supply campaigns created yet. Tag products as &ldquo;Free Student
                         Kit&rdquo; in Master Catalog, then build a bundle above.
                     </div>
                 )}
             </div>
 
-            <div className="mt-5 rounded-xl bg-white border border-emerald-100 overflow-hidden">
+            <div className="mt-5 ss-card overflow-hidden">
                 <ServerPagination
                     paginator={campaigns}
                     perPageOptions={[5, 10, 15, 25]}

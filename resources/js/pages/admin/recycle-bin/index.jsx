@@ -129,7 +129,7 @@ export default function RecycleBinIndex({
 
     return (
         <AppLayout title="Central Recycle Bin & Data Retention">
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="ss-card p-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1">
                     <div className="w-full sm:w-64">
                         <FieldLabel icon={Filter}>Record Type Filter</FieldLabel>
@@ -157,7 +157,7 @@ export default function RecycleBinIndex({
                 </button>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+            <div className="ss-card overflow-hidden">
                 <div className="p-5">
                     <TableSelectionBar
                         count={selection.selectedCount}

@@ -91,7 +91,7 @@ body::-webkit-scrollbar-track {
     }
 
     .ss-table-wrap {
-        @apply w-full overflow-x-auto rounded-xl border border-emerald-100/90 bg-white shadow-2xs print:overflow-visible print:border-0 print:shadow-none;
+        @apply w-full max-w-full overflow-x-auto rounded-xl border border-emerald-100/90 bg-white shadow-2xs print:overflow-visible print:border-0 print:shadow-none;
     }
 
     .ss-table {
@@ -104,6 +104,22 @@ body::-webkit-scrollbar-track {
 
     .ss-table tbody td {
         @apply px-3 py-3 text-slate-700 border-b border-slate-100 transition-colors;
+        max-width: 26rem;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .ss-table tbody td.ss-td-wide,
+    .ss-table tbody td.ss-td-empty,
+    .ss-table tbody td.ss-sticky-action-td {
+        max-width: none;
+    }
+
+    .ss-table tbody td.ss-td-num,
+    .ss-table tbody td.ss-td-check,
+    .ss-table tbody td.ss-sticky-action-td {
+        overflow-wrap: normal;
+        word-break: normal;
     }
 
     .ss-table tbody tr:last-child td {
@@ -167,6 +183,34 @@ body::-webkit-scrollbar-track {
 
     .ss-table tbody tr.ss-row-selected .ss-sticky-action-td {
         background-color: #e4f6ec;
+    }
+
+    .ss-card {
+        @apply min-w-0 rounded-2xl bg-white border border-emerald-100/90 shadow-xs transition-shadow duration-200 hover:shadow-sm print:shadow-none print:border-0;
+    }
+
+    .ss-card-header {
+        @apply flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-emerald-100/80 bg-gradient-to-r from-[#f5fbf7] via-white to-white rounded-t-2xl;
+    }
+
+    .ss-card-body {
+        @apply p-5;
+    }
+
+    .ss-kpi-card {
+        @apply relative min-w-0 overflow-hidden rounded-2xl bg-white border p-5 shadow-xs transition-all duration-200 hover:shadow-md hover:-translate-y-0.5;
+    }
+
+    .ss-money {
+        @apply font-mono tabular-nums whitespace-nowrap;
+    }
+
+    .ss-cell-clamp {
+        @apply line-clamp-2 break-words;
+    }
+
+    .ss-cell-truncate {
+        @apply block max-w-[220px] truncate;
     }
 }
 

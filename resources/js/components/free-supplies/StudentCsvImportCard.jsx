@@ -1,6 +1,7 @@
 import { router, useForm } from '@inertiajs/react';
 import { Download, FileSpreadsheet, RefreshCw, Upload } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function StudentCsvImportCard({ schoolYearId, recentImports = [] }) {
@@ -63,34 +64,34 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
     };
 
     return (
-        <div className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h2 className="text-base font-bold text-slate-900">Bulk CSV Import (Queued)</h2>
-                    <p className="text-xs text-slate-500">
-                        Processes in the background with duplicate LRN/Student ID detection and
-                        error report export.
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={downloadTemplate}
-                        className="ss-btn-sm border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
-                    >
-                        <Download className="h-3.5 w-3.5" />
-                        Download CSV Template
-                    </button>
-                    <button
-                        type="button"
-                        onClick={refreshStatus}
-                        className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                    >
-                        <RefreshCw className="h-3.5 w-3.5" />
-                        Refresh Status
-                    </button>
-                </div>
-            </div>
+        <div className="ss-card p-5 space-y-4">
+            <CardHeader
+                icon={FileSpreadsheet}
+                title="Bulk CSV Import (Queued)"
+                subtitle="Processes in the background with duplicate LRN/Student ID detection and error report export."
+                tone="emerald"
+                bordered={false}
+                action={
+                    <div className="flex items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={downloadTemplate}
+                            className="ss-btn-sm border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+                        >
+                            <Download className="h-3.5 w-3.5" />
+                            Download CSV Template
+                        </button>
+                        <button
+                            type="button"
+                            onClick={refreshStatus}
+                            className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                        >
+                            <RefreshCw className="h-3.5 w-3.5" />
+                            Refresh Status
+                        </button>
+                    </div>
+                }
+            />
 
             <form onSubmit={submit} className="space-y-2">
                 <FieldLabel icon={FileSpreadsheet} required>

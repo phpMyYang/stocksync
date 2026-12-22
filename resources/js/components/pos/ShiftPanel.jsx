@@ -1,6 +1,8 @@
 import { useForm } from '@inertiajs/react';
+import { formatCurrency } from '../../lib/format';
 import { Banknote, Lock, PlayCircle, StickyNote, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
 
 export function OpenShiftCard() {
@@ -20,7 +22,7 @@ export function OpenShiftCard() {
             details: [
                 {
                     label: 'Opening Float',
-                    value: `₱${Number(form.data.opening_cash || 0).toFixed(2)}`,
+                    value: formatCurrency(form.data.opening_cash),
                 },
                 ...(form.data.notes ? [{ label: 'Notes', value: form.data.notes }] : []),
             ],
@@ -30,13 +32,14 @@ export function OpenShiftCard() {
     };
 
     return (
-        <div className="max-w-lg mx-auto rounded-2xl bg-white border border-emerald-100 p-6 shadow-xs">
-            <h2 className="text-lg font-bold text-slate-900">Open POS Shift</h2>
-            <p className="text-xs text-slate-500 mt-1">
-                Declare your starting cash drawer float before scanning or selling school supplies.
-            </p>
-
-            <form onSubmit={submit} className="mt-5 space-y-4">
+        <div className="max-w-lg mx-auto ss-card overflow-hidden">
+            <CardHeader
+                icon={PlayCircle}
+                title="Open POS Shift"
+                subtitle="Declare your starting cash drawer float before scanning or selling school supplies."
+                tone="emerald"
+            />
+            <form onSubmit={submit} className="ss-card-body space-y-4">
                 <div>
                     <FieldLabel icon={Banknote} required>
                         Opening Cash Float (₱)
@@ -111,11 +114,11 @@ export function CloseShiftModal({ shift, onClose }) {
             tone: 'amber',
             details: [
                 { label: 'Shift', value: shift.shift_number },
-                { label: 'Expected Cash', value: `₱${expectedNum.toFixed(2)}` },
-                { label: 'Counted Cash', value: `₱${declaredNum.toFixed(2)}` },
+                { label: 'Expected Cash', value: formatCurrency(expectedNum) },
+                { label: 'Counted Cash', value: formatCurrency(declaredNum) },
                 {
                     label: 'Variance',
-                    value: `${previewVariance >= 0 ? '+' : ''}₱${previewVariance.toFixed(2)}`,
+                    value: `${previewVariance > 0 ? '+' : ''}${formatCurrency(previewVariance)}`,
                 },
             ],
         });
@@ -128,19 +131,14 @@ export function CloseShiftModal({ shift, onClose }) {
 
     return (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 print:hidden">
-            <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-lg p-6">
-                <h2 className="text-base font-bold text-slate-900">
-                    End-of-Shift Cash Declaration
-                </h2>
-                <p className="text-xs text-slate-500 mt-1">
-                    Shift <strong className="font-mono">{shift.shift_number}</strong> · Expected
-                    Cash in Drawer:{' '}
-                    <strong className="font-mono text-emerald-700">
-                        ₱{expectedNum.toFixed(2)}
-                    </strong>
-                </p>
-
-                <form onSubmit={submit} className="mt-4 space-y-4">
+            <div className="w-full max-w-md ss-card overflow-hidden shadow-xl">
+                <CardHeader
+                    icon={Lock}
+                    title="End-of-Shift Cash Declaration"
+                    subtitle={`Shift ${shift.shift_number} · Expected Cash: ${formatCurrency(expectedNum)}`}
+                    tone="amber"
+                />
+                <form onSubmit={submit} className="ss-card-body space-y-4">
                     <div>
                         <FieldLabel icon={Banknote} required>
                             Actual Counted Cash (₱)

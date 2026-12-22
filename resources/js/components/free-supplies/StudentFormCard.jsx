@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
-import { GraduationCap, Hash, Plus, Save, User, Users, X } from 'lucide-react';
+import { GraduationCap, Hash, Pencil, Plus, Save, User, UserPlus, Users, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function StudentFormCard({ student = null, schoolYearId = '', onDone, onCancel }) {
@@ -64,25 +65,25 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
     };
 
     return (
-        <form
-            onSubmit={submit}
-            className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4"
-        >
-            <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-slate-900">
-                    {isEdit ? 'Edit Student Record' : 'Add Single Student'}
-                </h2>
-                {isEdit && (
-                    <button
-                        type="button"
-                        onClick={onCancel || onDone}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
-                    >
-                        <X className="h-3.5 w-3.5" />
-                        Cancel Edit
-                    </button>
-                )}
-            </div>
+        <form onSubmit={submit} className="ss-card p-5 space-y-4">
+            <CardHeader
+                icon={isEdit ? Pencil : UserPlus}
+                title={isEdit ? 'Edit Student Record' : 'Add Single Student'}
+                tone={isEdit ? 'amber' : 'emerald'}
+                bordered={false}
+                action={
+                    isEdit && (
+                        <button
+                            type="button"
+                            onClick={onCancel || onDone}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
+                        >
+                            <X className="h-3.5 w-3.5" />
+                            Cancel Edit
+                        </button>
+                    )
+                }
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 <div>

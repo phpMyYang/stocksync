@@ -17,6 +17,7 @@ import PortalSupplyCatalog from '../../components/public/PortalSupplyCatalog';
 import LegalFooterLinks from '../../components/legal/LegalFooterLinks';
 import TurnstileWidget from '../../components/TurnstileWidget';
 import FieldLabel from '../../components/ui/FieldLabel';
+import { CardHeader } from '../../components/ui/Card';
 import PremiumSelect from '../../components/ui/PremiumSelect';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
 
@@ -201,13 +202,14 @@ export default function DepartmentPortal({
                             onAddSupply={addSupply}
                         />
 
-                        <form
-                            onSubmit={submitRequest}
-                            className="rounded-xl bg-white border border-emerald-100 p-5 h-fit space-y-4"
-                        >
-                            <h2 className="text-base font-bold text-slate-900">
-                                Department Request Form
-                            </h2>
+                        <form onSubmit={submitRequest} className="ss-card p-5 h-fit space-y-4">
+                            <CardHeader
+                                icon={ClipboardList}
+                                title="Department Request Form"
+                                tone="emerald"
+                                compact
+                                bordered={false}
+                            />
 
                             <div>
                                 <FieldLabel icon={Building2} required>
@@ -374,10 +376,7 @@ export default function DepartmentPortal({
                     </div>
                 ) : (
                     <div className="max-w-2xl mx-auto space-y-5">
-                        <form
-                            onSubmit={lookupStatus}
-                            className="rounded-xl bg-white border border-emerald-100 p-5 space-y-2"
-                        >
+                        <form onSubmit={lookupStatus} className="ss-card p-5 space-y-2">
                             <FieldLabel icon={Hash} required>
                                 Requisition Reference Number
                             </FieldLabel>
@@ -408,7 +407,7 @@ export default function DepartmentPortal({
                         )}
 
                         {trackedRequisition && (
-                            <div className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4">
+                            <div className="ss-card p-5 space-y-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                                     <div>
                                         <p className="font-mono text-base font-extrabold text-slate-900">

@@ -1,10 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Building2, Check, Filter, PackageCheck, Search, StickyNote, X } from 'lucide-react';
+import {
+    Building2,
+    Check,
+    CheckCircle2,
+    Clock,
+    Filter,
+    PackageCheck,
+    Search,
+    StickyNote,
+    X,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { TableCheckbox } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { KpiCard } from '../../../components/ui/Card';
+import { formatCompactNumber, formatNumber } from '../../../lib/format';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
@@ -110,7 +122,7 @@ function RequisitionReviewCard({ req }) {
     };
 
     return (
-        <div className="rounded-xl bg-white border border-emerald-100 p-5 space-y-3">
+        <div className="ss-card p-5 space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
                 <div>
                     <div className="flex items-center gap-2">
@@ -354,29 +366,33 @@ export default function HeadRequisitionsIndex({
     return (
         <AppLayout title="Department Requisition Approval Queue">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-                <div className="rounded-xl bg-white border border-amber-200 p-4">
-                    <p className="text-xs font-semibold uppercase text-amber-600">Pending Review</p>
-                    <p className="text-2xl font-bold font-mono text-amber-700 mt-1">
-                        {stats.pending ?? 0}
-                    </p>
-                </div>
-                <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                    <p className="text-xs font-semibold uppercase text-slate-400">
-                        Approved / Ready for Pickup
-                    </p>
-                    <p className="text-2xl font-bold font-mono text-emerald-700 mt-1">
-                        {stats.ready ?? 0}
-                    </p>
-                </div>
-                <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                    <p className="text-xs font-semibold uppercase text-slate-400">Released Today</p>
-                    <p className="text-2xl font-bold font-mono text-slate-900 mt-1">
-                        {stats.released_today ?? 0}
-                    </p>
-                </div>
+                <KpiCard
+                    icon={Clock}
+                    tone="amber"
+                    label="Pending Review"
+                    value={formatCompactNumber(stats.pending)}
+                    fullValue={formatNumber(stats.pending)}
+                    subtitle="Awaiting Head approval"
+                />
+                <KpiCard
+                    icon={PackageCheck}
+                    tone="emerald"
+                    label="Approved / Ready for Pickup"
+                    value={formatCompactNumber(stats.ready)}
+                    fullValue={formatNumber(stats.ready)}
+                    subtitle="Queued for staff release"
+                />
+                <KpiCard
+                    icon={CheckCircle2}
+                    tone="blue"
+                    label="Released Today"
+                    value={formatCompactNumber(stats.released_today)}
+                    fullValue={formatNumber(stats.released_today)}
+                    subtitle="Completed department pickups"
+                />
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div className="ss-card p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                     <FieldLabel icon={Filter}>Status Filter</FieldLabel>
                     <PremiumSelect
@@ -416,13 +432,13 @@ export default function HeadRequisitionsIndex({
                     <RequisitionReviewCard key={req.id} req={req} />
                 ))}
                 {rows.length === 0 && (
-                    <div className="rounded-xl bg-white border border-emerald-100 p-8 text-center text-sm text-slate-500">
+                    <div className="ss-card p-8 text-center text-sm text-slate-500">
                         No department requisitions match the selected filters.
                     </div>
                 )}
             </div>
 
-            <div className="mt-5 rounded-xl bg-white border border-emerald-100 overflow-hidden">
+            <div className="mt-5 ss-card overflow-hidden">
                 <ServerPagination paginator={requisitions} itemLabel="requisitions" />
             </div>
         </AppLayout>

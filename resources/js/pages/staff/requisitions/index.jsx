@@ -3,8 +3,9 @@ import AppLayout from '../../../layouts/AppLayout';
 import IssuanceSlipModal from '../../../components/requisitions/IssuanceSlipModal';
 import ReleaseRequisitionModal from '../../../components/requisitions/ReleaseRequisitionModal';
 import WalkInRequisitionForm from '../../../components/requisitions/WalkInRequisitionForm';
-import { PackageCheck, Printer } from 'lucide-react';
+import { ClipboardCheck, FileCheck2, PackageCheck, Printer } from 'lucide-react';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { CardHeader } from '../../../components/ui/Card';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import ActionButtons from '../../../components/ui/ActionButtons';
 
@@ -44,11 +45,14 @@ export default function StaffRequisitionsIndex({
                 )}
 
                 {canRelease && (
-                    <div className="rounded-xl bg-white border border-emerald-100 mb-6 overflow-hidden">
-                        <div className="p-5">
-                            <h2 className="text-base font-bold text-slate-900 mb-3">
-                                Approved Requests Ready for Pickup ({releasableTotal})
-                            </h2>
+                    <div className="ss-card mb-6 overflow-hidden">
+                        <CardHeader
+                            icon={ClipboardCheck}
+                            title={`Approved Requests Ready for Pickup (${releasableTotal})`}
+                            subtitle="Verify department PIN or digital signature before releasing supplies"
+                            tone="emerald"
+                        />
+                        <div className="ss-card-body">
                             <div className="ss-table-wrap">
                                 <table className="ss-table min-w-[720px]">
                                     <thead>
@@ -138,11 +142,14 @@ export default function StaffRequisitionsIndex({
                     </div>
                 )}
 
-                <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                    <div className="p-5">
-                        <h2 className="text-base font-bold text-slate-900 mb-3">
-                            My Released Issuance Slips
-                        </h2>
+                <div className="ss-card overflow-hidden">
+                    <CardHeader
+                        icon={FileCheck2}
+                        title="My Released Issuance Slips"
+                        subtitle="Completed department supply releases handled under your account"
+                        tone="blue"
+                    />
+                    <div className="ss-card-body">
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[680px]">
                                 <thead>

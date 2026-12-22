@@ -5,6 +5,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { CardHeader } from '../../../components/ui/Card';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
@@ -158,113 +159,125 @@ export default function StaffIndex({ staffMembers = null }) {
 
     return (
         <AppLayout title="Staff & Module Permission Matrix">
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 mb-6">
-                <h2 className="text-base font-bold text-slate-900 mb-3">Create Staff Account</h2>
-                <form onSubmit={createStaff} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                        <div>
-                            <FieldLabel icon={User} required value={data.name} maxLength={255}>
-                                Full Name
-                            </FieldLabel>
-                            <input
-                                type="text"
-                                required
-                                maxLength={255}
-                                value={data.name}
-                                onChange={(e) => setData('name', e.target.value)}
-                                className="ss-input"
-                                placeholder="Juan Dela Cruz"
-                            />
-                            {errors.name && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
-                            )}
+            <div className="ss-card overflow-hidden mb-6">
+                <CardHeader
+                    icon={UserPlus}
+                    title="Create Staff Account"
+                    subtitle="Provision counter staff with granular module permissions"
+                    tone="emerald"
+                />
+                <div className="ss-card-body">
+                    <form onSubmit={createStaff} className="space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                            <div>
+                                <FieldLabel icon={User} required value={data.name} maxLength={255}>
+                                    Full Name
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    required
+                                    maxLength={255}
+                                    value={data.name}
+                                    onChange={(e) => setData('name', e.target.value)}
+                                    className="ss-input"
+                                    placeholder="Juan Dela Cruz"
+                                />
+                                {errors.name && (
+                                    <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
+                                )}
+                            </div>
+                            <div>
+                                <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
+                                    Email
+                                </FieldLabel>
+                                <input
+                                    type="email"
+                                    required
+                                    maxLength={255}
+                                    value={data.email}
+                                    onChange={(e) => setData('email', e.target.value)}
+                                    className="ss-input"
+                                    placeholder="juan@stocksync.local"
+                                />
+                                {errors.email && (
+                                    <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
+                                )}
+                            </div>
+                            <div>
+                                <FieldLabel icon={Lock} required>
+                                    Password
+                                </FieldLabel>
+                                <input
+                                    type="password"
+                                    required
+                                    placeholder="Enter strong password"
+                                    value={data.password}
+                                    onChange={(e) => setData('password', e.target.value)}
+                                    className="ss-input"
+                                />
+                                {errors.password && (
+                                    <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
+                                )}
+                            </div>
+                            <div>
+                                <FieldLabel icon={ShieldCheck} required>
+                                    Confirm Password
+                                </FieldLabel>
+                                <input
+                                    type="password"
+                                    required
+                                    placeholder="Re-enter password"
+                                    value={data.password_confirmation}
+                                    onChange={(e) =>
+                                        setData('password_confirmation', e.target.value)
+                                    }
+                                    className="ss-input"
+                                />
+                            </div>
                         </div>
-                        <div>
-                            <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
-                                Email
-                            </FieldLabel>
-                            <input
-                                type="email"
-                                required
-                                maxLength={255}
-                                value={data.email}
-                                onChange={(e) => setData('email', e.target.value)}
-                                className="ss-input"
-                                placeholder="juan@stocksync.local"
-                            />
-                            {errors.email && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
-                            )}
-                        </div>
-                        <div>
-                            <FieldLabel icon={Lock} required>
-                                Password
-                            </FieldLabel>
-                            <input
-                                type="password"
-                                required
-                                placeholder="Enter strong password"
-                                value={data.password}
-                                onChange={(e) => setData('password', e.target.value)}
-                                className="ss-input"
-                            />
-                            {errors.password && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
-                            )}
-                        </div>
-                        <div>
-                            <FieldLabel icon={ShieldCheck} required>
-                                Confirm Password
-                            </FieldLabel>
-                            <input
-                                type="password"
-                                required
-                                placeholder="Re-enter password"
-                                value={data.password_confirmation}
-                                onChange={(e) => setData('password_confirmation', e.target.value)}
-                                className="ss-input"
-                            />
-                        </div>
-                    </div>
 
-                    <div>
-                        <p className="text-xs font-semibold text-slate-600 mb-2">
-                            Initial Module Permissions:
-                        </p>
-                        <div className="flex flex-wrap gap-3">
-                            {PERMISSION_FIELDS.map((field) => (
-                                <label
-                                    key={field.key}
-                                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={!!data[field.key]}
-                                        onChange={(e) => setData(field.key, e.target.checked)}
-                                        className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                                    />
-                                    {field.label}
-                                </label>
-                            ))}
+                        <div>
+                            <p className="text-xs font-semibold text-slate-600 mb-2">
+                                Initial Module Permissions:
+                            </p>
+                            <div className="flex flex-wrap gap-3">
+                                {PERMISSION_FIELDS.map((field) => (
+                                    <label
+                                        key={field.key}
+                                        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={!!data[field.key]}
+                                            onChange={(e) => setData(field.key, e.target.checked)}
+                                            className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                                        />
+                                        {field.label}
+                                    </label>
+                                ))}
+                            </div>
                         </div>
-                    </div>
 
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                    >
-                        <UserPlus className="h-3.5 w-3.5" />
-                        {processing ? 'Creating...' : 'Create Staff'}
-                    </button>
-                </form>
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            <UserPlus className="h-3.5 w-3.5" />
+                            {processing ? 'Creating...' : 'Create Staff'}
+                        </button>
+                    </form>
+                </div>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                <div className="p-5">
-                    <h2 className="text-base font-bold text-slate-900 mb-3">
-                        Staff Permission Matrix
-                    </h2>
+            <div className="ss-card overflow-hidden">
+                <CardHeader
+                    icon={ShieldCheck}
+                    title="Staff Permission Matrix"
+                    subtitle="Toggle counter modules and account status in real time"
+                    tone="blue"
+                />
+                <div className="ss-card-body">
                     <div className="ss-table-wrap">
                         <table className="ss-table min-w-[680px]">
                             <thead>

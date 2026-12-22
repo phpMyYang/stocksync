@@ -1,10 +1,23 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Archive, Building2, Mail, MapPin, Pencil, Phone, Plus, Save, User, X } from 'lucide-react';
+import {
+    Archive,
+    Building2,
+    Mail,
+    MapPin,
+    Pencil,
+    Phone,
+    Plus,
+    Save,
+    Truck,
+    User,
+    X,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { CardHeader } from '../../../components/ui/Card';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
@@ -83,13 +96,13 @@ export default function SuppliersIndex({ suppliers = null }) {
     return (
         <AppLayout title="Supplier Directory">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <form
-                    onSubmit={submit}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4 h-fit"
-                >
-                    <h2 className="text-base font-bold text-slate-900">
-                        {editingId ? 'Edit Supplier' : 'Add Supplier'}
-                    </h2>
+                <form onSubmit={submit} className="ss-card p-5 space-y-4 h-fit">
+                    <CardHeader
+                        icon={editingId ? Pencil : Truck}
+                        title={editingId ? 'Edit Supplier' : 'Add Supplier'}
+                        tone={editingId ? 'amber' : 'emerald'}
+                        bordered={false}
+                    />
 
                     <div>
                         <FieldLabel icon={Building2} required value={data.name} maxLength={150}>
@@ -204,11 +217,14 @@ export default function SuppliersIndex({ suppliers = null }) {
                     </div>
                 </form>
 
-                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 overflow-hidden h-fit">
-                    <div className="p-5">
-                        <h2 className="text-base font-bold text-slate-900 mb-3">
-                            Registered Suppliers
-                        </h2>
+                <div className="lg:col-span-2 ss-card overflow-hidden h-fit">
+                    <CardHeader
+                        icon={Building2}
+                        title="Registered Suppliers"
+                        subtitle="Accredited vendors and stock-in delivery counts"
+                        tone="emerald"
+                    />
+                    <div className="ss-card-body">
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[600px]">
                                 <thead>

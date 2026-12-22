@@ -11,12 +11,14 @@ import {
     MapPin,
     Phone,
     Receipt,
-    Smartphone,
     Save,
+    Settings2,
+    Smartphone,
     Trash2,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { CardHeader } from '../../../components/ui/Card';
 import SchoolYearManagerCard from '../../../components/admin/SchoolYearManagerCard';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
@@ -75,13 +77,13 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
     return (
         <AppLayout title="System Configuration, Security & School Years">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                <form
-                    onSubmit={saveSettings}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4"
-                >
-                    <h2 className="text-base font-bold text-slate-900">
-                        Branding, Contacts, Security &amp; Retention
-                    </h2>
+                <form onSubmit={saveSettings} className="ss-card p-5 space-y-4">
+                    <CardHeader
+                        icon={Settings2}
+                        title="Branding, Contacts, Security & Retention"
+                        tone="emerald"
+                        bordered={false}
+                    />
 
                     <div>
                         <FieldLabel

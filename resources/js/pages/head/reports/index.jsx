@@ -110,10 +110,7 @@ export default function ReportsIndex({
 
     return (
         <AppLayout title="Reports & Analytics Center">
-            <form
-                onSubmit={applyFilters}
-                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-4 print:hidden"
-            >
+            <form onSubmit={applyFilters} className="ss-card p-5 mb-6 space-y-4 print:hidden">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div>
                         <FieldLabel icon={BarChart3} required>
@@ -190,7 +187,7 @@ export default function ReportsIndex({
                 </div>
             </form>
 
-            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden print:border-0">
+            <div className="ss-card overflow-hidden print:border-0">
                 <div className="p-6 print:p-0">
                     <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-5">
                         <div className="flex items-center gap-3">
@@ -228,12 +225,18 @@ export default function ReportsIndex({
                             {summaryEntries.map(([label, value]) => (
                                 <div
                                     key={label}
-                                    className="rounded-lg bg-slate-50 border border-slate-200 p-3"
+                                    className="min-w-0 rounded-xl bg-slate-50 border border-slate-200 p-3"
                                 >
-                                    <p className="text-[11px] font-semibold uppercase text-slate-400">
+                                    <p
+                                        title={label}
+                                        className="text-[11px] font-semibold uppercase text-slate-400 truncate"
+                                    >
                                         {label}
                                     </p>
-                                    <p className="text-base font-extrabold font-mono text-slate-900 mt-0.5">
+                                    <p
+                                        title={String(value)}
+                                        className="text-base font-extrabold font-mono tabular-nums text-slate-900 mt-0.5 truncate"
+                                    >
                                         {value}
                                     </p>
                                 </div>

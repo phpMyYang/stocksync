@@ -1,8 +1,15 @@
 import { useState } from 'react';
+import {
+    formatCompactCurrency,
+    formatCompactNumber,
+    formatCurrency,
+    formatNumber,
+} from '../../../lib/format';
 import AppLayout from '../../../layouts/AppLayout';
 import ReceiptModal from '../../../components/pos/ReceiptModal';
-import { Receipt } from 'lucide-react';
+import { Banknote, Clock, Receipt, ShoppingBag } from 'lucide-react';
 import { ServerPagination } from '../../../components/ui/Pagination';
+import { CardHeader, KpiCard } from '../../../components/ui/Card';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import ActionButtons from '../../../components/ui/ActionButtons';
 
@@ -22,29 +29,32 @@ export default function StaffShiftsIndex({
         <AppLayout title="My Shift & Transaction Log">
             <div className={selectedReceipt ? 'print:hidden' : ''}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                    <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                        <p className="text-xs font-semibold uppercase text-slate-400">
-                            My Completed Sales Today
-                        </p>
-                        <p className="text-2xl font-bold font-mono text-emerald-700 mt-1">
-                            ₱{Number(summary.today_sales || 0).toFixed(2)}
-                        </p>
-                    </div>
-                    <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                        <p className="text-xs font-semibold uppercase text-slate-400">
-                            Transactions Today
-                        </p>
-                        <p className="text-2xl font-bold font-mono text-slate-900 mt-1">
-                            {summary.today_count || 0}
-                        </p>
-                    </div>
+                    <KpiCard
+                        icon={Banknote}
+                        tone="emerald"
+                        label="My Completed Sales Today"
+                        value={formatCompactCurrency(summary.today_sales)}
+                        fullValue={formatCurrency(summary.today_sales)}
+                        subtitle="Completed POS checkouts today"
+                    />
+                    <KpiCard
+                        icon={ShoppingBag}
+                        tone="blue"
+                        label="Transactions Today"
+                        value={formatCompactNumber(summary.today_count)}
+                        fullValue={formatNumber(summary.today_count)}
+                        subtitle="Receipts issued under your account"
+                    />
                 </div>
 
-                <div className="rounded-xl bg-white border border-emerald-100 mb-6 overflow-hidden">
-                    <div className="p-5">
-                        <h2 className="text-base font-bold text-slate-900 mb-3">
-                            Shift History &amp; Remittance Status
-                        </h2>
+                <div className="ss-card mb-6 overflow-hidden">
+                    <CardHeader
+                        icon={Clock}
+                        title="Shift History & Remittance Status"
+                        subtitle="Opening float, declared cash, variance, and Head verification"
+                        tone="emerald"
+                    />
+                    <div className="ss-card-body">
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[720px]">
                                 <thead>
@@ -80,17 +90,17 @@ export default function StaffShiftsIndex({
                                                     </div>
                                                 )}
                                             </td>
-                                            <td className="py-2.5 px-3 text-right font-mono">
-                                                ₱{Number(sh.expected_cash).toFixed(2)}
+                                            <td className="py-2.5 px-3 text-right ss-money">
+                                                {formatCurrency(sh.expected_cash)}
                                             </td>
-                                            <td className="py-2.5 px-3 text-right font-mono">
+                                            <td className="py-2.5 px-3 text-right ss-money">
                                                 {sh.declared_cash !== null
-                                                    ? `₱${Number(sh.declared_cash).toFixed(2)}`
+                                                    ? formatCurrency(sh.declared_cash)
                                                     : '-'}
                                             </td>
-                                            <td className="py-2.5 px-3 text-right font-mono font-semibold">
+                                            <td className="py-2.5 px-3 text-right ss-money font-semibold">
                                                 {sh.variance !== null
-                                                    ? `₱${Number(sh.variance).toFixed(2)}`
+                                                    ? formatCurrency(sh.variance)
                                                     : '-'}
                                             </td>
                                             <td className="py-2.5 pl-3">
@@ -132,9 +142,14 @@ export default function StaffShiftsIndex({
                     />
                 </div>
 
-                <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                    <div className="p-5">
-                        <h2 className="text-base font-bold text-slate-900 mb-3">My POS Receipts</h2>
+                <div className="ss-card overflow-hidden">
+                    <CardHeader
+                        icon={Receipt}
+                        title="My POS Receipts"
+                        subtitle="View or reprint customer receipts from your POS shifts"
+                        tone="blue"
+                    />
+                    <div className="ss-card-body">
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[680px]">
                                 <thead>
@@ -166,8 +181,8 @@ export default function StaffShiftsIndex({
                                             <td className="py-2.5 px-3 uppercase font-semibold">
                                                 {s.status}
                                             </td>
-                                            <td className="py-2.5 px-3 text-right font-mono font-bold">
-                                                ₱{Number(s.total_amount).toFixed(2)}
+                                            <td className="py-2.5 px-3 text-right ss-money font-bold">
+                                                {formatCurrency(s.total_amount)}
                                             </td>
                                             <td className="py-2.5 ss-sticky-action-td">
                                                 <ActionButtons

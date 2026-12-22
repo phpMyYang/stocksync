@@ -13,7 +13,7 @@ export default function PortalSupplyCatalog({
 
     return (
         <div className="lg:col-span-2 space-y-4">
-            <div className="rounded-xl bg-white border border-emerald-100 p-4">
+            <div className="ss-card p-4">
                 <FieldLabel icon={Search}>Search Available Office Supplies</FieldLabel>
                 <input
                     type="text"
@@ -28,7 +28,7 @@ export default function PortalSupplyCatalog({
                 {pagination.paginatedItems.map((item) => (
                     <div
                         key={item.id}
-                        className="rounded-xl bg-white border border-emerald-100 p-4 flex items-center justify-between gap-3"
+                        className="ss-card hover:border-emerald-300 p-4 flex items-center justify-between gap-3"
                     >
                         <div className="min-w-0">
                             <p className="font-semibold text-sm text-slate-900 truncate">
@@ -62,14 +62,14 @@ export default function PortalSupplyCatalog({
                     </div>
                 ))}
                 {supplies.length === 0 && (
-                    <div className="col-span-full rounded-xl bg-white border border-emerald-100 p-8 text-center text-sm text-slate-500">
+                    <div className="col-span-full ss-card p-8 text-center text-sm text-slate-500">
                         No office supplies found.
                     </div>
                 )}
             </div>
 
             {supplies.length > 0 && (
-                <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                <div className="ss-card overflow-hidden">
                     <ClientPagination
                         pagination={pagination}
                         perPageOptions={[8, 10, 20, 40]}

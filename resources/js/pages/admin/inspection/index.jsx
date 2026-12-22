@@ -48,7 +48,7 @@ export default function SupportInspectionIndex({ activeTab = 'inventory', record
                 })}
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+            <div className="ss-card overflow-hidden">
                 <div className="p-5">
                     {rows.length === 0 ? (
                         <p className="py-8 text-center text-sm text-slate-500">

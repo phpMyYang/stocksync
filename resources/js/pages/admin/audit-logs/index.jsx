@@ -50,7 +50,7 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
 
     return (
         <AppLayout title="Immutable Audit Trail & System Logs">
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5">
+            <div className="ss-card p-4 mb-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div>
                         <FieldLabel icon={Search}>Search Audit Logs</FieldLabel>
@@ -95,7 +95,7 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
                 </div>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+            <div className="ss-card overflow-hidden">
                 <div className="p-5">
                     <div className="ss-table-wrap">
                         <table className="ss-table min-w-[760px]">
@@ -133,7 +133,9 @@ export default function AuditLogsIndex({ logs, modules = [], filters = {} }) {
                                             </div>
                                         </td>
                                         <td className="py-2.5 px-3 text-slate-700">
-                                            {log.description}
+                                            <p title={log.description} className="ss-cell-clamp">
+                                                {log.description}
+                                            </p>
                                         </td>
                                         <td className="py-2.5 pl-3 font-mono text-slate-500">
                                             {log.ip_address || '-'}

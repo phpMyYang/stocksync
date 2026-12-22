@@ -1,4 +1,5 @@
 import { Printer, X } from 'lucide-react';
+import { formatCurrency } from '../../lib/format';
 import { useConfirm } from '../ui/ConfirmationModal';
 
 export default function ReceiptModal({
@@ -20,7 +21,7 @@ export default function ReceiptModal({
             tone: 'emerald',
             details: [
                 { label: 'Receipt #', value: sale.receipt_number },
-                { label: 'Total', value: `₱${Number(sale.total_amount).toFixed(2)}` },
+                { label: 'Total', value: formatCurrency(sale.total_amount) },
             ],
         });
         if (!ok) return;
@@ -101,12 +102,12 @@ export default function ReceiptModal({
                                             {item.product?.name || 'Item'}
                                         </div>
                                         <div className="text-[10px] text-slate-400">
-                                            ₱{Number(item.unit_price).toFixed(2)} ea
+                                            {formatCurrency(item.unit_price)} ea
                                         </div>
                                     </td>
                                     <td className="text-center font-mono">{item.quantity}</td>
                                     <td className="text-right font-mono font-semibold">
-                                        ₱{Number(item.line_total).toFixed(2)}
+                                        {formatCurrency(item.line_total)}
                                     </td>
                                 </tr>
                             ))}
@@ -117,17 +118,15 @@ export default function ReceiptModal({
                 <div className="text-xs space-y-1 border-t border-dashed border-slate-300 pt-3">
                     <div className="flex justify-between text-sm font-bold text-slate-900">
                         <span>TOTAL</span>
-                        <span className="font-mono">₱{Number(sale.total_amount).toFixed(2)}</span>
+                        <span className="font-mono">{formatCurrency(sale.total_amount)}</span>
                     </div>
                     <div className="flex justify-between text-slate-600">
                         <span>Cash Tendered</span>
-                        <span className="font-mono">
-                            ₱{Number(sale.amount_tendered).toFixed(2)}
-                        </span>
+                        <span className="font-mono">{formatCurrency(sale.amount_tendered)}</span>
                     </div>
                     <div className="flex justify-between font-semibold text-emerald-700">
                         <span>Change</span>
-                        <span className="font-mono">₱{Number(sale.change_amount).toFixed(2)}</span>
+                        <span className="font-mono">{formatCurrency(sale.change_amount)}</span>
                     </div>
                 </div>
 

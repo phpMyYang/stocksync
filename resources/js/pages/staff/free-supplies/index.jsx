@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Printer, ScanBarcode, Search, X } from 'lucide-react';
+import { Gift, Printer, ScanBarcode, Search, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { CardHeader } from '../../../components/ui/Card';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import CampaignReleaseCard from '../../../components/free-supplies/CampaignReleaseCard';
 import ClaimSlipModal from '../../../components/free-supplies/ClaimSlipModal';
@@ -61,10 +62,7 @@ export default function StaffFreeSuppliesIndex({
     return (
         <AppLayout title="Free Student Supplies Releasing">
             <div className={slipTarget ? 'print:hidden' : ''}>
-                <form
-                    onSubmit={runLookup}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-3"
-                >
+                <form onSubmit={runLookup} className="ss-card p-5 mb-6 space-y-3">
                     <FieldLabel icon={ScanBarcode} size="md">
                         Scan Student ID / LRN Barcode or Search Student Name
                     </FieldLabel>
@@ -145,7 +143,7 @@ export default function StaffFreeSuppliesIndex({
                                     />
                                 ))}
                                 {eligibleCampaigns.length > 4 && (
-                                    <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                                    <div className="ss-card overflow-hidden">
                                         <ClientPagination
                                             pagination={campaignPagination}
                                             perPageOptions={[4, 8, 12]}
@@ -156,7 +154,7 @@ export default function StaffFreeSuppliesIndex({
                                 )}
                             </>
                         ) : (
-                            <div className="rounded-xl bg-white border border-emerald-100 p-6 text-center text-sm text-slate-500">
+                            <div className="ss-card p-6 text-center text-sm text-slate-500">
                                 No active free supply campaigns apply to{' '}
                                 {selectedStudent.grade_level} — {selectedStudent.section}.
                             </div>
@@ -164,11 +162,14 @@ export default function StaffFreeSuppliesIndex({
                     </div>
                 )}
 
-                <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                    <div className="p-5">
-                        <h2 className="text-base font-bold text-slate-900 mb-3">
-                            My Recent Free Kit Releases
-                        </h2>
+                <div className="ss-card overflow-hidden">
+                    <CardHeader
+                        icon={Gift}
+                        title="My Recent Free Kit Releases"
+                        subtitle="Student kit claims released and printable claim slips"
+                        tone="violet"
+                    />
+                    <div className="ss-card-body">
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[700px]">
                                 <thead>

@@ -6,15 +6,16 @@ import {
     FileText,
     Hash,
     Package,
+    PackagePlus,
     Search,
     StickyNote,
-    PackagePlus,
     Truck,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { CardHeader } from '../../../components/ui/Card';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
@@ -123,11 +124,13 @@ export default function StockLedgerIndex({
 
     return (
         <AppLayout title="Digital Stock Card & Stock-In Receiving">
-            <form
-                onSubmit={submitStockIn}
-                className="rounded-xl bg-white border border-emerald-100 p-5 mb-6 space-y-4"
-            >
-                <h2 className="text-base font-bold text-slate-900">Record Stock-In Delivery</h2>
+            <form onSubmit={submitStockIn} className="ss-card p-5 mb-6 space-y-4">
+                <CardHeader
+                    icon={PackagePlus}
+                    title="Record Stock-In Delivery"
+                    tone="emerald"
+                    bordered={false}
+                />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
                     <div className="sm:col-span-2 lg:col-span-5">
                         <FieldLabel icon={Package} required>
@@ -233,7 +236,7 @@ export default function StockLedgerIndex({
                 </div>
             </form>
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div className="ss-card p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                     <FieldLabel icon={Package}>Product Filter</FieldLabel>
                     <PremiumSelect
@@ -269,7 +272,7 @@ export default function StockLedgerIndex({
                 </div>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+            <div className="ss-card overflow-hidden">
                 <div className="p-5">
                     <div className="ss-table-wrap">
                         <table className="ss-table min-w-[820px]">
@@ -329,7 +332,10 @@ export default function StockLedgerIndex({
                                                 {m.supplier?.name ? ` · ${m.supplier.name}` : ''}
                                             </div>
                                             {m.remarks && (
-                                                <div className="text-[11px] text-slate-500">
+                                                <div
+                                                    title={m.remarks}
+                                                    className="text-[11px] text-slate-500 ss-cell-clamp"
+                                                >
                                                     {m.remarks}
                                                 </div>
                                             )}

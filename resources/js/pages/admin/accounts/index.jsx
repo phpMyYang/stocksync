@@ -18,6 +18,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { CardHeader } from '../../../components/ui/Card';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
@@ -243,128 +244,144 @@ export default function CoreAccountsIndex({ accounts = null }) {
 
     return (
         <AppLayout title="Core Account Management (Admin & Head)">
-            <div className="rounded-xl bg-white border border-emerald-100 p-5 mb-6">
-                <h2 className="text-base font-bold text-slate-900 mb-3">Create Core Account</h2>
-                <form onSubmit={submit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                        <div>
-                            <FieldLabel icon={User} required value={data.name} maxLength={255}>
-                                Full Name
-                            </FieldLabel>
-                            <input
-                                type="text"
-                                required
-                                maxLength={255}
-                                placeholder="e.g., Maria Clara Santos"
-                                value={data.name}
-                                onChange={(e) => setData('name', e.target.value)}
-                                className="ss-input"
-                            />
-                            {errors.name && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
-                            )}
-                        </div>
-                        <div>
-                            <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
-                                Email
-                            </FieldLabel>
-                            <input
-                                type="email"
-                                required
-                                maxLength={255}
-                                placeholder="name@school.edu.ph"
-                                value={data.email}
-                                onChange={(e) => setData('email', e.target.value)}
-                                className="ss-input"
-                            />
-                            {errors.email && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
-                            )}
-                        </div>
-                        <div>
-                            <FieldLabel icon={Shield} required>
-                                Role
-                            </FieldLabel>
-                            <PremiumSelect
-                                required
-                                searchable={false}
-                                value={data.role}
-                                onChange={(val) => setData('role', val)}
-                                options={ROLE_OPTIONS}
-                                placeholder="Select account role..."
-                            />
-                            {errors.role && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.role}</p>
-                            )}
-                        </div>
-                        <div>
-                            <FieldLabel icon={Lock} required>
-                                Password
-                            </FieldLabel>
-                            <input
-                                type="password"
-                                required
-                                placeholder="Enter strong password"
-                                value={data.password}
-                                onChange={(e) => setData('password', e.target.value)}
-                                className="ss-input"
-                            />
-                            {errors.password && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
-                            )}
-                        </div>
-                        <div>
-                            <FieldLabel icon={ShieldCheck} required>
-                                Confirm Password
-                            </FieldLabel>
-                            <input
-                                type="password"
-                                required
-                                placeholder="Re-enter password"
-                                value={data.password_confirmation}
-                                onChange={(e) => setData('password_confirmation', e.target.value)}
-                                className="ss-input"
-                            />
-                        </div>
-                        {data.role === 'head' && (
+            <div className="ss-card overflow-hidden mb-6">
+                <CardHeader
+                    icon={UserPlus}
+                    title="Create Core Account"
+                    subtitle="Provision privileged System Admin and Operations Head accounts"
+                    tone="emerald"
+                />
+                <div className="ss-card-body">
+                    <form onSubmit={submit} className="space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                             <div>
-                                <FieldLabel icon={KeyRound} value={data.override_pin} maxLength={6}>
-                                    Head Override PIN (6 Digits)
+                                <FieldLabel icon={User} required value={data.name} maxLength={255}>
+                                    Full Name
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    required
+                                    maxLength={255}
+                                    placeholder="e.g., Maria Clara Santos"
+                                    value={data.name}
+                                    onChange={(e) => setData('name', e.target.value)}
+                                    className="ss-input"
+                                />
+                                {errors.name && (
+                                    <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
+                                )}
+                            </div>
+                            <div>
+                                <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
+                                    Email
+                                </FieldLabel>
+                                <input
+                                    type="email"
+                                    required
+                                    maxLength={255}
+                                    placeholder="name@school.edu.ph"
+                                    value={data.email}
+                                    onChange={(e) => setData('email', e.target.value)}
+                                    className="ss-input"
+                                />
+                                {errors.email && (
+                                    <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
+                                )}
+                            </div>
+                            <div>
+                                <FieldLabel icon={Shield} required>
+                                    Role
+                                </FieldLabel>
+                                <PremiumSelect
+                                    required
+                                    searchable={false}
+                                    value={data.role}
+                                    onChange={(val) => setData('role', val)}
+                                    options={ROLE_OPTIONS}
+                                    placeholder="Select account role..."
+                                />
+                                {errors.role && (
+                                    <p className="text-xs text-rose-600 mt-1">{errors.role}</p>
+                                )}
+                            </div>
+                            <div>
+                                <FieldLabel icon={Lock} required>
+                                    Password
                                 </FieldLabel>
                                 <input
                                     type="password"
-                                    inputMode="numeric"
-                                    maxLength={6}
-                                    value={data.override_pin}
-                                    onChange={(e) => setData('override_pin', e.target.value)}
-                                    className="ss-input font-mono tracking-widest"
-                                    placeholder="••••••"
+                                    required
+                                    placeholder="Enter strong password"
+                                    value={data.password}
+                                    onChange={(e) => setData('password', e.target.value)}
+                                    className="ss-input"
                                 />
-                                {errors.override_pin && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {errors.override_pin}
-                                    </p>
+                                {errors.password && (
+                                    <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
                                 )}
                             </div>
-                        )}
-                    </div>
+                            <div>
+                                <FieldLabel icon={ShieldCheck} required>
+                                    Confirm Password
+                                </FieldLabel>
+                                <input
+                                    type="password"
+                                    required
+                                    placeholder="Re-enter password"
+                                    value={data.password_confirmation}
+                                    onChange={(e) =>
+                                        setData('password_confirmation', e.target.value)
+                                    }
+                                    className="ss-input"
+                                />
+                            </div>
+                            {data.role === 'head' && (
+                                <div>
+                                    <FieldLabel
+                                        icon={KeyRound}
+                                        value={data.override_pin}
+                                        maxLength={6}
+                                    >
+                                        Head Override PIN (6 Digits)
+                                    </FieldLabel>
+                                    <input
+                                        type="password"
+                                        inputMode="numeric"
+                                        maxLength={6}
+                                        value={data.override_pin}
+                                        onChange={(e) => setData('override_pin', e.target.value)}
+                                        className="ss-input font-mono tracking-widest"
+                                        placeholder="••••••"
+                                    />
+                                    {errors.override_pin && (
+                                        <p className="text-xs text-rose-600 mt-1">
+                                            {errors.override_pin}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+                        </div>
 
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                    >
-                        <UserPlus className="h-3.5 w-3.5" />
-                        {processing ? 'Creating...' : 'Create Account'}
-                    </button>
-                </form>
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            <UserPlus className="h-3.5 w-3.5" />
+                            {processing ? 'Creating...' : 'Create Account'}
+                        </button>
+                    </form>
+                </div>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
-                <div className="p-5">
-                    <h2 className="text-base font-bold text-slate-900 mb-3">
-                        Registered Core Accounts
-                    </h2>
+            <div className="ss-card overflow-hidden">
+                <CardHeader
+                    icon={Shield}
+                    title="Registered Core Accounts"
+                    subtitle="Manage core account roles, passwords, and active status"
+                    tone="blue"
+                />
+                <div className="ss-card-body">
                     <div className="ss-table-wrap">
                         <table className="ss-table min-w-[680px]">
                             <thead>

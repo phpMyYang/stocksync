@@ -1,8 +1,17 @@
 import { router, useForm } from '@inertiajs/react';
-import { Archive, Calendar, CalendarCheck, CalendarDays, CheckCircle2, Plus } from 'lucide-react';
+import {
+    Archive,
+    Calendar,
+    CalendarCheck,
+    CalendarDays,
+    CalendarPlus,
+    CheckCircle2,
+    Plus,
+} from 'lucide-react';
 import { ClientPagination } from '../ui/Pagination';
 import useClientPagination from '../../hooks/use-client-pagination';
 import FieldLabel from '../ui/FieldLabel';
+import { CardHeader } from '../ui/Card';
 import PremiumDatePicker from '../ui/PremiumDatePicker';
 import ActionButtons from '../ui/ActionButtons';
 import { useConfirm } from '../ui/ConfirmationModal';
@@ -65,9 +74,14 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
     };
 
     return (
-        <div className="rounded-xl bg-white border border-emerald-100 p-5 space-y-5 h-fit">
+        <div className="ss-card p-5 space-y-5 h-fit">
             <div>
-                <h2 className="text-base font-bold text-slate-900 mb-3">Add School Year</h2>
+                <CardHeader
+                    icon={CalendarPlus}
+                    title="Add School Year"
+                    tone="emerald"
+                    bordered={false}
+                />
                 <form onSubmit={createSchoolYear} className="space-y-4">
                     <div>
                         <FieldLabel
@@ -148,9 +162,13 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
             </div>
 
             <div className="pt-4 border-t border-slate-100">
-                <h3 className="text-sm font-bold text-slate-900 mb-2">
-                    School Year Rollover &amp; Archive
-                </h3>
+                <CardHeader
+                    icon={CalendarDays}
+                    title="School Year Rollover & Archive"
+                    tone="blue"
+                    compact
+                    bordered={false}
+                />
                 <div className="space-y-2">
                     {syPagination.paginatedItems.map((sy) => (
                         <div

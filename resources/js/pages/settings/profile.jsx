@@ -1,12 +1,13 @@
 import { useForm, usePage } from '@inertiajs/react';
-import { Image, Mail, Save, User } from 'lucide-react';
+import { Image, Mail, Save, User, UserCircle } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
+import { CardHeader } from '../../components/ui/Card';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
 
 export default function ProfileSettings({ user }) {
-    const { auth } = usePage().props;
     const confirm = useConfirm();
+    const { auth } = usePage().props;
     const currentUser = user || auth?.user;
 
     const { data, setData, post, processing, errors } = useForm({
@@ -17,20 +18,14 @@ export default function ProfileSettings({ user }) {
 
     const submit = async (e) => {
         e.preventDefault();
-        const emailChanged =
-            currentUser?.email &&
-            data.email.trim().toLowerCase() !== currentUser.email.trim().toLowerCase();
         const ok = await confirm({
             title: 'Save Profile Changes?',
-            message: emailChanged
-                ? 'Changing your email address will require re-verifying your new email before continuing.'
-                : 'Apply these updates to your account profile information?',
+            message: 'Update your account display name, email address, and profile photo?',
             confirmLabel: 'Save Profile',
-            tone: emailChanged ? 'amber' : 'emerald',
+            tone: 'emerald',
             details: [
                 { label: 'Full Name', value: data.name },
                 { label: 'Email', value: data.email },
-                ...(data.avatar ? [{ label: 'New Avatar', value: data.avatar.name }] : []),
             ],
         });
         if (!ok) return;
@@ -39,8 +34,14 @@ export default function ProfileSettings({ user }) {
 
     return (
         <AppLayout title="Account Profile">
-            <div className="max-w-xl rounded-xl bg-white border border-emerald-100 p-6">
-                <form onSubmit={submit} className="space-y-4">
+            <div className="max-w-xl ss-card overflow-hidden">
+                <CardHeader
+                    icon={UserCircle}
+                    title="Profile Information"
+                    subtitle="Update your name, email address, and workspace avatar"
+                    tone="emerald"
+                />
+                <form onSubmit={submit} className="ss-card-body space-y-4">
                     <div>
                         <FieldLabel
                             icon={User}

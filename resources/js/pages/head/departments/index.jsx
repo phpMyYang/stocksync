@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatCurrency } from '../../../lib/format';
 import { router, useForm } from '@inertiajs/react';
 import {
     Archive,
@@ -19,6 +20,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { CardHeader } from '../../../components/ui/Card';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
@@ -147,13 +149,13 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <form
-                    onSubmit={submit}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4 h-fit"
-                >
-                    <h2 className="text-base font-bold text-slate-900">
-                        {editingId ? 'Edit Department' : 'Register Department'}
-                    </h2>
+                <form onSubmit={submit} className="ss-card p-5 space-y-4 h-fit">
+                    <CardHeader
+                        icon={editingId ? Pencil : Plus}
+                        title={editingId ? 'Edit Department' : 'Register Department'}
+                        tone={editingId ? 'amber' : 'emerald'}
+                        bordered={false}
+                    />
 
                     <div>
                         <FieldLabel
@@ -286,11 +288,14 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                     </div>
                 </form>
 
-                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 overflow-hidden h-fit">
-                    <div className="p-5">
-                        <h2 className="text-base font-bold text-slate-900 mb-3">
-                            Registered Departments
-                        </h2>
+                <div className="lg:col-span-2 ss-card overflow-hidden h-fit">
+                    <CardHeader
+                        icon={Building2}
+                        title="Registered Departments"
+                        subtitle="Active campus departments, PIN security, and requisition counts"
+                        tone="emerald"
+                    />
+                    <div className="ss-card-body">
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[680px]">
                                 <thead>
@@ -316,7 +321,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                                 <div className="text-[11px] text-slate-500">
                                                     {d.contact_person || 'No contact'}
                                                     {d.monthly_quota
-                                                        ? ` · Quota: ₱${Number(d.monthly_quota).toFixed(2)}`
+                                                        ? ` · Quota: ${formatCurrency(d.monthly_quota)}`
                                                         : ''}
                                                 </div>
                                             </td>

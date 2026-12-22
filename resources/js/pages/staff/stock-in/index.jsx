@@ -2,20 +2,23 @@ import { useMemo, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
+    Boxes,
     FileText,
     Hash,
+    History,
     MessageSquareWarning,
     Package,
-    Search,
-    StickyNote,
     PackagePlus,
+    Search,
     Send,
+    StickyNote,
     Truck,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { CardHeader } from '../../../components/ui/Card';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
@@ -139,13 +142,13 @@ export default function StaffStockInIndex({
     return (
         <AppLayout title="Stock-In Receiving & Low-Stock Monitor">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                <form
-                    onSubmit={submitReceive}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4"
-                >
-                    <h2 className="text-base font-bold text-slate-900">
-                        Encode Supplier Delivery (Stock-In)
-                    </h2>
+                <form onSubmit={submitReceive} className="ss-card p-5 space-y-4">
+                    <CardHeader
+                        icon={PackagePlus}
+                        title="Encode Supplier Delivery (Stock-In)"
+                        tone="emerald"
+                        bordered={false}
+                    />
                     <div>
                         <FieldLabel icon={Package} required>
                             Product
@@ -236,13 +239,13 @@ export default function StaffStockInIndex({
                     </button>
                 </form>
 
-                <form
-                    onSubmit={submitAdjustment}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4"
-                >
-                    <h2 className="text-base font-bold text-slate-900">
-                        Report Damaged / Missing Item (Head Approval)
-                    </h2>
+                <form onSubmit={submitAdjustment} className="ss-card p-5 space-y-4">
+                    <CardHeader
+                        icon={AlertTriangle}
+                        title="Report Damaged / Missing Item (Head Approval)"
+                        tone="amber"
+                        bordered={false}
+                    />
                     <div>
                         <FieldLabel icon={Package} required>
                             Product
@@ -317,12 +320,16 @@ export default function StaffStockInIndex({
                 </form>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 mb-6 overflow-hidden">
-                <div className="p-5">
+            <div className="ss-card mb-6 overflow-hidden">
+                <div className="ss-card-body">
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
-                        <h2 className="text-base font-bold text-slate-900">
-                            Current Stock Levels (Low Stock First)
-                        </h2>
+                        <CardHeader
+                            icon={Boxes}
+                            title="Current Stock Levels (Low Stock First)"
+                            tone="emerald"
+                            bordered={false}
+                            className="!mb-0 !pb-0 !border-0"
+                        />
                         <form
                             onSubmit={filterCatalog}
                             className="flex items-end gap-2 w-full sm:w-auto"
@@ -403,26 +410,34 @@ export default function StaffStockInIndex({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden flex flex-col justify-between">
-                    <div className="p-5">
-                        <h3 className="text-sm font-bold text-slate-900 mb-2">
-                            My Recent Stock-In Encodings
-                        </h3>
-                        <ul className="divide-y divide-slate-100 text-xs">
-                            {movementRows.map((m) => (
-                                <li key={m.id} className="py-2 flex justify-between gap-2">
-                                    <span>
-                                        <strong>{m.product?.name}</strong> ({m.reference_number})
-                                    </span>
-                                    <span className="font-mono font-bold text-emerald-700">
-                                        +{m.quantity_change}
-                                    </span>
-                                </li>
-                            ))}
-                            {movementRows.length === 0 && (
-                                <li className="py-3 text-slate-400">No deliveries encoded yet.</li>
-                            )}
-                        </ul>
+                <div className="ss-card overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <CardHeader
+                            icon={History}
+                            title="My Recent Stock-In Encodings"
+                            tone="emerald"
+                            compact
+                        />
+                        <div className="ss-card-body">
+                            <ul className="divide-y divide-slate-100 text-xs">
+                                {movementRows.map((m) => (
+                                    <li key={m.id} className="py-2 flex justify-between gap-2">
+                                        <span>
+                                            <strong>{m.product?.name}</strong> ({m.reference_number}
+                                            )
+                                        </span>
+                                        <span className="font-mono font-bold text-emerald-700">
+                                            +{m.quantity_change}
+                                        </span>
+                                    </li>
+                                ))}
+                                {movementRows.length === 0 && (
+                                    <li className="py-3 text-slate-400">
+                                        No deliveries encoded yet.
+                                    </li>
+                                )}
+                            </ul>
+                        </div>
                     </div>
                     <ServerPagination
                         paginator={myMovements}
@@ -433,27 +448,34 @@ export default function StaffStockInIndex({
                     />
                 </div>
 
-                <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden flex flex-col justify-between">
-                    <div className="p-5">
-                        <h3 className="text-sm font-bold text-slate-900 mb-2">
-                            My Submitted Adjustment Requests
-                        </h3>
-                        <ul className="divide-y divide-slate-100 text-xs">
-                            {adjustmentRows.map((a) => (
-                                <li key={a.id} className="py-2 flex justify-between gap-2">
-                                    <span>
-                                        <strong>{a.product?.name}</strong> ({a.quantity_delta}) —{' '}
-                                        {a.reason}
-                                    </span>
-                                    <span className="uppercase font-semibold text-slate-600">
-                                        {a.status}
-                                    </span>
-                                </li>
-                            ))}
-                            {adjustmentRows.length === 0 && (
-                                <li className="py-3 text-slate-400">No adjustment requests yet.</li>
-                            )}
-                        </ul>
+                <div className="ss-card overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <CardHeader
+                            icon={AlertTriangle}
+                            title="My Submitted Adjustment Requests"
+                            tone="amber"
+                            compact
+                        />
+                        <div className="ss-card-body">
+                            <ul className="divide-y divide-slate-100 text-xs">
+                                {adjustmentRows.map((a) => (
+                                    <li key={a.id} className="py-2 flex justify-between gap-2">
+                                        <span>
+                                            <strong>{a.product?.name}</strong> ({a.quantity_delta})
+                                            — {a.reason}
+                                        </span>
+                                        <span className="uppercase font-semibold text-slate-600">
+                                            {a.status}
+                                        </span>
+                                    </li>
+                                ))}
+                                {adjustmentRows.length === 0 && (
+                                    <li className="py-3 text-slate-400">
+                                        No adjustment requests yet.
+                                    </li>
+                                )}
+                            </ul>
+                        </div>
                     </div>
                     <ServerPagination
                         paginator={myAdjustments}

@@ -3,14 +3,15 @@ import { useForm } from '@inertiajs/react';
 import { KeyRound, Lock, Save, ShieldCheck } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
+import { CardHeader } from '../../components/ui/Card';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
 import PasswordStrengthIndicator, {
     evaluatePasswordStrength,
 } from '../../components/auth/PasswordStrengthIndicator';
 
 export default function PasswordSettings() {
-    const [showPasswords, setShowPasswords] = useState(false);
     const confirm = useConfirm();
+    const [showPasswords, setShowPasswords] = useState(false);
     const { data, setData, put, processing, errors, reset } = useForm({
         current_password: '',
         password: '',
@@ -25,7 +26,7 @@ export default function PasswordSettings() {
         e.preventDefault();
         const ok = await confirm({
             title: 'Update Account Password?',
-            message: 'Your current password will be replaced with your new password immediately.',
+            message: 'Your new password will take effect immediately on your next sign-in.',
             confirmLabel: 'Update Password',
             tone: 'amber',
         });
@@ -38,8 +39,14 @@ export default function PasswordSettings() {
 
     return (
         <AppLayout title="Change Password">
-            <div className="max-w-xl rounded-xl bg-white border border-emerald-100 p-6">
-                <form onSubmit={submit} className="space-y-4">
+            <div className="max-w-xl ss-card overflow-hidden">
+                <CardHeader
+                    icon={KeyRound}
+                    title="Security & Password"
+                    subtitle="Use a strong, unique password to protect your StockSync account"
+                    tone="emerald"
+                />
+                <form onSubmit={submit} className="ss-card-body space-y-4">
                     <div>
                         <FieldLabel icon={Lock} required size="md">
                             Current Password
@@ -93,7 +100,7 @@ export default function PasswordSettings() {
                             type="checkbox"
                             checked={showPasswords}
                             onChange={(e) => setShowPasswords(e.target.checked)}
-                            className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                            className="ss-checkbox"
                         />
                         Show passwords
                     </label>

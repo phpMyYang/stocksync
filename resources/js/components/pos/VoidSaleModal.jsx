@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { formatCurrency } from '../../lib/format';
 import { useForm } from '@inertiajs/react';
 import { Ban, KeyRound, MessageSquareWarning, Send, UserCheck, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
@@ -30,7 +31,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
             tone: isPin ? 'rose' : 'amber',
             details: [
                 { label: 'Receipt #', value: sale.receipt_number },
-                { label: 'Amount', value: `₱${Number(sale.total_amount).toFixed(2)}` },
+                { label: 'Amount', value: formatCurrency(sale.total_amount) },
                 { label: 'Reason', value: form.data.reason },
             ],
         });
@@ -51,7 +52,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                     Void Sale: <span className="font-mono">{sale.receipt_number}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
-                    Amount: <strong>₱{Number(sale.total_amount).toFixed(2)}</strong>. Voiding
+                    Amount: <strong>{formatCurrency(sale.total_amount)}</strong>. Voiding
                     automatically returns all items back to inventory and recalculates your shift
                     cash.
                 </p>

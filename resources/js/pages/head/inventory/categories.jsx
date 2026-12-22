@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Archive, FileText, FolderTree, Pencil, Plus, Save, X } from 'lucide-react';
+import { Archive, FileText, FolderPlus, FolderTree, Pencil, Plus, Save, X } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { CardHeader } from '../../../components/ui/Card';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 
@@ -74,13 +75,13 @@ export default function CategoriesIndex({ categories = null }) {
     return (
         <AppLayout title="Inventory Categories">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <form
-                    onSubmit={submit}
-                    className="rounded-xl bg-white border border-emerald-100 p-5 space-y-4 h-fit"
-                >
-                    <h2 className="text-base font-bold text-slate-900">
-                        {editingId ? 'Edit Category' : 'Add Category'}
-                    </h2>
+                <form onSubmit={submit} className="ss-card p-5 space-y-4 h-fit">
+                    <CardHeader
+                        icon={editingId ? Pencil : FolderPlus}
+                        title={editingId ? 'Edit Category' : 'Add Category'}
+                        tone={editingId ? 'amber' : 'emerald'}
+                        bordered={false}
+                    />
 
                     <div>
                         <FieldLabel icon={FolderTree} required value={data.name} maxLength={120}>
@@ -152,11 +153,14 @@ export default function CategoriesIndex({ categories = null }) {
                     </div>
                 </form>
 
-                <div className="lg:col-span-2 rounded-xl bg-white border border-emerald-100 overflow-hidden h-fit">
-                    <div className="p-5">
-                        <h2 className="text-base font-bold text-slate-900 mb-3">
-                            Registered Categories
-                        </h2>
+                <div className="lg:col-span-2 ss-card overflow-hidden h-fit">
+                    <CardHeader
+                        icon={FolderTree}
+                        title="Registered Categories"
+                        subtitle="Product groupings across school, office, and free supplies"
+                        tone="emerald"
+                    />
+                    <div className="ss-card-body">
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[560px]">
                                 <thead>

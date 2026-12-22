@@ -86,7 +86,7 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
 
     return (
         <AppLayout title="Printable Barcode Sticker Labels">
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 print:hidden">
+            <div className="ss-card p-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3 print:hidden">
                 <form
                     onSubmit={handleSearch}
                     className="flex flex-col sm:flex-row sm:items-end gap-2.5 flex-1 max-w-lg"
@@ -121,7 +121,7 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                 </button>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 mb-6 overflow-hidden print:hidden">
+            <div className="ss-card mb-6 overflow-hidden print:hidden">
                 <div className="p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <p className="text-xs font-bold uppercase text-slate-500">
@@ -194,7 +194,7 @@ export default function BarcodesIndex({ products = [], search: initialSearch = '
                 </div>
 
                 {labels.length > 0 && (
-                    <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+                    <div className="ss-card overflow-hidden">
                         <ClientPagination
                             pagination={labelPagination}
                             perPageOptions={[12, 24, 48, 96]}

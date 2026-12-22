@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { AlertTriangle, Archive, FolderTree, Layers, Pencil, Search } from 'lucide-react';
+import {
+    AlertTriangle,
+    Archive,
+    Boxes,
+    FolderTree,
+    Layers,
+    PackageX,
+    Pencil,
+    Search,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import ProductForm from '../../../components/inventory/ProductForm';
 import { ServerPagination } from '../../../components/ui/Pagination';
@@ -10,6 +19,8 @@ import {
     useTableSelection,
 } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import { KpiCard } from '../../../components/ui/Card';
+import { formatCompactNumber, formatCurrency, formatNumber } from '../../../lib/format';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
@@ -115,24 +126,30 @@ export default function ProductsIndex({
     return (
         <AppLayout title="Master Product Catalog">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-                <div className="rounded-xl bg-white border border-emerald-100 p-4">
-                    <p className="text-xs font-semibold uppercase text-slate-400">
-                        Total Catalog Items
-                    </p>
-                    <p className="text-2xl font-bold text-slate-900 mt-1">{stats.total ?? 0}</p>
-                </div>
-                <div className="rounded-xl bg-white border border-amber-200 p-4">
-                    <p className="text-xs font-semibold uppercase text-amber-600">
-                        Low Stock Alerts
-                    </p>
-                    <p className="text-2xl font-bold text-amber-700 mt-1">{stats.low_stock ?? 0}</p>
-                </div>
-                <div className="rounded-xl bg-white border border-rose-200 p-4">
-                    <p className="text-xs font-semibold uppercase text-rose-600">Out of Stock</p>
-                    <p className="text-2xl font-bold text-rose-700 mt-1">
-                        {stats.out_of_stock ?? 0}
-                    </p>
-                </div>
+                <KpiCard
+                    icon={Boxes}
+                    tone="emerald"
+                    label="Total Catalog Items"
+                    value={formatCompactNumber(stats.total)}
+                    fullValue={formatNumber(stats.total)}
+                    subtitle="Registered master products"
+                />
+                <KpiCard
+                    icon={AlertTriangle}
+                    tone="amber"
+                    label="Low Stock Alerts"
+                    value={formatCompactNumber(stats.low_stock)}
+                    fullValue={formatNumber(stats.low_stock)}
+                    subtitle="At or below minimum level"
+                />
+                <KpiCard
+                    icon={PackageX}
+                    tone="rose"
+                    label="Out of Stock"
+                    value={formatCompactNumber(stats.out_of_stock)}
+                    fullValue={formatNumber(stats.out_of_stock)}
+                    subtitle="Needs immediate restock"
+                />
             </div>
 
             <ProductForm
@@ -144,7 +161,7 @@ export default function ProductsIndex({
                 onCancel={editingProduct ? () => setEditingProduct(null) : undefined}
             />
 
-            <div className="rounded-xl bg-white border border-emerald-100 p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="ss-card p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div>
                     <FieldLabel icon={Search}>Search Catalog</FieldLabel>
                     <input
@@ -191,7 +208,7 @@ export default function ProductsIndex({
                 </div>
             </div>
 
-            <div className="rounded-xl bg-white border border-emerald-100 overflow-hidden">
+            <div className="ss-card overflow-hidden">
                 <div className="p-5">
                     <TableSelectionBar
                         count={selection.selectedCount}
@@ -276,9 +293,9 @@ export default function ProductsIndex({
                                                     {String(p.product_type).replaceAll('_', ' ')}
                                                 </span>
                                             </td>
-                                            <td className="py-3 px-3 text-right font-mono">
-                                                ₱{Number(p.cost_price).toFixed(2)} / ₱
-                                                {Number(p.selling_price).toFixed(2)}
+                                            <td className="py-3 px-3 text-right ss-money">
+                                                {formatCurrency(p.cost_price)} /{' '}
+                                                {formatCurrency(p.selling_price)}
                                             </td>
                                             <td className="py-3 px-3 text-right font-mono">
                                                 <span

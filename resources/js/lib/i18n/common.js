@@ -100,7 +100,7 @@ export const COMMON_TRANSLATIONS = {
         'search.hint_close': 'Close',
         'search.min_chars': 'Type at least 2 characters to search live records',
         'search.searching': 'Searching workspace...',
-        'search.found_count': '{count} result(s) found',
+        'search.found_count': '{count} {{count|result|results}} found',
 
         // Table & Pagination
         'table.selected': 'selected',

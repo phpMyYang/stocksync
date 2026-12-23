@@ -58,7 +58,7 @@ export const HEAD_PEOPLE_TRANSLATIONS = {
         'head.stu.search_placeholder': 'Search Student ID or name...',
         'head.stu.table_title': 'Enrolled Student Masterlist',
         'head.stu.table_sub': 'Filter, update, or bulk-archive students per School Year',
-        'head.stu.item_selected': 'student(s)',
+        'head.stu.item_selected': '{{count|student|students}}',
         'head.stu.item_label': 'students',
         'head.stu.select_all_aria': 'Select all students on this page',
         'head.stu.col_fullname': 'Full Name',
@@ -74,7 +74,7 @@ export const HEAD_PEOPLE_TRANSLATIONS = {
             'This student record will be archived and can be restored from the Recycle Bin.',
         'head.stu.bulk_confirm_title': 'Archive Selected Students?',
         'head.stu.bulk_confirm_msg': 'Selected student records will be moved to the Recycle Bin.',
-        'head.stu.bulk_confirm_btn': 'Archive {count} Student(s)',
+        'head.stu.bulk_confirm_btn': 'Archive {count} {{count|Student|Students}}',
         'head.stu.selected_records': 'Selected Records',
 
         // Free Supplies Campaigns

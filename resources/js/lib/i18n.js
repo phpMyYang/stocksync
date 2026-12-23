@@ -133,7 +133,7 @@ export const TRANSLATIONS = {
         'search.hint_close': 'Close',
         'search.min_chars': 'Type at least 2 characters to search live records',
         'search.searching': 'Searching workspace...',
-        'search.found_count': '{count} result(s) found',
+        'search.found_count': '{count} {{count|result|results}} found',
 
         // Table & Pagination
         'table.selected': 'selected',
@@ -283,9 +283,18 @@ export const TRANSLATIONS = {
     },
 };
 
+export function pluralize(count, singular, plural = `${singular}s`) {
+    const numeric = Number(String(count ?? 0).replace(/,/g, ''));
+    return Math.abs(numeric) === 1 ? singular : plural;
+}
+
 export function translate(locale = 'en', key = '', params = {}) {
     const dict = TRANSLATIONS[locale] || TRANSLATIONS.en;
     let text = dict[key] ?? TRANSLATIONS.en[key] ?? key;
+
+    text = text.replace(/\{\{(\w+)\|([^|{}]+)\|([^{}]+)\}\}/g, (_, paramKey, singular, plural) =>
+        pluralize(params[paramKey], singular, plural)
+    );
 
     Object.entries(params).forEach(([k, v]) => {
         text = text.replaceAll(`{${k}}`, String(v ?? ''));

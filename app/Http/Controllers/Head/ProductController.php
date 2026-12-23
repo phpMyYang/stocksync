@@ -15,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -161,9 +162,9 @@ class ProductController extends Controller
             return $items->count();
         });
 
-        AuditLogger::log('inventory', 'bulk_deleted_products', "Moved {$count} product(s) to Recycle Bin.", null, ['count' => $count]);
+        AuditLogger::log('inventory', 'bulk_deleted_products', "Moved {$count} ".Str::plural('product', $count).' to Recycle Bin.', null, ['count' => $count]);
 
-        return back()->with('warning', "{$count} product(s) moved to Recycle Bin.");
+        return back()->with('warning', "{$count} ".Str::plural('product', $count).' moved to Recycle Bin.');
     }
 
     public function barcodes(Request $request): Response

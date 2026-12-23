@@ -115,7 +115,7 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.set.confirm_btn': 'Save Settings',
         'admin.set.turnstile_detail': 'Turnstile Portal',
         'admin.set.retention_detail': 'Bin Retention',
-        'admin.set.days_val': '{count} day(s)',
+        'admin.set.days_val': '{count} {{count|day|days}}',
 
         // School Year Manager
         'admin.sy.add_title': 'Add School Year',

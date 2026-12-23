@@ -5,6 +5,7 @@ namespace App\Services\Requisition;
 use App\Models\Department;
 use App\Models\SystemSetting;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class DepartmentPinService
@@ -60,7 +61,7 @@ class DepartmentPinService
             $minutes = max(1, (int) ceil(now()->diffInSeconds($department->pin_locked_until) / 60));
 
             throw ValidationException::withMessages([
-                $errorField => "Department PIN is locked due to repeated failed attempts. Try again in {$minutes} minute(s) or contact Head.",
+                $errorField => "Department PIN is locked due to repeated failed attempts. Try again in {$minutes} ".Str::plural('minute', $minutes).' or contact Head.',
             ]);
         }
 
@@ -89,7 +90,7 @@ class DepartmentPinService
             $remaining = $policy['max_attempts'] - $attempts;
 
             throw ValidationException::withMessages([
-                $errorField => "Invalid Department PIN. {$remaining} attempt(s) remaining before lockout.",
+                $errorField => "Invalid Department PIN. {$remaining} ".Str::plural('attempt', $remaining).' remaining before lockout.',
             ]);
         }
 

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\Admin\RecycleBinService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 
 class PurgeRecycleBinCommand extends Command
 {
@@ -14,7 +15,7 @@ class PurgeRecycleBinCommand extends Command
     public function handle(RecycleBinService $service): int
     {
         $count = $service->purgeExpired();
-        $this->info("Purged {$count} expired soft-deleted record(s).");
+        $this->info("Purged {$count} expired soft-deleted ".Str::plural('record', $count).'.');
 
         return self::SUCCESS;
     }

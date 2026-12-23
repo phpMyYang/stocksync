@@ -74,7 +74,7 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.bin.purge_expired_btn': 'Run Expired Purge Now',
         'admin.bin.table_title': 'Archived & Soft-Deleted Records',
         'admin.bin.table_sub': 'Restore records to active tables or purge them permanently',
-        'admin.bin.item_selected': 'trashed record(s)',
+        'admin.bin.item_selected': '{{count|trashed record|trashed records}}',
         'admin.bin.item_label': 'trashed records',
         'admin.bin.restore_selected': 'Restore Selected',
         'admin.bin.purge_selected': 'Purge Selected',
@@ -94,11 +94,11 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.bin.confirm_bulk_restore_title': 'Restore Selected Records?',
         'admin.bin.confirm_bulk_restore_msg':
             'All selected archived records will be restored back to active tables.',
-        'admin.bin.confirm_bulk_restore_btn': 'Restore {count} Record(s)',
+        'admin.bin.confirm_bulk_restore_btn': 'Restore {count} {{count|Record|Records}}',
         'admin.bin.confirm_bulk_purge_title': 'Permanently Purge Selected Records?',
         'admin.bin.confirm_bulk_purge_msg':
             'WARNING: Selected records will be permanently erased and cannot be recovered.',
-        'admin.bin.confirm_bulk_purge_btn': 'Purge {count} Record(s)',
+        'admin.bin.confirm_bulk_purge_btn': 'Purge {count} {{count|Record|Records}}',
         'admin.bin.confirm_restore_title': 'Restore Archived Record?',
         'admin.bin.confirm_restore_msg':
             'This record will be restored back to active system tables.',

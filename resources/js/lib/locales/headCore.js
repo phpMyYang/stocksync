@@ -90,7 +90,7 @@ export const HEAD_CORE_TRANSLATIONS = {
         'head.reports.csv_confirm_msg':
             'Download a CSV file containing the current filtered report rows.',
         'head.reports.rows_label': 'Rows',
-        'head.reports.rows_val': '{count} row(s)',
+        'head.reports.rows_val': '{count} {{count|row|rows}}',
         'head.reports.print_confirm_title': 'Print or Save Report as PDF?',
         'head.reports.print_confirm_msg': 'Open the print dialog for the full report table.',
 
@@ -131,7 +131,7 @@ export const HEAD_CORE_TRANSLATIONS = {
         'head.prod.empty_desc':
             'Add your first school supply, office item, or free kit product using the form above.',
         'head.prod.reset_filters': 'Reset Filters',
-        'head.prod.item_selected': 'product(s)',
+        'head.prod.item_selected': '{{count|product|products}}',
         'head.prod.archive_confirm_title': 'Archive Product to Recycle Bin?',
         'head.prod.archive_confirm_msg':
             'The product will be removed from active catalog lists and can be restored from the Recycle Bin.',
@@ -140,7 +140,7 @@ export const HEAD_CORE_TRANSLATIONS = {
         'head.prod.bulk_confirm_title': 'Archive Selected Products?',
         'head.prod.bulk_confirm_msg':
             'Selected products will be moved to the Recycle Bin and can be restored anytime.',
-        'head.prod.bulk_confirm_btn': 'Archive {count} Product(s)',
+        'head.prod.bulk_confirm_btn': 'Archive {count} {{count|Product|Products}}',
         'head.prod.selected_items': 'Selected Items',
 
         // Product Form

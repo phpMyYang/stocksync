@@ -20,6 +20,19 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.audit.empty_desc':
             'System-wide security and operational actions will automatically appear here.',
         'admin.audit.item_label': 'audit logs',
+        'admin.audit.role_filter': 'Role Filter',
+        'admin.audit.all_roles': 'All Roles',
+        'admin.audit.actor_filter': 'Actor Filter',
+        'admin.audit.all_actors': 'All Actors',
+        'admin.audit.actor_search': 'Search actor...',
+        'admin.audit.system_role': 'System (Automated)',
+        'admin.audit.export_csv': 'Export CSV',
+        'admin.audit.inspect_action': 'Inspect Details',
+        'admin.audit.modal_title': 'Audit Entry Metadata',
+        'admin.audit.modal_target': 'Auditable Target',
+        'admin.audit.modal_agent': 'User Agent',
+        'admin.audit.modal_props': 'Event Properties (JSON)',
+        'admin.audit.modal_no_props': 'No additional metadata properties recorded for this entry.',
 
         // Database Backups
         'admin.bak.banner_prefix': 'Snapshots are generated with',
@@ -65,6 +78,16 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.bak.confirm_del_title': 'Permanently Delete Backup File?',
         'admin.bak.confirm_del_msg':
             'This snapshot and its checksum file will be permanently removed from disk.',
+        'admin.bak.upload_btn': 'Upload .SQL Backup',
+        'admin.bak.uploading': 'Uploading...',
+        'admin.bak.upload_label': 'Select External .SQL File (Max 50MB)',
+        'admin.bak.upload_hint':
+            'Uploaded snapshots receive an automatic SHA-256 checksum for safe restoration.',
+        'admin.bak.confirm_upload_title': 'Upload External SQL Backup?',
+        'admin.bak.confirm_upload_msg':
+            'Store this .sql file in the server backup directory with a generated SHA-256 checksum?',
+        'admin.bak.auto_backup_note':
+            'Daily automated backups run at 02:00 via scheduler (keeps last 7 auto-snapshots).',
 
         // Recycle Bin
         'admin.bin.all_types': 'All Record Types',
@@ -109,6 +132,11 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.bin.confirm_expired_msg':
             'Records older than the {days}-day retention policy will be permanently erased.',
         'admin.bin.confirm_expired_btn': 'Run Expired Purge',
+        'admin.bin.search_label': 'Search Archived Records',
+        'admin.bin.search_placeholder': 'Search by name, SKU, student number, or ID...',
+        'admin.bin.total_badge': '{count} {{count|archived record|archived records}} total',
+        'admin.bin.capped_notice':
+            'Showing latest {shown} of {total} matching records — refine your search to locate older items.',
 
         // Support Inspection
         'admin.insp.readonly_prefix': 'Read-Only Mode:',
@@ -126,6 +154,18 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.insp.empty_desc':
             'Once Head or Staff record activity in this module, read-only diagnostic rows will appear here.',
         'admin.insp.item_label': 'records',
+        'admin.insp.search_label': 'Search Records',
+        'admin.insp.search_placeholder': 'Search SKU, receipt, reference, campaign, or name...',
+        'admin.insp.status_filter': 'Status Filter',
+        'admin.insp.all_statuses': 'All Statuses',
+        'admin.insp.status_low_stock': 'Low Stock',
+        'admin.insp.status_out_of_stock': 'Out of Stock',
+        'admin.insp.view_details': 'Inspect Record',
+        'admin.insp.modal_title': 'Read-Only Operational Record Details',
+        'admin.insp.modal_items': 'Line Items',
+        'admin.insp.modal_no_items': 'No line items recorded.',
+        'admin.insp.empty_filter_title': 'No matching inspection records',
+        'admin.insp.empty_filter_desc': 'Try clearing your search keyword or status filter.',
 
         // Profile & Password Settings
         'settings.profile.card_title': 'Profile Information',
@@ -195,6 +235,20 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.audit.empty_desc':
             'Awtomatikong lalabas dito ang mga aktibidad sa seguridad at operasyon ng sistema.',
         'admin.audit.item_label': 'mga audit log',
+        'admin.audit.role_filter': 'Filter ng Tungkulín',
+        'admin.audit.all_roles': 'Lahat ng Tungkulín',
+        'admin.audit.actor_filter': 'Filter ng Gumawa',
+        'admin.audit.all_actors': 'Lahat ng Gumawa',
+        'admin.audit.actor_search': 'Maghanap ng user...',
+        'admin.audit.system_role': 'Sistema (Awtomatiko)',
+        'admin.audit.export_csv': 'I-export ang CSV',
+        'admin.audit.inspect_action': 'Suriin ang Detalye',
+        'admin.audit.modal_title': 'Metadata ng Audit Entry',
+        'admin.audit.modal_target': 'Target na Tala',
+        'admin.audit.modal_agent': 'User Agent',
+        'admin.audit.modal_props': 'Mga Detalye ng Pangyayari (JSON)',
+        'admin.audit.modal_no_props':
+            'Walang karagdagang metadata na naitala para sa entry na ito.',
 
         // Database Backups
         'admin.bak.banner_prefix': 'Ang mga snapshot ay ginagawa gamit ang',
@@ -240,6 +294,16 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.bak.confirm_del_title': 'Tuluyang Burahin ang Backup File?',
         'admin.bak.confirm_del_msg':
             'Permanenteng buburahin sa disk ang snapshot na ito at ang checksum file nito.',
+        'admin.bak.upload_btn': 'Mag-upload ng .SQL Backup',
+        'admin.bak.uploading': 'Ina-upload...',
+        'admin.bak.upload_label': 'Pumili ng .SQL File (Max 50MB)',
+        'admin.bak.upload_hint':
+            'Awtomatikong bibigyan ng SHA-256 checksum ang in-upload na backup para ligtas i-restore.',
+        'admin.bak.confirm_upload_title': 'Mag-upload ng External na SQL Backup?',
+        'admin.bak.confirm_upload_msg':
+            'Iimbak ang .sql file na ito sa backup directory ng server na may SHA-256 checksum?',
+        'admin.bak.auto_backup_note':
+            'Araw-araw na awtomatikong backup tuwing 02:00 (pinapanatili ang huling 7 auto-snapshot).',
 
         // Recycle Bin
         'admin.bin.all_types': 'Lahat ng Uri ng Tala',
@@ -284,6 +348,11 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.bin.confirm_expired_msg':
             'Permanenteng buburahin ang mga talang lampas na sa {days}-araw na retention policy.',
         'admin.bin.confirm_expired_btn': 'Patakbuhin ang Purge',
+        'admin.bin.search_label': 'Maghanap sa Naka-archive',
+        'admin.bin.search_placeholder': 'Hanapin ang pangalan, SKU, student number, o ID...',
+        'admin.bin.total_badge': '{count} kabuuang naka-archive na tala',
+        'admin.bin.capped_notice':
+            'Ipinapakita ang huling {shown} sa {total} tugmang tala — mag-search para makita ang mas luma.',
 
         // Support Inspection
         'admin.insp.readonly_prefix': 'Read-Only Mode:',
@@ -301,6 +370,19 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.insp.empty_desc':
             'Kapag nagtala na ang Head o Staff sa module na ito, lalabas dito ang read-only na listahan.',
         'admin.insp.item_label': 'mga tala',
+        'admin.insp.search_label': 'Maghanap ng Tala',
+        'admin.insp.search_placeholder':
+            'Hanapin ang SKU, resibo, reference, kampanya, o pangalan...',
+        'admin.insp.status_filter': 'Filter ng Estado',
+        'admin.insp.all_statuses': 'Lahat ng Estado',
+        'admin.insp.status_low_stock': 'Mababang Stock',
+        'admin.insp.status_out_of_stock': 'Ubos na ang Stock',
+        'admin.insp.view_details': 'Suriin ang Tala',
+        'admin.insp.modal_title': 'Read-Only na Detalye ng Tala',
+        'admin.insp.modal_items': 'Mga Kasamang Item',
+        'admin.insp.modal_no_items': 'Walang nakatalang item.',
+        'admin.insp.empty_filter_title': 'Walang tugmang tala sa inspeksyon',
+        'admin.insp.empty_filter_desc': 'Subukang burahin ang iyong hinahanap o filter ng estado.',
 
         // Profile & Password Settings
         'settings.profile.card_title': 'Impormasyon ng Profile',

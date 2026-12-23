@@ -44,6 +44,86 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.dash.errors_empty_title': 'All Systems Clear',
         'admin.dash.errors_empty_desc':
             'No recent ERROR or CRITICAL entries were detected in laravel.log.',
+        'admin.dash.maint_kick_toggle': 'Also force sign-out all active Head & Staff sessions',
+        'admin.dash.util_title': 'System Maintenance Utilities',
+        'admin.dash.util_sub':
+            'Safe administrative actions for cache hygiene, error logs, and active sessions',
+        'admin.dash.clear_cache_btn': 'Clear App Cache',
+        'admin.dash.clear_logs_btn': 'Clear Error Log',
+        'admin.dash.kick_sessions_btn': 'Logout Non-Admin Sessions',
+        'admin.dash.confirm_cache_title': 'Clear Application Caches?',
+        'admin.dash.confirm_cache_msg':
+            'This runs optimize:clear for config, route, view, and application caches.',
+        'admin.dash.confirm_logs_title': 'Clear laravel.log?',
+        'admin.dash.confirm_logs_msg':
+            'This truncates the current laravel.log file. Audit trail records in the database are unaffected.',
+        'admin.dash.confirm_kick_title': 'Force Logout Non-Admin Sessions?',
+        'admin.dash.confirm_kick_msg':
+            'All active Head and Staff sessions will be terminated immediately. Your Admin session stays active.',
+        'admin.dash.failed_title': 'Failed Queue Jobs Manager',
+        'admin.dash.failed_sub':
+            'Inspect stack traces, retry failed background jobs, or flush obsolete failures',
+        'admin.dash.failed_empty_title': 'No Failed Queue Jobs',
+        'admin.dash.failed_empty_desc':
+            'All background jobs (CSV imports, emails, notifications) completed without failure.',
+        'admin.dash.failed_retry_all': 'Retry All ({count})',
+        'admin.dash.failed_flush_all': 'Flush All',
+        'admin.dash.failed_retry_one': 'Retry Job',
+        'admin.dash.failed_delete_one': 'Delete Job',
+        'admin.dash.failed_show_trace': 'View Stack Trace',
+        'admin.dash.failed_hide_trace': 'Hide Stack Trace',
+        'admin.dash.confirm_retry_title': 'Retry Failed Job?',
+        'admin.dash.confirm_retry_msg':
+            'Push this failed job back onto the queue worker for execution?',
+        'admin.dash.confirm_retry_all_title': 'Retry All Failed Jobs?',
+        'admin.dash.confirm_retry_all_msg':
+            'Re-queue all {count} failed {{count|job|jobs}} for execution?',
+        'admin.dash.confirm_del_job_title': 'Delete Failed Job?',
+        'admin.dash.confirm_del_job_msg':
+            'Permanently remove this failed job entry from the queue log?',
+        'admin.dash.confirm_flush_title': 'Flush All Failed Jobs?',
+        'admin.dash.confirm_flush_msg':
+            'Permanently delete all {count} failed {{count|job|jobs}}? This cannot be undone.',
+        'admin.dash.maint_kick_toggle':
+            'Also force-logout all active Head & Staff sessions immediately',
+        'admin.dash.clear_logs_btn': 'Clear Log',
+        'admin.dash.confirm_clear_logs_title': 'Clear Application Error Log?',
+        'admin.dash.confirm_clear_logs_msg':
+            'This will truncate laravel.log and remove all displayed error lines.',
+        'admin.dash.tools_title': 'System Maintenance Utilities',
+        'admin.dash.tools_sub': 'Safe administrative actions for cache hygiene and active sessions',
+        'admin.dash.clear_cache_btn': 'Clear System Cache',
+        'admin.dash.clear_cache_desc':
+            'Flushes application, config, route, and compiled view caches.',
+        'admin.dash.confirm_clear_cache_title': 'Clear System Caches?',
+        'admin.dash.confirm_clear_cache_msg':
+            'Runs optimize:clear across config, routes, views, and application cache.',
+        'admin.dash.kick_sessions_btn': 'Force Logout Non-Admins',
+        'admin.dash.kick_sessions_desc':
+            'Immediately ends active browser sessions for all Head and Staff accounts.',
+        'admin.dash.confirm_kick_title': 'Force Logout All Non-Admin Sessions?',
+        'admin.dash.confirm_kick_msg':
+            'All currently signed-in Head and Staff users will be required to log in again.',
+        'admin.dash.failed_title': 'Failed Queue Jobs Manager',
+        'admin.dash.failed_sub':
+            'Inspect stack traces, retry individual jobs, or flush failed queue records',
+        'admin.dash.failed_empty_title': 'Zero Failed Jobs',
+        'admin.dash.failed_empty_desc':
+            'Background queue workers are healthy with no failed jobs waiting.',
+        'admin.dash.retry_all_btn': 'Retry All ({count})',
+        'admin.dash.flush_all_btn': 'Flush All',
+        'admin.dash.retry_btn': 'Retry',
+        'admin.dash.forget_btn': 'Delete',
+        'admin.dash.show_trace': 'Inspect Trace',
+        'admin.dash.hide_trace': 'Hide Trace',
+        'admin.dash.confirm_retry_all_title': 'Retry All Failed Jobs?',
+        'admin.dash.confirm_retry_all_msg':
+            'Push all {count} failed {{count|job|jobs}} back onto the queue worker?',
+        'admin.dash.confirm_flush_title': 'Flush All Failed Jobs?',
+        'admin.dash.confirm_flush_msg':
+            'Permanently delete all {count} failed {{count|job|jobs}} without retrying?',
+        'admin.dash.confirm_forget_title': 'Delete Failed Job?',
+        'admin.dash.confirm_forget_msg': 'Permanently remove this failed job entry?',
 
         // Admin Core Accounts
         'admin.acc.create_title': 'Create Core Account',
@@ -84,6 +164,36 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.acc.confirm_delete_title': 'Move Core Account to Recycle Bin?',
         'admin.acc.confirm_delete_msg':
             'This account will be archived and can be restored from the Recycle Bin.',
+        'admin.acc.search_label': 'Search Accounts',
+        'admin.acc.search_placeholder': 'Search by full name or email...',
+        'admin.acc.all_roles': 'All Roles',
+        'admin.acc.all_statuses': 'All Statuses',
+        'admin.acc.verified_badge': 'Verified',
+        'admin.acc.unverified_badge': 'Unverified',
+        'admin.acc.edit_acc': 'Edit Account',
+        'admin.acc.cancel_edit': 'Cancel Edit',
+        'admin.acc.save_changes': 'Save Changes',
+        'admin.acc.override_pin_optional': 'New Override PIN (Optional)',
+        'admin.acc.confirm_update_title': 'Update Core Account?',
+        'admin.acc.confirm_update_msg': 'Apply these account details and role updates immediately?',
+        'admin.acc.empty_filter_title': 'No matching core accounts',
+        'admin.acc.empty_filter_desc': 'Try clearing your search keyword, role, or status filter.',
+        'admin.acc.search_label': 'Search Accounts',
+        'admin.acc.search_placeholder': 'Search by full name or email...',
+        'admin.acc.all_roles': 'All Roles',
+        'admin.acc.all_statuses': 'All Statuses',
+        'admin.acc.verified_badge': 'Verified',
+        'admin.acc.unverified_badge': 'Unverified',
+        'admin.acc.pin_set_badge': 'Override PIN Set',
+        'admin.acc.edit_acc': 'Edit Account',
+        'admin.acc.cancel_edit': 'Cancel Edit',
+        'admin.acc.save_changes': 'Save Changes',
+        'admin.acc.new_pin_optional': 'New Override PIN (Optional, 6 Digits)',
+        'admin.acc.confirm_edit_title': 'Update Core Account?',
+        'admin.acc.confirm_edit_msg':
+            'Save the updated name, email, role, or PIN for this privileged account?',
+        'admin.acc.empty_filter_title': 'No matching core accounts',
+        'admin.acc.empty_filter_desc': 'Try clearing your search keyword, role, or status filter.',
 
         // Admin Settings & School Years
         'admin.set.form_title': 'Branding, Contacts, Security & Retention',
@@ -143,6 +253,23 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.sy.confirm_archive_msg':
             'Archived School Years become read-only historical records.',
         'admin.sy.confirm_archive_btn': 'Archive Term',
+        'admin.set.remove_logo_btn': 'Remove Logo',
+        'admin.set.confirm_remove_logo_title': 'Remove School Logo?',
+        'admin.set.confirm_remove_logo_msg':
+            'The custom uploaded logo will be deleted and the default emblem will be shown.',
+        'admin.sy.edit_action': 'Edit School Year',
+        'admin.sy.cancel_edit': 'Cancel Edit',
+        'admin.sy.save_changes': 'Save Changes',
+        'admin.sy.unarchive_action': 'Unarchive School Year',
+        'admin.sy.delete_action': 'Move to Recycle Bin',
+        'admin.sy.confirm_update_title': 'Update School Year?',
+        'admin.sy.confirm_update_msg': 'Save the updated name and date range for this School Year?',
+        'admin.sy.confirm_unarchive_title': 'Unarchive School Year?',
+        'admin.sy.confirm_unarchive_msg':
+            'Restore this School Year from archive so it can be activated again if needed?',
+        'admin.sy.confirm_delete_title': 'Move School Year to Recycle Bin?',
+        'admin.sy.confirm_delete_msg':
+            'This School Year will be archived in the Recycle Bin and can be restored anytime.',
     },
     fil: {
         // Admin Dashboard & System Health
@@ -192,6 +319,85 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.dash.errors_empty_title': 'Malinis ang Buong Sistema',
         'admin.dash.errors_empty_desc':
             'Walang naitalang ERROR o CRITICAL na entry kamakailan sa laravel.log.',
+        'admin.dash.maint_kick_toggle':
+            'I-force logout din ang lahat ng aktibong sesyon ng Head at Staff',
+        'admin.dash.util_title': 'Mga Utility sa System Maintenance',
+        'admin.dash.util_sub': 'Ligtas na mga aksyon para sa cache, error logs, at aktibong sesyon',
+        'admin.dash.clear_cache_btn': 'I-clear ang App Cache',
+        'admin.dash.clear_logs_btn': 'I-clear ang Error Log',
+        'admin.dash.kick_sessions_btn': 'I-logout ang Non-Admin',
+        'admin.dash.confirm_cache_title': 'I-clear ang mga Cache ng App?',
+        'admin.dash.confirm_cache_msg':
+            'Patatakbuhin nito ang optimize:clear para sa config, route, view, at application caches.',
+        'admin.dash.confirm_logs_title': 'I-clear ang laravel.log?',
+        'admin.dash.confirm_logs_msg':
+            'Buburahin nito ang laman ng kasalukuyang laravel.log. Hindi maaapektuhan ang Audit Trail sa database.',
+        'admin.dash.confirm_kick_title': 'I-force Logout ang Non-Admin Sessions?',
+        'admin.dash.confirm_kick_msg':
+            'Agad na tatapusin ang lahat ng aktibong sesyon ng Head at Staff. Mananatiling aktibo ang iyong Admin session.',
+        'admin.dash.failed_title': 'Tagapamahala ng Failed Queue Jobs',
+        'admin.dash.failed_sub':
+            'Suriin ang stack trace, subukan muli ang nabigong job, o burahin ang lumang error',
+        'admin.dash.failed_empty_title': 'Walang Nabigong Queue Job',
+        'admin.dash.failed_empty_desc':
+            'Matagumpay na natapos ang lahat ng background job (CSV import, email, abiso).',
+        'admin.dash.failed_retry_all': 'Subukan Lahat ({count})',
+        'admin.dash.failed_flush_all': 'Burahin Lahat',
+        'admin.dash.failed_retry_one': 'Subukan Muli',
+        'admin.dash.failed_delete_one': 'Burahin ang Job',
+        'admin.dash.failed_show_trace': 'Tingnan ang Stack Trace',
+        'admin.dash.failed_hide_trace': 'Itago ang Stack Trace',
+        'admin.dash.confirm_retry_title': 'Subukan Muli ang Failed Job?',
+        'admin.dash.confirm_retry_msg':
+            'Ibalik ang nabigong job na ito sa queue worker upang patakbuhin muli?',
+        'admin.dash.confirm_retry_all_title': 'Subukan Muli Lahat ng Failed Job?',
+        'admin.dash.confirm_retry_all_msg': 'Ibalik sa queue ang lahat ng {count} nabigong job?',
+        'admin.dash.confirm_del_job_title': 'Burahin ang Failed Job?',
+        'admin.dash.confirm_del_job_msg':
+            'Permanenteng tanggalin ang nabigong job na ito sa talaan?',
+        'admin.dash.confirm_flush_title': 'Burahin Lahat ng Failed Job?',
+        'admin.dash.confirm_flush_msg':
+            'Permanenteng burahin ang lahat ng {count} nabigong job? Hindi na ito maibabalik.',
+        'admin.dash.maint_kick_toggle':
+            'Agad ding i-logout ang lahat ng aktibong sesyon ng Head at Staff',
+        'admin.dash.clear_logs_btn': 'Burahin ang Log',
+        'admin.dash.confirm_clear_logs_title': 'Burahin ang Error Log ng Sistema?',
+        'admin.dash.confirm_clear_logs_msg':
+            'Lilinisin nito ang laravel.log at tatanggalin ang lahat ng nakalistang linya ng error.',
+        'admin.dash.tools_title': 'Mga Utility sa System Maintenance',
+        'admin.dash.tools_sub': 'Ligtas na mga kontrol para sa cache hygiene at aktibong sesyon',
+        'admin.dash.clear_cache_btn': 'Linisin ang System Cache',
+        'admin.dash.clear_cache_desc':
+            'Nililinis ang application, config, route, at compiled view caches.',
+        'admin.dash.confirm_clear_cache_title': 'Linisin ang mga Cache ng Sistema?',
+        'admin.dash.confirm_clear_cache_msg':
+            'Patatakbuhin ang optimize:clear para sa config, routes, views, at app cache.',
+        'admin.dash.kick_sessions_btn': 'I-logout Lahat ng Non-Admin',
+        'admin.dash.kick_sessions_desc':
+            'Agad na tinatapos ang aktibong browser sessions ng lahat ng Head at Staff.',
+        'admin.dash.confirm_kick_title': 'Sapilitang I-logout ang Lahat ng Non-Admin?',
+        'admin.dash.confirm_kick_msg':
+            'Kakailanganing mag-login muli ng lahat ng naka-sign in na Head at Staff.',
+        'admin.dash.failed_title': 'Tagapamahala ng Nabigong Queue Jobs',
+        'admin.dash.failed_sub':
+            'Suriin ang stack trace, ulitin ang job, o linisin ang failed queue',
+        'admin.dash.failed_empty_title': 'Walang Nabigong Job',
+        'admin.dash.failed_empty_desc':
+            'Maayos ang takbo ng mga background queue worker at walang nabigong job.',
+        'admin.dash.retry_all_btn': 'Ulitin Lahat ({count})',
+        'admin.dash.flush_all_btn': 'Burahin Lahat',
+        'admin.dash.retry_btn': 'Ulitin',
+        'admin.dash.forget_btn': 'Burahin',
+        'admin.dash.show_trace': 'Tingnan ang Trace',
+        'admin.dash.hide_trace': 'Itago ang Trace',
+        'admin.dash.confirm_retry_all_title': 'Ulitin Lahat ng Nabigong Job?',
+        'admin.dash.confirm_retry_all_msg':
+            'Ibalik ang lahat ng {count} nabigong job sa queue worker?',
+        'admin.dash.confirm_flush_title': 'Burahin Lahat ng Nabigong Job?',
+        'admin.dash.confirm_flush_msg':
+            'Permanenteng burahin ang lahat ng {count} nabigong job nang hindi inuulit?',
+        'admin.dash.confirm_forget_title': 'Burahin ang Nabigong Job?',
+        'admin.dash.confirm_forget_msg': 'Permanenteng tanggalin ang nabigong job na ito?',
 
         // Admin Core Accounts
         'admin.acc.create_title': 'Gumawa ng Pangunahing Account',
@@ -231,6 +437,39 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.acc.confirm_delete_title': 'Ilipat ang Account sa Recycle Bin?',
         'admin.acc.confirm_delete_msg':
             'Ia-archive ang account na ito at maaaring ibalik mula sa Recycle Bin.',
+        'admin.acc.search_label': 'Maghanap ng Account',
+        'admin.acc.search_placeholder': 'Hanapin ang pangalan o email...',
+        'admin.acc.all_roles': 'Lahat ng Tungkulín',
+        'admin.acc.all_statuses': 'Lahat ng Estado',
+        'admin.acc.verified_badge': 'Beripikado',
+        'admin.acc.unverified_badge': 'Hindi pa Beripikado',
+        'admin.acc.edit_acc': 'I-edit ang Account',
+        'admin.acc.cancel_edit': 'Kanselahin ang Pag-edit',
+        'admin.acc.save_changes': 'I-save ang Pagbabago',
+        'admin.acc.override_pin_optional': 'Bagong Override PIN (Opsyonal)',
+        'admin.acc.confirm_update_title': 'I-update ang Core Account?',
+        'admin.acc.confirm_update_msg':
+            'Agad na ilapat ang binagong detalye at tungkulín ng account na ito?',
+        'admin.acc.empty_filter_title': 'Walang tugmang core account',
+        'admin.acc.empty_filter_desc':
+            'Subukang burahin ang hinahanap, tungkulín, o filter ng estado.',
+        'admin.acc.search_label': 'Maghanap ng Account',
+        'admin.acc.search_placeholder': 'Hanapin ang buong pangalan o email...',
+        'admin.acc.all_roles': 'Lahat ng Tungkulín',
+        'admin.acc.all_statuses': 'Lahat ng Estado',
+        'admin.acc.verified_badge': 'Beripikado',
+        'admin.acc.unverified_badge': 'Hindi pa Beripikado',
+        'admin.acc.pin_set_badge': 'May Override PIN',
+        'admin.acc.edit_acc': 'I-edit ang Account',
+        'admin.acc.cancel_edit': 'Kanselahin ang Pag-edit',
+        'admin.acc.save_changes': 'I-save ang Pagbabago',
+        'admin.acc.new_pin_optional': 'Bagong Override PIN (Opsyonal, 6 na Numero)',
+        'admin.acc.confirm_edit_title': 'I-update ang Core Account?',
+        'admin.acc.confirm_edit_msg':
+            'I-save ang binagong pangalan, email, tungkulín, o PIN para sa account na ito?',
+        'admin.acc.empty_filter_title': 'Walang tugmang core account',
+        'admin.acc.empty_filter_desc':
+            'Subukang burahin ang hinahanap, tungkulín, o filter ng estado.',
 
         // Admin Settings & School Years
         'admin.set.form_title': 'Branding, Kontak, Seguridad at Retention',
@@ -290,5 +529,23 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.sy.confirm_archive_msg':
             'Magiging read-only na talaan ang naka-archive na School Year.',
         'admin.sy.confirm_archive_btn': 'I-archive ang Term',
+        'admin.set.remove_logo_btn': 'Alisin ang Logo',
+        'admin.set.confirm_remove_logo_title': 'Alisin ang Logo ng Paaralan?',
+        'admin.set.confirm_remove_logo_msg':
+            'Buburahin ang na-upload na logo at ibabalik ang default na emblem.',
+        'admin.sy.edit_action': 'I-edit ang School Year',
+        'admin.sy.cancel_edit': 'Kanselahin',
+        'admin.sy.save_changes': 'I-save ang Pagbabago',
+        'admin.sy.unarchive_action': 'Ibalik mula sa Archive',
+        'admin.sy.delete_action': 'Ilipat sa Recycle Bin',
+        'admin.sy.confirm_update_title': 'I-update ang School Year?',
+        'admin.sy.confirm_update_msg':
+            'I-save ang binagong pangalan at petsa para sa School Year na ito?',
+        'admin.sy.confirm_unarchive_title': 'Ibalik ang School Year mula sa Archive?',
+        'admin.sy.confirm_unarchive_msg':
+            'Ibabalik sa aktibong listahan ang School Year na ito upang maaaring i-activate muli.',
+        'admin.sy.confirm_delete_title': 'Ilipat ang School Year sa Recycle Bin?',
+        'admin.sy.confirm_delete_msg':
+            'Ililipat sa Recycle Bin ang School Year na ito at maaaring ibalik anumang oras.',
     },
 };

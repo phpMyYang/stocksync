@@ -12,6 +12,7 @@ use App\Models\Supplier;
 use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use InvalidArgumentException;
 
 class RecycleBinService
@@ -32,10 +33,22 @@ class RecycleBinService
         return max(1, (int) (SystemSetting::where('key', 'recycle_bin_retention_days')->value('value') ?? 30));
     }
 
-    public function listTrashed(?string $typeFilter = null): array
+    public function listTrashed(?string $typeFilter = null, ?string $search = null): array
+    {
+        return $this->listTrashedWithMeta($typeFilter, $search)['items'];
+    }
+
+    /**
+     * @return array{items: array<int, array<string, mixed>>, total_count: int, is_capped: bool}
+     */
+    public function listTrashedWithMeta(?string $typeFilter = null, ?string $search = null): array
     {
         $retentionDays = $this->retentionDays();
+        $cleanSearch = trim((string) $search);
+        $like = $cleanSearch !== '' ? '%'.addcslashes($cleanSearch, '%_\\').'%' : null;
+
         $items = [];
+        $totalCount = 0;
 
         foreach (self::MODELS as $type => $meta) {
             if ($typeFilter && $typeFilter !== 'all' && $typeFilter !== $type) {
@@ -43,12 +56,36 @@ class RecycleBinService
             }
 
             $class = $meta['class'];
-            $records = $class::onlyTrashed()->latest('deleted_at')->limit(100)->get();
+            $query = $class::onlyTrashed();
+
+            if ($like !== null) {
+                $query->where(function ($sub) use ($type, $meta, $like) {
+                    $sub->where('id', 'like', $like)
+                        ->orWhere($meta['name_col'], 'like', $like);
+
+                    if ($type === 'student') {
+                        $sub->orWhere('first_name', 'like', $like)
+                            ->orWhere('last_name', 'like', $like);
+                    } elseif ($type === 'product') {
+                        $sub->orWhere('sku', 'like', $like);
+                    } elseif ($type === 'user') {
+                        $sub->orWhere('email', 'like', $like);
+                    } elseif ($type === 'department') {
+                        $sub->orWhere('code', 'like', $like);
+                    }
+                });
+            }
+
+            $totalCount += (clone $query)->count();
+            $records = $query->latest('deleted_at')->limit(100)->get();
 
             foreach ($records as $record) {
-                $display = $type === 'student'
-                    ? trim("{$record->student_number} — {$record->first_name} {$record->last_name}")
-                    : (string) ($record->{$meta['name_col']} ?? $record->id);
+                $display = match ($type) {
+                    'student' => trim("{$record->student_number} — {$record->first_name} {$record->last_name}"),
+                    'product' => trim("{$record->sku} — {$record->name}"),
+                    'user' => trim("{$record->name} ({$record->email})"),
+                    default => (string) ($record->{$meta['name_col']} ?? $record->id),
+                };
 
                 $purgeAt = $record->deleted_at?->copy()->addDays($retentionDays);
 
@@ -65,7 +102,11 @@ class RecycleBinService
 
         usort($items, fn ($a, $b) => strcmp((string) $b['deleted_at'], (string) $a['deleted_at']));
 
-        return $items;
+        return [
+            'items' => $items,
+            'total_count' => $totalCount,
+            'is_capped' => $totalCount > count($items),
+        ];
     }
 
     public function findTrashed(string $type, string $id): Model
@@ -79,21 +120,47 @@ class RecycleBinService
         return $class::onlyTrashed()->findOrFail($id);
     }
 
+    public function safeForceDelete(Model $record): bool
+    {
+        try {
+            $record->forceDelete();
+
+            return true;
+        } catch (QueryException) {
+            return false;
+        }
+    }
+
     public function purgeExpired(): int
+    {
+        return $this->purgeExpiredDetailed()['purged'];
+    }
+
+    /**
+     * @return array{purged: int, skipped: int}
+     */
+    public function purgeExpiredDetailed(): array
     {
         $cutoff = now()->subDays($this->retentionDays());
         $purged = 0;
+        $skipped = 0;
 
         foreach (self::MODELS as $meta) {
             $class = $meta['class'];
             $expired = $class::onlyTrashed()->where('deleted_at', '<=', $cutoff)->get();
 
             foreach ($expired as $record) {
-                $record->forceDelete();
-                $purged++;
+                if ($this->safeForceDelete($record)) {
+                    $purged++;
+                } else {
+                    $skipped++;
+                }
             }
         }
 
-        return $purged;
+        return [
+            'purged' => $purged,
+            'skipped' => $skipped,
+        ];
     }
 }

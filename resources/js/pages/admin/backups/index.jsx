@@ -1,12 +1,14 @@
-import { useState } from 'react';
-import { router } from '@inertiajs/react';
+import { useRef, useState } from 'react';
+import { router, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
+    Clock,
     Database,
     DatabaseBackup,
     Download,
     RotateCcw,
     Trash2,
+    Upload,
     X,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -23,10 +25,16 @@ import { usePreferences } from '../../../contexts/PreferencesContext';
 export default function BackupsIndex({ backups = [] }) {
     const { t } = usePreferences();
     const [creating, setCreating] = useState(false);
+    const [showUpload, setShowUpload] = useState(false);
     const [restoreTarget, setRestoreTarget] = useState(null);
     const [confirmText, setConfirmText] = useState('');
     const [restoring, setRestoring] = useState(false);
+    const fileInputRef = useRef(null);
     const confirm = useConfirm();
+
+    const uploadForm = useForm({
+        backup_file: null,
+    });
 
     const backupPagination = useClientPagination(backups, 10, String(backups.length));
 
@@ -63,6 +71,30 @@ export default function BackupsIndex({ backups = [] }) {
             {},
             { preserveScroll: true, onFinish: () => setCreating(false) }
         );
+    };
+
+    const submitUpload = async (e) => {
+        e.preventDefault();
+        if (!uploadForm.data.backup_file) return;
+        const ok = await confirm({
+            title: t('admin.bak.confirm_upload_title'),
+            message: t('admin.bak.confirm_upload_msg'),
+            confirmLabel: t('admin.bak.upload_btn'),
+            tone: 'blue',
+            details: [
+                { label: t('admin.bak.col_filename'), value: uploadForm.data.backup_file.name },
+            ],
+        });
+        if (!ok) return;
+        uploadForm.post('/admin/backups/upload', {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                uploadForm.reset();
+                if (fileInputRef.current) fileInputRef.current.value = '';
+                setShowUpload(false);
+            },
+        });
     };
 
     const runRestore = async (e) => {
@@ -107,21 +139,90 @@ export default function BackupsIndex({ backups = [] }) {
 
     return (
         <AppLayout title="Database Backup & Restore (SHA-256 Verified)">
-            <div className="ss-card p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
-                <p className="text-sm text-slate-600">
-                    {t('admin.bak.banner_prefix')}{' '}
-                    <code className="font-mono text-xs">mariadb-dump</code>{' '}
-                    {t('admin.bak.banner_suffix')}
-                </p>
-                <button
-                    type="button"
-                    disabled={creating}
-                    onClick={createBackup}
-                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
-                >
-                    <DatabaseBackup className="h-3.5 w-3.5" />
-                    {creating ? t('admin.bak.generating') : t('admin.bak.create_btn')}
-                </button>
+            <div className="ss-card p-5 mb-6 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1">
+                        <p className="text-sm text-slate-600">
+                            {t('admin.bak.banner_prefix')}{' '}
+                            <code className="font-mono text-xs">mariadb-dump</code>{' '}
+                            {t('admin.bak.banner_suffix')}
+                        </p>
+                        <p className="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-medium">
+                            <Clock className="h-3.5 w-3.5" />
+                            {t('admin.bak.auto_backup_note')}
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => setShowUpload((prev) => !prev)}
+                            className="ss-btn border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800"
+                        >
+                            <Upload className="h-3.5 w-3.5" />
+                            {t('admin.bak.upload_btn')}
+                        </button>
+                        <button
+                            type="button"
+                            disabled={creating}
+                            onClick={createBackup}
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            <DatabaseBackup className="h-3.5 w-3.5" />
+                            {creating ? t('admin.bak.generating') : t('admin.bak.create_btn')}
+                        </button>
+                    </div>
+                </div>
+
+                {showUpload && (
+                    <form
+                        onSubmit={submitUpload}
+                        className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-end gap-3"
+                    >
+                        <div className="flex-1">
+                            <FieldLabel icon={Upload} required size="xs">
+                                {t('admin.bak.upload_label')}
+                            </FieldLabel>
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept=".sql,text/plain,application/sql"
+                                required
+                                onChange={(e) =>
+                                    uploadForm.setData('backup_file', e.target.files?.[0] || null)
+                                }
+                                className="ss-file"
+                            />
+                            <p className="text-[11px] text-slate-500 mt-1">
+                                {t('admin.bak.upload_hint')}
+                            </p>
+                            {uploadForm.errors.backup_file && (
+                                <p className="text-xs text-rose-600 mt-1">
+                                    {uploadForm.errors.backup_file}
+                                </p>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <button
+                                type="submit"
+                                disabled={uploadForm.processing || !uploadForm.data.backup_file}
+                                className="ss-btn bg-blue-600 hover:bg-blue-700 text-white"
+                            >
+                                <Upload className="h-3.5 w-3.5" />
+                                {uploadForm.processing
+                                    ? t('admin.bak.uploading')
+                                    : t('admin.bak.upload_btn')}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setShowUpload(false)}
+                                className="ss-btn border border-slate-200 bg-white text-slate-700"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                                {t('pos.close.cancel')}
+                            </button>
+                        </div>
+                    </form>
+                )}
             </div>
 
             {restoreTarget && (

@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Filter, Flame, RotateCcw, Trash2 } from 'lucide-react';
+import { Filter, Flame, RotateCcw, Search, Trash2 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ClientPagination } from '../../../components/ui/Pagination';
 import {
@@ -19,15 +19,43 @@ import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function RecycleBinIndex({
     items = [],
+    totalCount = 0,
+    isCapped = false,
     retentionDays = 30,
     selectedType = 'all',
+    search: initialSearch = '',
     types = [],
 }) {
     const { t } = usePreferences();
     const confirm = useConfirm();
-    const itemPagination = useClientPagination(items, 10, `${selectedType}|${items.length}`);
+    const [search, setSearch] = useState(initialSearch || '');
+    const firstRender = useRef(true);
+
+    const itemPagination = useClientPagination(
+        items,
+        10,
+        `${selectedType}|${initialSearch}|${items.length}`
+    );
     const pageItems = itemPagination.paginatedItems;
     const selection = useTableSelection(pageItems.map((item) => `${item.type}:${item.id}`));
+
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return;
+        }
+        const timer = setTimeout(() => {
+            router.get(
+                '/admin/recycle-bin',
+                {
+                    type: selectedType !== 'all' ? selectedType : undefined,
+                    search: search || undefined,
+                },
+                { preserveState: true, replace: true }
+            );
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [search, selectedType]);
 
     const selectedEntries = () =>
         selection.selected.map((key) => {
@@ -93,10 +121,14 @@ export default function RecycleBinIndex({
 
     const changeFilter = (value) => {
         const next = value || 'all';
-        router.get('/admin/recycle-bin', next === 'all' ? {} : { type: next }, {
-            preserveState: true,
-            replace: true,
-        });
+        router.get(
+            '/admin/recycle-bin',
+            {
+                type: next !== 'all' ? next : undefined,
+                search: search || undefined,
+            },
+            { preserveState: true, replace: true }
+        );
     };
 
     const restoreItem = async (item) => {
@@ -144,11 +176,23 @@ export default function RecycleBinIndex({
         router.post('/admin/recycle-bin/purge-expired', {}, { preserveScroll: true });
     };
 
+    const hasFilters = selectedType !== 'all' || Boolean(search);
+
     return (
         <AppLayout title="Central Recycle Bin & Data Retention">
-            <div className="ss-card p-4 mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1">
-                    <div className="w-full sm:w-64">
+            <div className="ss-card p-4 mb-5 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 items-end">
+                    <div>
+                        <FieldLabel icon={Search}>{t('admin.bin.search_label')}</FieldLabel>
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder={t('admin.bin.search_placeholder')}
+                            className="ss-input"
+                        />
+                    </div>
+                    <div>
                         <FieldLabel icon={Filter}>{t('admin.bin.filter_label')}</FieldLabel>
                         <PremiumSelect
                             searchable
@@ -159,20 +203,36 @@ export default function RecycleBinIndex({
                             searchPlaceholder={t('admin.bin.filter_search')}
                         />
                     </div>
-                    <span className="text-xs text-slate-500 sm:pb-2.5">
+                    <div className="flex flex-wrap items-center sm:justify-end gap-2">
+                        <button
+                            type="button"
+                            onClick={purgeExpired}
+                            className="ss-btn border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900"
+                        >
+                            <Flame className="h-3.5 w-3.5" />
+                            {t('admin.bin.purge_expired_btn')}
+                        </button>
+                    </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-2 border-t border-slate-100">
+                    <span>
                         {t('admin.bin.retention_note')}{' '}
                         <strong>{t('admin.set.days_val', { count: retentionDays })}</strong>
                     </span>
+                    <span className="font-semibold text-slate-700">
+                        {t('admin.bin.total_badge', { count: totalCount })}
+                    </span>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={purgeExpired}
-                    className="ss-btn border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 shrink-0"
-                >
-                    <Flame className="h-3.5 w-3.5" />
-                    {t('admin.bin.purge_expired_btn')}
-                </button>
+                {isCapped && (
+                    <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
+                        {t('admin.bin.capped_notice', {
+                            shown: items.length,
+                            total: totalCount,
+                        })}
+                    </p>
+                )}
             </div>
 
             <div className="ss-card overflow-hidden">
@@ -290,22 +350,32 @@ export default function RecycleBinIndex({
                                                 icon={Trash2}
                                                 tone="emerald"
                                                 title={
-                                                    selectedType !== 'all'
+                                                    hasFilters
                                                         ? t('admin.bin.empty_filtered_title')
                                                         : t('admin.bin.empty_title')
                                                 }
                                                 description={
-                                                    selectedType !== 'all'
+                                                    hasFilters
                                                         ? t('admin.bin.empty_filtered_desc')
                                                         : t('admin.bin.empty_desc')
                                                 }
                                                 action={
-                                                    selectedType !== 'all'
+                                                    hasFilters
                                                         ? {
-                                                              label: t('admin.bin.show_all_types'),
-                                                              icon: Filter,
+                                                              label: t('head.prod.reset_filters'),
+                                                              icon: RotateCcw,
                                                               variant: 'outline',
-                                                              onClick: () => changeFilter('all'),
+                                                              onClick: () => {
+                                                                  setSearch('');
+                                                                  router.get(
+                                                                      '/admin/recycle-bin',
+                                                                      {},
+                                                                      {
+                                                                          preserveState: true,
+                                                                          replace: true,
+                                                                      }
+                                                                  );
+                                                              },
                                                           }
                                                         : null
                                                 }

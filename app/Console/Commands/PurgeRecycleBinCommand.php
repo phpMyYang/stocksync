@@ -14,8 +14,16 @@ class PurgeRecycleBinCommand extends Command
 
     public function handle(RecycleBinService $service): int
     {
-        $count = $service->purgeExpired();
-        $this->info("Purged {$count} expired soft-deleted ".Str::plural('record', $count).'.');
+        $result = $service->purgeExpiredDetailed();
+        $purged = $result['purged'];
+        $skipped = $result['skipped'];
+
+        $msg = "Purged {$purged} expired soft-deleted ".Str::plural('record', $purged).'.';
+        if ($skipped > 0) {
+            $msg .= " Skipped {$skipped} ".Str::plural('record', $skipped).' referenced by historical transactions.';
+        }
+
+        $this->info($msg);
 
         return self::SUCCESS;
     }

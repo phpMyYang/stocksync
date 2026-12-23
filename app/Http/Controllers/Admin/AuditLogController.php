@@ -2,41 +2,144 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\User;
+use App\Services\AuditLogger;
 use App\Support\PerPage;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AuditLogController extends Controller
 {
     public function index(Request $request): Response
     {
-        $filters = $request->only(['search', 'module', 'date_from', 'date_to']);
+        $filters = $this->extractFilters($request);
 
-        $logs = ActivityLog::query()
-            ->with('user:id,name,email,role')
-            ->when($filters['search'] ?? null, function ($q, $search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('description', 'like', "%{$search}%")
-                        ->orWhere('action', 'like', "%{$search}%")
-                        ->orWhere('ip_address', 'like', "%{$search}%");
-                });
-            })
-            ->when($filters['module'] ?? null, fn ($q, $mod) => $q->where('module', $mod))
-            ->when($filters['date_from'] ?? null, fn ($q, $from) => $q->whereDate('created_at', '>=', $from))
-            ->when($filters['date_to'] ?? null, fn ($q, $to) => $q->whereDate('created_at', '<=', $to))
+        $logs = $this->filteredQuery($filters)
             ->latest()
             ->paginate(PerPage::resolve($request, 20))
             ->withQueryString();
 
         $modules = ActivityLog::query()->distinct()->orderBy('module')->pluck('module');
+        $actors = User::withTrashed()
+            ->orderBy('name')
+            ->get(['id', 'name', 'email', 'role'])
+            ->map(fn (User $u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'role' => $u->role?->value ?? (string) $u->role,
+            ]);
 
         return Inertia::render('admin/audit-logs/index', [
             'logs' => $logs,
             'modules' => $modules,
+            'actors' => $actors,
             'filters' => $filters,
         ]);
+    }
+
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $filters = $this->extractFilters($request);
+        $query = $this->filteredQuery($filters)->latest();
+
+        AuditLogger::log(
+            'audit_logs',
+            'exported_csv',
+            'Exported filtered system audit trail to CSV.',
+            null,
+            array_filter($filters, fn ($v) => $v !== '')
+        );
+
+        $filename = 'stocksync_audit_logs_'.now()->format('Ymd_His').'.csv';
+
+        return response()->streamDownload(function () use ($query) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                'Timestamp',
+                'Actor Name',
+                'Actor Email',
+                'Role',
+                'Module',
+                'Action',
+                'Description',
+                'IP Address',
+                'Target Type',
+                'Target ID',
+                'Properties JSON',
+            ]);
+
+            $query->limit(10000)->chunk(500, function ($chunk) use ($out) {
+                foreach ($chunk as $log) {
+                    fputcsv($out, [
+                        (string) $log->created_at,
+                        $this->csvSafe($log->user?->name ?? 'System'),
+                        $this->csvSafe($log->user?->email ?? '-'),
+                        $this->csvSafe($log->user?->role?->value ?? 'system'),
+                        $this->csvSafe((string) $log->module),
+                        $this->csvSafe((string) $log->action),
+                        $this->csvSafe((string) $log->description),
+                        $this->csvSafe((string) ($log->ip_address ?? '-')),
+                        $this->csvSafe((string) ($log->auditable_type ?? '-')),
+                        $this->csvSafe((string) ($log->auditable_id ?? '-')),
+                        $this->csvSafe($log->properties ? json_encode($log->properties) : ''),
+                    ]);
+                }
+            });
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    private function extractFilters(Request $request): array
+    {
+        return [
+            'search' => trim($request->string('search')->toString()),
+            'module' => $request->string('module')->toString(),
+            'role' => $request->string('role')->toString(),
+            'actor' => $request->string('actor')->toString(),
+            'date_from' => $request->string('date_from')->toString(),
+            'date_to' => $request->string('date_to')->toString(),
+        ];
+    }
+
+    private function filteredQuery(array $filters): Builder
+    {
+        return ActivityLog::query()
+            ->with(['user' => fn ($q) => $q->withTrashed()->select('id', 'name', 'email', 'role')])
+            ->when($filters['search'] !== '', function ($q) use ($filters) {
+                $like = '%'.addcslashes($filters['search'], '%_\\').'%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('description', 'like', $like)
+                        ->orWhere('action', 'like', $like)
+                        ->orWhere('ip_address', 'like', $like)
+                        ->orWhereHas('user', fn ($u) => $u->withTrashed()->where('name', 'like', $like)->orWhere('email', 'like', $like));
+                });
+            })
+            ->when($filters['module'] !== '', fn ($q) => $q->where('module', $filters['module']))
+            ->when($filters['role'] !== '', function ($q) use ($filters) {
+                if ($filters['role'] === 'system') {
+                    $q->whereNull('user_id');
+                } elseif (in_array($filters['role'], [UserRole::ADMIN->value, UserRole::HEAD->value, UserRole::STAFF->value], true)) {
+                    $q->whereHas('user', fn ($u) => $u->withTrashed()->where('role', $filters['role']));
+                }
+            })
+            ->when($filters['actor'] !== '', fn ($q) => $q->where('user_id', $filters['actor']))
+            ->when($filters['date_from'] !== '', fn ($q) => $q->whereDate('created_at', '>=', $filters['date_from']))
+            ->when($filters['date_to'] !== '', fn ($q) => $q->whereDate('created_at', '<=', $filters['date_to']));
+    }
+
+    private function csvSafe(string $value): string
+    {
+        return preg_match('/^[=+\-@]/', $value) === 1 ? "'".$value : $value;
     }
 }

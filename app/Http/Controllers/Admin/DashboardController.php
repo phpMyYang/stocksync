@@ -2,12 +2,19 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\SystemSetting;
+use App\Models\User;
 use App\Services\Admin\SystemHealthService;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -25,6 +32,7 @@ class DashboardController extends Controller
         $validated = $request->validate([
             'enabled' => ['required', 'boolean'],
             'message' => ['nullable', 'string', 'max:300'],
+            'force_logout_non_admins' => ['nullable', 'boolean'],
         ]);
 
         SystemSetting::updateOrCreate(
@@ -49,17 +57,164 @@ class DashboardController extends Controller
             );
         }
 
+        $kicked = 0;
+        if ($validated['enabled'] && ! empty($validated['force_logout_non_admins'])) {
+            $kicked = $this->terminateNonAdminSessions();
+        }
+
         AuditLogger::log(
             'system_maintenance',
             $validated['enabled'] ? 'maintenance_enabled' : 'maintenance_disabled',
-            ($validated['enabled'] ? 'Enabled' : 'Disabled').' system maintenance mode.',
+            ($validated['enabled'] ? 'Enabled' : 'Disabled').' system maintenance mode'
+                .($kicked > 0 ? " and terminated {$kicked} non-admin ".Str::plural('session', $kicked).'.' : '.'),
             null,
-            ['message' => $validated['message'] ?? null]
+            ['message' => $validated['message'] ?? null, 'kicked_sessions' => $kicked]
         );
 
-        return back()->with(
-            $validated['enabled'] ? 'warning' : 'success',
-            $validated['enabled'] ? 'Maintenance mode is now ACTIVE (Admin bypass enabled).' : 'Maintenance mode disabled. System is live.'
+        $flash = $validated['enabled']
+            ? 'Maintenance mode is now ACTIVE (Admin bypass enabled).'
+                .($kicked > 0 ? " Signed out {$kicked} non-admin ".Str::plural('session', $kicked).'.' : '')
+            : 'Maintenance mode disabled. System is live.';
+
+        return back()->with($validated['enabled'] ? 'warning' : 'success', $flash);
+    }
+
+    public function logoutNonAdminSessions(): RedirectResponse
+    {
+        $kicked = $this->terminateNonAdminSessions();
+
+        AuditLogger::log(
+            'system_maintenance',
+            'terminated_non_admin_sessions',
+            "Force signed out {$kicked} active non-admin ".Str::plural('session', $kicked).'.',
+            null,
+            ['kicked_sessions' => $kicked]
         );
+
+        return back()->with('warning', "Terminated {$kicked} active non-admin ".Str::plural('session', $kicked).'.');
+    }
+
+    public function clearCache(): RedirectResponse
+    {
+        Artisan::call('optimize:clear');
+
+        AuditLogger::log(
+            'system_maintenance',
+            'cleared_cache',
+            'Cleared application, config, route, and compiled view caches.'
+        );
+
+        return back()->with('success', 'Application, config, route, and view caches cleared.');
+    }
+
+    public function clearLogs(): RedirectResponse
+    {
+        $logFile = storage_path('logs/laravel.log');
+        if (File::exists($logFile)) {
+            File::put($logFile, '');
+        }
+
+        AuditLogger::log(
+            'system_maintenance',
+            'cleared_logs',
+            'Truncated laravel.log error log file.'
+        );
+
+        return back()->with('info', 'System error log (laravel.log) has been cleared.');
+    }
+
+    public function retryFailedJob(string $uuid): RedirectResponse
+    {
+        $job = DB::table('failed_jobs')->where('uuid', $uuid)->first();
+        if (! $job) {
+            return back()->with('error', 'Failed job record not found.');
+        }
+
+        Artisan::call('queue:retry', ['id' => [$uuid]]);
+
+        AuditLogger::log(
+            'system_maintenance',
+            'retried_failed_job',
+            "Re-queued failed job {$uuid} on queue '{$job->queue}'.",
+            null,
+            ['uuid' => $uuid, 'queue' => $job->queue]
+        );
+
+        return back()->with('success', 'Failed job re-queued for execution.');
+    }
+
+    public function retryAllFailedJobs(): RedirectResponse
+    {
+        $count = Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->count() : 0;
+        if ($count === 0) {
+            return back()->with('info', 'No failed jobs to retry.');
+        }
+
+        Artisan::call('queue:retry', ['id' => ['all']]);
+
+        AuditLogger::log(
+            'system_maintenance',
+            'retried_all_failed_jobs',
+            "Re-queued all {$count} failed ".Str::plural('job', $count).'.',
+            null,
+            ['count' => $count]
+        );
+
+        return back()->with('success', "Re-queued {$count} failed ".Str::plural('job', $count).'.');
+    }
+
+    public function deleteFailedJob(string $uuid): RedirectResponse
+    {
+        $job = DB::table('failed_jobs')->where('uuid', $uuid)->first();
+        if (! $job) {
+            return back()->with('error', 'Failed job record not found.');
+        }
+
+        Artisan::call('queue:forget', ['id' => $uuid]);
+
+        AuditLogger::log(
+            'system_maintenance',
+            'deleted_failed_job',
+            "Deleted failed job {$uuid} from failed_jobs table.",
+            null,
+            ['uuid' => $uuid]
+        );
+
+        return back()->with('info', 'Failed job removed.');
+    }
+
+    public function flushFailedJobs(): RedirectResponse
+    {
+        $count = Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->count() : 0;
+        Artisan::call('queue:flush');
+
+        AuditLogger::log(
+            'system_maintenance',
+            'flushed_failed_jobs',
+            "Flushed {$count} failed ".Str::plural('job', $count).' from failed_jobs table.',
+            null,
+            ['count' => $count]
+        );
+
+        return back()->with('warning', "Flushed {$count} failed ".Str::plural('job', $count).'.');
+    }
+
+    private function terminateNonAdminSessions(): int
+    {
+        if (! Schema::hasTable('sessions')) {
+            return 0;
+        }
+
+        $adminIds = User::query()
+            ->where('role', UserRole::ADMIN->value)
+            ->pluck('id')
+            ->all();
+
+        $query = DB::table('sessions')->whereNotNull('user_id');
+        if (! empty($adminIds)) {
+            $query->whereNotIn('user_id', $adminIds);
+        }
+
+        return (int) $query->delete();
     }
 }

@@ -18,6 +18,8 @@ import {
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 import { CardHeader, KpiCard } from '../../components/ui/Card';
+import { ClientPagination } from '../../components/ui/Pagination';
+import useClientPagination from '../../hooks/use-client-pagination';
 import EmptyState from '../../components/ui/EmptyState';
 import SystemUtilitiesCard from '../../components/admin/SystemUtilitiesCard';
 import FailedJobsCard from '../../components/admin/FailedJobsCard';
@@ -26,7 +28,7 @@ import { formatCompactNumber, formatNumber } from '../../lib/format';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function AdminDashboard({ health }) {
-    const { t } = usePreferences();
+    const { locale, t } = usePreferences();
     const confirm = useConfirm();
     const env = health?.environment || {};
     const db = health?.database || {};
@@ -36,6 +38,7 @@ export default function AdminDashboard({ health }) {
     const sy = health?.active_school_year;
     const errors = health?.recent_errors || [];
     const failedJobEntries = health?.failed_job_entries || [];
+    const errorsPagination = useClientPagination(errors, 5, String(errors.length));
 
     const { data, setData, post, processing } = useForm({
         enabled: !!env.maintenance_mode,
@@ -299,16 +302,26 @@ export default function AdminDashboard({ health }) {
                             description={t('admin.dash.errors_empty_desc')}
                         />
                     ) : (
-                        <ul className="space-y-2 font-mono text-xs text-rose-800">
-                            {errors.map((line, idx) => (
-                                <li
-                                    key={idx}
-                                    className="rounded-lg bg-rose-50 border border-rose-100 px-3 py-2 break-all"
-                                >
-                                    {line}
-                                </li>
-                            ))}
-                        </ul>
+                        <>
+                            <ul className="space-y-2 font-mono text-xs text-rose-800">
+                                {errorsPagination.paginatedItems.map((line, idx) => (
+                                    <li
+                                        key={`${errorsPagination.currentPage}-${idx}`}
+                                        className="rounded-lg bg-rose-50 border border-rose-100 px-3 py-2 break-all"
+                                    >
+                                        {line}
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="mt-4 rounded-xl border border-emerald-100 dark:border-emerald-900/60 overflow-hidden">
+                                <ClientPagination
+                                    pagination={errorsPagination}
+                                    perPageOptions={[5, 10, 25, 50]}
+                                    itemLabel={locale === 'fil' ? 'mga error log' : 'error logs'}
+                                    compact
+                                />
+                            </div>
+                        </>
                     )}
                 </div>
             </div>

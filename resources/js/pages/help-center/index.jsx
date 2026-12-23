@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
@@ -14,6 +14,7 @@ import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 import EmptyState from '../../components/ui/EmptyState';
 import { HELP_CENTER_DOCS } from '../../lib/locales/adminOps';
+import { triggerInlineSync } from '../../hooks/use-navigation-loading';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 const TIP_KEYS = [
@@ -28,21 +29,43 @@ const TIP_KEYS = [
 export default function HelpCenterIndex() {
     const { locale, t } = usePreferences();
     const [query, setQuery] = useState('');
+    const [debouncedQuery, setDebouncedQuery] = useState('');
+    const firstRender = useRef(true);
     const { auth } = usePage().props;
     const role = auth?.user?.role || 'staff';
     const perms = auth?.permissions || {};
+
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return undefined;
+        }
+
+        const timer = setTimeout(() => {
+            setDebouncedQuery(query);
+            triggerInlineSync(t('help.sync_msg'), 320);
+        }, 250);
+
+        return () => clearTimeout(timer);
+    }, [query, t]);
 
     const roleLabel = t(`role.${role}`) !== `role.${role}` ? t(`role.${role}`) : role;
     const localeDocs = HELP_CENTER_DOCS[locale] || HELP_CENTER_DOCS.en;
     const docs = localeDocs[role] || localeDocs.staff;
 
     const filteredDocs = useMemo(() => {
-        const q = query.trim().toLowerCase();
+        const q = debouncedQuery.trim().toLowerCase();
         if (!q) return docs;
         return docs.filter((item) =>
             `${item.title} ${item.summary} ${item.steps.join(' ')}`.toLowerCase().includes(q)
         );
-    }, [docs, query]);
+    }, [docs, debouncedQuery]);
+
+    const clearSearch = () => {
+        setQuery('');
+        setDebouncedQuery('');
+        triggerInlineSync(t('help.sync_msg'), 260);
+    };
 
     return (
         <AppLayout title="Help Center & Documentation">
@@ -59,7 +82,7 @@ export default function HelpCenterIndex() {
                         <p className="text-xs text-slate-500">{t('help.hero_sub')}</p>
                     </div>
 
-                    <div className="w-full sm:w-72">
+                    <div className="w-full sm:w-80">
                         <FieldLabel icon={Search}>{t('help.search_label')}</FieldLabel>
                         <input
                             type="text"
@@ -153,13 +176,13 @@ export default function HelpCenterIndex() {
                             <EmptyState
                                 icon={SearchX}
                                 tone="amber"
-                                title={t('help.empty_title', { query })}
+                                title={t('help.empty_title', { query: debouncedQuery })}
                                 description={t('help.empty_desc')}
                                 action={{
                                     label: t('portal.clear_search'),
                                     icon: RotateCcw,
                                     variant: 'outline',
-                                    onClick: () => setQuery(''),
+                                    onClick: clearSearch,
                                 }}
                             />
                         </div>

@@ -7,7 +7,8 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.hero.title_accent': 'All in Sync.',
         'landing.hero.desc_before':
             'Manage paid school supplies checkout, PIN-protected department requisitions, and free student kit distributions for',
-        'landing.hero.desc_after': 'with real-time stock accuracy and complete audit accountability.',
+        'landing.hero.desc_after':
+            'with real-time stock accuracy and complete audit accountability.',
         'landing.hero.cta_workspace': 'Open My Workspace',
         'landing.hero.cta_signin': 'Sign In to Workspace',
         'landing.hero.cta_portal': 'Department Supply Portal',
@@ -163,15 +164,13 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
 
         'auth.forgot.head': 'Forgot Password',
         'auth.forgot.title': 'Reset your password',
-        'auth.forgot.subtitle':
-            'Enter your account email and we will send a password reset link.',
+        'auth.forgot.subtitle': 'Enter your account email and we will send a password reset link.',
         'auth.forgot.btn': 'Email Password Reset Link',
         'auth.forgot.btn_loading': 'Sending link...',
 
         'auth.reset.head': 'Reset Password',
         'auth.reset.title': 'Set a new password',
-        'auth.reset.subtitle':
-            'Create a strong password that meets all security requirements.',
+        'auth.reset.subtitle': 'Create a strong password that meets all security requirements.',
         'auth.reset.placeholder_new': 'Enter a strong password',
         'auth.reset.placeholder_confirm': 'Re-enter your new password',
         'auth.reset.btn': 'Reset Password',
@@ -267,7 +266,7 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'portal.form.confirm_msg':
             'Your request will be sent to the Operations Head approval queue.',
         'portal.form.confirm_btn': 'Submit Request',
-        'portal.form.confirm_items': '{lines} line(s) · {qty} total qty',
+        'portal.form.confirm_items': '{lines} {{lines|line|lines}} · {qty} total qty',
 
         'portal.tracker.label': 'Requisition Reference Number',
         'portal.tracker.placeholder': 'Enter Reference Number (e.g., REQ-20261218-XXXXXX)',
@@ -485,7 +484,8 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
             'ay hindi pa beripikado. I-click sa ibaba upang magpadala ulit ng verification link at bumalik sa Sign In.',
         'auth.verify.inactive_1': 'Kasalukuyang',
         'auth.verify.inactive_word': 'hindi aktibo',
-        'auth.verify.inactive_2': 'ang iyong account. Pagkatapos maberipika ang email, makipag-ugnayan sa iyong',
+        'auth.verify.inactive_2':
+            'ang iyong account. Pagkatapos maberipika ang email, makipag-ugnayan sa iyong',
         'auth.verify.inactive_or': 'o',
         'auth.verify.inactive_3': 'upang ma-activate ito.',
         'auth.verify.btn': 'Ipadala Ulit ang Verification Email',

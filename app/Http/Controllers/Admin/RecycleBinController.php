@@ -7,6 +7,7 @@ use App\Services\Admin\RecycleBinService;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -62,9 +63,9 @@ class RecycleBinController extends Controller
             $count++;
         }
 
-        AuditLogger::log('recycle_bin', 'bulk_restored_records', "Bulk restored {$count} record(s) from Recycle Bin.", null, ['count' => $count]);
+        AuditLogger::log('recycle_bin', 'bulk_restored_records', "Bulk restored {$count} ".Str::plural('record', $count).' from Recycle Bin.', null, ['count' => $count]);
 
-        return back()->with('success', "Restored {$count} record(s) successfully.");
+        return back()->with('success', "Restored {$count} ".Str::plural('record', $count).' successfully.');
     }
 
     public function bulkForceDelete(Request $request, RecycleBinService $service): RedirectResponse
@@ -83,16 +84,16 @@ class RecycleBinController extends Controller
             $count++;
         }
 
-        AuditLogger::log('recycle_bin', 'bulk_purged_records', "Bulk permanently purged {$count} record(s) from Recycle Bin.", null, ['count' => $count]);
+        AuditLogger::log('recycle_bin', 'bulk_purged_records', "Bulk permanently purged {$count} ".Str::plural('record', $count).' from Recycle Bin.', null, ['count' => $count]);
 
-        return back()->with('warning', "Permanently purged {$count} record(s).");
+        return back()->with('warning', "Permanently purged {$count} ".Str::plural('record', $count).'.');
     }
 
     public function purgeExpired(RecycleBinService $service): RedirectResponse
     {
         $count = $service->purgeExpired();
-        AuditLogger::log('recycle_bin', 'purged_expired', "Ran retention purge ({$count} record(s) permanently removed).");
+        AuditLogger::log('recycle_bin', 'purged_expired', "Ran retention purge ({$count} ".Str::plural('record', $count).' permanently removed).');
 
-        return back()->with('info', "Purged {$count} expired record(s).");
+        return back()->with('info', "Purged {$count} expired ".Str::plural('record', $count).'.');
     }
 }

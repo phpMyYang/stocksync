@@ -185,7 +185,7 @@ export default function RecycleBinIndex({
                 <div className="ss-card-body">
                     <TableSelectionBar
                         count={selection.selectedCount}
-                        itemLabel={t('admin.bin.item_selected')}
+                        itemLabel={t('admin.bin.item_selected', { count: selection.selectedCount })}
                         onClear={selection.clear}
                     >
                         <button

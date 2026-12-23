@@ -2,7 +2,7 @@ export const STAFF_POS_TRANSLATIONS = {
     en: {
         // Staff Dashboard & Quick Guide
         'staff.dash.kpi_sales': 'My POS Sales Today',
-        'staff.dash.kpi_sales_sub': '{count} receipt(s)',
+        'staff.dash.kpi_sales_sub': '{count} {{count|receipt|receipts}}',
         'staff.dash.kpi_pickups': 'Ready Dept Pickups',
         'staff.dash.kpi_pickups_sub': 'Head-approved requests',
         'staff.dash.kpi_kits': 'Free Kits Released Today',
@@ -15,9 +15,9 @@ export const STAFF_POS_TRANSLATIONS = {
         'staff.dash.modules_sub': 'Counter tools currently unlocked by your Operations Head',
         'staff.dash.mod_pos_open': 'Open shift: {shift}',
         'staff.dash.mod_pos_closed': 'Open a shift & sell supplies',
-        'staff.dash.mod_kits_desc': '{count} kit(s) released by you today',
-        'staff.dash.mod_reqs_desc': '{count} Head-approved request(s) waiting',
-        'staff.dash.mod_stock_desc': '{count} low-stock item(s) to monitor',
+        'staff.dash.mod_kits_desc': '{count} {{count|kit|kits}} released by you today',
+        'staff.dash.mod_reqs_desc': '{count} Head-approved {{count|request|requests}} waiting',
+        'staff.dash.mod_stock_desc': '{count} low-stock {{count|item|items}} to monitor',
         'staff.dash.badge_shift_open': 'Shift Open',
         'staff.dash.badge_ready': 'Ready',
         'staff.dash.badge_enabled': 'Enabled',
@@ -105,7 +105,7 @@ export const STAFF_POS_TRANSLATIONS = {
         'pos.cart.clear_msg': 'All scanned items in the current cart will be removed.',
         'pos.cart.clear_confirm': 'Clear Cart',
         'pos.cart.items_in_cart': 'Items in Cart',
-        'pos.cart.items_summary': '{count} pc(s) across {lines} line(s)',
+        'pos.cart.items_summary': '{count} {{count|pc|pcs}} across {lines} {{lines|line|lines}}',
         'pos.cart.total_label': 'Cart Total',
         'pos.cart.empty_title': 'Cart is empty',
         'pos.cart.empty_desc':

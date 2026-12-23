@@ -81,7 +81,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
 
     return (
         <AppLayout title="System Configuration, Security & School Years">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div className="flex flex-col gap-6 mb-6">
                 <form onSubmit={saveSettings} className="ss-card overflow-hidden">
                     <CardHeader
                         icon={Settings}

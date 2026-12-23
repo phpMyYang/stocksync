@@ -18,7 +18,14 @@ class ProfileController extends Controller
     public function edit(Request $request): Response
     {
         return Inertia::render('settings/profile', [
-            'user' => $request->user()->only('id', 'name', 'email', 'avatar', 'role'),
+            'user' => [
+                'id' => $request->user()->id,
+                'name' => $request->user()->name,
+                'email' => $request->user()->email,
+                'contact_number' => ($request->user()->getAttributes()['contact_number'] ?? null),
+                'avatar' => ($request->user()->getAttributes()['avatar'] ?? null),
+                'role' => $request->user()->role?->value,
+            ],
         ]);
     }
 

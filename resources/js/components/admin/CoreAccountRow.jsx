@@ -6,6 +6,7 @@ import {
     Lock,
     Mail,
     Pencil,
+    Phone,
     Save,
     Shield,
     ShieldCheck,
@@ -18,6 +19,9 @@ import {
 import FieldLabel from '../ui/FieldLabel';
 import PremiumSelect from '../ui/PremiumSelect';
 import ActionButtons from '../ui/ActionButtons';
+import PasswordStrengthIndicator, {
+    evaluatePasswordStrength,
+} from '../auth/PasswordStrengthIndicator';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
@@ -26,6 +30,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
     const confirm = useConfirm();
     const [resetting, setResetting] = useState(false);
     const [editing, setEditing] = useState(false);
+    const [showResetPasswords, setShowResetPasswords] = useState(false);
 
     const roleOptions = useMemo(
         () => [
@@ -43,14 +48,22 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
     const editForm = useForm({
         name: account.name || '',
         email: account.email || '',
+        contact_number: account.contact_number || '',
         role: account.role || 'head',
         override_pin: '',
     });
+
+    const { isStrong: isResetStrong } = evaluatePasswordStrength(resetForm.data.password);
+    const resetPasswordsMatch =
+        resetForm.data.password_confirmation.length > 0 &&
+        resetForm.data.password === resetForm.data.password_confirmation;
 
     const roleLabel =
         t(`role.${account.role}`) !== `role.${account.role}`
             ? t(`role.${account.role}`)
             : account.role;
+
+    const statusText = account.is_active ? t('head.cat.active') : t('head.cat.inactive');
 
     const submitEdit = async (e) => {
         e.preventDefault();
@@ -62,6 +75,9 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
             details: [
                 { label: t('head.stu.col_fullname'), value: editForm.data.name },
                 { label: t('head.sup.email_label'), value: editForm.data.email },
+                ...(editForm.data.contact_number
+                    ? [{ label: t('admin.acc.contact_label'), value: editForm.data.contact_number }]
+                    : []),
                 {
                     label: t('admin.acc.role_label'),
                     value:
@@ -97,6 +113,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
             preserveScroll: true,
             onSuccess: () => {
                 resetForm.reset();
+                setShowResetPasswords(false);
                 setResetting(false);
             },
         });
@@ -143,15 +160,24 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
             <tr>
                 <td className="ss-td-num">{rowNumber}</td>
                 <td>
-                    <div className="font-semibold text-slate-900 flex flex-wrap items-center gap-1.5">
+                    <div className="font-semibold text-slate-900 flex flex-wrap items-center gap-2">
                         <span>{account.name}</span>
+                        <span
+                            title={statusText}
+                            aria-label={statusText}
+                            className={`inline-block h-2.5 w-2.5 rounded-full shrink-0 ${
+                                account.is_active
+                                    ? 'bg-emerald-500 ring-2 ring-emerald-500/25'
+                                    : 'bg-rose-500 ring-2 ring-rose-500/25'
+                            }`}
+                        />
                         {isSelf && (
                             <span className="text-[11px] text-emerald-700 font-medium">
                                 {t('admin.acc.you_badge')}
                             </span>
                         )}
                     </div>
-                    <div className="text-xs text-slate-500 flex flex-wrap items-center gap-2 mt-0.5">
+                    <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
                         <span>{account.email}</span>
                         <span
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -167,69 +193,76 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                         </span>
                     </div>
                 </td>
+                <td className="whitespace-nowrap">
+                    {account.contact_number ? (
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-700">
+                            <Phone className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                            {account.contact_number}
+                        </span>
+                    ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                    )}
+                </td>
                 <td>
                     <span className="uppercase text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
                         {roleLabel}
                     </span>
                 </td>
-                <td>
-                    <span
-                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                            account.is_active
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-rose-100 text-rose-700'
-                        }`}
-                    >
-                        {account.is_active ? t('head.cat.active') : t('head.cat.inactive')}
-                    </span>
-                </td>
                 <td className="ss-sticky-action-td">
-                    <ActionButtons
-                        actions={[
-                            {
-                                key: 'edit',
-                                label: editing
-                                    ? t('admin.acc.cancel_edit')
-                                    : t('admin.acc.edit_acc'),
-                                icon: editing ? X : Pencil,
-                                tone: 'blue',
-                                onClick: () => {
-                                    setResetting(false);
-                                    setEditing((prev) => !prev);
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                        <ActionButtons
+                            maxInline={2}
+                            actions={[
+                                {
+                                    key: 'edit',
+                                    label: editing
+                                        ? t('admin.acc.cancel_edit')
+                                        : t('admin.acc.edit_acc'),
+                                    icon: editing ? X : Pencil,
+                                    tone: 'blue',
+                                    onClick: () => {
+                                        setResetting(false);
+                                        setEditing((prev) => !prev);
+                                    },
                                 },
-                            },
-                            {
-                                key: 'reset',
-                                label: resetting
-                                    ? t('admin.acc.cancel_reset')
-                                    : t('admin.acc.reset_pw'),
-                                icon: resetting ? X : KeyRound,
-                                tone: 'default',
-                                onClick: () => {
-                                    setEditing(false);
-                                    setResetting((prev) => !prev);
+                                {
+                                    key: 'reset',
+                                    label: resetting
+                                        ? t('admin.acc.cancel_reset')
+                                        : t('admin.acc.reset_pw'),
+                                    icon: resetting ? X : KeyRound,
+                                    tone: 'default',
+                                    onClick: () => {
+                                        setEditing(false);
+                                        setResetting((prev) => !prev);
+                                    },
                                 },
-                            },
-                            {
-                                key: 'status',
-                                label: account.is_active
-                                    ? t('admin.acc.deactivate_acc')
-                                    : t('admin.acc.activate_acc'),
-                                icon: account.is_active ? UserX : UserCheck,
-                                tone: account.is_active ? 'amber' : 'emerald',
-                                hidden: isSelf,
-                                onClick: toggleStatus,
-                            },
-                            {
-                                key: 'delete',
-                                label: t('admin.acc.move_bin'),
-                                icon: Trash2,
-                                tone: 'rose',
-                                hidden: isSelf,
-                                onClick: softDelete,
-                            },
-                        ]}
-                    />
+                            ]}
+                        />
+                        {!isSelf && (
+                            <ActionButtons
+                                maxInline={0}
+                                actions={[
+                                    {
+                                        key: 'status',
+                                        label: account.is_active
+                                            ? t('admin.acc.deactivate_acc')
+                                            : t('admin.acc.activate_acc'),
+                                        icon: account.is_active ? UserX : UserCheck,
+                                        tone: account.is_active ? 'amber' : 'emerald',
+                                        onClick: toggleStatus,
+                                    },
+                                    {
+                                        key: 'delete',
+                                        label: t('admin.acc.move_bin'),
+                                        icon: Trash2,
+                                        tone: 'rose',
+                                        onClick: softDelete,
+                                    },
+                                ]}
+                            />
+                        )}
+                    </div>
                 </td>
             </tr>
 
@@ -238,7 +271,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                     <td colSpan={5} className="p-3.5">
                         <form
                             onSubmit={submitEdit}
-                            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+                            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
                         >
                             <div>
                                 <FieldLabel icon={User} required size="xs">
@@ -274,6 +307,32 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                 {editForm.errors.email && (
                                     <p className="text-xs text-rose-600 mt-1">
                                         {editForm.errors.email}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <FieldLabel
+                                    icon={Phone}
+                                    size="xs"
+                                    value={editForm.data.contact_number}
+                                    maxLength={30}
+                                >
+                                    {t('admin.acc.contact_label')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    maxLength={30}
+                                    placeholder={t('admin.acc.contact_placeholder')}
+                                    value={editForm.data.contact_number}
+                                    onChange={(e) =>
+                                        editForm.setData('contact_number', e.target.value)
+                                    }
+                                    className="ss-input-sm w-full"
+                                />
+                                {editForm.errors.contact_number && (
+                                    <p className="text-xs text-rose-600 mt-1">
+                                        {editForm.errors.contact_number}
                                     </p>
                                 )}
                             </div>
@@ -345,55 +404,78 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
             {resetting && (
                 <tr className="bg-slate-50/70">
                     <td colSpan={5} className="p-3.5">
-                        <form
-                            onSubmit={submitReset}
-                            className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
-                        >
-                            <div>
-                                <FieldLabel icon={Lock} required size="xs">
-                                    {t('admin.acc.new_pw')}
-                                </FieldLabel>
+                        <form onSubmit={submitReset} className="space-y-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                                <div>
+                                    <FieldLabel icon={Lock} required size="xs">
+                                        {t('admin.acc.new_pw')}
+                                    </FieldLabel>
+                                    <input
+                                        type={showResetPasswords ? 'text' : 'password'}
+                                        required
+                                        placeholder={t('admin.acc.new_pw_placeholder')}
+                                        value={resetForm.data.password}
+                                        onChange={(e) =>
+                                            resetForm.setData('password', e.target.value)
+                                        }
+                                        className="ss-input-sm w-full"
+                                    />
+                                    {resetForm.errors.password && (
+                                        <p className="text-xs text-rose-600 mt-1">
+                                            {resetForm.errors.password}
+                                        </p>
+                                    )}
+                                </div>
+                                <div>
+                                    <FieldLabel icon={ShieldCheck} required size="xs">
+                                        {t('auth.reset.confirm_password')}
+                                    </FieldLabel>
+                                    <input
+                                        type={showResetPasswords ? 'text' : 'password'}
+                                        required
+                                        placeholder={t('admin.acc.confirm_pw_placeholder')}
+                                        value={resetForm.data.password_confirmation}
+                                        onChange={(e) =>
+                                            resetForm.setData(
+                                                'password_confirmation',
+                                                e.target.value
+                                            )
+                                        }
+                                        className="ss-input-sm w-full"
+                                    />
+                                </div>
+                                <div>
+                                    <button
+                                        type="submit"
+                                        disabled={
+                                            resetForm.processing ||
+                                            !isResetStrong ||
+                                            !resetPasswordsMatch
+                                        }
+                                        className="ss-btn-sm w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white"
+                                    >
+                                        <Save className="h-3.5 w-3.5" />
+                                        {resetForm.processing
+                                            ? t('staff.stock.saving')
+                                            : t('admin.acc.save_new_pw')}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
                                 <input
-                                    type="password"
-                                    required
-                                    placeholder={t('admin.acc.new_pw_placeholder')}
-                                    value={resetForm.data.password}
-                                    onChange={(e) => resetForm.setData('password', e.target.value)}
-                                    className="ss-input-sm w-full"
+                                    type="checkbox"
+                                    checked={showResetPasswords}
+                                    onChange={(e) => setShowResetPasswords(e.target.checked)}
+                                    className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                                 />
-                                {resetForm.errors.password && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {resetForm.errors.password}
-                                    </p>
-                                )}
-                            </div>
-                            <div>
-                                <FieldLabel icon={ShieldCheck} required size="xs">
-                                    {t('auth.reset.confirm_password')}
-                                </FieldLabel>
-                                <input
-                                    type="password"
-                                    required
-                                    placeholder={t('admin.acc.confirm_pw_placeholder')}
-                                    value={resetForm.data.password_confirmation}
-                                    onChange={(e) =>
-                                        resetForm.setData('password_confirmation', e.target.value)
-                                    }
-                                    className="ss-input-sm w-full"
-                                />
-                            </div>
-                            <div>
-                                <button
-                                    type="submit"
-                                    disabled={resetForm.processing}
-                                    className="ss-btn-sm w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white"
-                                >
-                                    <Save className="h-3.5 w-3.5" />
-                                    {resetForm.processing
-                                        ? t('staff.stock.saving')
-                                        : t('admin.acc.save_new_pw')}
-                                </button>
-                            </div>
+                                {t('auth.show_passwords')}
+                            </label>
+
+                            <PasswordStrengthIndicator
+                                password={resetForm.data.password}
+                                confirmation={resetForm.data.password_confirmation}
+                            />
                         </form>
                     </td>
                 </tr>

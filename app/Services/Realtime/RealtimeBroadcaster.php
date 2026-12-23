@@ -2,6 +2,7 @@
 
 namespace App\Services\Realtime;
 
+use App\Events\ForceUserLogoutEvent;
 use App\Events\HeadOperationEvent;
 use App\Events\StaffNotificationEvent;
 use Illuminate\Support\Facades\Log;
@@ -35,6 +36,29 @@ class RealtimeBroadcaster
             event(new StaffNotificationEvent($userId, $type, $title, $message, $severity, $meta));
         } catch (Throwable $e) {
             Log::warning('Realtime Staff broadcast skipped: '.$e->getMessage());
+        }
+    }
+
+    public static function forceLogoutUser(
+        string $userId,
+        string $reason = 'Your session has ended for security reasons. Please sign in again.'
+    ): void {
+        try {
+            event(new ForceUserLogoutEvent($userId, $reason));
+        } catch (Throwable $e) {
+            Log::warning('Realtime forced logout broadcast skipped: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $userIds
+     */
+    public static function forceLogoutUsers(
+        array $userIds,
+        string $reason = 'Your session has been signed out by an administrator.'
+    ): void {
+        foreach (array_unique(array_filter($userIds)) as $userId) {
+            self::forceLogoutUser((string) $userId, $reason);
         }
     }
 }

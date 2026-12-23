@@ -39,6 +39,8 @@ class ProfileController extends Controller
         $user->fill($data);
         if ($emailChanged) {
             $user->email_verified_at = null;
+            $user->email_verification_token = null;
+            $user->email_verification_expires_at = null;
         }
         $user->save();
 

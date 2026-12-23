@@ -10,7 +10,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class AuthFlowTest extends TestCase
@@ -54,19 +53,26 @@ class AuthFlowTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertGuest();
-        Notification::assertSentTo($user, VerifyEmail::class);
 
-        $verifyUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1($user->email)]
-        );
+        $verifyUrl = null;
+        Notification::assertSentTo($user, VerifyEmail::class, function (VerifyEmail $notification) use ($user, &$verifyUrl) {
+            $verifyUrl = $notification->toMail($user)->actionUrl;
+
+            return true;
+        });
+
+        $this->assertNotNull($verifyUrl);
 
         $this->get($verifyUrl)
             ->assertRedirect(route('login'))
             ->assertSessionHas('success');
 
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
+
+        // Reusing the same link a second time must be rejected
+        $this->get($verifyUrl)
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error');
     }
 
     public function test_verified_inactive_user_stays_on_login_with_warning_toast(): void
@@ -175,5 +181,46 @@ class AuthFlowTest extends TestCase
             'password' => 'password',
             'cf_turnstile_response' => 'valid-token',
         ])->assertRedirect(route('head.dashboard'));
+    }
+
+    public function test_verification_link_expires_after_one_hour_and_cannot_be_reused_or_superseded(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->unverified()->create([
+            'role' => UserRole::HEAD,
+            'is_active' => true,
+        ]);
+
+        // 1. Issue Link #1, then issue Link #2 -> Link #1 must immediately become invalid
+        $link1 = (new VerifyEmail)->toMail($user)->actionUrl;
+        $link2 = (new VerifyEmail)->toMail($user)->actionUrl;
+
+        $this->get($link1)
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error');
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+
+        // 2. Link #2 works once
+        $this->get($link2)
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('success');
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+
+        // 3. Even if account is later unverified within the same hour, old Link #2 still cannot be reused
+        $user->refresh()->forceFill(['email_verified_at' => null])->save();
+        $this->get($link2)
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error');
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+
+        // 4. Issue Link #3 and travel 61 minutes forward -> must expire
+        $link3 = (new VerifyEmail)->toMail($user)->actionUrl;
+        $this->travel(61)->minutes();
+
+        $this->get($link3)
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error');
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
 }

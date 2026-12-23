@@ -23,26 +23,49 @@ export function useRealtimeEvents(user) {
             return undefined;
         }
 
-        let channelName = null;
+        let roleChannel = null;
+        let redirecting = false;
+        const sessionChannel = `user.session.${user.id}`;
+
+        echo.private(sessionChannel).listen('.session.revoked', (event) => {
+            if (redirecting) return;
+            redirecting = true;
+
+            sileo.warning({
+                title: 'Session Ended',
+                description:
+                    event?.reason ||
+                    'Your session has ended for security reasons. Redirecting to login...',
+            });
+
+            setTimeout(() => {
+                window.location.replace('/login');
+            }, 900);
+        });
 
         if (user.role === 'head') {
-            channelName = 'head.operations';
-            echo.private(channelName).listen('.operation.alert', (event) => {
+            roleChannel = 'head.operations';
+            echo.private(roleChannel).listen('.operation.alert', (event) => {
                 showToast(event.severity, event.title, event.message);
                 router.reload({ preserveScroll: true, preserveState: true });
             });
         } else if (user.role === 'staff') {
-            channelName = `staff.user.${user.id}`;
-            echo.private(channelName).listen('.staff.alert', (event) => {
+            roleChannel = `staff.user.${user.id}`;
+            echo.private(roleChannel).listen('.staff.alert', (event) => {
                 showToast(event.severity, event.title, event.message);
                 router.reload({ preserveScroll: true, preserveState: true });
             });
         }
 
         return () => {
-            if (channelName) {
+            try {
+                echo.leave(sessionChannel);
+            } catch {
+                // Ignore disconnect cleanup errors
+            }
+            if (roleChannel) {
                 try {
-                    echo.leave(channelName);
+                    echo.leave(roleChannel);
                 } catch {
                     // Ignore disconnect cleanup errors
                 }

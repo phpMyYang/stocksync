@@ -8,6 +8,7 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\Admin\SystemHealthService;
 use App\Services\AuditLogger;
+use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -215,6 +216,16 @@ class DashboardController extends Controller
             $query->whereNotIn('user_id', $adminIds);
         }
 
-        return (int) $query->delete();
+        $kickedUserIds = (clone $query)->distinct()->pluck('user_id')->all();
+        $deleted = (int) $query->delete();
+
+        if (! empty($kickedUserIds)) {
+            RealtimeBroadcaster::forceLogoutUsers(
+                $kickedUserIds,
+                'Your session was signed out by a System Administrator.'
+            );
+        }
+
+        return $deleted;
     }
 }

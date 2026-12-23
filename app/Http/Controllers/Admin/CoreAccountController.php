@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCoreAccountRequest;
+use App\Http\Requests\Admin\UpdateCoreAccountRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -22,7 +25,7 @@ class CoreAccountController extends Controller
         $accounts = User::query()
             ->whereIn('role', [UserRole::ADMIN->value, UserRole::HEAD->value])
             ->latest()
-            ->paginate(PerPage::resolve($request, 10), ['id', 'name', 'email', 'role', 'is_active', 'created_at'])
+            ->paginate(PerPage::resolve($request, 10), ['id', 'name', 'email', 'role', 'is_active', 'email_verified_at', 'created_at'])
             ->withQueryString();
 
         return Inertia::render('admin/accounts/index', [
@@ -54,6 +57,49 @@ class CoreAccountController extends Controller
         return back()->with('success', "Created {$data['role']} account for {$user->name}.");
     }
 
+    public function update(UpdateCoreAccountRequest $request, User $account): RedirectResponse
+    {
+        abort_unless(in_array($account->role, [UserRole::ADMIN, UserRole::HEAD], true), 403);
+
+        $data = $request->validated();
+        $oldRole = $account->role->value;
+        $newRole = $data['role'];
+
+        if ($account->id === $request->user()->id && $newRole !== UserRole::ADMIN->value) {
+            return back()->with('error', 'You cannot demote your own active Admin account.');
+        }
+
+        if ($oldRole === UserRole::ADMIN->value && $newRole !== UserRole::ADMIN->value && ! $this->hasOtherActiveAdmin($account)) {
+            return back()->with('error', 'Cannot change role of the last remaining active Admin account.');
+        }
+
+        $updates = [
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'role' => $newRole,
+        ];
+
+        if (! empty($data['override_pin'])) {
+            $updates['override_pin'] = Hash::make($data['override_pin']);
+        }
+
+        $account->update($updates);
+
+        if ($oldRole !== $newRole) {
+            $this->revokeUserSessions($account);
+        }
+
+        AuditLogger::log(
+            'core_accounts',
+            'updated_account',
+            "Updated {$account->role->value} account {$account->name} ({$account->email}).",
+            $account,
+            ['old_role' => $oldRole, 'new_role' => $newRole]
+        );
+
+        return back()->with('success', "Updated account details for {$account->name}.");
+    }
+
     public function toggleStatus(Request $request, User $account): RedirectResponse
     {
         abort_unless(in_array($account->role, [UserRole::ADMIN, UserRole::HEAD], true), 403);
@@ -62,7 +108,15 @@ class CoreAccountController extends Controller
             return back()->with('error', 'You cannot deactivate your own active Admin account.');
         }
 
+        if ($account->is_active && $account->role === UserRole::ADMIN && ! $this->hasOtherActiveAdmin($account)) {
+            return back()->with('error', 'Cannot deactivate the last remaining active Admin account.');
+        }
+
         $account->update(['is_active' => ! $account->is_active]);
+
+        if (! $account->is_active) {
+            $this->revokeUserSessions($account);
+        }
 
         AuditLogger::log(
             'core_accounts',
@@ -84,6 +138,10 @@ class CoreAccountController extends Controller
 
         $account->update(['password' => Hash::make($validated['password'])]);
 
+        if ($account->id !== $request->user()->id) {
+            $this->revokeUserSessions($account);
+        }
+
         AuditLogger::log(
             'core_accounts',
             'reset_password',
@@ -102,6 +160,11 @@ class CoreAccountController extends Controller
             return back()->with('error', 'You cannot move your own account to the Recycle Bin.');
         }
 
+        if ($account->role === UserRole::ADMIN && ! $this->hasOtherActiveAdmin($account)) {
+            return back()->with('error', 'Cannot archive the last remaining active Admin account.');
+        }
+
+        $this->revokeUserSessions($account);
         $account->delete();
 
         AuditLogger::log(
@@ -112,5 +175,21 @@ class CoreAccountController extends Controller
         );
 
         return back()->with('warning', "{$account->name} moved to Recycle Bin.");
+    }
+
+    private function hasOtherActiveAdmin(User $excluding): bool
+    {
+        return User::query()
+            ->where('role', UserRole::ADMIN->value)
+            ->where('is_active', true)
+            ->where('id', '!=', $excluding->id)
+            ->exists();
+    }
+
+    private function revokeUserSessions(User $account): void
+    {
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $account->id)->delete();
+        }
     }
 }

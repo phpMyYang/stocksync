@@ -12,6 +12,7 @@ use App\Models\Supplier;
 use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use InvalidArgumentException;
 
 class RecycleBinService
@@ -79,21 +80,47 @@ class RecycleBinService
         return $class::onlyTrashed()->findOrFail($id);
     }
 
+    public function safeForceDelete(Model $record): bool
+    {
+        try {
+            $record->forceDelete();
+
+            return true;
+        } catch (QueryException) {
+            return false;
+        }
+    }
+
     public function purgeExpired(): int
+    {
+        return $this->purgeExpiredDetailed()['purged'];
+    }
+
+    /**
+     * @return array{purged: int, skipped: int}
+     */
+    public function purgeExpiredDetailed(): array
     {
         $cutoff = now()->subDays($this->retentionDays());
         $purged = 0;
+        $skipped = 0;
 
         foreach (self::MODELS as $meta) {
             $class = $meta['class'];
             $expired = $class::onlyTrashed()->where('deleted_at', '<=', $cutoff)->get();
 
             foreach ($expired as $record) {
-                $record->forceDelete();
-                $purged++;
+                if ($this->safeForceDelete($record)) {
+                    $purged++;
+                } else {
+                    $skipped++;
+                }
             }
         }
 
-        return $purged;
+        return [
+            'purged' => $purged,
+            'skipped' => $skipped,
+        ];
     }
 }

@@ -47,10 +47,11 @@ class DatabaseBackupService
         return $backups;
     }
 
-    public function createBackup(): array
+    public function createBackup(string $prefix = 'stocksync_backup'): array
     {
         $conn = $this->dbConfig();
-        $filename = 'stocksync_backup_'.now()->format('Ymd_His').'.sql';
+        $safePrefix = preg_replace('/[^a-zA-Z0-9_-]/', '', $prefix) ?: 'stocksync_backup';
+        $filename = $safePrefix.'_'.now()->format('Ymd_His').'.sql';
         $fullPath = $this->backupDirectory().DIRECTORY_SEPARATOR.$filename;
         $dumpBin = $this->resolveBinary(['mariadb-dump', 'mysqldump']);
 
@@ -83,7 +84,7 @@ class DatabaseBackupService
         ];
     }
 
-    public function restoreBackup(string $filename): void
+    public function restoreBackup(string $filename): string
     {
         $fullPath = $this->resolveSafePath($filename);
         $checksumFile = $fullPath.'.sha256';
@@ -98,6 +99,9 @@ class DatabaseBackupService
         if (! hash_equals($storedHash, $actualHash)) {
             throw new RuntimeException('Backup integrity verification failed (SHA-256 mismatch).');
         }
+
+        // Always create an automatic pre-restore safety snapshot before overwriting live DB
+        $safetySnapshot = $this->createBackup('pre_restore');
 
         $conn = $this->dbConfig();
         $clientBin = $this->resolveBinary(['mariadb', 'mysql']);
@@ -117,6 +121,8 @@ class DatabaseBackupService
         if (! $result->successful()) {
             throw new RuntimeException('Database restore failed: '.trim($result->errorOutput()));
         }
+
+        return $safetySnapshot['filename'];
     }
 
     public function deleteBackup(string $filename): void

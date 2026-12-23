@@ -43,7 +43,7 @@ Route::prefix('request-supplies')->name('portal.requisitions.')->group(function 
         ->name('store');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'active'])->group(function () {
     // Shared Account Settings
     Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile');
     Route::post('/settings/profile', [ProfileController::class, 'update'])->name('settings.profile.update');
@@ -64,6 +64,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('/accounts', [CoreAccountController::class, 'index'])->name('accounts.index');
         Route::post('/accounts', [CoreAccountController::class, 'store'])->name('accounts.store');
+        Route::put('/accounts/{account}', [CoreAccountController::class, 'update'])->name('accounts.update');
         Route::patch('/accounts/{account}/toggle-status', [CoreAccountController::class, 'toggleStatus'])->name('accounts.toggle-status');
         Route::put('/accounts/{account}/reset-password', [CoreAccountController::class, 'resetPassword'])->name('accounts.reset-password');
         Route::delete('/accounts/{account}', [CoreAccountController::class, 'destroy'])->name('accounts.destroy');

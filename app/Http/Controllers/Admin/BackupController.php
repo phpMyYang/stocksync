@@ -48,10 +48,16 @@ class BackupController extends Controller
         ]);
 
         try {
-            $service->restoreBackup($filename);
-            AuditLogger::log('database_backup', 'restored_backup', "Restored database from backup {$filename}.");
+            $safetyFile = $service->restoreBackup($filename);
+            AuditLogger::log(
+                'database_backup',
+                'restored_backup',
+                "Restored database from backup {$filename} (safety snapshot: {$safetyFile}).",
+                null,
+                ['restored_from' => $filename, 'safety_snapshot' => $safetyFile]
+            );
 
-            return back()->with('warning', "Database successfully restored from {$filename}.");
+            return back()->with('warning', "Database restored from {$filename}. Pre-restore safety snapshot saved as {$safetyFile}.");
         } catch (Throwable $e) {
             return back()->with('error', $e->getMessage());
         }

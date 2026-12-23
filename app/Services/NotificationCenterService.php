@@ -17,6 +17,9 @@ use App\Models\WorkspaceNotification;
 use BackedEnum;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Throwable;
@@ -335,7 +338,20 @@ class NotificationCenterService
                 return;
             }
 
-            $adminModules = ['admin', 'accounts', 'backups', 'recycle_bin', 'settings', 'school_years', 'security', 'system'];
+            $adminModules = [
+                'admin',
+                'accounts',
+                'core_accounts',
+                'backups',
+                'database_backup',
+                'recycle_bin',
+                'settings',
+                'system_settings',
+                'school_years',
+                'security',
+                'system',
+                'system_maintenance',
+            ];
             $isAdminEvent = in_array($module, $adminModules, true)
                 || str_contains($action, 'backup')
                 || str_contains($action, 'restore')
@@ -371,6 +387,23 @@ class NotificationCenterService
                     'desc' => $log->description,
                 ],
                 'href' => $href,
+            ]);
+        });
+
+        Queue::failing(function (JobFailed $event) {
+            $failedCount = Schema::hasTable('failed_jobs')
+                ? max(1, (int) DB::table('failed_jobs')->count())
+                : 1;
+
+            self::notifyRole(UserRole::ADMIN, [
+                'category' => 'system',
+                'tone' => 'rose',
+                'icon' => 'alert',
+                'title_key' => 'notif.admin.failed_jobs_title',
+                'title_params' => ['count' => $failedCount],
+                'body_key' => 'notif.admin.failed_jobs_body',
+                'body_params' => [],
+                'href' => '/admin/dashboard',
             ]);
         });
     }

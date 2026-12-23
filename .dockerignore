@@ -9,3 +9,6 @@ storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
 .env
+storage/app/private
+storage/app/backups
+storage/app/public

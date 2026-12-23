@@ -256,7 +256,7 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'portal.confirm_dept': 'Department',
         'portal.confirm_requester': 'Requester',
         'portal.confirm_items': 'Items',
-        'portal.confirm_items_val': '{lines} line(s) · {units} total qty',
+        'portal.confirm_items_val': '{lines} {{lines|line|lines}} · {units} total qty',
 
         'portal.catalog_search_label': 'Search Available Office Supplies',
         'portal.catalog_search_placeholder': 'Type supply name or category...',

@@ -123,7 +123,7 @@ export default function ProductsIndex({
             details: [
                 {
                     label: t('head.prod.selected_items'),
-                    value: `${selection.selectedCount} ${t('head.prod.item_selected')}`,
+                    value: `${selection.selectedCount} ${t('head.prod.item_selected', { count: selection.selectedCount })}`,
                 },
             ],
         });
@@ -235,7 +235,7 @@ export default function ProductsIndex({
                 <div className="ss-card-body">
                     <TableSelectionBar
                         count={selection.selectedCount}
-                        itemLabel={t('head.prod.item_selected')}
+                        itemLabel={t('head.prod.item_selected', { count: selection.selectedCount })}
                         onClear={selection.clear}
                     >
                         <button

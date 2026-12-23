@@ -100,7 +100,7 @@ export const NOTIFICATION_TRANSLATIONS = {
         'notif.admin.maint_off_title': 'Maintenance Mode Disabled',
         'notif.admin.maint_off_body':
             'Normal access for Head, Staff, and Department Portal has resumed.',
-        'notif.admin.failed_jobs_title': '{count} Failed Queue Job(s)',
+        'notif.admin.failed_jobs_title': '{count} Failed Queue {{count|Job|Jobs}}',
         'notif.admin.failed_jobs_body': 'Inspect queue health and error logs in System Health.',
         'notif.admin.audit_title': 'System Event [{module}] · {action}',
         'notif.admin.audit_body': '{actor}: {desc}',

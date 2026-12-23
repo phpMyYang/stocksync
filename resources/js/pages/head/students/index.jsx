@@ -101,7 +101,7 @@ export default function StudentsIndex({
             details: [
                 {
                     label: t('head.stu.selected_records'),
-                    value: `${selection.selectedCount} ${t('head.stu.item_selected')}`,
+                    value: `${selection.selectedCount} ${t('head.stu.item_selected', { count: selection.selectedCount })}`,
                 },
             ],
         });
@@ -177,7 +177,9 @@ export default function StudentsIndex({
                     <div className="ss-card-body">
                         <TableSelectionBar
                             count={selection.selectedCount}
-                            itemLabel={t('head.stu.item_selected')}
+                            itemLabel={t('head.stu.item_selected', {
+                                count: selection.selectedCount,
+                            })}
                             onClear={selection.clear}
                         >
                             <button

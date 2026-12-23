@@ -209,7 +209,7 @@ export const STAFF_OPS_TRANSLATIONS = {
             'Selected kit items will be deducted from inventory and recorded for this student.',
         'staff.free.modal_confirm_btn': 'Release & Print Slip',
         'staff.free.total_units': 'Total Units',
-        'staff.free.total_units_val': '{count} item(s)',
+        'staff.free.total_units_val': '{count} {{count|item|items}}',
 
         // Claim Slip Modal
         'staff.free.slip_heading': 'Free Student Supplies Claim Slip',

@@ -2,10 +2,14 @@ import { useForm } from '@inertiajs/react';
 import {
     Activity,
     AlertOctagon,
+    CalendarDays,
     CheckCircle2,
+    Code2,
     Database,
+    Globe,
     HardDrive,
     MessageSquareWarning,
+    Radio,
     Server,
     ShieldAlert,
     ShieldCheck,
@@ -137,25 +141,52 @@ export default function AdminDashboard({ health }) {
                         tone="blue"
                     />
                     <div className="ss-card-body">
-                        <dl className="grid grid-cols-2 gap-y-2.5 text-sm">
-                            <dt className="text-slate-500">{t('admin.dash.env_label')}</dt>
-                            <dd className="font-semibold text-slate-900 uppercase">
-                                {env.app_env}
-                            </dd>
-                            <dt className="text-slate-500">{t('admin.dash.stack_label')}</dt>
-                            <dd className="font-semibold text-slate-900">
-                                v{env.laravel_version} / PHP {env.php_version}
-                            </dd>
-                            <dt className="text-slate-500">{t('admin.dash.db_queue_label')}</dt>
-                            <dd className="font-semibold text-slate-900">
-                                {env.database_driver} / {env.queue_driver}
-                            </dd>
-                            <dt className="text-slate-500">{t('admin.dash.broadcast_label')}</dt>
-                            <dd className="font-semibold text-slate-900">{env.broadcast_driver}</dd>
-                            <dt className="text-slate-500">{t('admin.dash.active_sy_label')}</dt>
-                            <dd className="font-semibold text-emerald-700">
-                                {sy?.name || t('admin.dash.not_configured')}
-                            </dd>
+                        <dl className="divide-y divide-slate-100 text-sm">
+                            <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt className="inline-flex items-center gap-2 text-slate-500">
+                                    <Globe className="h-4 w-4 text-blue-600 shrink-0" />
+                                    <span>{t('admin.dash.env_label')}</span>
+                                </dt>
+                                <dd className="font-semibold text-slate-900 uppercase">
+                                    {env.app_env}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt className="inline-flex items-center gap-2 text-slate-500">
+                                    <Code2 className="h-4 w-4 text-violet-600 shrink-0" />
+                                    <span>{t('admin.dash.stack_label')}</span>
+                                </dt>
+                                <dd className="font-semibold text-slate-900">
+                                    v{env.laravel_version} / PHP {env.php_version}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt className="inline-flex items-center gap-2 text-slate-500">
+                                    <Database className="h-4 w-4 text-emerald-600 shrink-0" />
+                                    <span>{t('admin.dash.db_queue_label')}</span>
+                                </dt>
+                                <dd className="font-semibold text-slate-900">
+                                    {env.database_driver} / {env.queue_driver}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt className="inline-flex items-center gap-2 text-slate-500">
+                                    <Radio className="h-4 w-4 text-amber-600 shrink-0" />
+                                    <span>{t('admin.dash.broadcast_label')}</span>
+                                </dt>
+                                <dd className="font-semibold text-slate-900">
+                                    {env.broadcast_driver}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt className="inline-flex items-center gap-2 text-slate-500">
+                                    <CalendarDays className="h-4 w-4 text-emerald-600 shrink-0" />
+                                    <span>{t('admin.dash.active_sy_label')}</span>
+                                </dt>
+                                <dd className="font-semibold text-emerald-700">
+                                    {sy?.name || t('admin.dash.not_configured')}
+                                </dd>
+                            </div>
                         </dl>
                     </div>
                 </div>

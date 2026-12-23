@@ -46,6 +46,18 @@ class ReleaseStudentKitAction
                 ]);
             }
 
+            $scheduleStatus = $campaign->scheduleStatus();
+            if ($scheduleStatus === 'upcoming') {
+                throw ValidationException::withMessages([
+                    'campaign_id' => 'This campaign is not open yet. Distribution starts on '.$campaign->starts_at?->format('Y-m-d').'.',
+                ]);
+            }
+            if ($scheduleStatus === 'ended') {
+                throw ValidationException::withMessages([
+                    'campaign_id' => 'This campaign distribution window ended on '.$campaign->ends_at?->format('Y-m-d').'.',
+                ]);
+            }
+
             if (! $this->progress->isStudentEligible($campaign, $student)) {
                 throw ValidationException::withMessages([
                     'student_id' => 'This student is not eligible for the selected campaign (grade/section or school year mismatch).',

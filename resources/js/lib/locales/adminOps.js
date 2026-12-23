@@ -27,6 +27,11 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.audit.actor_search': 'Search actor...',
         'admin.audit.system_role': 'System (Automated)',
         'admin.audit.export_csv': 'Export CSV',
+        'admin.audit.confirm_export_title': 'Export Audit Logs to CSV?',
+        'admin.audit.confirm_export_msg':
+            'Download the currently filtered audit trail records as a CSV file?',
+        'admin.audit.confirm_export_btn': 'Download CSV',
+        'admin.audit.export_records_detail': 'Matching Records',
         'admin.audit.inspect_action': 'Inspect Details',
         'admin.audit.modal_title': 'Audit Entry Metadata',
         'admin.audit.modal_target': 'Auditable Target',
@@ -242,6 +247,11 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.audit.actor_search': 'Maghanap ng user...',
         'admin.audit.system_role': 'Sistema (Awtomatiko)',
         'admin.audit.export_csv': 'I-export ang CSV',
+        'admin.audit.confirm_export_title': 'I-export ang Audit Logs sa CSV?',
+        'admin.audit.confirm_export_msg':
+            'I-download bilang CSV file ang mga kasalukuyang naka-filter na tala ng audit trail?',
+        'admin.audit.confirm_export_btn': 'I-download ang CSV',
+        'admin.audit.export_records_detail': 'Tugmang Tala',
         'admin.audit.inspect_action': 'Suriin ang Detalye',
         'admin.audit.modal_title': 'Metadata ng Audit Entry',
         'admin.audit.modal_target': 'Target na Tala',

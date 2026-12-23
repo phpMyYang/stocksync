@@ -22,7 +22,7 @@ class AuditLogController extends Controller
 
         $logs = $this->filteredQuery($filters)
             ->latest()
-            ->paginate(PerPage::resolve($request, 20))
+            ->paginate(PerPage::resolve($request, 10))
             ->withQueryString();
 
         $modules = ActivityLog::query()->distinct()->orderBy('module')->pluck('module');

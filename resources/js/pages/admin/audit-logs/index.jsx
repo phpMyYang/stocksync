@@ -23,10 +23,13 @@ import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import AuditLogDetailModal from '../../../components/admin/AuditLogDetailModal';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { formatNumber } from '../../../lib/format';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function AuditLogsIndex({ logs, modules = [], actors = [], filters = {} }) {
     const { t } = usePreferences();
+    const confirm = useConfirm();
     const [search, setSearch] = useState(filters.search || '');
     const [moduleFilter, setModuleFilter] = useState(filters.module || '');
     const [roleFilter, setRoleFilter] = useState(filters.role || '');
@@ -103,10 +106,45 @@ export default function AuditLogsIndex({ logs, modules = [], actors = [], filter
     }, [search, moduleFilter, roleFilter, actorFilter, dateFrom, dateTo]);
 
     const rows = logs?.data || [];
+    const totalRows = logs?.total ?? rows.length;
     const rowOffset = getRowOffset(logs);
     const hasFilters = Boolean(
         search || moduleFilter || roleFilter || actorFilter || dateFrom || dateTo
     );
+
+    const handleExportCsv = async () => {
+        const details = [
+            {
+                label: t('admin.audit.export_records_detail'),
+                value: formatNumber(totalRows),
+            },
+        ];
+
+        if (moduleFilter) {
+            details.push({ label: t('admin.audit.module_filter'), value: moduleFilter });
+        }
+        if (roleFilter) {
+            const roleLabel = roleOptions.find((r) => r.value === roleFilter)?.label || roleFilter;
+            details.push({ label: t('admin.audit.role_filter'), value: roleLabel });
+        }
+        if (dateFrom || dateTo) {
+            details.push({
+                label: t('head.reports.period_label').replace(':', ''),
+                value: `${dateFrom || '—'} → ${dateTo || '—'}`,
+            });
+        }
+
+        const ok = await confirm({
+            title: t('admin.audit.confirm_export_title'),
+            message: t('admin.audit.confirm_export_msg'),
+            confirmLabel: t('admin.audit.confirm_export_btn'),
+            tone: 'emerald',
+            details,
+        });
+        if (!ok) return;
+
+        window.location.assign(exportCsvUrl);
+    };
 
     return (
         <AppLayout title="Immutable Audit Trail & System Logs">
@@ -185,18 +223,20 @@ export default function AuditLogsIndex({ logs, modules = [], actors = [], filter
                     subtitle={t('admin.audit.table_sub')}
                     tone="violet"
                     action={
-                        <a
-                            href={exportCsvUrl}
+                        <button
+                            type="button"
+                            disabled={totalRows === 0}
+                            onClick={handleExportCsv}
                             className="ss-btn-sm border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-800"
                         >
                             <Download className="h-3.5 w-3.5" />
                             {t('admin.audit.export_csv')}
-                        </a>
+                        </button>
                     }
                 />
                 <div className="ss-card-body">
                     <div className="ss-table-wrap">
-                        <table className="ss-table min-w-[820px]">
+                        <table className="ss-table min-w-[880px]">
                             <thead>
                                 <tr>
                                     <th className="ss-th-num">#</th>
@@ -204,7 +244,7 @@ export default function AuditLogsIndex({ logs, modules = [], actors = [], filter
                                     <th>{t('admin.audit.col_actor')}</th>
                                     <th>{t('admin.audit.col_module_action')}</th>
                                     <th>{t('admin.audit.col_desc')}</th>
-                                    <th>{t('admin.audit.col_ip')}</th>
+                                    <th className="whitespace-nowrap">{t('admin.audit.col_ip')}</th>
                                     <th className="ss-sticky-action-th">
                                         {t('pos.sales.col_actions')}
                                     </th>
@@ -238,7 +278,7 @@ export default function AuditLogsIndex({ logs, modules = [], actors = [], filter
                                                 {log.description}
                                             </div>
                                         </td>
-                                        <td className="py-2.5 px-3 font-mono text-slate-500">
+                                        <td className="py-2.5 px-3 font-mono text-slate-500 whitespace-nowrap">
                                             {log.ip_address || '-'}
                                         </td>
                                         <td className="py-2.5 ss-sticky-action-td">

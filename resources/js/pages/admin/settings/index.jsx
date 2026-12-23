@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
     Building2,
@@ -159,11 +159,32 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                         <div>
                             <FieldLabel icon={Image}>{t('admin.set.school_logo')}</FieldLabel>
                             {settings?.school_logo && (
-                                <img
-                                    src={`/storage/${settings.school_logo}`}
-                                    alt="School logo"
-                                    className="h-12 w-12 rounded-xl object-cover border border-slate-200 mb-2"
-                                />
+                                <div className="flex items-center gap-3 mb-2">
+                                    <img
+                                        src={`/storage/${settings.school_logo}`}
+                                        alt="School logo"
+                                        className="h-12 w-12 rounded-xl object-cover border border-slate-200"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={async () => {
+                                            const ok = await confirm({
+                                                title: t('admin.set.confirm_remove_logo_title'),
+                                                message: t('admin.set.confirm_remove_logo_msg'),
+                                                confirmLabel: t('admin.set.remove_logo_btn'),
+                                                tone: 'rose',
+                                            });
+                                            if (!ok) return;
+                                            router.delete('/admin/settings/logo', {
+                                                preserveScroll: true,
+                                            });
+                                        }}
+                                        className="ss-btn-sm border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700"
+                                    >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                        {t('admin.set.remove_logo_btn')}
+                                    </button>
+                                </div>
                             )}
                             <input
                                 type="file"

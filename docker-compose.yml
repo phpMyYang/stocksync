@@ -96,6 +96,20 @@ services:
     networks:
       - stocksync_net
 
+  scheduler:
+    image: stocksync-app
+    container_name: stocksync_scheduler
+    restart: unless-stopped
+    working_dir: /var/www/html
+    command: php artisan schedule:work
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - stocksync_net
+
 volumes:
   mariadb_data:
 

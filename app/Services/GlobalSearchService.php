@@ -285,7 +285,7 @@ class GlobalSearchService
                     'title' => $u->name,
                     'subtitle' => $u->email,
                     'badge' => strtoupper((string) $u->role?->value),
-                    'href' => '/admin/accounts',
+                    'href' => '/admin/accounts?search='.urlencode($u->email),
                     'icon' => 'user',
                 ])->all(),
             ];
@@ -335,7 +335,7 @@ class GlobalSearchService
                     'title' => $p->name,
                     'subtitle' => "SKU: {$p->sku} (Read-only inspection)",
                     'badge' => "Stock: {$p->stock_quantity}",
-                    'href' => '/admin/inspection?tab=inventory',
+                    'href' => '/admin/inspection?tab=inventory&search='.urlencode($p->sku),
                     'icon' => 'package',
                 ])->all(),
             ];
@@ -356,7 +356,7 @@ class GlobalSearchService
                     'title' => $s->receipt_number,
                     'subtitle' => 'Read-only POS inspection',
                     'badge' => '₱'.number_format((float) $s->total_amount, 2),
-                    'href' => '/admin/inspection?tab=pos',
+                    'href' => '/admin/inspection?tab=pos&search='.urlencode($s->receipt_number),
                     'icon' => 'receipt',
                 ])->all(),
             ];

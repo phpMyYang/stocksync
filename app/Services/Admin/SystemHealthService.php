@@ -8,6 +8,7 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 class SystemHealthService
@@ -32,16 +33,50 @@ class SystemHealthService
                 'total' => User::count(),
                 'active' => User::where('is_active', true)->count(),
                 'inactive' => User::where('is_active', false)->count(),
-                'active_sessions' => DB::table('sessions')->where('last_activity', '>=', now()->subMinutes(30)->timestamp)->count(),
+                'active_sessions' => Schema::hasTable('sessions')
+                    ? DB::table('sessions')->where('last_activity', '>=', now()->subMinutes(30)->timestamp)->count()
+                    : 0,
             ],
             'queues' => [
-                'pending_jobs' => DB::table('jobs')->count(),
-                'failed_jobs' => DB::table('failed_jobs')->count(),
+                'pending_jobs' => Schema::hasTable('jobs') ? DB::table('jobs')->count() : 0,
+                'failed_jobs' => Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->count() : 0,
             ],
+            'failed_job_entries' => $this->failedJobEntries(),
             'active_school_year' => SchoolYear::where('is_active', true)->first(['id', 'name', 'starts_at', 'ends_at']),
             'recent_audit_count' => ActivityLog::where('created_at', '>=', now()->subDay())->count(),
             'recent_errors' => $this->recentLogErrors(),
         ];
+    }
+
+    private function failedJobEntries(int $limit = 10): array
+    {
+        if (! Schema::hasTable('failed_jobs')) {
+            return [];
+        }
+
+        return DB::table('failed_jobs')
+            ->orderByDesc('failed_at')
+            ->limit($limit)
+            ->get(['id', 'uuid', 'queue', 'payload', 'exception', 'failed_at'])
+            ->map(function ($job) {
+                $payload = json_decode((string) $job->payload, true);
+                $displayName = is_array($payload)
+                    ? ($payload['displayName'] ?? $payload['job'] ?? 'Queued Job')
+                    : 'Queued Job';
+                $exceptionText = trim((string) $job->exception);
+                $firstLine = strtok($exceptionText, "\n") ?: 'Job execution failed.';
+
+                return [
+                    'id' => $job->id,
+                    'uuid' => $job->uuid,
+                    'queue' => $job->queue,
+                    'job_name' => $displayName,
+                    'exception_preview' => mb_strimwidth($firstLine, 0, 220, '...'),
+                    'exception_full' => mb_strimwidth($exceptionText, 0, 2500, "\n..."),
+                    'failed_at' => (string) $job->failed_at,
+                ];
+            })
+            ->all();
     }
 
     private function databaseStats(): array

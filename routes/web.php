@@ -43,7 +43,7 @@ Route::prefix('request-supplies')->name('portal.requisitions.')->group(function 
         ->name('store');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'active'])->group(function () {
     // Shared Account Settings
     Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile');
     Route::post('/settings/profile', [ProfileController::class, 'update'])->name('settings.profile.update');
@@ -61,23 +61,37 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::post('/maintenance', [AdminDashboardController::class, 'toggleMaintenance'])->name('maintenance.toggle');
+        Route::post('/maintenance/logout-sessions', [AdminDashboardController::class, 'logoutNonAdminSessions'])->name('maintenance.logout-sessions');
+        Route::post('/system/clear-cache', [AdminDashboardController::class, 'clearCache'])->name('system.clear-cache');
+        Route::post('/system/clear-logs', [AdminDashboardController::class, 'clearLogs'])->name('system.clear-logs');
+        Route::post('/failed-jobs/retry-all', [AdminDashboardController::class, 'retryAllFailedJobs'])->name('failed-jobs.retry-all');
+        Route::post('/failed-jobs/flush', [AdminDashboardController::class, 'flushFailedJobs'])->name('failed-jobs.flush');
+        Route::post('/failed-jobs/{uuid}/retry', [AdminDashboardController::class, 'retryFailedJob'])->name('failed-jobs.retry');
+        Route::delete('/failed-jobs/{uuid}', [AdminDashboardController::class, 'deleteFailedJob'])->name('failed-jobs.destroy');
 
         Route::get('/accounts', [CoreAccountController::class, 'index'])->name('accounts.index');
         Route::post('/accounts', [CoreAccountController::class, 'store'])->name('accounts.store');
+        Route::put('/accounts/{account}', [CoreAccountController::class, 'update'])->name('accounts.update');
         Route::patch('/accounts/{account}/toggle-status', [CoreAccountController::class, 'toggleStatus'])->name('accounts.toggle-status');
         Route::put('/accounts/{account}/reset-password', [CoreAccountController::class, 'resetPassword'])->name('accounts.reset-password');
         Route::delete('/accounts/{account}', [CoreAccountController::class, 'destroy'])->name('accounts.destroy');
 
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::delete('/settings/logo', [SettingsController::class, 'removeLogo'])->name('settings.logo.destroy');
         Route::post('/school-years', [SettingsController::class, 'storeSchoolYear'])->name('school-years.store');
+        Route::put('/school-years/{schoolYear}', [SettingsController::class, 'updateSchoolYear'])->name('school-years.update');
         Route::patch('/school-years/{schoolYear}/activate', [SettingsController::class, 'activateSchoolYear'])->name('school-years.activate');
         Route::patch('/school-years/{schoolYear}/archive', [SettingsController::class, 'archiveSchoolYear'])->name('school-years.archive');
+        Route::patch('/school-years/{schoolYear}/unarchive', [SettingsController::class, 'unarchiveSchoolYear'])->name('school-years.unarchive');
+        Route::delete('/school-years/{schoolYear}', [SettingsController::class, 'destroySchoolYear'])->name('school-years.destroy');
 
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('/audit-logs/export-csv', [AuditLogController::class, 'exportCsv'])->name('audit-logs.export-csv');
 
         Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
         Route::post('/backups', [BackupController::class, 'store'])->name('backups.store');
+        Route::post('/backups/upload', [BackupController::class, 'upload'])->name('backups.upload');
         Route::get('/backups/{filename}/download', [BackupController::class, 'download'])->name('backups.download');
         Route::post('/backups/{filename}/restore', [BackupController::class, 'restore'])->name('backups.restore');
         Route::delete('/backups/{filename}', [BackupController::class, 'destroy'])->name('backups.destroy');

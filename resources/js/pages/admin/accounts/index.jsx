@@ -1,6 +1,18 @@
-import { useMemo } from 'react';
-import { useForm, usePage } from '@inertiajs/react';
-import { KeyRound, Lock, Mail, Shield, ShieldCheck, User, UserCog, UserPlus } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { router, useForm, usePage } from '@inertiajs/react';
+import {
+    Filter,
+    KeyRound,
+    Lock,
+    Mail,
+    RotateCcw,
+    Search,
+    Shield,
+    ShieldCheck,
+    User,
+    UserCog,
+    UserPlus,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
@@ -12,12 +24,17 @@ import CoreAccountRow from '../../../components/admin/CoreAccountRow';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
-export default function CoreAccountsIndex({ accounts = null }) {
+export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
     const { t } = usePreferences();
     const confirm = useConfirm();
     const accountRows = Array.isArray(accounts) ? accounts : accounts?.data || [];
     const currentUserId = usePage().props.auth?.user?.id;
     const rowOffset = getRowOffset(accounts);
+
+    const [search, setSearch] = useState(filters.search || '');
+    const [roleFilter, setRoleFilter] = useState(filters.role || '');
+    const [statusFilter, setStatusFilter] = useState(filters.status || '');
+    const firstRender = useRef(true);
 
     const roleOptions = useMemo(
         () => [
@@ -26,6 +43,41 @@ export default function CoreAccountsIndex({ accounts = null }) {
         ],
         [t]
     );
+
+    const roleFilterOptions = useMemo(
+        () => [{ value: '', label: t('admin.acc.all_roles') }, ...roleOptions],
+        [roleOptions, t]
+    );
+
+    const statusFilterOptions = useMemo(
+        () => [
+            { value: '', label: t('admin.acc.all_statuses') },
+            { value: 'active', label: t('head.cat.active') },
+            { value: 'inactive', label: t('head.cat.inactive') },
+        ],
+        [t]
+    );
+
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return;
+        }
+
+        const timer = setTimeout(() => {
+            router.get(
+                '/admin/accounts',
+                {
+                    search: search || undefined,
+                    role: roleFilter || undefined,
+                    status: statusFilter || undefined,
+                },
+                { preserveState: true, replace: true }
+            );
+        }, 300);
+
+        return () => clearTimeout(timer);
+    }, [search, roleFilter, statusFilter]);
 
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
@@ -56,6 +108,8 @@ export default function CoreAccountsIndex({ accounts = null }) {
             onSuccess: () => reset(),
         });
     };
+
+    const hasFilters = Boolean(search || roleFilter || statusFilter);
 
     return (
         <AppLayout title="Core Account Management (Admin & Head)">
@@ -181,6 +235,43 @@ export default function CoreAccountsIndex({ accounts = null }) {
                 </form>
             </div>
 
+            <div className="ss-card p-4 mb-5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <FieldLabel icon={Search}>{t('admin.acc.search_label')}</FieldLabel>
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder={t('admin.acc.search_placeholder')}
+                            className="ss-input"
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel icon={Shield}>{t('admin.acc.role_label')}</FieldLabel>
+                        <PremiumSelect
+                            searchable={false}
+                            clearable
+                            value={roleFilter}
+                            onChange={setRoleFilter}
+                            options={roleFilterOptions}
+                            placeholder={t('admin.acc.all_roles')}
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel icon={Filter}>{t('staff.req.col_status')}</FieldLabel>
+                        <PremiumSelect
+                            searchable={false}
+                            clearable
+                            value={statusFilter}
+                            onChange={setStatusFilter}
+                            options={statusFilterOptions}
+                            placeholder={t('admin.acc.all_statuses')}
+                        />
+                    </div>
+                </div>
+            </div>
+
             <div className="ss-card overflow-hidden">
                 <CardHeader
                     icon={UserCog}
@@ -190,7 +281,7 @@ export default function CoreAccountsIndex({ accounts = null }) {
                 />
                 <div className="ss-card-body">
                     <div className="ss-table-wrap">
-                        <table className="ss-table min-w-[680px]">
+                        <table className="ss-table min-w-[700px]">
                             <thead>
                                 <tr>
                                     <th className="ss-th-num">#</th>
@@ -218,8 +309,30 @@ export default function CoreAccountsIndex({ accounts = null }) {
                                                 icon={UserCog}
                                                 tone="blue"
                                                 compact
-                                                title={t('admin.acc.empty_title')}
-                                                description={t('admin.acc.empty_desc')}
+                                                title={
+                                                    hasFilters
+                                                        ? t('admin.acc.empty_filter_title')
+                                                        : t('admin.acc.empty_title')
+                                                }
+                                                description={
+                                                    hasFilters
+                                                        ? t('admin.acc.empty_filter_desc')
+                                                        : t('admin.acc.empty_desc')
+                                                }
+                                                action={
+                                                    hasFilters
+                                                        ? {
+                                                              label: t('head.prod.reset_filters'),
+                                                              icon: RotateCcw,
+                                                              variant: 'outline',
+                                                              onClick: () => {
+                                                                  setSearch('');
+                                                                  setRoleFilter('');
+                                                                  setStatusFilter('');
+                                                              },
+                                                          }
+                                                        : null
+                                                }
                                             />
                                         </td>
                                     </tr>

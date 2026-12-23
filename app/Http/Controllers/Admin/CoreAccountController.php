@@ -22,14 +22,44 @@ class CoreAccountController extends Controller
 {
     public function index(Request $request): Response
     {
+        $filters = [
+            'search' => trim($request->string('search')->toString()),
+            'role' => in_array($request->string('role')->toString(), [UserRole::ADMIN->value, UserRole::HEAD->value], true)
+                ? $request->string('role')->toString()
+                : '',
+            'status' => in_array($request->string('status')->toString(), ['active', 'inactive'], true)
+                ? $request->string('status')->toString()
+                : '',
+        ];
+
         $accounts = User::query()
             ->whereIn('role', [UserRole::ADMIN->value, UserRole::HEAD->value])
+            ->when($filters['search'] !== '', function ($q) use ($filters) {
+                $like = '%'.addcslashes($filters['search'], '%_\\').'%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('email', 'like', $like);
+                });
+            })
+            ->when($filters['role'] !== '', fn ($q) => $q->where('role', $filters['role']))
+            ->when($filters['status'] !== '', fn ($q) => $q->where('is_active', $filters['status'] === 'active'))
             ->latest()
-            ->paginate(PerPage::resolve($request, 10), ['id', 'name', 'email', 'role', 'is_active', 'email_verified_at', 'created_at'])
-            ->withQueryString();
+            ->paginate(PerPage::resolve($request, 10), ['id', 'name', 'email', 'role', 'is_active', 'email_verified_at', 'override_pin', 'created_at'])
+            ->withQueryString()
+            ->through(fn (User $user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role?->value ?? (string) $user->role,
+                'is_active' => (bool) $user->is_active,
+                'email_verified_at' => $user->email_verified_at?->toISOString(),
+                'has_override_pin' => ! empty($user->override_pin),
+                'created_at' => $user->created_at?->toISOString(),
+            ]);
 
         return Inertia::render('admin/accounts/index', [
             'accounts' => $accounts,
+            'filters' => $filters,
         ]);
     }
 

@@ -61,6 +61,13 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::post('/maintenance', [AdminDashboardController::class, 'toggleMaintenance'])->name('maintenance.toggle');
+        Route::post('/maintenance/logout-sessions', [AdminDashboardController::class, 'logoutNonAdminSessions'])->name('maintenance.logout-sessions');
+        Route::post('/system/clear-cache', [AdminDashboardController::class, 'clearCache'])->name('system.clear-cache');
+        Route::post('/system/clear-logs', [AdminDashboardController::class, 'clearLogs'])->name('system.clear-logs');
+        Route::post('/failed-jobs/retry-all', [AdminDashboardController::class, 'retryAllFailedJobs'])->name('failed-jobs.retry-all');
+        Route::post('/failed-jobs/flush', [AdminDashboardController::class, 'flushFailedJobs'])->name('failed-jobs.flush');
+        Route::post('/failed-jobs/{uuid}/retry', [AdminDashboardController::class, 'retryFailedJob'])->name('failed-jobs.retry');
+        Route::delete('/failed-jobs/{uuid}', [AdminDashboardController::class, 'deleteFailedJob'])->name('failed-jobs.destroy');
 
         Route::get('/accounts', [CoreAccountController::class, 'index'])->name('accounts.index');
         Route::post('/accounts', [CoreAccountController::class, 'store'])->name('accounts.store');

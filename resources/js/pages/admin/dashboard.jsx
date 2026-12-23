@@ -15,6 +15,8 @@ import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 import { CardHeader, KpiCard } from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
+import SystemUtilitiesCard from '../../components/admin/SystemUtilitiesCard';
+import FailedJobsCard from '../../components/admin/FailedJobsCard';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
 import { formatCompactNumber, formatNumber } from '../../lib/format';
 import { usePreferences } from '../../contexts/PreferencesContext';
@@ -29,10 +31,12 @@ export default function AdminDashboard({ health }) {
     const queues = health?.queues || {};
     const sy = health?.active_school_year;
     const errors = health?.recent_errors || [];
+    const failedJobEntries = health?.failed_job_entries || [];
 
     const { data, setData, post, processing } = useForm({
         enabled: !!env.maintenance_mode,
         message: env.maintenance_message || '',
+        force_logout_non_admins: false,
     });
 
     const submitMaintenance = async (e) => {
@@ -178,15 +182,31 @@ export default function AdminDashboard({ health }) {
                     />
 
                     <form onSubmit={submitMaintenance} className="ss-card-body space-y-4">
-                        <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={data.enabled}
-                                onChange={(e) => setData('enabled', e.target.checked)}
-                                className="rounded border-slate-300 text-amber-600 focus:ring-amber-500"
-                            />
-                            {t('admin.dash.maint_toggle')}
-                        </label>
+                        <div className="space-y-2">
+                            <label className="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={data.enabled}
+                                    onChange={(e) => setData('enabled', e.target.checked)}
+                                    className="rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+                                />
+                                {t('admin.dash.maint_toggle')}
+                            </label>
+
+                            {data.enabled && (
+                                <label className="flex items-center gap-2 text-xs font-medium text-amber-800 cursor-pointer pl-6">
+                                    <input
+                                        type="checkbox"
+                                        checked={data.force_logout_non_admins}
+                                        onChange={(e) =>
+                                            setData('force_logout_non_admins', e.target.checked)
+                                        }
+                                        className="rounded border-amber-300 text-amber-600 focus:ring-amber-500"
+                                    />
+                                    {t('admin.dash.maint_kick_toggle')}
+                                </label>
+                            )}
+                        </div>
 
                         <div>
                             <FieldLabel
@@ -223,6 +243,13 @@ export default function AdminDashboard({ health }) {
                     </form>
                 </div>
             </div>
+
+            <SystemUtilitiesCard
+                activeSessions={Number(users.active_sessions || 0)}
+                hasErrors={errors.length > 0}
+            />
+
+            <FailedJobsCard jobs={failedJobEntries} totalFailed={Number(queues.failed_jobs || 0)} />
 
             <div className="ss-card overflow-hidden">
                 <CardHeader

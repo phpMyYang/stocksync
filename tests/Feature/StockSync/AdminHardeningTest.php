@@ -13,6 +13,7 @@ use App\Models\WorkspaceNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AdminHardeningTest extends TestCase
@@ -41,7 +42,6 @@ class AdminHardeningTest extends TestCase
         $admin = User::factory()->create(['role' => UserRole::ADMIN, 'is_active' => true]);
         $head = User::factory()->create(['role' => UserRole::HEAD, 'is_active' => true]);
 
-        // Seed a simulated active session for Head
         DB::table('sessions')->insert([
             'id' => 'test-head-session-id',
             'user_id' => $head->id,
@@ -51,7 +51,6 @@ class AdminHardeningTest extends TestCase
             'last_activity' => now()->timestamp,
         ]);
 
-        // Update Head account details & override PIN
         $this->actingAs($admin)
             ->put("/admin/accounts/{$head->id}", [
                 'name' => 'Updated Operations Head',
@@ -67,7 +66,6 @@ class AdminHardeningTest extends TestCase
         $this->assertSame('updated.head@school.edu.ph', $head->email);
         $this->assertTrue(Hash::check('654321', $head->override_pin));
 
-        // Deactivating Head revokes their active DB sessions
         $this->actingAs($admin)
             ->patch("/admin/accounts/{$head->id}/toggle-status")
             ->assertRedirect();
@@ -75,7 +73,6 @@ class AdminHardeningTest extends TestCase
         $this->assertFalse($head->fresh()->is_active);
         $this->assertSame(0, DB::table('sessions')->where('user_id', $head->id)->count());
 
-        // Cannot demote own active Admin account
         $this->actingAs($admin)
             ->put("/admin/accounts/{$admin->id}", [
                 'name' => $admin->name,
@@ -142,7 +139,6 @@ class AdminHardeningTest extends TestCase
             'is_active' => true,
         ]);
 
-        // Attach historical stock ledger entry (restrictOnDelete FK)
         StockMovement::create([
             'product_id' => $lockedProduct->id,
             'movement_type' => StockMovementType::STOCK_IN,
@@ -168,7 +164,6 @@ class AdminHardeningTest extends TestCase
         $lockedProduct->delete();
         $freeProduct->delete();
 
-        // Single purge on FK-locked product returns graceful error, NOT 500
         $this->actingAs($admin)
             ->delete("/admin/recycle-bin/product/{$lockedProduct->id}")
             ->assertRedirect()
@@ -176,7 +171,6 @@ class AdminHardeningTest extends TestCase
 
         $this->assertNotNull(Product::withTrashed()->find($lockedProduct->id));
 
-        // Bulk purge deletes unreferenced product and skips locked product cleanly
         $this->actingAs($admin)
             ->post('/admin/recycle-bin/bulk-purge', [
                 'items' => [
@@ -190,7 +184,6 @@ class AdminHardeningTest extends TestCase
         $this->assertNull(Product::withTrashed()->find($freeProduct->id));
         $this->assertNotNull(Product::withTrashed()->find($lockedProduct->id));
 
-        // Backdate locked product past retention and run expired purge without crash
         DB::table('products')
             ->where('id', $lockedProduct->id)
             ->update(['deleted_at' => now()->subDays(45)]);
@@ -201,5 +194,114 @@ class AdminHardeningTest extends TestCase
             ->assertSessionHas('warning');
 
         $this->assertNotNull(Product::withTrashed()->find($lockedProduct->id));
+    }
+
+    public function test_admin_system_utilities_and_failed_jobs_manager(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN, 'is_active' => true]);
+        $head = User::factory()->create(['role' => UserRole::HEAD, 'is_active' => true]);
+
+        DB::table('sessions')->insert([
+            [
+                'id' => 'admin-sess-keep',
+                'user_id' => $admin->id,
+                'ip_address' => '127.0.0.1',
+                'user_agent' => 'PHPUnit',
+                'payload' => 'a',
+                'last_activity' => now()->timestamp,
+            ],
+            [
+                'id' => 'head-sess-kick',
+                'user_id' => $head->id,
+                'ip_address' => '127.0.0.1',
+                'user_agent' => 'PHPUnit',
+                'payload' => 'b',
+                'last_activity' => now()->timestamp,
+            ],
+        ]);
+
+        // Standalone force logout non-admin sessions
+        $this->actingAs($admin)
+            ->post('/admin/maintenance/logout-sessions')
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+
+        $this->assertSame(1, DB::table('sessions')->where('user_id', $admin->id)->count());
+        $this->assertSame(0, DB::table('sessions')->where('user_id', $head->id)->count());
+
+        // Re-seed Head session and verify maintenance toggle with force logout kicks Head
+        DB::table('sessions')->insert([
+            'id' => 'head-sess-kick-2',
+            'user_id' => $head->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+            'payload' => 'c',
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $this->actingAs($admin)
+            ->post('/admin/maintenance', [
+                'enabled' => true,
+                'message' => 'Scheduled update',
+                'force_logout_non_admins' => true,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+
+        $this->assertSame(1, DB::table('sessions')->where('user_id', $admin->id)->count());
+        $this->assertSame(0, DB::table('sessions')->where('user_id', $head->id)->count());
+
+        // Clear cache & clear logs endpoints succeed
+        $this->actingAs($admin)->post('/admin/system/clear-cache')->assertRedirect()->assertSessionHas('success');
+        $this->actingAs($admin)->post('/admin/system/clear-logs')->assertRedirect()->assertSessionHas('info');
+
+        // Seed 2 failed jobs and test delete + flush
+        $uuid1 = (string) Str::uuid();
+        $uuid2 = (string) Str::uuid();
+        DB::table('failed_jobs')->insert([
+            [
+                'uuid' => $uuid1,
+                'connection' => 'database',
+                'queue' => 'default',
+                'payload' => json_encode(['displayName' => 'App\\Jobs\\ImportStudentsJob']),
+                'exception' => "RuntimeException: Test failure 1\n#0 test.php(1)",
+                'failed_at' => now(),
+            ],
+            [
+                'uuid' => $uuid2,
+                'connection' => 'database',
+                'queue' => 'default',
+                'payload' => json_encode(['displayName' => 'App\\Jobs\\ImportStudentsJob']),
+                'exception' => "RuntimeException: Test failure 2\n#0 test.php(2)",
+                'failed_at' => now(),
+            ],
+        ]);
+
+        $this->actingAs($admin)->get('/admin/dashboard')->assertOk();
+
+        $this->actingAs($admin)
+            ->delete("/admin/failed-jobs/{$uuid1}")
+            ->assertRedirect()
+            ->assertSessionHas('info');
+        $this->assertSame(1, DB::table('failed_jobs')->count());
+
+        $this->actingAs($admin)
+            ->post('/admin/failed-jobs/flush')
+            ->assertRedirect()
+            ->assertSessionHas('warning');
+        $this->assertSame(0, DB::table('failed_jobs')->count());
+    }
+
+    public function test_admin_can_filter_core_accounts_by_search_role_and_status(): void
+    {
+        $admin = User::factory()->create(['name' => 'Alpha Admin', 'role' => UserRole::ADMIN, 'is_active' => true]);
+        User::factory()->create(['name' => 'Beta Head Active', 'role' => UserRole::HEAD, 'is_active' => true]);
+        User::factory()->create(['name' => 'Gamma Head Inactive', 'role' => UserRole::HEAD, 'is_active' => false]);
+
+        $this->actingAs($admin)
+            ->get('/admin/accounts?search=Gamma&role=head&status=inactive')
+            ->assertOk()
+            ->assertSee('Gamma Head Inactive')
+            ->assertDontSee('Beta Head Active');
     }
 }

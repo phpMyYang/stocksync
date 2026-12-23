@@ -9,21 +9,21 @@ use App\Http\Requests\Requisition\ReviewRequisitionRequest;
 use App\Models\Department;
 use App\Models\Requisition;
 use App\Models\SystemSetting;
-use App\Services\Requisition\DepartmentQuotaService;
 use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class RequisitionController extends Controller
 {
-    public function index(Request $request, DepartmentQuotaService $quotaService): Response
+    public function index(Request $request): Response
     {
         $filters = $request->only(['status', 'department_id', 'search']);
 
-        $paginator = Requisition::query()
+        $requisitions = Requisition::query()
             ->with([
                 'department:id,name,code,monthly_quota',
                 'encoder:id,name',
@@ -45,35 +45,32 @@ class RequisitionController extends Controller
             ->paginate(PerPage::resolve($request, 10))
             ->withQueryString();
 
-        $deptIds = $paginator->getCollection()->pluck('department_id')->filter()->unique()->values()->all();
-        $spendMap = $quotaService->monthlySpendMap($deptIds);
+        $departmentMonthlyUsed = DB::table('requisitions')
+            ->join('requisition_items', 'requisitions.id', '=', 'requisition_items.requisition_id')
+            ->join('products', 'requisition_items.product_id', '=', 'products.id')
+            ->where('requisitions.status', RequisitionStatus::RELEASED->value)
+            ->whereBetween('requisitions.released_at', [now()->startOfMonth(), now()->endOfMonth()])
+            ->groupBy('requisitions.department_id')
+            ->selectRaw('requisitions.department_id, COALESCE(SUM(requisition_items.released_qty * products.cost_price), 0) as used_amount')
+            ->pluck('used_amount', 'department_id')
+            ->map(fn ($v) => round((float) $v, 2))
+            ->all();
 
-        $requisitions = $paginator->through(function (Requisition $req) use ($spendMap, $quotaService) {
-            $quota = $req->department?->monthly_quota !== null
-                ? (float) $req->department->monthly_quota
-                : null;
-            $used = $spendMap[$req->department_id] ?? 0.0;
-
-            $req->setAttribute('quota_summary', $quotaService->formatSummary($quota, $used));
-
-            return $req;
-        });
-
-        $settings = Schema::hasTable('system_settings')
+        $brandingSettings = Schema::hasTable('system_settings')
             ? SystemSetting::query()
-                ->whereIn('key', ['school_name', 'school_logo', 'receipt_header'])
+                ->whereIn('key', ['school_name', 'school_logo'])
                 ->pluck('value', 'key')
             : collect();
 
         return Inertia::render('head/requisitions/index', [
             'requisitions' => $requisitions,
             'departments' => Department::query()->orderBy('name')->get(['id', 'name', 'code']),
-            'filters' => $filters,
+            'departmentMonthlyUsed' => $departmentMonthlyUsed,
             'branding' => [
-                'school_name' => $settings['school_name'] ?? 'StockSync Academy',
-                'school_logo' => $settings['school_logo'] ?? null,
-                'receipt_header' => $settings['receipt_header'] ?? '',
+                'school_name' => $brandingSettings['school_name'] ?? 'StockSync Academy',
+                'school_logo' => $brandingSettings['school_logo'] ?? null,
             ],
+            'filters' => $filters,
             'stats' => [
                 'pending' => Requisition::where('status', RequisitionStatus::PENDING)->count(),
                 'ready' => Requisition::whereIn('status', [

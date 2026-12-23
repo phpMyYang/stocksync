@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Check, PackageCheck, StickyNote, X } from 'lucide-react';
+import { AlertTriangle, Check, FileText, PackageCheck, StickyNote, X } from 'lucide-react';
+import { formatCurrency } from '../../lib/format';
 import { TableCheckbox } from '../ui/TableUtils';
 import FieldLabel from '../ui/FieldLabel';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
-export default function RequisitionReviewCard({ req }) {
+export default function RequisitionReviewCard({ req, monthlyUsed = 0, onViewSlip }) {
     const { t } = usePreferences();
     const [qtyMap, setQtyMap] = useState(() => {
         const init = {};
@@ -87,6 +88,22 @@ export default function RequisitionReviewCard({ req }) {
 
     const isPending = req.status === 'pending';
     const canMarkReady = req.status === 'approved' || req.status === 'partially_approved';
+    const isReleased = req.status === 'released';
+    const monthlyQuota = req.department?.monthly_quota
+        ? Number(req.department.monthly_quota)
+        : null;
+    const estimatedRequestCost = (req.items || []).reduce((sum, i) => {
+        const qty = isPending
+            ? Number(qtyMap[i.id] ?? 0)
+            : Number(i.approved_qty ?? i.requested_qty ?? 0);
+        return sum + qty * Number(i.product?.cost_price ?? 0);
+    }, 0);
+    const exceedsQuota = monthlyQuota !== null && monthlyUsed + estimatedRequestCost > monthlyQuota;
+    const hasStockShortage =
+        isPending &&
+        (req.items || []).some(
+            (i) => Number(qtyMap[i.id] ?? 0) > Number(i.product?.stock_quantity ?? 0)
+        );
     const lineItems = req.items || [];
     const selectedLineCount = lineItems.filter((i) => Number(qtyMap[i.id] ?? 0) > 0).length;
     const allLinesSelected = lineItems.length > 0 && selectedLineCount === lineItems.length;
@@ -143,6 +160,45 @@ export default function RequisitionReviewCard({ req }) {
                     </p>
                 </div>
             </div>
+
+            {(monthlyQuota !== null || hasStockShortage || isReleased) && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {monthlyQuota !== null && (
+                            <span
+                                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold ${
+                                    exceedsQuota
+                                        ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                                        : 'bg-blue-50 text-blue-800 border border-blue-200'
+                                }`}
+                            >
+                                {exceedsQuota && <AlertTriangle className="h-3.5 w-3.5" />}
+                                Monthly Quota: {formatCurrency(monthlyUsed)} /{' '}
+                                {formatCurrency(monthlyQuota)}
+                                {isPending && estimatedRequestCost > 0
+                                    ? ` (+${formatCurrency(estimatedRequestCost)} est.)`
+                                    : ''}
+                            </span>
+                        )}
+                        {hasStockShortage && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 font-semibold">
+                                <AlertTriangle className="h-3.5 w-3.5" />
+                                Approved quantity exceeds current on-hand stock on one or more items
+                            </span>
+                        )}
+                    </div>
+                    {isReleased && onViewSlip && (
+                        <button
+                            type="button"
+                            onClick={() => onViewSlip(req)}
+                            className="ss-btn-sm border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+                        >
+                            <FileText className="h-3.5 w-3.5" />
+                            View / Print Issuance Slip
+                        </button>
+                    )}
+                </div>
+            )}
 
             <div className="ss-table-wrap">
                 <table className="ss-table min-w-[580px]">

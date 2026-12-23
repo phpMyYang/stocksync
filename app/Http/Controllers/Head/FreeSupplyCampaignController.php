@@ -10,9 +10,11 @@ use App\Models\FreeSupplyCampaignItem;
 use App\Models\Product;
 use App\Models\SchoolYear;
 use App\Models\Student;
+use App\Models\StudentClaim;
 use App\Services\AuditLogger;
 use App\Services\FreeSupplies\FreeSupplyProgressService;
 use App\Support\PerPage;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -150,5 +152,91 @@ class FreeSupplyCampaignController extends Controller
         AuditLogger::log('free_supplies', 'deleted_campaign', "Moved campaign '{$campaign->name}' to Recycle Bin.", $campaign);
 
         return back()->with('warning', "Campaign '{$campaign->name}' moved to Recycle Bin.");
+    }
+
+    public function update(StoreCampaignRequest $request, FreeSupplyCampaign $campaign): RedirectResponse
+    {
+        $data = $request->validated();
+
+        $productIds = collect($data['items'])->pluck('product_id')->unique()->values();
+        $validCount = Product::query()
+            ->whereIn('id', $productIds)
+            ->where('product_type', ProductType::FREE_STUDENT_KIT)
+            ->count();
+
+        if ($validCount !== $productIds->count()) {
+            throw ValidationException::withMessages([
+                'items' => 'Only products classified as Free Student Kit Item can be added to a campaign.',
+            ]);
+        }
+
+        DB::transaction(function () use ($campaign, $data) {
+            $campaign->update([
+                'name' => trim($data['name']),
+                'description' => $data['description'] ?? null,
+                'target_grade_level' => ! empty($data['target_grade_level']) ? trim($data['target_grade_level']) : null,
+                'target_section' => ! empty($data['target_section']) ? trim($data['target_section']) : null,
+                'starts_at' => $data['starts_at'] ?: null,
+                'ends_at' => $data['ends_at'] ?: null,
+            ]);
+
+            $deduped = [];
+            foreach ($data['items'] as $row) {
+                $pid = $row['product_id'];
+                $deduped[$pid] = ($deduped[$pid] ?? 0) + (int) $row['quantity_per_student'];
+            }
+
+            $campaign->items()->delete();
+            foreach ($deduped as $pid => $qty) {
+                FreeSupplyCampaignItem::create([
+                    'campaign_id' => $campaign->id,
+                    'product_id' => $pid,
+                    'quantity_per_student' => $qty,
+                ]);
+            }
+
+            AuditLogger::log('free_supplies', 'updated_campaign', "Updated free supply campaign '{$campaign->name}'.", $campaign);
+        });
+
+        return back()->with('success', "Campaign '{$data['name']}' updated.");
+    }
+
+    public function claims(FreeSupplyCampaign $campaign, FreeSupplyProgressService $progress): JsonResponse
+    {
+        $students = $progress->eligibleStudentsQuery($campaign)
+            ->orderBy('grade_level')
+            ->orderBy('section')
+            ->orderBy('last_name')
+            ->get(['id', 'student_number', 'first_name', 'middle_name', 'last_name', 'grade_level', 'section']);
+
+        $claims = StudentClaim::query()
+            ->with('releaser:id,name')
+            ->where('campaign_id', $campaign->id)
+            ->get(['id', 'student_id', 'claim_number', 'status', 'claimed_at', 'released_by'])
+            ->keyBy('student_id');
+
+        $rows = $students->map(function (Student $s) use ($claims) {
+            $claim = $claims->get($s->id);
+
+            return [
+                'student_id' => $s->id,
+                'student_number' => $s->student_number,
+                'full_name' => $s->full_name,
+                'grade_level' => $s->grade_level,
+                'section' => $s->section,
+                'status' => $claim?->status?->value ?? 'unclaimed',
+                'claim_number' => $claim?->claim_number,
+                'claimed_at' => $claim?->claimed_at?->format('Y-m-d H:i'),
+                'released_by' => $claim?->releaser?->name,
+            ];
+        })->values()->all();
+
+        return response()->json([
+            'campaign' => [
+                'id' => $campaign->id,
+                'name' => $campaign->name,
+            ],
+            'rows' => $rows,
+        ]);
     }
 }

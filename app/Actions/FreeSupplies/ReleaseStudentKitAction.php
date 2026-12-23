@@ -46,6 +46,18 @@ class ReleaseStudentKitAction
                 ]);
             }
 
+            if ($campaign->starts_at && now()->startOfDay()->lt($campaign->starts_at->copy()->startOfDay())) {
+                throw ValidationException::withMessages([
+                    'campaign_id' => "This campaign has not started yet (starts {$campaign->starts_at->format('Y-m-d')}).",
+                ]);
+            }
+
+            if ($campaign->ends_at && now()->startOfDay()->gt($campaign->ends_at->copy()->startOfDay())) {
+                throw ValidationException::withMessages([
+                    'campaign_id' => "This campaign has already ended (ended {$campaign->ends_at->format('Y-m-d')}).",
+                ]);
+            }
+
             $scheduleStatus = $campaign->scheduleStatus();
             if ($scheduleStatus === 'upcoming') {
                 throw ValidationException::withMessages([

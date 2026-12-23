@@ -8,15 +8,20 @@ use App\Http\Requests\Admin\StoreCoreAccountRequest;
 use App\Http\Requests\Admin\UpdateCoreAccountRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Realtime\RealtimeBroadcaster;
 use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class CoreAccountController extends Controller
 {
@@ -24,12 +29,8 @@ class CoreAccountController extends Controller
     {
         $filters = [
             'search' => trim($request->string('search')->toString()),
-            'role' => in_array($request->string('role')->toString(), [UserRole::ADMIN->value, UserRole::HEAD->value], true)
-                ? $request->string('role')->toString()
-                : '',
-            'status' => in_array($request->string('status')->toString(), ['active', 'inactive'], true)
-                ? $request->string('status')->toString()
-                : '',
+            'role' => $request->string('role')->toString(),
+            'status' => $request->string('status')->toString(),
         ];
 
         $accounts = User::query()
@@ -38,24 +39,19 @@ class CoreAccountController extends Controller
                 $like = '%'.addcslashes($filters['search'], '%_\\').'%';
                 $q->where(function ($sub) use ($like) {
                     $sub->where('name', 'like', $like)
-                        ->orWhere('email', 'like', $like);
+                        ->orWhere('email', 'like', $like)
+                        ->orWhere('contact_number', 'like', $like);
                 });
             })
-            ->when($filters['role'] !== '', fn ($q) => $q->where('role', $filters['role']))
-            ->when($filters['status'] !== '', fn ($q) => $q->where('is_active', $filters['status'] === 'active'))
+            ->when(
+                in_array($filters['role'], [UserRole::ADMIN->value, UserRole::HEAD->value], true),
+                fn ($q) => $q->where('role', $filters['role'])
+            )
+            ->when($filters['status'] === 'active', fn ($q) => $q->where('is_active', true))
+            ->when($filters['status'] === 'inactive', fn ($q) => $q->where('is_active', false))
             ->latest()
-            ->paginate(PerPage::resolve($request, 10), ['id', 'name', 'email', 'role', 'is_active', 'email_verified_at', 'override_pin', 'created_at'])
-            ->withQueryString()
-            ->through(fn (User $user) => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role?->value ?? (string) $user->role,
-                'is_active' => (bool) $user->is_active,
-                'email_verified_at' => $user->email_verified_at?->toISOString(),
-                'has_override_pin' => ! empty($user->override_pin),
-                'created_at' => $user->created_at?->toISOString(),
-            ]);
+            ->paginate(PerPage::resolve($request, 10), ['id', 'name', 'email', 'contact_number', 'role', 'is_active', 'email_verified_at', 'created_at'])
+            ->withQueryString();
 
         return Inertia::render('admin/accounts/index', [
             'accounts' => $accounts,
@@ -70,21 +66,35 @@ class CoreAccountController extends Controller
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
+            'contact_number' => $data['contact_number'] ?? null,
             'role' => $data['role'],
             'password' => Hash::make($data['password']),
             'override_pin' => ! empty($data['override_pin']) ? Hash::make($data['override_pin']) : null,
             'is_active' => true,
-            'email_verified_at' => now(),
+            'email_verified_at' => null,
         ]);
+
+        $mailSent = $this->sendVerificationEmail($user, 'core account creation');
 
         AuditLogger::log(
             'core_accounts',
             'created_account',
-            "Created {$data['role']} account for {$user->name} ({$user->email}).",
-            $user
+            "Created {$data['role']} account for {$user->name} ({$user->email}) and dispatched email verification.",
+            $user,
+            ['verification_email_sent' => $mailSent]
         );
 
-        return back()->with('success', "Created {$data['role']} account for {$user->name}.");
+        if (! $mailSent) {
+            return back()->with(
+                'warning',
+                "Created {$data['role']} account for {$user->name}, but the verification email could not be sent. Please check your SMTP/mail settings."
+            );
+        }
+
+        return back()->with(
+            'success',
+            "Created {$data['role']} account for {$user->name}. A verification email has been sent to {$user->email}."
+        );
     }
 
     public function update(UpdateCoreAccountRequest $request, User $account): RedirectResponse
@@ -94,8 +104,9 @@ class CoreAccountController extends Controller
         $data = $request->validated();
         $oldRole = $account->role->value;
         $newRole = $data['role'];
+        $isSelf = $account->id === $request->user()->id;
 
-        if ($account->id === $request->user()->id && $newRole !== UserRole::ADMIN->value) {
+        if ($isSelf && $newRole !== UserRole::ADMIN->value) {
             return back()->with('error', 'You cannot demote your own active Admin account.');
         }
 
@@ -103,31 +114,75 @@ class CoreAccountController extends Controller
             return back()->with('error', 'Cannot change role of the last remaining active Admin account.');
         }
 
+        $nextContact = ($data['contact_number'] ?? '') !== '' ? $data['contact_number'] : null;
+        $pinChanged = ! empty($data['override_pin']);
+        $hasChanges = $account->name !== $data['name']
+            || strcasecmp($account->email, $data['email']) !== 0
+            || ($account->contact_number ?: null) !== $nextContact
+            || $oldRole !== $newRole
+            || $pinChanged;
+
+        if (! $hasChanges) {
+            return back()->with('info', "No changes detected for {$account->name}.");
+        }
+
         $updates = [
             'name' => $data['name'],
             'email' => $data['email'],
+            'contact_number' => $nextContact,
             'role' => $newRole,
+            'email_verified_at' => null,
+            'email_verification_token' => null,
+            'email_verification_expires_at' => null,
         ];
 
-        if (! empty($data['override_pin'])) {
+        if ($pinChanged) {
             $updates['override_pin'] = Hash::make($data['override_pin']);
         }
 
-        $account->update($updates);
+        $account->forceFill([...$updates, 'remember_token' => Str::random(60)])->save();
+        $this->revokeUserSessions($account, 'Your account details were updated. Please verify your email and sign in again.');
 
-        if ($oldRole !== $newRole) {
-            $this->revokeUserSessions($account);
-        }
+        $mailSent = $this->sendVerificationEmail($account, 'core account update');
 
         AuditLogger::log(
             'core_accounts',
             'updated_account',
-            "Updated {$account->role->value} account {$account->name} ({$account->email}).",
+            "Updated {$account->role->value} account {$account->name} ({$account->email}); account marked unverified and sessions revoked.",
             $account,
-            ['old_role' => $oldRole, 'new_role' => $newRole]
+            [
+                'old_role' => $oldRole,
+                'new_role' => $newRole,
+                'verification_email_sent' => $mailSent,
+            ]
         );
 
-        return back()->with('success', "Updated account details for {$account->name}.");
+        if ($isSelf) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()
+                ->route('login')
+                ->with(
+                    $mailSent ? 'warning' : 'error',
+                    $mailSent
+                        ? "Your account details were updated. For security, you have been signed out and a new verification link was sent to {$account->email}."
+                        : 'Your account details were updated and you have been signed out, but the verification email failed to send. Please check SMTP settings.'
+                );
+        }
+
+        if (! $mailSent) {
+            return back()->with(
+                'warning',
+                "Updated {$account->name} and revoked active sessions, but the re-verification email failed to send. Please check SMTP settings."
+            );
+        }
+
+        return back()->with(
+            'success',
+            "Updated {$account->name}. Account is now unverified, active sessions were signed out, and a verification email was sent to {$account->email}."
+        );
     }
 
     public function toggleStatus(Request $request, User $account): RedirectResponse
@@ -145,7 +200,8 @@ class CoreAccountController extends Controller
         $account->update(['is_active' => ! $account->is_active]);
 
         if (! $account->is_active) {
-            $this->revokeUserSessions($account);
+            $account->forceFill(['remember_token' => Str::random(60)])->save();
+            $this->revokeUserSessions($account, 'Your account has been deactivated by an administrator.');
         }
 
         AuditLogger::log(
@@ -163,23 +219,56 @@ class CoreAccountController extends Controller
         abort_unless(in_array($account->role, [UserRole::ADMIN, UserRole::HEAD], true), 403);
 
         $validated = $request->validate([
-            'password' => ['required', 'confirmed', Password::defaults()],
+            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
         ]);
 
-        $account->update(['password' => Hash::make($validated['password'])]);
+        $isSelf = $account->id === $request->user()->id;
 
-        if ($account->id !== $request->user()->id) {
-            $this->revokeUserSessions($account);
-        }
+        $account->forceFill([
+            'password' => Hash::make($validated['password']),
+            'email_verified_at' => null,
+            'email_verification_token' => null,
+            'email_verification_expires_at' => null,
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        $this->revokeUserSessions($account, 'Your password was reset. Please verify your email and sign in again.');
+        $mailSent = $this->sendVerificationEmail($account, 'core account password reset');
 
         AuditLogger::log(
             'core_accounts',
             'reset_password',
-            "Reset password for {$account->role->value} account {$account->name}.",
-            $account
+            "Reset password for {$account->role->value} account {$account->name}; account marked unverified and sessions revoked.",
+            $account,
+            ['verification_email_sent' => $mailSent]
         );
 
-        return back()->with('success', "Password reset for {$account->name}.");
+        if ($isSelf) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()
+                ->route('login')
+                ->with(
+                    $mailSent ? 'warning' : 'error',
+                    $mailSent
+                        ? "Your password was reset. For security, you have been signed out and a verification link was sent to {$account->email}."
+                        : 'Your password was reset and you have been signed out, but the verification email failed to send.'
+                );
+        }
+
+        if (! $mailSent) {
+            return back()->with(
+                'warning',
+                "Password reset for {$account->name} and active sessions revoked, but the verification email failed to send."
+            );
+        }
+
+        return back()->with(
+            'success',
+            "Password reset for {$account->name}. Active sessions were signed out and a verification email was sent to {$account->email}."
+        );
     }
 
     public function destroy(Request $request, User $account): RedirectResponse
@@ -194,7 +283,8 @@ class CoreAccountController extends Controller
             return back()->with('error', 'Cannot archive the last remaining active Admin account.');
         }
 
-        $this->revokeUserSessions($account);
+        $account->forceFill(['remember_token' => Str::random(60)])->save();
+        $this->revokeUserSessions($account, 'Your account has been moved to the Recycle Bin.');
         $account->delete();
 
         AuditLogger::log(
@@ -216,10 +306,25 @@ class CoreAccountController extends Controller
             ->exists();
     }
 
-    private function revokeUserSessions(User $account): void
+    private function revokeUserSessions(User $account, string $reason = 'Your session has ended for security reasons. Please sign in again.'): void
     {
         if (Schema::hasTable('sessions')) {
             DB::table('sessions')->where('user_id', $account->id)->delete();
+        }
+
+        RealtimeBroadcaster::forceLogoutUser((string) $account->id, $reason);
+    }
+
+    private function sendVerificationEmail(User $account, string $context): bool
+    {
+        try {
+            $account->sendEmailVerificationNotification();
+
+            return true;
+        } catch (Throwable $e) {
+            Log::error("Verification email failed during {$context} for {$account->email}: ".$e->getMessage());
+
+            return false;
         }
     }
 }

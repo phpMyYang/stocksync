@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
 import {
+    Archive,
     CalendarCheck,
     CalendarDays,
     Download,
@@ -23,10 +24,21 @@ import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import AuditLogDetailModal from '../../../components/admin/AuditLogDetailModal';
+import ArchivePruneAuditModal from '../../../components/admin/ArchivePruneAuditModal';
+import AuditArchivesCard from '../../../components/admin/AuditArchivesCard';
+import { useConfirm } from '../../../components/ui/ConfirmationModal';
+import { formatNumber } from '../../../lib/format';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
-export default function AuditLogsIndex({ logs, modules = [], actors = [], filters = {} }) {
+export default function AuditLogsIndex({
+    logs,
+    modules = [],
+    actors = [],
+    filters = {},
+    archiveSummary = null,
+}) {
     const { t } = usePreferences();
+    const confirm = useConfirm();
     const [search, setSearch] = useState(filters.search || '');
     const [moduleFilter, setModuleFilter] = useState(filters.module || '');
     const [roleFilter, setRoleFilter] = useState(filters.role || '');
@@ -34,6 +46,7 @@ export default function AuditLogsIndex({ logs, modules = [], actors = [], filter
     const [dateFrom, setDateFrom] = useState(filters.date_from || '');
     const [dateTo, setDateTo] = useState(filters.date_to || '');
     const [selectedLog, setSelectedLog] = useState(null);
+    const [archiveModalOpen, setArchiveModalOpen] = useState(false);
     const firstRender = useRef(true);
 
     const moduleOptions = useMemo(
@@ -103,10 +116,46 @@ export default function AuditLogsIndex({ logs, modules = [], actors = [], filter
     }, [search, moduleFilter, roleFilter, actorFilter, dateFrom, dateTo]);
 
     const rows = logs?.data || [];
+    const totalRows = logs?.total ?? rows.length;
     const rowOffset = getRowOffset(logs);
+    const expiredCount = Number(archiveSummary?.expired_count || 0);
     const hasFilters = Boolean(
         search || moduleFilter || roleFilter || actorFilter || dateFrom || dateTo
     );
+
+    const handleExportCsv = async () => {
+        const details = [
+            {
+                label: t('admin.audit.export_records_detail'),
+                value: formatNumber(totalRows),
+            },
+        ];
+
+        if (moduleFilter) {
+            details.push({ label: t('admin.audit.module_filter'), value: moduleFilter });
+        }
+        if (roleFilter) {
+            const roleLabel = roleOptions.find((r) => r.value === roleFilter)?.label || roleFilter;
+            details.push({ label: t('admin.audit.role_filter'), value: roleLabel });
+        }
+        if (dateFrom || dateTo) {
+            details.push({
+                label: t('head.reports.period_label').replace(':', ''),
+                value: `${dateFrom || '—'} → ${dateTo || '—'}`,
+            });
+        }
+
+        const ok = await confirm({
+            title: t('admin.audit.confirm_export_title'),
+            message: t('admin.audit.confirm_export_msg'),
+            confirmLabel: t('admin.audit.confirm_export_btn'),
+            tone: 'emerald',
+            details,
+        });
+        if (!ok) return;
+
+        window.location.assign(exportCsvUrl);
+    };
 
     return (
         <AppLayout title="Immutable Audit Trail & System Logs">
@@ -185,18 +234,41 @@ export default function AuditLogsIndex({ logs, modules = [], actors = [], filter
                     subtitle={t('admin.audit.table_sub')}
                     tone="violet"
                     action={
-                        <a
-                            href={exportCsvUrl}
-                            className="ss-btn-sm border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-800"
-                        >
-                            <Download className="h-3.5 w-3.5" />
-                            {t('admin.audit.export_csv')}
-                        </a>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                disabled={expiredCount === 0}
+                                title={
+                                    expiredCount === 0
+                                        ? `No records older than ${archiveSummary?.retention_days || 365} days (cutoff: ${archiveSummary?.cutoff_date || '—'})`
+                                        : `${formatNumber(expiredCount)} expired record(s) ready to archive & prune`
+                                }
+                                onClick={() => setArchiveModalOpen(true)}
+                                className="ss-btn-sm border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800"
+                            >
+                                <Archive className="h-3.5 w-3.5" />
+                                <span>{t('admin.audit.archive_prune_btn')}</span>
+                                {expiredCount > 0 && (
+                                    <span className="ml-0.5 rounded-full bg-amber-600 px-1.5 py-0.5 text-[10px] font-bold text-white leading-none">
+                                        {formatNumber(expiredCount)}
+                                    </span>
+                                )}
+                            </button>
+                            <button
+                                type="button"
+                                disabled={totalRows === 0}
+                                onClick={handleExportCsv}
+                                className="ss-btn-sm border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-800"
+                            >
+                                <Download className="h-3.5 w-3.5" />
+                                {t('admin.audit.export_csv')}
+                            </button>
+                        </div>
                     }
                 />
                 <div className="ss-card-body">
                     <div className="ss-table-wrap">
-                        <table className="ss-table min-w-[820px]">
+                        <table className="ss-table min-w-[880px]">
                             <thead>
                                 <tr>
                                     <th className="ss-th-num">#</th>
@@ -204,7 +276,7 @@ export default function AuditLogsIndex({ logs, modules = [], actors = [], filter
                                     <th>{t('admin.audit.col_actor')}</th>
                                     <th>{t('admin.audit.col_module_action')}</th>
                                     <th>{t('admin.audit.col_desc')}</th>
-                                    <th>{t('admin.audit.col_ip')}</th>
+                                    <th className="whitespace-nowrap">{t('admin.audit.col_ip')}</th>
                                     <th className="ss-sticky-action-th">
                                         {t('pos.sales.col_actions')}
                                     </th>
@@ -238,7 +310,7 @@ export default function AuditLogsIndex({ logs, modules = [], actors = [], filter
                                                 {log.description}
                                             </div>
                                         </td>
-                                        <td className="py-2.5 px-3 font-mono text-slate-500">
+                                        <td className="py-2.5 px-3 font-mono text-slate-500 whitespace-nowrap">
                                             {log.ip_address || '-'}
                                         </td>
                                         <td className="py-2.5 ss-sticky-action-td">
@@ -300,7 +372,14 @@ export default function AuditLogsIndex({ logs, modules = [], actors = [], filter
                 <ServerPagination paginator={logs} itemLabel={t('admin.audit.item_label')} />
             </div>
 
+            <AuditArchivesCard summary={archiveSummary} />
+
             <AuditLogDetailModal log={selectedLog} onClose={() => setSelectedLog(null)} />
+            <ArchivePruneAuditModal
+                open={archiveModalOpen}
+                onClose={() => setArchiveModalOpen(false)}
+                summary={archiveSummary}
+            />
         </AppLayout>
     );
 }

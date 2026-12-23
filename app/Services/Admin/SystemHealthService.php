@@ -48,7 +48,7 @@ class SystemHealthService
         ];
     }
 
-    private function failedJobEntries(int $limit = 10): array
+    private function failedJobEntries(int $limit = 50): array
     {
         if (! Schema::hasTable('failed_jobs')) {
             return [];
@@ -120,17 +120,49 @@ class SystemHealthService
         ];
     }
 
-    private function recentLogErrors(int $limit = 8): array
+    private function recentLogErrors(int $limit = 50, int $maxBytes = 262144): array
     {
         $logFile = storage_path('logs/laravel.log');
         if (! File::exists($logFile)) {
             return [];
         }
 
-        $lines = array_slice(file($logFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [], -150);
-        $errors = [];
+        $size = @filesize($logFile);
+        if (! is_int($size) || $size <= 0) {
+            return [];
+        }
 
+        $fp = @fopen($logFile, 'rb');
+        if ($fp === false) {
+            return [];
+        }
+
+        try {
+            $offset = max(0, $size - $maxBytes);
+            if ($offset > 0) {
+                fseek($fp, $offset);
+            }
+
+            $chunk = fread($fp, min($size, $maxBytes));
+        } finally {
+            fclose($fp);
+        }
+
+        if (! is_string($chunk) || $chunk === '') {
+            return [];
+        }
+
+        $lines = preg_split('/\r\n|\r|\n/', $chunk) ?: [];
+        if ($offset > 0 && count($lines) > 1) {
+            // Drop potentially truncated first line when seeking mid-file
+            array_shift($lines);
+        }
+
+        $errors = [];
         foreach (array_reverse($lines) as $line) {
+            if ($line === '') {
+                continue;
+            }
             if (str_contains($line, '.ERROR:') || str_contains($line, '.CRITICAL:')) {
                 $errors[] = mb_strimwidth($line, 0, 220, '...');
                 if (count($errors) >= $limit) {

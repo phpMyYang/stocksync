@@ -41,7 +41,7 @@ export default function PasswordSettings() {
 
     return (
         <AppLayout title="Change Password">
-            <div className="max-w-xl ss-card overflow-hidden">
+            <div className="ss-card overflow-hidden">
                 <CardHeader
                     icon={KeyRound}
                     title={t('settings.pw.card_title')}
@@ -49,52 +49,56 @@ export default function PasswordSettings() {
                     tone="amber"
                 />
                 <form onSubmit={submit} className="ss-card-body space-y-4">
-                    <div>
-                        <FieldLabel icon={Lock} required size="md">
-                            {t('head.pin.current_pw')}
-                        </FieldLabel>
-                        <input
-                            type={showPasswords ? 'text' : 'password'}
-                            required
-                            value={data.current_password}
-                            onChange={(e) => setData('current_password', e.target.value)}
-                            placeholder={t('settings.pw.current_placeholder')}
-                            className="ss-input"
-                        />
-                        {errors.current_password && (
-                            <p className="text-xs text-rose-600 mt-1">{errors.current_password}</p>
-                        )}
-                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                        <div>
+                            <FieldLabel icon={Lock} required size="md">
+                                {t('head.pin.current_pw')}
+                            </FieldLabel>
+                            <input
+                                type={showPasswords ? 'text' : 'password'}
+                                required
+                                value={data.current_password}
+                                onChange={(e) => setData('current_password', e.target.value)}
+                                placeholder={t('settings.pw.current_placeholder')}
+                                className="ss-input"
+                            />
+                            {errors.current_password && (
+                                <p className="text-xs text-rose-600 mt-1">
+                                    {errors.current_password}
+                                </p>
+                            )}
+                        </div>
 
-                    <div>
-                        <FieldLabel icon={KeyRound} required size="md">
-                            {t('auth.reset.new_password')}
-                        </FieldLabel>
-                        <input
-                            type={showPasswords ? 'text' : 'password'}
-                            required
-                            value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            placeholder={t('settings.pw.new_placeholder')}
-                            className="ss-input"
-                        />
-                        {errors.password && (
-                            <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
-                        )}
-                    </div>
+                        <div>
+                            <FieldLabel icon={KeyRound} required size="md">
+                                {t('auth.reset.new_password')}
+                            </FieldLabel>
+                            <input
+                                type={showPasswords ? 'text' : 'password'}
+                                required
+                                value={data.password}
+                                onChange={(e) => setData('password', e.target.value)}
+                                placeholder={t('settings.pw.new_placeholder')}
+                                className="ss-input"
+                            />
+                            {errors.password && (
+                                <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
+                            )}
+                        </div>
 
-                    <div>
-                        <FieldLabel icon={ShieldCheck} required size="md">
-                            {t('settings.pw.confirm_label')}
-                        </FieldLabel>
-                        <input
-                            type={showPasswords ? 'text' : 'password'}
-                            required
-                            value={data.password_confirmation}
-                            onChange={(e) => setData('password_confirmation', e.target.value)}
-                            placeholder={t('auth.reset.confirm_placeholder')}
-                            className="ss-input"
-                        />
+                        <div>
+                            <FieldLabel icon={ShieldCheck} required size="md">
+                                {t('settings.pw.confirm_label')}
+                            </FieldLabel>
+                            <input
+                                type={showPasswords ? 'text' : 'password'}
+                                required
+                                value={data.password_confirmation}
+                                onChange={(e) => setData('password_confirmation', e.target.value)}
+                                placeholder={t('auth.reset.confirm_placeholder')}
+                                className="ss-input"
+                            />
+                        </div>
                     </div>
 
                     <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-600 cursor-pointer select-none">
@@ -112,14 +116,16 @@ export default function PasswordSettings() {
                         confirmation={data.password_confirmation}
                     />
 
-                    <button
-                        type="submit"
-                        disabled={processing || !isStrong || !passwordsMatch}
-                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
-                    >
-                        <Save className="h-4 w-4" />
-                        {processing ? t('auth.reset.updating') : t('settings.pw.submit_btn')}
-                    </button>
+                    <div>
+                        <button
+                            type="submit"
+                            disabled={processing || !isStrong || !passwordsMatch}
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
+                        >
+                            <Save className="h-4 w-4" />
+                            {processing ? t('auth.reset.updating') : t('settings.pw.submit_btn')}
+                        </button>
+                    </div>
                 </form>
             </div>
         </AppLayout>

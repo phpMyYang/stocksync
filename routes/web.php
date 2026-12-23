@@ -88,6 +88,8 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
 
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
         Route::get('/audit-logs/export-csv', [AuditLogController::class, 'exportCsv'])->name('audit-logs.export-csv');
+        Route::post('/audit-logs/archive-prune', [AuditLogController::class, 'archiveAndPrune'])->name('audit-logs.archive-prune');
+        Route::get('/audit-logs/archives/{filename}/download', [AuditLogController::class, 'downloadArchive'])->name('audit-logs.archives.download');
 
         Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
         Route::post('/backups', [BackupController::class, 'store'])->name('backups.store');

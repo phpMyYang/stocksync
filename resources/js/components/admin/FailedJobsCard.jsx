@@ -10,15 +10,18 @@ import {
     Trash2,
 } from 'lucide-react';
 import { CardHeader } from '../ui/Card';
+import { ClientPagination } from '../ui/Pagination';
+import useClientPagination from '../../hooks/use-client-pagination';
 import EmptyState from '../ui/EmptyState';
 import ActionButtons from '../ui/ActionButtons';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function FailedJobsCard({ jobs = [], totalFailed = 0 }) {
-    const { t } = usePreferences();
+    const { locale, t } = usePreferences();
     const confirm = useConfirm();
     const [expandedUuid, setExpandedUuid] = useState(null);
+    const jobsPagination = useClientPagination(jobs, 5, `${jobs.length}:${totalFailed}`);
 
     const retryOne = async (job) => {
         const ok = await confirm({
@@ -119,71 +122,90 @@ export default function FailedJobsCard({ jobs = [], totalFailed = 0 }) {
                         description={t('admin.dash.failed_empty_desc')}
                     />
                 ) : (
-                    <div className="space-y-3">
-                        {jobs.map((job) => {
-                            const isOpen = expandedUuid === job.uuid;
-                            return (
-                                <div
-                                    key={job.uuid}
-                                    className="rounded-xl border border-rose-200/80 bg-rose-50/40 p-3.5 space-y-2"
-                                >
-                                    <div className="flex flex-wrap items-start justify-between gap-2">
-                                        <div className="min-w-0">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span className="font-mono text-xs font-bold text-slate-900 break-all">
-                                                    {job.job_name}
-                                                </span>
-                                                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-rose-800">
-                                                    {job.queue}
-                                                </span>
-                                                <span className="font-mono text-[11px] text-slate-500">
-                                                    {job.failed_at}
-                                                </span>
+                    <>
+                        {totalFailed > jobs.length && (
+                            <p className="mb-3 text-xs text-slate-500">
+                                {locale === 'fil'
+                                    ? `Ipinapakita ang pinakabagong ${jobs.length} sa ${totalFailed} na failed jobs. Gamitin ang Retry All o Flush All para sa lahat.`
+                                    : `Showing latest ${jobs.length} of ${totalFailed} failed jobs. Use Retry All or Flush All to process the entire queue.`}
+                            </p>
+                        )}
+                        <div className="space-y-3">
+                            {jobsPagination.paginatedItems.map((job) => {
+                                const isOpen = expandedUuid === job.uuid;
+                                return (
+                                    <div
+                                        key={job.uuid}
+                                        className="rounded-xl border border-rose-200/80 bg-rose-50/40 p-3.5 space-y-2"
+                                    >
+                                        <div className="flex flex-wrap items-start justify-between gap-2">
+                                            <div className="min-w-0">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="font-mono text-xs font-bold text-slate-900 break-all">
+                                                        {job.job_name}
+                                                    </span>
+                                                    <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-rose-800">
+                                                        {job.queue}
+                                                    </span>
+                                                    <span className="font-mono text-[11px] text-slate-500">
+                                                        {job.failed_at}
+                                                    </span>
+                                                </div>
+                                                <p className="mt-1 font-mono text-xs text-rose-800 break-all">
+                                                    {job.exception_preview}
+                                                </p>
                                             </div>
-                                            <p className="mt-1 font-mono text-xs text-rose-800 break-all">
-                                                {job.exception_preview}
-                                            </p>
+
+                                            <ActionButtons
+                                                actions={[
+                                                    {
+                                                        key: 'trace',
+                                                        label: isOpen
+                                                            ? t('admin.dash.failed_hide_trace')
+                                                            : t('admin.dash.failed_show_trace'),
+                                                        icon: isOpen ? ChevronUp : ChevronDown,
+                                                        tone: 'default',
+                                                        onClick: () =>
+                                                            setExpandedUuid(
+                                                                isOpen ? null : job.uuid
+                                                            ),
+                                                    },
+                                                    {
+                                                        key: 'retry',
+                                                        label: t('admin.dash.failed_retry_one'),
+                                                        icon: RotateCcw,
+                                                        tone: 'emerald',
+                                                        onClick: () => retryOne(job),
+                                                    },
+                                                    {
+                                                        key: 'delete',
+                                                        label: t('admin.dash.failed_delete_one'),
+                                                        icon: Trash2,
+                                                        tone: 'rose',
+                                                        onClick: () => deleteOne(job),
+                                                    },
+                                                ]}
+                                            />
                                         </div>
 
-                                        <ActionButtons
-                                            actions={[
-                                                {
-                                                    key: 'trace',
-                                                    label: isOpen
-                                                        ? t('admin.dash.failed_hide_trace')
-                                                        : t('admin.dash.failed_show_trace'),
-                                                    icon: isOpen ? ChevronUp : ChevronDown,
-                                                    tone: 'default',
-                                                    onClick: () =>
-                                                        setExpandedUuid(isOpen ? null : job.uuid),
-                                                },
-                                                {
-                                                    key: 'retry',
-                                                    label: t('admin.dash.failed_retry_one'),
-                                                    icon: RotateCcw,
-                                                    tone: 'emerald',
-                                                    onClick: () => retryOne(job),
-                                                },
-                                                {
-                                                    key: 'delete',
-                                                    label: t('admin.dash.failed_delete_one'),
-                                                    icon: Trash2,
-                                                    tone: 'rose',
-                                                    onClick: () => deleteOne(job),
-                                                },
-                                            ]}
-                                        />
+                                        {isOpen && (
+                                            <pre className="mt-2 max-h-56 overflow-auto rounded-lg bg-slate-900 text-slate-100 p-3 text-[11px] font-mono whitespace-pre-wrap break-all">
+                                                {job.exception_full}
+                                            </pre>
+                                        )}
                                     </div>
-
-                                    {isOpen && (
-                                        <pre className="mt-2 max-h-56 overflow-auto rounded-lg bg-slate-900 text-slate-100 p-3 text-[11px] font-mono whitespace-pre-wrap break-all">
-                                            {job.exception_full}
-                                        </pre>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
+                                );
+                            })}
+                        </div>
+                        <div className="mt-4 rounded-xl border border-emerald-100 dark:border-emerald-900/60 overflow-hidden">
+                            <ClientPagination
+                                pagination={jobsPagination}
+                                perPageOptions={[5, 10, 25, 50]}
+                                itemLabel={locale === 'fil' ? 'mga failed job' : 'failed jobs'}
+                                compact
+                            />
+                        </div>
+                    </>
                 )}
             </div>
         </div>

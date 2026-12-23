@@ -20,8 +20,9 @@ class StoreCoreAccountRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'contact_number' => ['nullable', 'string', 'max:30'],
             'role' => ['required', Rule::in([UserRole::ADMIN->value, UserRole::HEAD->value])],
-            'password' => ['required', 'confirmed', Password::defaults()],
+            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
             'override_pin' => ['nullable', 'digits:6'],
         ];
     }

@@ -135,6 +135,8 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.acc.list_title': 'Registered Core Accounts',
         'admin.acc.list_sub': 'Privileged Admin and Operations Head credentials and status',
         'admin.acc.col_account': 'Account',
+        'admin.acc.contact_label': 'Contact Number',
+        'admin.acc.contact_placeholder': '+63 917 000 0000',
         'admin.acc.you_badge': '(You)',
         'admin.acc.reset_pw': 'Reset Password',
         'admin.acc.cancel_reset': 'Cancel Password Reset',
@@ -151,10 +153,10 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.acc.item_label': 'accounts',
         'admin.acc.confirm_create_title': 'Create Core Account?',
         'admin.acc.confirm_create_msg':
-            'Provision this privileged Admin or Operations Head account?',
+            'Provision this privileged Admin or Operations Head account? A verification email will be sent before they can sign in.',
         'admin.acc.confirm_reset_title': 'Reset Core Account Password?',
         'admin.acc.confirm_reset_msg':
-            'The user will need to sign in with this newly assigned password.',
+            'Resetting the password will mark this account as unverified, sign out active sessions, and send a new verification email.',
         'admin.acc.confirm_deactivate_title': 'Deactivate Core Account?',
         'admin.acc.confirm_activate_title': 'Activate Core Account?',
         'admin.acc.confirm_deactivate_msg':
@@ -165,7 +167,7 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.acc.confirm_delete_msg':
             'This account will be archived and can be restored from the Recycle Bin.',
         'admin.acc.search_label': 'Search Accounts',
-        'admin.acc.search_placeholder': 'Search by full name or email...',
+        'admin.acc.search_placeholder': 'Search by full name, email, or contact number...',
         'admin.acc.all_roles': 'All Roles',
         'admin.acc.all_statuses': 'All Statuses',
         'admin.acc.verified_badge': 'Verified',
@@ -175,11 +177,12 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.acc.save_changes': 'Save Changes',
         'admin.acc.override_pin_optional': 'New Override PIN (Optional)',
         'admin.acc.confirm_update_title': 'Update Core Account?',
-        'admin.acc.confirm_update_msg': 'Apply these account details and role updates immediately?',
+        'admin.acc.confirm_update_msg':
+            'Saving changes will mark this account as unverified, sign out any active sessions immediately, and send a new verification email.',
         'admin.acc.empty_filter_title': 'No matching core accounts',
         'admin.acc.empty_filter_desc': 'Try clearing your search keyword, role, or status filter.',
         'admin.acc.search_label': 'Search Accounts',
-        'admin.acc.search_placeholder': 'Search by full name or email...',
+        'admin.acc.search_placeholder': 'Hanapin ang pangalan, email, o contact number...',
         'admin.acc.all_roles': 'All Roles',
         'admin.acc.all_statuses': 'All Statuses',
         'admin.acc.verified_badge': 'Verified',
@@ -409,6 +412,8 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.acc.list_title': 'Mga Nakarehistrong Core Account',
         'admin.acc.list_sub': 'Mga kredensyal at estado ng Admin at Operations Head',
         'admin.acc.col_account': 'Account',
+        'admin.acc.contact_label': 'Numero ng Kontak',
+        'admin.acc.contact_placeholder': '+63 917 000 0000',
         'admin.acc.you_badge': '(Ikaw)',
         'admin.acc.reset_pw': 'I-reset ang Password',
         'admin.acc.cancel_reset': 'Kanselahin ang Reset',
@@ -424,10 +429,11 @@ export const ADMIN_CORE_TRANSLATIONS = {
             'Gamitin ang form sa itaas upang gumawa ng System Admin o Operations Head.',
         'admin.acc.item_label': 'mga account',
         'admin.acc.confirm_create_title': 'Gumawa ng Core Account?',
-        'admin.acc.confirm_create_msg': 'Gumawa ng bagong System Admin o Operations Head account?',
+        'admin.acc.confirm_create_msg':
+            'Gumawa ng bagong System Admin o Operations Head account? Magpapadala ng verification email bago sila makapag-sign in.',
         'admin.acc.confirm_reset_title': 'I-reset ang Password ng Account?',
         'admin.acc.confirm_reset_msg':
-            'Kakailanganing gamitin ng user ang bagong password sa susunod na pag-sign in.',
+            'Ang pag-reset ng password ay gagawing unverified ang account, ila-logout ang aktibong sesyon, at magpapadala ng bagong verification email.',
         'admin.acc.confirm_deactivate_title': 'I-deactivate ang Core Account?',
         'admin.acc.confirm_activate_title': 'I-activate ang Core Account?',
         'admin.acc.confirm_deactivate_msg':
@@ -438,7 +444,7 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.acc.confirm_delete_msg':
             'Ia-archive ang account na ito at maaaring ibalik mula sa Recycle Bin.',
         'admin.acc.search_label': 'Maghanap ng Account',
-        'admin.acc.search_placeholder': 'Hanapin ang pangalan o email...',
+        'admin.acc.search_placeholder': 'Hanapin ang pangalan, email, o contact number...',
         'admin.acc.all_roles': 'Lahat ng Tungkulín',
         'admin.acc.all_statuses': 'Lahat ng Estado',
         'admin.acc.verified_badge': 'Beripikado',
@@ -449,12 +455,12 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.acc.override_pin_optional': 'Bagong Override PIN (Opsyonal)',
         'admin.acc.confirm_update_title': 'I-update ang Core Account?',
         'admin.acc.confirm_update_msg':
-            'Agad na ilapat ang binagong detalye at tungkulín ng account na ito?',
+            'Ang pag-save ng pagbabago ay gagawing unverified ang account, awtomatikong ila-logout ang aktibong sesyon, at magpapadala ng bagong verification email.',
         'admin.acc.empty_filter_title': 'Walang tugmang core account',
         'admin.acc.empty_filter_desc':
             'Subukang burahin ang hinahanap, tungkulín, o filter ng estado.',
         'admin.acc.search_label': 'Maghanap ng Account',
-        'admin.acc.search_placeholder': 'Hanapin ang buong pangalan o email...',
+        'admin.acc.search_placeholder': 'Hanapin ang pangalan, email, o contact number...',
         'admin.acc.all_roles': 'Lahat ng Tungkulín',
         'admin.acc.all_statuses': 'Lahat ng Estado',
         'admin.acc.verified_badge': 'Beripikado',

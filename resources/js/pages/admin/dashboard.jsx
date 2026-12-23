@@ -2,10 +2,14 @@ import { useForm } from '@inertiajs/react';
 import {
     Activity,
     AlertOctagon,
+    CalendarDays,
     CheckCircle2,
+    Code2,
     Database,
+    Globe,
     HardDrive,
     MessageSquareWarning,
+    Radio,
     Server,
     ShieldAlert,
     ShieldCheck,
@@ -14,6 +18,8 @@ import {
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 import { CardHeader, KpiCard } from '../../components/ui/Card';
+import { ClientPagination } from '../../components/ui/Pagination';
+import useClientPagination from '../../hooks/use-client-pagination';
 import EmptyState from '../../components/ui/EmptyState';
 import SystemUtilitiesCard from '../../components/admin/SystemUtilitiesCard';
 import FailedJobsCard from '../../components/admin/FailedJobsCard';
@@ -22,7 +28,7 @@ import { formatCompactNumber, formatNumber } from '../../lib/format';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function AdminDashboard({ health }) {
-    const { t } = usePreferences();
+    const { locale, t } = usePreferences();
     const confirm = useConfirm();
     const env = health?.environment || {};
     const db = health?.database || {};
@@ -32,6 +38,7 @@ export default function AdminDashboard({ health }) {
     const sy = health?.active_school_year;
     const errors = health?.recent_errors || [];
     const failedJobEntries = health?.failed_job_entries || [];
+    const errorsPagination = useClientPagination(errors, 5, String(errors.length));
 
     const { data, setData, post, processing } = useForm({
         enabled: !!env.maintenance_mode,
@@ -137,25 +144,52 @@ export default function AdminDashboard({ health }) {
                         tone="blue"
                     />
                     <div className="ss-card-body">
-                        <dl className="grid grid-cols-2 gap-y-2.5 text-sm">
-                            <dt className="text-slate-500">{t('admin.dash.env_label')}</dt>
-                            <dd className="font-semibold text-slate-900 uppercase">
-                                {env.app_env}
-                            </dd>
-                            <dt className="text-slate-500">{t('admin.dash.stack_label')}</dt>
-                            <dd className="font-semibold text-slate-900">
-                                v{env.laravel_version} / PHP {env.php_version}
-                            </dd>
-                            <dt className="text-slate-500">{t('admin.dash.db_queue_label')}</dt>
-                            <dd className="font-semibold text-slate-900">
-                                {env.database_driver} / {env.queue_driver}
-                            </dd>
-                            <dt className="text-slate-500">{t('admin.dash.broadcast_label')}</dt>
-                            <dd className="font-semibold text-slate-900">{env.broadcast_driver}</dd>
-                            <dt className="text-slate-500">{t('admin.dash.active_sy_label')}</dt>
-                            <dd className="font-semibold text-emerald-700">
-                                {sy?.name || t('admin.dash.not_configured')}
-                            </dd>
+                        <dl className="divide-y divide-slate-100 text-sm">
+                            <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt className="inline-flex items-center gap-2 text-slate-500">
+                                    <Globe className="h-4 w-4 text-blue-600 shrink-0" />
+                                    <span>{t('admin.dash.env_label')}</span>
+                                </dt>
+                                <dd className="font-semibold text-slate-900 uppercase">
+                                    {env.app_env}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt className="inline-flex items-center gap-2 text-slate-500">
+                                    <Code2 className="h-4 w-4 text-violet-600 shrink-0" />
+                                    <span>{t('admin.dash.stack_label')}</span>
+                                </dt>
+                                <dd className="font-semibold text-slate-900">
+                                    v{env.laravel_version} / PHP {env.php_version}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt className="inline-flex items-center gap-2 text-slate-500">
+                                    <Database className="h-4 w-4 text-emerald-600 shrink-0" />
+                                    <span>{t('admin.dash.db_queue_label')}</span>
+                                </dt>
+                                <dd className="font-semibold text-slate-900">
+                                    {env.database_driver} / {env.queue_driver}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt className="inline-flex items-center gap-2 text-slate-500">
+                                    <Radio className="h-4 w-4 text-amber-600 shrink-0" />
+                                    <span>{t('admin.dash.broadcast_label')}</span>
+                                </dt>
+                                <dd className="font-semibold text-slate-900">
+                                    {env.broadcast_driver}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                                <dt className="inline-flex items-center gap-2 text-slate-500">
+                                    <CalendarDays className="h-4 w-4 text-emerald-600 shrink-0" />
+                                    <span>{t('admin.dash.active_sy_label')}</span>
+                                </dt>
+                                <dd className="font-semibold text-emerald-700">
+                                    {sy?.name || t('admin.dash.not_configured')}
+                                </dd>
+                            </div>
                         </dl>
                     </div>
                 </div>
@@ -268,16 +302,26 @@ export default function AdminDashboard({ health }) {
                             description={t('admin.dash.errors_empty_desc')}
                         />
                     ) : (
-                        <ul className="space-y-2 font-mono text-xs text-rose-800">
-                            {errors.map((line, idx) => (
-                                <li
-                                    key={idx}
-                                    className="rounded-lg bg-rose-50 border border-rose-100 px-3 py-2 break-all"
-                                >
-                                    {line}
-                                </li>
-                            ))}
-                        </ul>
+                        <>
+                            <ul className="space-y-2 font-mono text-xs text-rose-800">
+                                {errorsPagination.paginatedItems.map((line, idx) => (
+                                    <li
+                                        key={`${errorsPagination.currentPage}-${idx}`}
+                                        className="rounded-lg bg-rose-50 border border-rose-100 px-3 py-2 break-all"
+                                    >
+                                        {line}
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="mt-4 rounded-xl border border-emerald-100 dark:border-emerald-900/60 overflow-hidden">
+                                <ClientPagination
+                                    pagination={errorsPagination}
+                                    perPageOptions={[5, 10, 25, 50]}
+                                    itemLabel={locale === 'fil' ? 'mga error log' : 'error logs'}
+                                    compact
+                                />
+                            </div>
+                        </>
                     )}
                 </div>
             </div>

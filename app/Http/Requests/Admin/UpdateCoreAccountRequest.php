@@ -28,6 +28,7 @@ class UpdateCoreAccountRequest extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($accountId),
             ],
+            'contact_number' => ['nullable', 'string', 'max:30'],
             'role' => ['required', Rule::in([UserRole::ADMIN->value, UserRole::HEAD->value])],
             'override_pin' => ['nullable', 'digits:6'],
         ];

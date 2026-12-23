@@ -16,11 +16,16 @@ class RecycleBinController extends Controller
     public function index(Request $request, RecycleBinService $service): Response
     {
         $type = $request->string('type', 'all')->toString();
+        $search = trim($request->string('search')->toString());
+        $result = $service->listTrashedWithMeta($type, $search);
 
         return Inertia::render('admin/recycle-bin/index', [
-            'items' => $service->listTrashed($type),
+            'items' => $result['items'],
+            'totalCount' => $result['total_count'],
+            'isCapped' => $result['is_capped'],
             'retentionDays' => $service->retentionDays(),
             'selectedType' => $type,
+            'search' => $search,
             'types' => collect(RecycleBinService::MODELS)
                 ->map(fn ($meta, $key) => ['value' => $key, 'label' => $meta['label']])
                 ->values(),

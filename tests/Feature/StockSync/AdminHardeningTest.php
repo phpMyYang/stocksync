@@ -438,4 +438,81 @@ class AdminHardeningTest extends TestCase
             storage_path('app/backups/'.$sqlFiles[0].'.sha256'),
         ]);
     }
+
+    public function test_admin_recycle_bin_search_and_inspection_filters(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN, 'is_active' => true]);
+        $cat = Category::create(['name' => 'Supplies', 'slug' => 'supplies', 'is_active' => true]);
+
+        $trashedA = Product::create([
+            'category_id' => $cat->id,
+            'sku' => 'TRASH-ALPHA',
+            'name' => 'Alpha Erased Item',
+            'product_type' => ProductType::SCHOOL_SUPPLY_SALE,
+            'unit_of_measure' => 'pcs',
+            'cost_price' => 10,
+            'selling_price' => 15,
+            'stock_quantity' => 5,
+            'min_stock_level' => 2,
+            'is_active' => true,
+        ]);
+        $trashedB = Product::create([
+            'category_id' => $cat->id,
+            'sku' => 'TRASH-BETA',
+            'name' => 'Beta Erased Item',
+            'product_type' => ProductType::SCHOOL_SUPPLY_SALE,
+            'unit_of_measure' => 'pcs',
+            'cost_price' => 10,
+            'selling_price' => 15,
+            'stock_quantity' => 5,
+            'min_stock_level' => 2,
+            'is_active' => true,
+        ]);
+        $trashedA->delete();
+        $trashedB->delete();
+
+        $this->actingAs($admin)
+            ->get('/admin/recycle-bin?type=product&search=TRASH-ALPHA')
+            ->assertOk()
+            ->assertSee('Alpha Erased Item')
+            ->assertDontSee('Beta Erased Item');
+
+        // Active products for inspection search + low_stock filter + Global Search deep link
+        Product::create([
+            'category_id' => $cat->id,
+            'sku' => 'INSP-LOW-01',
+            'name' => 'Inspection Low Marker',
+            'product_type' => ProductType::SCHOOL_SUPPLY_SALE,
+            'unit_of_measure' => 'pcs',
+            'cost_price' => 10,
+            'selling_price' => 20,
+            'stock_quantity' => 2,
+            'min_stock_level' => 10,
+            'is_active' => true,
+        ]);
+        Product::create([
+            'category_id' => $cat->id,
+            'sku' => 'INSP-OK-01',
+            'name' => 'Inspection Healthy Pen',
+            'product_type' => ProductType::SCHOOL_SUPPLY_SALE,
+            'unit_of_measure' => 'pcs',
+            'cost_price' => 10,
+            'selling_price' => 20,
+            'stock_quantity' => 50,
+            'min_stock_level' => 10,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin/inspection?tab=inventory&status=low_stock&search=INSP-LOW-01')
+            ->assertOk()
+            ->assertSee('Inspection Low Marker')
+            ->assertDontSee('Inspection Healthy Pen');
+
+        $searchRes = $this->actingAs($admin)->getJson('/api/search?q=INSP-LOW-01')->assertOk();
+        $hrefs = collect($searchRes->json('groups'))
+            ->flatMap(fn ($g) => collect($g['items'])->pluck('href'))
+            ->all();
+        $this->assertContains('/admin/inspection?tab=inventory&search=INSP-LOW-01', $hrefs);
+    }
 }

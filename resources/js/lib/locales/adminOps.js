@@ -132,6 +132,11 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.bin.confirm_expired_msg':
             'Records older than the {days}-day retention policy will be permanently erased.',
         'admin.bin.confirm_expired_btn': 'Run Expired Purge',
+        'admin.bin.search_label': 'Search Archived Records',
+        'admin.bin.search_placeholder': 'Search by name, SKU, student number, or ID...',
+        'admin.bin.total_badge': '{count} {{count|archived record|archived records}} total',
+        'admin.bin.capped_notice':
+            'Showing latest {shown} of {total} matching records — refine your search to locate older items.',
 
         // Support Inspection
         'admin.insp.readonly_prefix': 'Read-Only Mode:',
@@ -149,6 +154,18 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.insp.empty_desc':
             'Once Head or Staff record activity in this module, read-only diagnostic rows will appear here.',
         'admin.insp.item_label': 'records',
+        'admin.insp.search_label': 'Search Records',
+        'admin.insp.search_placeholder': 'Search SKU, receipt, reference, campaign, or name...',
+        'admin.insp.status_filter': 'Status Filter',
+        'admin.insp.all_statuses': 'All Statuses',
+        'admin.insp.status_low_stock': 'Low Stock',
+        'admin.insp.status_out_of_stock': 'Out of Stock',
+        'admin.insp.view_details': 'Inspect Record',
+        'admin.insp.modal_title': 'Read-Only Operational Record Details',
+        'admin.insp.modal_items': 'Line Items',
+        'admin.insp.modal_no_items': 'No line items recorded.',
+        'admin.insp.empty_filter_title': 'No matching inspection records',
+        'admin.insp.empty_filter_desc': 'Try clearing your search keyword or status filter.',
 
         // Profile & Password Settings
         'settings.profile.card_title': 'Profile Information',
@@ -331,6 +348,11 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.bin.confirm_expired_msg':
             'Permanenteng buburahin ang mga talang lampas na sa {days}-araw na retention policy.',
         'admin.bin.confirm_expired_btn': 'Patakbuhin ang Purge',
+        'admin.bin.search_label': 'Maghanap sa Naka-archive',
+        'admin.bin.search_placeholder': 'Hanapin ang pangalan, SKU, student number, o ID...',
+        'admin.bin.total_badge': '{count} kabuuang naka-archive na tala',
+        'admin.bin.capped_notice':
+            'Ipinapakita ang huling {shown} sa {total} tugmang tala — mag-search para makita ang mas luma.',
 
         // Support Inspection
         'admin.insp.readonly_prefix': 'Read-Only Mode:',
@@ -348,6 +370,19 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.insp.empty_desc':
             'Kapag nagtala na ang Head o Staff sa module na ito, lalabas dito ang read-only na listahan.',
         'admin.insp.item_label': 'mga tala',
+        'admin.insp.search_label': 'Maghanap ng Tala',
+        'admin.insp.search_placeholder':
+            'Hanapin ang SKU, resibo, reference, kampanya, o pangalan...',
+        'admin.insp.status_filter': 'Filter ng Estado',
+        'admin.insp.all_statuses': 'Lahat ng Estado',
+        'admin.insp.status_low_stock': 'Mababang Stock',
+        'admin.insp.status_out_of_stock': 'Ubos na ang Stock',
+        'admin.insp.view_details': 'Suriin ang Tala',
+        'admin.insp.modal_title': 'Read-Only na Detalye ng Tala',
+        'admin.insp.modal_items': 'Mga Kasamang Item',
+        'admin.insp.modal_no_items': 'Walang nakatalang item.',
+        'admin.insp.empty_filter_title': 'Walang tugmang tala sa inspeksyon',
+        'admin.insp.empty_filter_desc': 'Subukang burahin ang iyong hinahanap o filter ng estado.',
 
         // Profile & Password Settings
         'settings.profile.card_title': 'Impormasyon ng Profile',

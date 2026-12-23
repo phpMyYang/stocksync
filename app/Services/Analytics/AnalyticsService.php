@@ -128,7 +128,7 @@ class AnalyticsService
             ->with('user:id,name,role')
             ->whereHas('user', fn ($q) => $q->where('role', UserRole::STAFF))
             ->latest()
-            ->limit(12)
+            ->limit(50)
             ->get(['id', 'user_id', 'module', 'action', 'description', 'created_at']);
 
         return [

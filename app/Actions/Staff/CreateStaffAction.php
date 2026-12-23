@@ -3,9 +3,9 @@
 namespace App\Actions\Staff;
 
 use App\Enums\UserRole;
-use App\Models\ActivityLog;
 use App\Models\StaffModulePermission;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -14,13 +14,16 @@ class CreateStaffAction
     public function execute(array $data, User $head): User
     {
         return DB::transaction(function () use ($data, $head) {
+            $contact = ($data['contact_number'] ?? '') !== '' ? $data['contact_number'] : null;
+
             $staff = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
+                'contact_number' => $contact,
                 'password' => Hash::make($data['password']),
                 'role' => UserRole::STAFF,
                 'is_active' => true,
-                'email_verified_at' => now(),
+                'email_verified_at' => null,
             ]);
 
             StaffModulePermission::create([
@@ -33,16 +36,14 @@ class CreateStaffAction
                 'updated_by' => $head->id,
             ]);
 
-            ActivityLog::create([
-                'user_id' => $head->id,
-                'module' => 'staff_management',
-                'action' => 'created_staff',
-                'auditable_type' => User::class,
-                'auditable_id' => $staff->id,
-                'description' => "Created staff account {$staff->name} ({$staff->email}).",
-                'ip_address' => request()->ip(),
-                'user_agent' => request()->userAgent(),
-            ]);
+            AuditLogger::log(
+                'staff_management',
+                'created_staff',
+                "Created staff account {$staff->name} ({$staff->email}) and dispatched email verification.",
+                $staff,
+                ['contact_number' => $contact],
+                $head
+            );
 
             return $staff;
         });

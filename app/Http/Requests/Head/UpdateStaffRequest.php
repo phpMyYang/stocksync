@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Requests\Head;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateStaffRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->can('updateStaff', $this->route('staff')) ?? false;
+    }
+
+    public function rules(): array
+    {
+        $staffId = $this->route('staff')?->id;
+
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'string',
+                'lowercase',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($staffId),
+            ],
+            'contact_number' => ['nullable', 'string', 'max:30'],
+        ];
+    }
+}

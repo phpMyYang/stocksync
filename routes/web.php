@@ -121,6 +121,10 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             ->name('staff.permissions.update');
         Route::patch('/staff/{staff}/toggle-status', [StaffController::class, 'toggleStatus'])
             ->name('staff.toggle-status');
+        Route::put('/staff/{staff}', [StaffController::class, 'update'])->name('staff.update');
+        Route::put('/staff/{staff}/reset-password', [StaffController::class, 'resetPassword'])
+            ->name('staff.reset-password');
+        Route::delete('/staff/{staff}', [StaffController::class, 'destroy'])->name('staff.destroy');
 
         Route::prefix('inventory')->name('inventory.')->group(function () {
             Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');

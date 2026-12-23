@@ -65,6 +65,9 @@ export const HEAD_OPS_TRANSLATIONS = {
             'Completed and voided counter sales receipts will automatically be listed here.',
         'head.pos.item_voids': 'void requests',
         'head.pos.item_sales': 'sales',
+        'head.pos.search_label': 'Search Records',
+        'head.pos.search_placeholder': 'Search receipt #, shift #, cashier, customer, or reason...',
+        'head.pos.view_receipt': 'View / Print Receipt',
 
         // Head Departments
         'head.dept.revealed_title': 'One-Time Department Access PIN ({dept})',
@@ -230,6 +233,10 @@ export const HEAD_OPS_TRANSLATIONS = {
             'Awtomatikong maililista dito ang mga natapos at voided na resibo sa counter.',
         'head.pos.item_voids': 'mga void request',
         'head.pos.item_sales': 'mga benta',
+        'head.pos.search_label': 'Maghanap ng Tala',
+        'head.pos.search_placeholder':
+            'Hanapin ang resibo, shift #, cashier, customer, o dahilan...',
+        'head.pos.view_receipt': 'Tingnan / I-print ang Resibo',
 
         // Head Departments
         'head.dept.revealed_title': 'Minsanang Department Access PIN ({dept})',

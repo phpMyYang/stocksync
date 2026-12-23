@@ -1,14 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import {
     Archive,
     Building2,
+    Filter,
     Mail,
     MapPin,
     Pencil,
     Phone,
     Plus,
+    RotateCcw,
     Save,
+    Search,
     Truck,
     User,
     X,
@@ -17,18 +20,49 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
-export default function SuppliersIndex({ suppliers = null }) {
+export default function SuppliersIndex({ suppliers = null, filters = {} }) {
     const { t } = usePreferences();
     const [editingId, setEditingId] = useState(null);
+    const [search, setSearch] = useState(filters.search || '');
+    const [statusFilter, setStatusFilter] = useState(filters.status || '');
+    const firstRender = useRef(true);
     const confirm = useConfirm();
     const supplierRows = Array.isArray(suppliers) ? suppliers : suppliers?.data || [];
     const rowOffset = getRowOffset(suppliers);
+
+    const statusOptions = useMemo(
+        () => [
+            { value: '', label: t('admin.acc.all_statuses') },
+            { value: 'active', label: t('head.cat.active') },
+            { value: 'inactive', label: t('head.cat.inactive') },
+        ],
+        [t]
+    );
+
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return undefined;
+        }
+        const timer = setTimeout(() => {
+            router.get(
+                '/head/inventory/suppliers',
+                {
+                    search: search || undefined,
+                    status: statusFilter || undefined,
+                },
+                { preserveState: true, replace: true }
+            );
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [search, statusFilter]);
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
         name: '',
@@ -95,6 +129,8 @@ export default function SuppliersIndex({ suppliers = null }) {
         if (!ok) return;
         router.delete(`/head/inventory/suppliers/${sup.id}`, { preserveScroll: true });
     };
+
+    const hasFilters = Boolean(search || statusFilter);
 
     return (
         <AppLayout title="Supplier Directory">
@@ -223,91 +259,148 @@ export default function SuppliersIndex({ suppliers = null }) {
                     </div>
                 </form>
 
-                <div className="lg:col-span-2 ss-card overflow-hidden h-fit">
-                    <CardHeader
-                        icon={Truck}
-                        title={t('head.sup.list_title')}
-                        subtitle={t('head.sup.list_sub')}
-                        tone="blue"
-                    />
-                    <div className="ss-card-body">
-                        <div className="ss-table-wrap">
-                            <table className="ss-table min-w-[600px]">
-                                <thead>
-                                    <tr>
-                                        <th className="ss-th-num">#</th>
-                                        <th>{t('head.sup.col_supplier')}</th>
-                                        <th>{t('head.sup.col_contact')}</th>
-                                        <th>{t('head.sup.col_deliveries')}</th>
-                                        <th className="ss-sticky-action-th">
-                                            {t('pos.sales.col_actions')}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {supplierRows.map((sup, idx) => (
-                                        <tr key={sup.id} className="align-top">
-                                            <td className="ss-td-num">{rowOffset + idx + 1}</td>
-                                            <td className="py-3 pr-3">
-                                                <div className="font-semibold text-slate-900">
-                                                    {sup.name}
-                                                </div>
-                                                {sup.address && (
-                                                    <div className="text-[11px] text-slate-500 ss-cell-clamp">
-                                                        {sup.address}
-                                                    </div>
-                                                )}
-                                            </td>
-                                            <td className="py-3 px-3 text-slate-600">
-                                                <div>{sup.contact_person || '-'}</div>
-                                                <div className="text-[11px] text-slate-400">
-                                                    {[sup.phone, sup.email]
-                                                        .filter(Boolean)
-                                                        .join(' · ')}
-                                                </div>
-                                            </td>
-                                            <td className="py-3 px-3 font-mono">
-                                                {sup.stock_movements_count ?? 0}
-                                            </td>
-                                            <td className="py-3 ss-sticky-action-td">
-                                                <ActionButtons
-                                                    actions={[
-                                                        {
-                                                            key: 'edit',
-                                                            label: t('head.sup.edit_action'),
-                                                            icon: Pencil,
-                                                            tone: 'default',
-                                                            onClick: () => startEdit(sup),
-                                                        },
-                                                        {
-                                                            key: 'archive',
-                                                            label: t('head.prod.archive_btn'),
-                                                            icon: Archive,
-                                                            tone: 'rose',
-                                                            onClick: () => archive(sup),
-                                                        },
-                                                    ]}
-                                                />
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {supplierRows.length === 0 && (
-                                        <tr>
-                                            <td colSpan={5} className="ss-td-empty">
-                                                <EmptyState
-                                                    icon={Truck}
-                                                    tone="blue"
-                                                    title={t('head.sup.empty_title')}
-                                                    description={t('head.sup.empty_desc')}
-                                                />
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
+                <div className="lg:col-span-2 space-y-4">
+                    <div className="ss-card p-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <FieldLabel icon={Search}>{t('head.sup.search_label')}</FieldLabel>
+                                <input
+                                    type="text"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder={t('head.sup.search_placeholder')}
+                                    className="ss-input"
+                                />
+                            </div>
+                            <div>
+                                <FieldLabel icon={Filter}>{t('staff.req.col_status')}</FieldLabel>
+                                <PremiumSelect
+                                    searchable={false}
+                                    clearable
+                                    value={statusFilter}
+                                    onChange={setStatusFilter}
+                                    options={statusOptions}
+                                    placeholder={t('admin.acc.all_statuses')}
+                                />
+                            </div>
                         </div>
                     </div>
-                    <ServerPagination paginator={suppliers} itemLabel={t('head.sup.item_label')} />
+
+                    <div className="ss-card overflow-hidden">
+                        <CardHeader
+                            icon={Truck}
+                            title={t('head.sup.list_title')}
+                            subtitle={t('head.sup.list_sub')}
+                            tone="blue"
+                        />
+                        <div className="ss-card-body">
+                            <div className="ss-table-wrap">
+                                <table className="ss-table min-w-[600px]">
+                                    <thead>
+                                        <tr>
+                                            <th className="ss-th-num">#</th>
+                                            <th>{t('head.sup.col_supplier')}</th>
+                                            <th>{t('head.sup.col_contact')}</th>
+                                            <th>{t('head.sup.col_deliveries')}</th>
+                                            <th className="ss-sticky-action-th">
+                                                {t('pos.sales.col_actions')}
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {supplierRows.map((sup, idx) => (
+                                            <tr key={sup.id} className="align-top">
+                                                <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                                <td className="py-3 pr-3">
+                                                    <div className="font-semibold text-slate-900 flex flex-wrap items-center gap-2">
+                                                        <span>{sup.name}</span>
+                                                        <span
+                                                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                                                sup.is_active
+                                                                    ? 'bg-emerald-100 text-emerald-800'
+                                                                    : 'bg-slate-200 text-slate-600'
+                                                            }`}
+                                                        >
+                                                            {sup.is_active
+                                                                ? t('head.cat.active')
+                                                                : t('head.cat.inactive')}
+                                                        </span>
+                                                    </div>
+                                                    {sup.address && (
+                                                        <div className="text-[11px] text-slate-500 ss-cell-clamp">
+                                                            {sup.address}
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td className="py-3 px-3 text-slate-600">
+                                                    <div>{sup.contact_person || '-'}</div>
+                                                    <div className="text-[11px] text-slate-400">
+                                                        {[sup.phone, sup.email]
+                                                            .filter(Boolean)
+                                                            .join(' · ')}
+                                                    </div>
+                                                </td>
+                                                <td className="py-3 px-3 font-mono">
+                                                    {sup.stock_movements_count ?? 0}
+                                                </td>
+                                                <td className="py-3 ss-sticky-action-td">
+                                                    <ActionButtons
+                                                        actions={[
+                                                            {
+                                                                key: 'edit',
+                                                                label: t('head.sup.edit_action'),
+                                                                icon: Pencil,
+                                                                tone: 'default',
+                                                                onClick: () => startEdit(sup),
+                                                            },
+                                                            {
+                                                                key: 'archive',
+                                                                label: t('head.prod.archive_btn'),
+                                                                icon: Archive,
+                                                                tone: 'rose',
+                                                                onClick: () => archive(sup),
+                                                            },
+                                                        ]}
+                                                    />
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        {supplierRows.length === 0 && (
+                                            <tr>
+                                                <td colSpan={5} className="ss-td-empty">
+                                                    <EmptyState
+                                                        icon={Truck}
+                                                        tone="blue"
+                                                        title={t('head.sup.empty_title')}
+                                                        description={t('head.sup.empty_desc')}
+                                                        action={
+                                                            hasFilters
+                                                                ? {
+                                                                      label: t(
+                                                                          'head.prod.reset_filters'
+                                                                      ),
+                                                                      icon: RotateCcw,
+                                                                      variant: 'outline',
+                                                                      onClick: () => {
+                                                                          setSearch('');
+                                                                          setStatusFilter('');
+                                                                      },
+                                                                  }
+                                                                : null
+                                                        }
+                                                    />
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <ServerPagination
+                            paginator={suppliers}
+                            itemLabel={t('head.sup.item_label')}
+                        />
+                    </div>
                 </div>
             </div>
         </AppLayout>

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -12,9 +12,11 @@ import {
     Layers,
     Package,
     Plus,
+    RotateCcw,
     Ruler,
     Save,
     Tag,
+    Trash2,
     X,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
@@ -34,6 +36,8 @@ export default function ProductForm({
     const { t } = usePreferences();
     const isEdit = !!product;
     const confirm = useConfirm();
+    const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
+
     const { data, setData, post, transform, processing, errors, reset } = useForm({
         category_id: product?.category_id || '',
         sku: product?.sku || '',
@@ -49,7 +53,22 @@ export default function ProductForm({
             product?.min_stock_level !== undefined ? String(product.min_stock_level) : '10',
         is_active: product ? !!product.is_active : true,
         image: null,
+        remove_image: false,
     });
+
+    useEffect(() => {
+        if (!data.image) {
+            setImagePreviewUrl(null);
+            return undefined;
+        }
+        const url = URL.createObjectURL(data.image);
+        setImagePreviewUrl(url);
+        return () => URL.revokeObjectURL(url);
+    }, [data.image]);
+
+    const currentImageSrc =
+        imagePreviewUrl ||
+        (!data.remove_image && product?.image_path ? `/storage/${product.image_path}` : null);
 
     const categoryOptions = useMemo(
         () => categories.map((cat) => ({ value: cat.id, label: cat.name })),
@@ -81,6 +100,7 @@ export default function ProductForm({
         transform((form) => ({
             ...form,
             is_active: form.is_active ? 1 : 0,
+            remove_image: form.remove_image ? 1 : 0,
         }));
 
         const url = isEdit ? `/head/inventory/products/${product.id}` : '/head/inventory/products';
@@ -287,12 +307,57 @@ export default function ProductForm({
 
                     <div className={isEdit ? 'sm:col-span-2' : ''}>
                         <FieldLabel icon={Image}>{t('head.prod.image_label')}</FieldLabel>
-                        <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => setData('image', e.target.files?.[0] || null)}
-                            className="ss-file"
-                        />
+                        <div className="flex items-center gap-2.5">
+                            {currentImageSrc && (
+                                <img
+                                    src={currentImageSrc}
+                                    alt={data.name || 'Product preview'}
+                                    className="h-10 w-10 rounded-lg object-cover border border-emerald-200 dark:border-emerald-800 shrink-0"
+                                />
+                            )}
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0] || null;
+                                    setData('image', file);
+                                    if (file) setData('remove_image', false);
+                                }}
+                                className="ss-file flex-1 min-w-0"
+                            />
+                            {isEdit && product?.image_path && !data.image && (
+                                <button
+                                    type="button"
+                                    onClick={() => setData('remove_image', !data.remove_image)}
+                                    title={
+                                        data.remove_image
+                                            ? t('head.prod.undo_remove_image')
+                                            : t('head.prod.remove_image')
+                                    }
+                                    className={`ss-btn-sm shrink-0 ${
+                                        data.remove_image
+                                            ? 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                            : 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                    }`}
+                                >
+                                    {data.remove_image ? (
+                                        <RotateCcw className="h-3.5 w-3.5" />
+                                    ) : (
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                    )}
+                                    <span className="hidden sm:inline">
+                                        {data.remove_image
+                                            ? t('head.prod.undo_remove_image')
+                                            : t('head.prod.remove_image')}
+                                    </span>
+                                </button>
+                            )}
+                        </div>
+                        {data.remove_image && (
+                            <p className="text-[11px] text-amber-600 mt-1">
+                                {t('head.prod.image_marked_remove')}
+                            </p>
+                        )}
                         {errors.image && (
                             <p className="text-xs text-rose-600 mt-1">{errors.image}</p>
                         )}

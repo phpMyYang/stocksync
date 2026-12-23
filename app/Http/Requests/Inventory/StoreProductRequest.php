@@ -24,6 +24,7 @@ class StoreProductRequest extends FormRequest
             'name' => ['required', 'string', 'max:180'],
             'description' => ['nullable', 'string', 'max:1000'],
             'image' => ['nullable', 'image', 'max:2048'],
+            'remove_image' => ['nullable', 'boolean'],
             'product_type' => ['required', Rule::enum(ProductType::class)],
             'unit_of_measure' => ['required', 'string', 'max:30'],
             'cost_price' => ['required', 'numeric', 'min:0'],

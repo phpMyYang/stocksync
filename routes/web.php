@@ -78,14 +78,20 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
 
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::delete('/settings/logo', [SettingsController::class, 'removeLogo'])->name('settings.logo.destroy');
         Route::post('/school-years', [SettingsController::class, 'storeSchoolYear'])->name('school-years.store');
+        Route::put('/school-years/{schoolYear}', [SettingsController::class, 'updateSchoolYear'])->name('school-years.update');
         Route::patch('/school-years/{schoolYear}/activate', [SettingsController::class, 'activateSchoolYear'])->name('school-years.activate');
         Route::patch('/school-years/{schoolYear}/archive', [SettingsController::class, 'archiveSchoolYear'])->name('school-years.archive');
+        Route::patch('/school-years/{schoolYear}/unarchive', [SettingsController::class, 'unarchiveSchoolYear'])->name('school-years.unarchive');
+        Route::delete('/school-years/{schoolYear}', [SettingsController::class, 'destroySchoolYear'])->name('school-years.destroy');
 
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('/audit-logs/export-csv', [AuditLogController::class, 'exportCsv'])->name('audit-logs.export-csv');
 
         Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
         Route::post('/backups', [BackupController::class, 'store'])->name('backups.store');
+        Route::post('/backups/upload', [BackupController::class, 'upload'])->name('backups.upload');
         Route::get('/backups/{filename}/download', [BackupController::class, 'download'])->name('backups.download');
         Route::post('/backups/{filename}/restore', [BackupController::class, 'restore'])->name('backups.restore');
         Route::delete('/backups/{filename}', [BackupController::class, 'destroy'])->name('backups.destroy');

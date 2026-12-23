@@ -33,6 +33,22 @@ class BackupController extends Controller
         }
     }
 
+    public function upload(Request $request, DatabaseBackupService $service): RedirectResponse
+    {
+        $request->validate([
+            'backup_file' => ['required', 'file', 'max:51200'],
+        ]);
+
+        try {
+            $meta = $service->storeUploadedBackup($request->file('backup_file'));
+            AuditLogger::log('database_backup', 'uploaded_backup', "Uploaded external SQL backup {$meta['filename']}.", null, $meta);
+
+            return back()->with('success', "Backup uploaded and SHA-256 verified: {$meta['filename']} ({$meta['size_kb']} KB).");
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
     public function download(string $filename, DatabaseBackupService $service): BinaryFileResponse
     {
         $path = $service->resolveSafePath($filename);

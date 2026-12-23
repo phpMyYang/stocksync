@@ -253,6 +253,23 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.sy.confirm_archive_msg':
             'Archived School Years become read-only historical records.',
         'admin.sy.confirm_archive_btn': 'Archive Term',
+        'admin.set.remove_logo_btn': 'Remove Logo',
+        'admin.set.confirm_remove_logo_title': 'Remove School Logo?',
+        'admin.set.confirm_remove_logo_msg':
+            'The custom uploaded logo will be deleted and the default emblem will be shown.',
+        'admin.sy.edit_action': 'Edit School Year',
+        'admin.sy.cancel_edit': 'Cancel Edit',
+        'admin.sy.save_changes': 'Save Changes',
+        'admin.sy.unarchive_action': 'Unarchive School Year',
+        'admin.sy.delete_action': 'Move to Recycle Bin',
+        'admin.sy.confirm_update_title': 'Update School Year?',
+        'admin.sy.confirm_update_msg': 'Save the updated name and date range for this School Year?',
+        'admin.sy.confirm_unarchive_title': 'Unarchive School Year?',
+        'admin.sy.confirm_unarchive_msg':
+            'Restore this School Year from archive so it can be activated again if needed?',
+        'admin.sy.confirm_delete_title': 'Move School Year to Recycle Bin?',
+        'admin.sy.confirm_delete_msg':
+            'This School Year will be archived in the Recycle Bin and can be restored anytime.',
     },
     fil: {
         // Admin Dashboard & System Health
@@ -512,5 +529,23 @@ export const ADMIN_CORE_TRANSLATIONS = {
         'admin.sy.confirm_archive_msg':
             'Magiging read-only na talaan ang naka-archive na School Year.',
         'admin.sy.confirm_archive_btn': 'I-archive ang Term',
+        'admin.set.remove_logo_btn': 'Alisin ang Logo',
+        'admin.set.confirm_remove_logo_title': 'Alisin ang Logo ng Paaralan?',
+        'admin.set.confirm_remove_logo_msg':
+            'Buburahin ang na-upload na logo at ibabalik ang default na emblem.',
+        'admin.sy.edit_action': 'I-edit ang School Year',
+        'admin.sy.cancel_edit': 'Kanselahin',
+        'admin.sy.save_changes': 'I-save ang Pagbabago',
+        'admin.sy.unarchive_action': 'Ibalik mula sa Archive',
+        'admin.sy.delete_action': 'Ilipat sa Recycle Bin',
+        'admin.sy.confirm_update_title': 'I-update ang School Year?',
+        'admin.sy.confirm_update_msg':
+            'I-save ang binagong pangalan at petsa para sa School Year na ito?',
+        'admin.sy.confirm_unarchive_title': 'Ibalik ang School Year mula sa Archive?',
+        'admin.sy.confirm_unarchive_msg':
+            'Ibabalik sa aktibong listahan ang School Year na ito upang maaaring i-activate muli.',
+        'admin.sy.confirm_delete_title': 'Ilipat ang School Year sa Recycle Bin?',
+        'admin.sy.confirm_delete_msg':
+            'Ililipat sa Recycle Bin ang School Year na ito at maaaring ibalik anumang oras.',
     },
 };

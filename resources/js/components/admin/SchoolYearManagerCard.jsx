@@ -1,5 +1,18 @@
+import { useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Archive, Calendar, CalendarCheck, CalendarDays, CheckCircle2, Plus } from 'lucide-react';
+import {
+    Archive,
+    ArchiveRestore,
+    Calendar,
+    CalendarCheck,
+    CalendarDays,
+    CheckCircle2,
+    Pencil,
+    Plus,
+    Save,
+    Trash2,
+    X,
+} from 'lucide-react';
 import { ClientPagination } from '../ui/Pagination';
 import useClientPagination from '../../hooks/use-client-pagination';
 import FieldLabel from '../ui/FieldLabel';
@@ -14,6 +27,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
     const { t } = usePreferences();
     const confirm = useConfirm();
     const syPagination = useClientPagination(schoolYears, 5, String(schoolYears.length));
+    const [editingId, setEditingId] = useState(null);
 
     const syForm = useForm({
         name: '',
@@ -21,6 +35,48 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
         ends_at: '',
         set_active: false,
     });
+
+    const editForm = useForm({
+        name: '',
+        starts_at: '',
+        ends_at: '',
+    });
+
+    const startEdit = (sy) => {
+        if (editingId === sy.id) {
+            setEditingId(null);
+            return;
+        }
+        setEditingId(sy.id);
+        editForm.setData({
+            name: sy.name || '',
+            starts_at: String(sy.starts_at || '').slice(0, 10),
+            ends_at: String(sy.ends_at || '').slice(0, 10),
+        });
+        editForm.clearErrors();
+    };
+
+    const submitEdit = async (e, sy) => {
+        e.preventDefault();
+        const ok = await confirm({
+            title: t('admin.sy.confirm_update_title'),
+            message: t('admin.sy.confirm_update_msg'),
+            confirmLabel: t('admin.sy.save_changes'),
+            tone: 'blue',
+            details: [
+                { label: t('head.reports.sy_label'), value: editForm.data.name },
+                {
+                    label: t('head.reports.period_label').replace(':', ''),
+                    value: `${editForm.data.starts_at} → ${editForm.data.ends_at}`,
+                },
+            ],
+        });
+        if (!ok) return;
+        editForm.put(`/admin/school-years/${sy.id}`, {
+            preserveScroll: true,
+            onSuccess: () => setEditingId(null),
+        });
+    };
 
     const createSchoolYear = async (e) => {
         e.preventDefault();
@@ -68,6 +124,30 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
         });
         if (!ok) return;
         router.patch(`/admin/school-years/${sy.id}/archive`, {}, { preserveScroll: true });
+    };
+
+    const unarchiveSchoolYear = async (sy) => {
+        const ok = await confirm({
+            title: t('admin.sy.confirm_unarchive_title'),
+            message: t('admin.sy.confirm_unarchive_msg'),
+            confirmLabel: t('admin.sy.unarchive_action'),
+            tone: 'emerald',
+            details: [{ label: t('head.reports.sy_label'), value: sy.name }],
+        });
+        if (!ok) return;
+        router.patch(`/admin/school-years/${sy.id}/unarchive`, {}, { preserveScroll: true });
+    };
+
+    const deleteSchoolYear = async (sy) => {
+        const ok = await confirm({
+            title: t('admin.sy.confirm_delete_title'),
+            message: t('admin.sy.confirm_delete_msg'),
+            confirmLabel: t('admin.sy.delete_action'),
+            tone: 'rose',
+            details: [{ label: t('head.reports.sy_label'), value: sy.name }],
+        });
+        if (!ok) return;
+        router.delete(`/admin/school-years/${sy.id}`, { preserveScroll: true });
     };
 
     return (
@@ -164,35 +244,51 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                         {t('admin.sy.rollover_heading')}
                     </h3>
                     <div className="space-y-2">
-                        {syPagination.paginatedItems.map((sy) => (
-                            <div
-                                key={sy.id}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs"
-                            >
-                                <div>
-                                    <span className="font-bold text-slate-900">{sy.name}</span>
-                                    <span className="text-slate-500 ml-2">
-                                        {String(sy.starts_at).slice(0, 10)} →{' '}
-                                        {String(sy.ends_at).slice(0, 10)}
-                                    </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    {sy.is_active ? (
-                                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-                                            {t('head.cat.active')}
-                                        </span>
-                                    ) : sy.is_archived ? (
-                                        <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">
-                                            {t('admin.sy.archived_badge')}
-                                        </span>
-                                    ) : (
+                        {syPagination.paginatedItems.map((sy) => {
+                            const isEditing = editingId === sy.id;
+                            return (
+                                <div
+                                    key={sy.id}
+                                    className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs space-y-2.5"
+                                >
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="font-bold text-slate-900">
+                                                {sy.name}
+                                            </span>
+                                            <span className="text-slate-500">
+                                                {String(sy.starts_at).slice(0, 10)} →{' '}
+                                                {String(sy.ends_at).slice(0, 10)}
+                                            </span>
+                                            {sy.is_active && (
+                                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                                                    {t('head.cat.active')}
+                                                </span>
+                                            )}
+                                            {sy.is_archived && !sy.is_active && (
+                                                <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">
+                                                    {t('admin.sy.archived_badge')}
+                                                </span>
+                                            )}
+                                        </div>
+
                                         <ActionButtons
                                             actions={[
+                                                {
+                                                    key: 'edit',
+                                                    label: isEditing
+                                                        ? t('admin.sy.cancel_edit')
+                                                        : t('admin.sy.edit_action'),
+                                                    icon: isEditing ? X : Pencil,
+                                                    tone: 'blue',
+                                                    onClick: () => startEdit(sy),
+                                                },
                                                 {
                                                     key: 'activate',
                                                     label: t('admin.sy.activate_action'),
                                                     icon: CheckCircle2,
                                                     tone: 'solidEmerald',
+                                                    hidden: sy.is_active || sy.is_archived,
                                                     onClick: () => activateSchoolYear(sy),
                                                 },
                                                 {
@@ -200,14 +296,112 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                                     label: t('admin.sy.archive_action'),
                                                     icon: Archive,
                                                     tone: 'default',
+                                                    hidden: sy.is_active || sy.is_archived,
                                                     onClick: () => archiveSchoolYear(sy),
+                                                },
+                                                {
+                                                    key: 'unarchive',
+                                                    label: t('admin.sy.unarchive_action'),
+                                                    icon: ArchiveRestore,
+                                                    tone: 'emerald',
+                                                    hidden: !sy.is_archived,
+                                                    onClick: () => unarchiveSchoolYear(sy),
+                                                },
+                                                {
+                                                    key: 'delete',
+                                                    label: t('admin.sy.delete_action'),
+                                                    icon: Trash2,
+                                                    tone: 'rose',
+                                                    hidden: sy.is_active,
+                                                    onClick: () => deleteSchoolYear(sy),
                                                 },
                                             ]}
                                         />
+                                    </div>
+
+                                    {isEditing && (
+                                        <form
+                                            onSubmit={(e) => submitEdit(e, sy)}
+                                            className="pt-2.5 border-t border-slate-100 space-y-2.5"
+                                        >
+                                            <div>
+                                                <FieldLabel icon={Calendar} required size="xs">
+                                                    {t('admin.sy.label')}
+                                                </FieldLabel>
+                                                <input
+                                                    type="text"
+                                                    required
+                                                    maxLength={50}
+                                                    value={editForm.data.name}
+                                                    onChange={(e) =>
+                                                        editForm.setData('name', e.target.value)
+                                                    }
+                                                    className="ss-input-sm w-full"
+                                                />
+                                                {editForm.errors.name && (
+                                                    <p className="text-xs text-rose-600 mt-1">
+                                                        {editForm.errors.name}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                <div>
+                                                    <FieldLabel
+                                                        icon={CalendarDays}
+                                                        required
+                                                        size="xs"
+                                                    >
+                                                        {t('head.free.starts_at')}
+                                                    </FieldLabel>
+                                                    <PremiumDatePicker
+                                                        required
+                                                        value={editForm.data.starts_at}
+                                                        onChange={(val) =>
+                                                            editForm.setData('starts_at', val)
+                                                        }
+                                                        max={editForm.data.ends_at || ''}
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <FieldLabel
+                                                        icon={CalendarCheck}
+                                                        required
+                                                        size="xs"
+                                                    >
+                                                        {t('head.free.ends_at')}
+                                                    </FieldLabel>
+                                                    <PremiumDatePicker
+                                                        required
+                                                        value={editForm.data.ends_at}
+                                                        onChange={(val) =>
+                                                            editForm.setData('ends_at', val)
+                                                        }
+                                                        min={editForm.data.starts_at || ''}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="flex justify-end gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setEditingId(null)}
+                                                    className="ss-btn-sm border border-slate-200 bg-white text-slate-700"
+                                                >
+                                                    {t('admin.sy.cancel_edit')}
+                                                </button>
+                                                <button
+                                                    type="submit"
+                                                    disabled={editForm.processing}
+                                                    className="ss-btn-sm bg-blue-600 hover:bg-blue-700 text-white"
+                                                >
+                                                    <Save className="h-3.5 w-3.5" />
+                                                    {t('admin.sy.save_changes')}
+                                                </button>
+                                            </div>
+                                        </form>
                                     )}
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                         {schoolYears.length === 0 && (
                             <EmptyState
                                 icon={CalendarDays}

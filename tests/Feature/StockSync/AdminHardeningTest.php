@@ -5,13 +5,18 @@ namespace Tests\Feature\StockSync;
 use App\Enums\ProductType;
 use App\Enums\StockMovementType;
 use App\Enums\UserRole;
+use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\SchoolYear;
 use App\Models\StockMovement;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\WorkspaceNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -303,5 +308,134 @@ class AdminHardeningTest extends TestCase
             ->assertOk()
             ->assertSee('Gamma Head Inactive')
             ->assertDontSee('Beta Head Active');
+    }
+
+    public function test_admin_school_year_lifecycle_and_remove_logo(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN, 'is_active' => true]);
+        SystemSetting::create([
+            'key' => 'school_logo',
+            'value' => 'branding/dummy.png',
+            'group' => 'branding',
+            'type' => 'string',
+        ]);
+
+        $this->actingAs($admin)
+            ->delete('/admin/settings/logo')
+            ->assertRedirect()
+            ->assertSessionHas('info');
+        $this->assertSame('', (string) SystemSetting::where('key', 'school_logo')->value('value'));
+
+        $activeSy = SchoolYear::create([
+            'name' => 'SY 2026-2027',
+            'starts_at' => '2026-06-01',
+            'ends_at' => '2027-03-31',
+            'is_active' => true,
+            'is_archived' => false,
+        ]);
+
+        $otherSy = SchoolYear::create([
+            'name' => 'SY 2027-2028',
+            'starts_at' => '2027-06-01',
+            'ends_at' => '2028-03-31',
+            'is_active' => false,
+            'is_archived' => false,
+        ]);
+
+        // Edit school year
+        $this->actingAs($admin)
+            ->put("/admin/school-years/{$otherSy->id}", [
+                'name' => 'SY 2027-2028 Updated',
+                'starts_at' => '2027-06-15',
+                'ends_at' => '2028-04-15',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+        $this->assertSame('SY 2027-2028 Updated', $otherSy->fresh()->name);
+
+        // Archive then Unarchive
+        $this->actingAs($admin)->patch("/admin/school-years/{$otherSy->id}/archive")->assertRedirect();
+        $this->assertTrue($otherSy->fresh()->is_archived);
+
+        $this->actingAs($admin)->patch("/admin/school-years/{$otherSy->id}/unarchive")->assertRedirect();
+        $this->assertFalse($otherSy->fresh()->is_archived);
+
+        // Cannot soft-delete active SY, can soft-delete inactive SY
+        $this->actingAs($admin)->delete("/admin/school-years/{$activeSy->id}")->assertSessionHas('error');
+        $this->assertNull($activeSy->fresh()->deleted_at);
+
+        $this->actingAs($admin)->delete("/admin/school-years/{$otherSy->id}")->assertSessionHas('warning');
+        $this->assertNotNull(SchoolYear::withTrashed()->find($otherSy->id)->deleted_at);
+    }
+
+    public function test_admin_audit_logs_support_role_actor_filters_and_csv_export(): void
+    {
+        $admin = User::factory()->create(['name' => 'Audit Admin', 'role' => UserRole::ADMIN, 'is_active' => true]);
+        $head = User::factory()->create(['name' => 'Audit Head', 'role' => UserRole::HEAD, 'is_active' => true]);
+
+        ActivityLog::create([
+            'user_id' => $head->id,
+            'module' => 'inventory',
+            'action' => 'created_product',
+            'description' => 'Created Notebook X',
+            'properties' => ['sku' => 'NB-01'],
+        ]);
+
+        ActivityLog::create([
+            'user_id' => null,
+            'module' => 'system',
+            'action' => 'cron_task',
+            'description' => 'Automated cleanup executed',
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin/audit-logs?role=head&actor='.$head->id)
+            ->assertOk()
+            ->assertSee('Created Notebook X')
+            ->assertDontSee('Automated cleanup executed');
+
+        $csv = $this->actingAs($admin)->get('/admin/audit-logs/export-csv?role=head');
+        $csv->assertOk();
+        $content = $csv->streamedContent();
+        $this->assertStringContainsString('Created Notebook X', $content);
+        $this->assertStringNotContainsString('Automated cleanup executed', $content);
+    }
+
+    public function test_admin_can_upload_verified_sql_backup_and_reject_invalid_files(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN, 'is_active' => true]);
+
+        // Reject binary disguised as .sql
+        $fakeBinary = UploadedFile::fake()->createWithContent('bad.sql', "PK\x03\x04binarypayload");
+        $this->actingAs($admin)
+            ->post('/admin/backups/upload', ['backup_file' => $fakeBinary])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        // Accept valid .sql upload and write SHA-256 checksum
+        $beforeFiles = collect(File::exists(storage_path('app/backups')) ? File::files(storage_path('app/backups')) : [])
+            ->map(fn ($f) => $f->getFilename())
+            ->all();
+
+        $validSql = UploadedFile::fake()->createWithContent('offsite_dump.sql', "-- StockSync SQL Dump\nSELECT 1;\n");
+        $this->actingAs($admin)
+            ->post('/admin/backups/upload', ['backup_file' => $validSql])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $afterFiles = collect(File::files(storage_path('app/backups')))
+            ->map(fn ($f) => $f->getFilename())
+            ->all();
+        $created = array_values(array_diff($afterFiles, $beforeFiles));
+        $sqlFiles = array_values(array_filter($created, fn ($n) => str_ends_with($n, '.sql')));
+
+        $this->assertCount(1, $sqlFiles);
+        $this->assertFileExists(storage_path('app/backups/'.$sqlFiles[0].'.sha256'));
+
+        // Clean up test upload artifact
+        File::delete([
+            storage_path('app/backups/'.$sqlFiles[0]),
+            storage_path('app/backups/'.$sqlFiles[0].'.sha256'),
+        ]);
     }
 }

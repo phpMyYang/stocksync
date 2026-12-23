@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,7 +25,7 @@ class SettingsController extends Controller
         return Inertia::render('admin/settings/index', [
             'settings' => [
                 'school_name' => $settings['school_name'] ?? 'StockSync Academy',
-                'school_logo' => $settings['school_logo'] ?? null,
+                'school_logo' => ($settings['school_logo'] ?? '') !== '' ? $settings['school_logo'] : null,
                 'receipt_header' => $settings['receipt_header'] ?? '',
                 'receipt_footer' => $settings['receipt_footer'] ?? '',
                 'school_address' => $settings['school_address'] ?? '',
@@ -91,6 +92,23 @@ class SettingsController extends Controller
         return back()->with('success', 'System settings updated successfully.');
     }
 
+    public function removeLogo(Request $request): RedirectResponse
+    {
+        $oldLogo = SystemSetting::where('key', 'school_logo')->value('value');
+        if ($oldLogo) {
+            Storage::disk('public')->delete($oldLogo);
+        }
+
+        SystemSetting::updateOrCreate(
+            ['key' => 'school_logo'],
+            ['value' => '', 'group' => 'branding', 'type' => 'string', 'updated_by' => $request->user()->id]
+        );
+
+        AuditLogger::log('system_settings', 'removed_school_logo', 'Removed custom school logo and restored default emblem.');
+
+        return back()->with('info', 'School logo removed.');
+    }
+
     public function storeSchoolYear(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -120,10 +138,24 @@ class SettingsController extends Controller
         return back()->with('success', "School Year {$validated['name']} created.");
     }
 
+    public function updateSchoolYear(Request $request, SchoolYear $schoolYear): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:50', Rule::unique('school_years', 'name')->ignore($schoolYear->id)],
+            'starts_at' => ['required', 'date'],
+            'ends_at' => ['required', 'date', 'after:starts_at'],
+        ]);
+
+        $schoolYear->update($validated);
+        AuditLogger::log('school_years', 'updated_school_year', "Updated School Year {$schoolYear->name}.", $schoolYear);
+
+        return back()->with('success', "School Year {$schoolYear->name} updated.");
+    }
+
     public function activateSchoolYear(SchoolYear $schoolYear): RedirectResponse
     {
         if ($schoolYear->is_archived) {
-            return back()->with('error', 'Archived school years cannot be activated.');
+            return back()->with('error', 'Archived school years cannot be activated. Unarchive it first.');
         }
 
         DB::transaction(function () use ($schoolYear) {
@@ -146,5 +178,31 @@ class SettingsController extends Controller
         AuditLogger::log('school_years', 'archived_school_year', "Archived School Year {$schoolYear->name}.", $schoolYear);
 
         return back()->with('info', "{$schoolYear->name} has been archived.");
+    }
+
+    public function unarchiveSchoolYear(SchoolYear $schoolYear): RedirectResponse
+    {
+        if (! $schoolYear->is_archived) {
+            return back()->with('info', "{$schoolYear->name} is not archived.");
+        }
+
+        $schoolYear->update(['is_archived' => false]);
+        AuditLogger::log('school_years', 'unarchived_school_year', "Unarchived School Year {$schoolYear->name}.", $schoolYear);
+
+        return back()->with('success', "{$schoolYear->name} has been restored from archive.");
+    }
+
+    public function destroySchoolYear(SchoolYear $schoolYear): RedirectResponse
+    {
+        if ($schoolYear->is_active) {
+            return back()->with('error', 'Activate another School Year first before moving this one to the Recycle Bin.');
+        }
+
+        $name = $schoolYear->name;
+        $schoolYear->delete();
+
+        AuditLogger::log('school_years', 'soft_deleted_school_year', "Moved School Year {$name} to Recycle Bin.", $schoolYear);
+
+        return back()->with('warning', "School Year {$name} moved to Recycle Bin.");
     }
 }

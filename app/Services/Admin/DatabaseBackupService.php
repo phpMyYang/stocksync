@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin;
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use RuntimeException;
@@ -82,6 +83,56 @@ class DatabaseBackupService
             'size_kb' => round(File::size($fullPath) / 1024, 2),
             'sha256' => $hash,
         ];
+    }
+
+    public function storeUploadedBackup(UploadedFile $file): array
+    {
+        $ext = strtolower($file->getClientOriginalExtension());
+        if ($ext !== 'sql') {
+            throw new RuntimeException('Only plain .sql backup files are allowed.');
+        }
+
+        $raw = File::get($file->getRealPath());
+        if (trim($raw) === '') {
+            throw new RuntimeException('Uploaded SQL backup file is empty.');
+        }
+
+        $header = substr($raw, 0, 8);
+        foreach (["\x7fELF", 'MZ', "PK\x03\x04", "\x89PNG", "\xFF\xD8\xFF", '%PDF'] as $sig) {
+            if (str_starts_with($header, $sig)) {
+                throw new RuntimeException('Uploaded file appears to be binary and not a valid SQL dump.');
+            }
+        }
+
+        $filename = 'uploaded_backup_'.now()->format('Ymd_His').'_'.substr(bin2hex(random_bytes(3)), 0, 6).'.sql';
+        $fullPath = $this->backupDirectory().DIRECTORY_SEPARATOR.$filename;
+
+        File::put($fullPath, $raw);
+        $hash = hash_file('sha256', $fullPath);
+        File::put($fullPath.'.sha256', $hash);
+
+        return [
+            'filename' => $filename,
+            'size_kb' => round(File::size($fullPath) / 1024, 2),
+            'sha256' => $hash,
+        ];
+    }
+
+    public function pruneAutoBackups(int $keep = 7): int
+    {
+        $keep = max(1, $keep);
+        $autoFiles = collect(File::files($this->backupDirectory()))
+            ->filter(fn ($f) => $f->getExtension() === 'sql' && str_starts_with($f->getFilename(), 'auto_backup_'))
+            ->sortByDesc(fn ($f) => $f->getMTime())
+            ->values();
+
+        $deleted = 0;
+        foreach ($autoFiles->slice($keep) as $old) {
+            File::delete([$old->getPathname(), $old->getPathname().'.sha256']);
+            $deleted++;
+        }
+
+        return $deleted;
     }
 
     public function restoreBackup(string $filename): string

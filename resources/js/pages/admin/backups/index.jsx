@@ -2,7 +2,9 @@ import { useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
+    Check,
     Clock,
+    Copy,
     Database,
     DatabaseBackup,
     Download,
@@ -29,6 +31,28 @@ export default function BackupsIndex({ backups = [] }) {
     const [restoreTarget, setRestoreTarget] = useState(null);
     const [confirmText, setConfirmText] = useState('');
     const [restoring, setRestoring] = useState(false);
+    const [copiedHash, setCopiedHash] = useState(null);
+
+    const copySha256 = async (hash) => {
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(hash);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = hash;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            setCopiedHash(hash);
+            setTimeout(() => {
+                setCopiedHash((curr) => (curr === hash ? null : curr));
+            }, 2000);
+        } catch {
+            // Ignore clipboard permission errors
+        }
+    };
     const fileInputRef = useRef(null);
     const confirm = useConfirm();
 
@@ -314,8 +338,27 @@ export default function BackupsIndex({ backups = [] }) {
                                             <div className="font-mono font-semibold text-slate-900">
                                                 {b.filename}
                                             </div>
-                                            <div className="font-mono text-[10px] text-slate-400 truncate max-w-xs">
-                                                SHA-256: {b.sha256}
+                                            <div className="mt-1 flex items-start gap-1.5 max-w-xl">
+                                                <span className="font-mono text-[10px] leading-relaxed text-slate-400 break-all select-all">
+                                                    SHA-256: {b.sha256}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => copySha256(b.sha256)}
+                                                    title={
+                                                        copiedHash === b.sha256
+                                                            ? 'Copied!'
+                                                            : 'Copy full SHA-256'
+                                                    }
+                                                    aria-label="Copy full SHA-256"
+                                                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border border-slate-200 bg-white text-slate-500 hover:border-emerald-300 hover:text-emerald-600 transition cursor-pointer"
+                                                >
+                                                    {copiedHash === b.sha256 ? (
+                                                        <Check className="h-3 w-3 text-emerald-600" />
+                                                    ) : (
+                                                        <Copy className="h-3 w-3" />
+                                                    )}
+                                                </button>
                                             </div>
                                         </td>
                                         <td className="py-3 px-3 whitespace-nowrap">

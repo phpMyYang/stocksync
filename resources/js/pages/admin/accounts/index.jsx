@@ -5,6 +5,7 @@ import {
     KeyRound,
     Lock,
     Mail,
+    Phone,
     RotateCcw,
     Search,
     Shield,
@@ -21,6 +22,9 @@ import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import CoreAccountRow from '../../../components/admin/CoreAccountRow';
+import PasswordStrengthIndicator, {
+    evaluatePasswordStrength,
+} from '../../../components/auth/PasswordStrengthIndicator';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
@@ -34,6 +38,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
     const [roleFilter, setRoleFilter] = useState(filters.role || '');
     const [statusFilter, setStatusFilter] = useState(filters.status || '');
+    const [showPasswords, setShowPasswords] = useState(false);
     const firstRender = useRef(true);
 
     const roleOptions = useMemo(
@@ -82,11 +87,16 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
+        contact_number: '',
         role: '',
         password: '',
         password_confirmation: '',
         override_pin: '',
     });
+
+    const { isStrong } = evaluatePasswordStrength(data.password);
+    const passwordsMatch =
+        data.password_confirmation.length > 0 && data.password === data.password_confirmation;
 
     const submit = async (e) => {
         e.preventDefault();
@@ -99,13 +109,19 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
             details: [
                 { label: t('head.stu.col_fullname'), value: data.name },
                 { label: t('head.sup.email_label'), value: data.email },
+                ...(data.contact_number
+                    ? [{ label: t('admin.acc.contact_label'), value: data.contact_number }]
+                    : []),
                 { label: t('admin.acc.role_label'), value: selectedRole },
             ],
         });
         if (!ok) return;
         post('/admin/accounts', {
             preserveScroll: true,
-            onSuccess: () => reset(),
+            onSuccess: () => {
+                reset();
+                setShowPasswords(false);
+            },
         });
     };
 
@@ -157,6 +173,24 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                             )}
                         </div>
                         <div>
+                            <FieldLabel icon={Phone} value={data.contact_number} maxLength={30}>
+                                {t('admin.acc.contact_label')}
+                            </FieldLabel>
+                            <input
+                                type="text"
+                                maxLength={30}
+                                placeholder={t('admin.acc.contact_placeholder')}
+                                value={data.contact_number}
+                                onChange={(e) => setData('contact_number', e.target.value)}
+                                className="ss-input"
+                            />
+                            {errors.contact_number && (
+                                <p className="text-xs text-rose-600 mt-1">
+                                    {errors.contact_number}
+                                </p>
+                            )}
+                        </div>
+                        <div>
                             <FieldLabel icon={Shield} required>
                                 {t('admin.acc.role_label')}
                             </FieldLabel>
@@ -177,7 +211,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                 {t('auth.password')}
                             </FieldLabel>
                             <input
-                                type="password"
+                                type={showPasswords ? 'text' : 'password'}
                                 required
                                 placeholder={t('head.staff.pw_placeholder')}
                                 value={data.password}
@@ -193,7 +227,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                 {t('auth.reset.confirm_password')}
                             </FieldLabel>
                             <input
-                                type="password"
+                                type={showPasswords ? 'text' : 'password'}
                                 required
                                 placeholder={t('head.staff.pw_confirm_placeholder')}
                                 value={data.password_confirmation}
@@ -207,7 +241,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                     {t('admin.acc.override_pin_label')}
                                 </FieldLabel>
                                 <input
-                                    type="password"
+                                    type={showPasswords ? 'text' : 'password'}
                                     inputMode="numeric"
                                     maxLength={6}
                                     value={data.override_pin}
@@ -224,14 +258,33 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                         )}
                     </div>
 
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                    >
-                        <UserPlus className="h-3.5 w-3.5" />
-                        {processing ? t('head.staff.creating') : t('admin.acc.create_btn')}
-                    </button>
+                    <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-600 cursor-pointer select-none">
+                        <input
+                            type="checkbox"
+                            checked={showPasswords}
+                            onChange={(e) => setShowPasswords(e.target.checked)}
+                            className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                        />
+                        {t('auth.show_passwords')}
+                    </label>
+
+                    {(data.password.length > 0 || data.password_confirmation.length > 0) && (
+                        <PasswordStrengthIndicator
+                            password={data.password}
+                            confirmation={data.password_confirmation}
+                        />
+                    )}
+
+                    <div>
+                        <button
+                            type="submit"
+                            disabled={processing || !isStrong || !passwordsMatch}
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            <UserPlus className="h-3.5 w-3.5" />
+                            {processing ? t('head.staff.creating') : t('admin.acc.create_btn')}
+                        </button>
+                    </div>
                 </form>
             </div>
 
@@ -286,8 +339,8 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                 <tr>
                                     <th className="ss-th-num">#</th>
                                     <th>{t('admin.acc.col_account')}</th>
+                                    <th>{t('admin.acc.contact_label')}</th>
                                     <th>{t('admin.acc.role_label')}</th>
-                                    <th>{t('staff.req.col_status')}</th>
                                     <th className="ss-sticky-action-th">
                                         {t('pos.sales.col_actions')}
                                     </th>

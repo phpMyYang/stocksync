@@ -5,6 +5,7 @@ namespace Tests\Feature\StockSync;
 use App\Enums\ProductType;
 use App\Enums\StockMovementType;
 use App\Enums\UserRole;
+use App\Events\ForceUserLogoutEvent;
 use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Product;
@@ -13,11 +14,14 @@ use App\Models\StockMovement;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\WorkspaceNotification;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -60,6 +64,7 @@ class AdminHardeningTest extends TestCase
             ->put("/admin/accounts/{$head->id}", [
                 'name' => 'Updated Operations Head',
                 'email' => 'updated.head@school.edu.ph',
+                'contact_number' => '+63 917 555 0199',
                 'role' => UserRole::HEAD->value,
                 'override_pin' => '654321',
             ])
@@ -69,6 +74,7 @@ class AdminHardeningTest extends TestCase
         $head->refresh();
         $this->assertSame('Updated Operations Head', $head->name);
         $this->assertSame('updated.head@school.edu.ph', $head->email);
+        $this->assertSame('+63 917 555 0199', $head->contact_number);
         $this->assertTrue(Hash::check('654321', $head->override_pin));
 
         $this->actingAs($admin)
@@ -514,5 +520,206 @@ class AdminHardeningTest extends TestCase
             ->flatMap(fn ($g) => collect($g['items'])->pluck('href'))
             ->all();
         $this->assertContains('/admin/inspection?tab=inventory&search=INSP-LOW-01', $hrefs);
+    }
+
+    public function test_core_account_create_update_and_reset_require_email_reverification_and_force_logout(): void
+    {
+        Notification::fake();
+
+        $admin = User::factory()->create(['role' => UserRole::ADMIN, 'is_active' => true]);
+
+        // 1. Creating a core account leaves it unverified and sends verification email
+        $this->actingAs($admin)
+            ->post('/admin/accounts', [
+                'name' => 'Verify Required Head',
+                'email' => 'verify.head@school.edu.ph',
+                'contact_number' => '+63 917 111 2222',
+                'role' => UserRole::HEAD->value,
+                'password' => 'SecurePass@2026',
+                'password_confirmation' => 'SecurePass@2026',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $created = User::where('email', 'verify.head@school.edu.ph')->firstOrFail();
+        $this->assertNull($created->email_verified_at);
+        Notification::assertSentTo($created, VerifyEmail::class);
+
+        // Mark verified and simulate active session
+        $created->forceFill(['email_verified_at' => now()])->save();
+        DB::table('sessions')->insert([
+            'id' => 'head-live-session',
+            'user_id' => $created->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+            'payload' => 'live',
+            'last_activity' => now()->timestamp,
+        ]);
+
+        // 2. Updating the account unverifies it, kicks active sessions, and resends verification
+        Notification::fake();
+        $this->actingAs($admin)
+            ->put("/admin/accounts/{$created->id}", [
+                'name' => 'Verify Required Head Edited',
+                'email' => 'verify.head@school.edu.ph',
+                'contact_number' => '+63 917 333 4444',
+                'role' => UserRole::HEAD->value,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertNull($created->fresh()->email_verified_at);
+        $this->assertSame(0, DB::table('sessions')->where('user_id', $created->id)->count());
+        Notification::assertSentTo($created->fresh(), VerifyEmail::class);
+
+        // 3. Resetting password also unverifies, kicks active sessions, and resends verification
+        $created->forceFill(['email_verified_at' => now()])->save();
+        DB::table('sessions')->insert([
+            'id' => 'head-live-session-2',
+            'user_id' => $created->id,
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+            'payload' => 'live2',
+            'last_activity' => now()->timestamp,
+        ]);
+
+        Notification::fake();
+        $this->actingAs($admin)
+            ->put("/admin/accounts/{$created->id}/reset-password", [
+                'password' => 'ResetStrong@2026',
+                'password_confirmation' => 'ResetStrong@2026',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertNull($created->fresh()->email_verified_at);
+        $this->assertSame(0, DB::table('sessions')->where('user_id', $created->id)->count());
+        Notification::assertSentTo($created->fresh(), VerifyEmail::class);
+
+        // 4. Editing own Admin account immediately logs Admin out to /login and sends verification
+        Notification::fake();
+        $this->actingAs($admin)
+            ->put("/admin/accounts/{$admin->id}", [
+                'name' => 'Self Edited Admin',
+                'email' => $admin->email,
+                'contact_number' => '+63 917 999 8888',
+                'role' => UserRole::ADMIN->value,
+            ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('warning');
+
+        $this->assertGuest();
+        $this->assertNull($admin->fresh()->email_verified_at);
+        Notification::assertSentTo($admin->fresh(), VerifyEmail::class);
+    }
+
+    public function test_realtime_force_logout_event_is_dispatched_on_account_security_actions(): void
+    {
+        Notification::fake();
+        Event::fake([ForceUserLogoutEvent::class]);
+
+        $admin = User::factory()->create(['role' => UserRole::ADMIN, 'is_active' => true]);
+        $head = User::factory()->create(['role' => UserRole::HEAD, 'is_active' => true]);
+
+        $this->actingAs($admin)
+            ->put("/admin/accounts/{$head->id}", [
+                'name' => 'Realtime Kick Head',
+                'email' => $head->email,
+                'role' => UserRole::HEAD->value,
+            ])
+            ->assertRedirect();
+
+        Event::assertDispatched(
+            ForceUserLogoutEvent::class,
+            fn (ForceUserLogoutEvent $e) => $e->userId === (string) $head->id
+        );
+    }
+
+    public function test_audit_logs_archive_and_prune_enforces_password_floor_sha256_and_meta_log(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::ADMIN,
+            'is_active' => true,
+        ]);
+
+        // Even if DB setting is lowered to 1 day, service enforces 90-day hard minimum floor
+        SystemSetting::updateOrCreate(
+            ['key' => 'audit_log_retention_days'],
+            ['value' => '1', 'group' => 'security', 'type' => 'integer', 'updated_by' => $admin->id]
+        );
+
+        $oldLog = ActivityLog::create([
+            'user_id' => $admin->id,
+            'module' => 'core_accounts',
+            'action' => 'legacy_event',
+            'description' => 'Expired audit entry older than 90 days.',
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+        ]);
+        DB::table('activity_logs')
+            ->where('id', $oldLog->id)
+            ->update(['created_at' => now()->subDays(120)]);
+
+        $recentLog = ActivityLog::create([
+            'user_id' => $admin->id,
+            'module' => 'core_accounts',
+            'action' => 'recent_event',
+            'description' => 'Recent audit entry within 90-day floor.',
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+        ]);
+        DB::table('activity_logs')
+            ->where('id', $recentLog->id)
+            ->update(['created_at' => now()->subDays(30)]);
+
+        $createdFiles = [];
+        try {
+            // 1. Wrong password & keyword must be rejected
+            $this->actingAs($admin)
+                ->post('/admin/audit-logs/archive-prune', [
+                    'confirmation' => 'DELETE',
+                    'password' => 'wrong-password',
+                ])
+                ->assertSessionHasErrors(['confirmation', 'password']);
+
+            $this->assertDatabaseHas('activity_logs', ['id' => $oldLog->id]);
+
+            // 2. Valid confirmation + password archives expired row, keeps 30-day row, and logs meta-event
+            $this->actingAs($admin)
+                ->post('/admin/audit-logs/archive-prune', [
+                    'confirmation' => 'ARCHIVE',
+                    'password' => 'password',
+                ])
+                ->assertRedirect()
+                ->assertSessionHas('success');
+
+            $this->assertDatabaseMissing('activity_logs', ['id' => $oldLog->id]);
+            $this->assertDatabaseHas('activity_logs', ['id' => $recentLog->id]);
+            $this->assertDatabaseHas('activity_logs', [
+                'module' => 'audit_logs',
+                'action' => 'archived_pruned_audit_logs',
+            ]);
+
+            $archiveFiles = glob(storage_path('app/audit-archives/audit_archive_*.csv')) ?: [];
+            $this->assertNotEmpty($archiveFiles);
+            $latestArchive = end($archiveFiles);
+            $createdFiles[] = $latestArchive;
+            $createdFiles[] = $latestArchive.'.sha256';
+
+            $this->assertFileExists($latestArchive.'.sha256');
+            $this->assertStringContainsString('Expired audit entry older than 90 days.', (string) file_get_contents($latestArchive));
+
+            // 3. Verified archive can be downloaded
+            $filename = basename($latestArchive);
+            $this->actingAs($admin)
+                ->get("/admin/audit-logs/archives/{$filename}/download")
+                ->assertOk();
+        } finally {
+            foreach ($createdFiles as $f) {
+                if (is_file($f)) {
+                    @unlink($f);
+                }
+            }
+        }
     }
 }

@@ -4,6 +4,7 @@ import { MoreVertical } from 'lucide-react';
 
 const INLINE_TONES = {
     default: 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300',
+    blue: 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:border-blue-300',
     emerald:
         'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300',
     solidEmerald: 'border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700 shadow-2xs',
@@ -14,6 +15,7 @@ const INLINE_TONES = {
 
 const MENU_TONES = {
     default: 'text-slate-700 hover:bg-slate-50 hover:text-slate-900',
+    blue: 'text-blue-700 hover:bg-blue-50',
     emerald: 'text-emerald-800 hover:bg-emerald-50',
     solidEmerald: 'text-emerald-800 hover:bg-emerald-50',
     amber: 'text-amber-800 hover:bg-amber-50',
@@ -23,6 +25,7 @@ const MENU_TONES = {
 
 const MENU_ICON_TONES = {
     default: 'text-slate-500',
+    blue: 'text-blue-600',
     emerald: 'text-emerald-600',
     solidEmerald: 'text-emerald-600',
     amber: 'text-amber-600',

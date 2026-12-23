@@ -27,6 +27,32 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.audit.actor_search': 'Search actor...',
         'admin.audit.system_role': 'System (Automated)',
         'admin.audit.export_csv': 'Export CSV',
+        'admin.audit.confirm_export_title': 'Export Audit Logs to CSV?',
+        'admin.audit.confirm_export_msg':
+            'Download the currently filtered audit trail records as a CSV file?',
+        'admin.audit.confirm_export_btn': 'Download CSV',
+        'admin.audit.export_records_detail': 'Matching Records',
+        'admin.audit.archive_prune_btn': 'Archive & Prune Expired',
+        'admin.audit.archive_modal_title': 'Archive & Prune Expired Audit Logs',
+        'admin.audit.archive_modal_sub':
+            'Export expired records into a SHA-256 verified CSV archive before pruning.',
+        'admin.audit.archive_guard_notice':
+            'For tamper-evident compliance, logs newer than the retention period (minimum 90 days) can never be pruned. Expired rows are archived and SHA-256 verified on disk first, and this action is permanently logged.',
+        'admin.audit.retention_label': 'Retention Policy',
+        'admin.audit.cutoff_label': 'Cutoff Date',
+        'admin.audit.expired_ready_label': 'Expired Records',
+        'admin.audit.type_archive_label': 'Type ARCHIVE to confirm',
+        'admin.audit.admin_password_label': 'Confirm Admin Password',
+        'admin.audit.admin_password_placeholder': 'Enter your current Admin password',
+        'admin.audit.archive_submit_btn': 'Verify, Archive & Prune',
+        'admin.audit.archiving_btn': 'Archiving & Pruning...',
+        'admin.audit.archives_card_title': 'Verified Audit Trail Archives (SHA-256)',
+        'admin.audit.archives_card_sub':
+            'Tamper-evident CSV archives generated before pruning expired logs',
+        'admin.audit.archives_empty_title': 'No Audit Archives Yet',
+        'admin.audit.archives_empty_desc':
+            'When expired audit logs older than the retention window are archived and pruned, their SHA-256 verified CSV snapshots will appear here.',
+        'admin.audit.download_archive': 'Download Verified CSV',
         'admin.audit.inspect_action': 'Inspect Details',
         'admin.audit.modal_title': 'Audit Entry Metadata',
         'admin.audit.modal_target': 'Auditable Target',
@@ -196,6 +222,7 @@ export const ADMIN_OPS_TRANSLATIONS = {
             'Browse step-by-step instructions tailored to your assigned role and modules.',
         'help.search_label': 'Search Documentation',
         'help.search_placeholder': 'Search topic, POS, PIN, backup...',
+        'help.sync_msg': 'Syncing documentation results...',
         'help.staff_perms_title': 'Your Active Staff Module Permissions',
         'help.open_module': 'Open Module',
         'help.empty_title': 'No documentation matches "{query}"',
@@ -242,6 +269,32 @@ export const ADMIN_OPS_TRANSLATIONS = {
         'admin.audit.actor_search': 'Maghanap ng user...',
         'admin.audit.system_role': 'Sistema (Awtomatiko)',
         'admin.audit.export_csv': 'I-export ang CSV',
+        'admin.audit.confirm_export_title': 'I-export ang Audit Logs sa CSV?',
+        'admin.audit.confirm_export_msg':
+            'I-download bilang CSV file ang mga kasalukuyang naka-filter na tala ng audit trail?',
+        'admin.audit.confirm_export_btn': 'I-download ang CSV',
+        'admin.audit.export_records_detail': 'Tugmang Tala',
+        'admin.audit.archive_prune_btn': 'I-archive at Linisin ang Paso',
+        'admin.audit.archive_modal_title': 'I-archive at Linisin ang Pasong Audit Logs',
+        'admin.audit.archive_modal_sub':
+            'I-export muna ang mga lumang tala sa SHA-256 verified CSV bago linisin sa database.',
+        'admin.audit.archive_guard_notice':
+            'Para sa seguridad ng audit trail, hindi kailanman mabubura ang mga log na mas bago sa retention window (minimum 90 araw). Ia-archive at ive-verify muna ang SHA-256 sa disk at itatala ang aksyong ito.',
+        'admin.audit.retention_label': 'Patakaran sa Retention',
+        'admin.audit.cutoff_label': 'Petsa ng Cutoff',
+        'admin.audit.expired_ready_label': 'Pasong Tala',
+        'admin.audit.type_archive_label': 'I-type ang ARCHIVE para kumpirmahin',
+        'admin.audit.admin_password_label': 'Kumpirmahin ang Password ng Admin',
+        'admin.audit.admin_password_placeholder': 'Ilagay ang kasalukuyang Admin password',
+        'admin.audit.archive_submit_btn': 'I-verify, I-archive at Linisin',
+        'admin.audit.archiving_btn': 'Ina-archive at Nililinis...',
+        'admin.audit.archives_card_title': 'Mga Beripikadong Archive ng Audit Trail (SHA-256)',
+        'admin.audit.archives_card_sub':
+            'Mga CSV archive na ginawa bago linisin ang pasong audit logs',
+        'admin.audit.archives_empty_title': 'Wala Pang Audit Archive',
+        'admin.audit.archives_empty_desc':
+            'Kapag nai-archive at nalinis na ang mga lumang audit logs, dito makikita ang kanilang SHA-256 verified CSV snapshots.',
+        'admin.audit.download_archive': 'I-download ang Beripikadong CSV',
         'admin.audit.inspect_action': 'Suriin ang Detalye',
         'admin.audit.modal_title': 'Metadata ng Audit Entry',
         'admin.audit.modal_target': 'Target na Tala',
@@ -414,6 +467,7 @@ export const ADMIN_OPS_TRANSLATIONS = {
             'Magbasa ng step-by-step na gabay na nakaayon sa iyong nakatalagang tungkulín at module.',
         'help.search_label': 'Maghanap sa Dokumentasyon',
         'help.search_placeholder': 'Maghanap ng paksa, POS, PIN, backup...',
+        'help.sync_msg': 'Sinisync ang resulta ng dokumentasyon...',
         'help.staff_perms_title': 'Mga Aktibo Mong Pahintulot sa Module',
         'help.open_module': 'Buksan ang Module',
         'help.empty_title': 'Walang paksang tugma sa "{query}"',
@@ -438,43 +492,89 @@ export const HELP_CENTER_DOCS = {
     en: {
         admin: [
             {
-                title: 'System Health & Maintenance Mode',
+                title: 'System Health, Utilities & Maintenance Mode',
                 href: '/admin/dashboard',
                 summary:
-                    'Monitor MariaDB connection, disk usage, active sessions, and queue health. Toggle Maintenance Mode during upgrades while retaining Admin bypass.',
+                    'Monitor MariaDB health, disk usage, runtime stack, active sessions, and queue jobs. Manage failed jobs and toggle Maintenance Mode while retaining Admin bypass.',
                 steps: [
-                    'Review MariaDB, storage, and failed jobs metrics on System Health.',
-                    'Enable Maintenance Mode with a custom notice before running restores or migrations.',
+                    'Inspect MariaDB connectivity, storage usage, runtime stack versions, and active session counts.',
+                    'Retry or clear failed queue jobs and run safe cache/utility maintenance actions.',
+                    'Enable Maintenance Mode with a custom notice or force-logout non-admin sessions in real time before upgrades or restores.',
                 ],
             },
             {
-                title: 'Core Account Governance (Admin & Head)',
+                title: 'Core Account Governance & Verification Security',
                 href: '/admin/accounts',
                 summary:
-                    'Create Operations Head and System Admin accounts, rotate passwords, deactivate users, or send inactive accounts to the Recycle Bin.',
+                    'Provision System Admin and Operations Head accounts with contact numbers, strong passwords, strict single-use email verification, and instant session revocation.',
                 steps: [
-                    'Assign a 6-digit Override PIN when provisioning an Operations Head.',
-                    'Deactivated accounts are automatically blocked from signing in.',
+                    'New accounts start Unverified and automatically receive a branded 1-hour single-use verification email.',
+                    'Editing account details or resetting a password marks the account unverified, force-logs out active sessions instantly via Reverb, and sends a new verification link.',
+                    'Assign a 6-digit Override PIN for Operations Head accounts; the system blocks demoting, deactivating, or archiving your own account or the last active Admin.',
                 ],
             },
             {
-                title: 'Branding, Security & School Year Rollover',
+                title: 'Branding, Security Policies & School Year Rollover',
                 href: '/admin/settings',
                 summary:
-                    'Upload the school logo, configure receipt headers/footers, set Portal PIN lockout rules, and manage active/archived School Years.',
+                    'Upload or remove the school logo, configure public contacts, receipt headers/footers, Portal PIN lockout rules, retention days, and academic School Years.',
                 steps: [
-                    'Create the next School Year before activating and archiving the previous term.',
-                    'All POS shifts, requisitions, and student rosters follow the active School Year.',
+                    'Uploaded school logos automatically appear across the workspace and are embedded inline in verification emails.',
+                    'Use inline Edit, Activate, Archive/Unarchive, or Move to Recycle Bin to manage School Year rollovers.',
+                    'All POS shifts, requisitions, and student rosters automatically follow the active School Year.',
                 ],
             },
             {
-                title: 'Audit Trail, SHA-256 Backups & Recycle Bin',
+                title: 'Immutable Audit Trail & Verified Archives',
+                href: '/admin/audit-logs',
+                summary:
+                    'Inspect tamper-evident chronological logs across all roles, export filtered CSV reports, and safely archive-and-prune expired logs.',
+                steps: [
+                    'Filter logs by keyword, module, role, actor, or date range and inspect full event payloads.',
+                    'Use Export CSV (with confirmation summary) to download filtered audit records.',
+                    'Archive & Prune Expired enforces a hard 90-day minimum floor, requires typing ARCHIVE plus your Admin password, saves a SHA-256 verified CSV archive before pruning, and logs a permanent meta-entry.',
+                ],
+            },
+            {
+                title: 'Database Backup & Restore (SHA-256 Verified)',
                 href: '/admin/backups',
                 summary:
-                    'Inspect immutable activity logs, create checksum-verified MariaDB snapshots, and restore or purge soft-deleted records.',
+                    'Create on-demand mariadb-dump snapshots, upload off-site .SQL files, verify full 64-character SHA-256 checksums, and safely restore databases.',
                 steps: [
-                    'Always generate a fresh backup before restoring an older snapshot.',
-                    'Type RESTORE to confirm database overwrite.',
+                    'Daily automated backups run at 02:00 via scheduler (retaining the last 7 auto-snapshots) alongside manual snapshots.',
+                    'Copy full 64-character SHA-256 hashes with one click, download off-site copies, or upload a verified .SQL backup for disaster recovery.',
+                    'Restores require SHA-256 verification, auto-create a pre_restore safety snapshot, and require typing RESTORE. Deleting a backup permanently removes the file from disk to prevent DB-filesystem desync.',
+                ],
+            },
+            {
+                title: 'Recycle Bin & FK-Safe Retention Purge',
+                href: '/admin/recycle-bin',
+                summary:
+                    'Search, filter, restore, or permanently purge soft-deleted records across modules while protecting foreign-key linked operational history.',
+                steps: [
+                    'Filter soft-deleted items by module or keyword before restoring them back to active status.',
+                    'Records still referenced by historical sales, stock ledgers, or requisitions are gracefully protected from hard-delete.',
+                    'Run expired purges only after confirming records past the configured retention window are no longer needed.',
+                ],
+            },
+            {
+                title: 'Read-Only Support Inspection',
+                href: '/admin/inspection',
+                summary:
+                    'Troubleshoot operational inventory, POS, requisition, and user records from a strictly read-only Admin view without risking accidental data changes.',
+                steps: [
+                    'Inspect live cross-module records when assisting Operations Head or Staff with discrepancy reports.',
+                    'All mutation actions remain disabled here to preserve strict role separation.',
+                ],
+            },
+            {
+                title: 'Account Profile & Password Security',
+                href: '/settings/profile',
+                summary:
+                    'Keep your Admin profile avatar, full name, email address, contact number, and sign-in password up to date.',
+                steps: [
+                    'Update your avatar, display name, email, and contact number under Account Profile (changing email requires re-verification).',
+                    'Rotate your password under Change Password using the live Password Strength Indicator (8+ chars, upper, lower, number, symbol).',
                 ],
             },
         ],
@@ -563,43 +663,89 @@ export const HELP_CENTER_DOCS = {
     fil: {
         admin: [
             {
-                title: 'Kalusugan ng Sistema at Maintenance Mode',
+                title: 'Kalusugan ng Sistema, Utilities at Maintenance Mode',
                 href: '/admin/dashboard',
                 summary:
-                    'Subaybayan ang koneksyon ng MariaDB, storage, mga aktibong sesyon, at queue. I-toggle ang Maintenance Mode kapag may upgrade habang bukas ang Admin bypass.',
+                    'Subaybayan ang MariaDB, disk usage, runtime stack, aktibong sesyon, at queue jobs. Pamahalaan ang failed jobs at Maintenance Mode habang bukas ang Admin bypass.',
                 steps: [
-                    'Suriin ang sukatan ng MariaDB, storage, at failed jobs sa Kalusugan ng Sistema.',
-                    'I-on ang Maintenance Mode na may abiso bago mag-restore o mag-migrate.',
+                    'Suriin ang koneksyon ng MariaDB, paggamit ng storage, bersyon ng runtime stack, at dami ng aktibong sesyon.',
+                    'I-retry o burahin ang mga failed queue job at magpatakbo ng cache at system utilities.',
+                    'I-on ang Maintenance Mode na may abiso o i-force logout nang real-time ang mga non-admin session bago mag-upgrade o mag-restore.',
                 ],
             },
             {
-                title: 'Pamamahala ng Core Accounts (Admin at Head)',
+                title: 'Pamamahala ng Core Accounts at Seguridad sa Beripikasyon',
                 href: '/admin/accounts',
                 summary:
-                    'Gumawa ng Operations Head at System Admin account, mag-reset ng password, mag-deactivate ng user, o maglipat sa Recycle Bin.',
+                    'Gumawa ng System Admin at Operations Head accounts na may contact number, malakas na password, 1-hour single-use email verification, at agarang session revocation.',
                 steps: [
-                    'Magtalaga ng 6-digit Override PIN kapag gumagawa ng Operations Head account.',
-                    'Awtomatikong hinaharangan sa sign-in ang mga naka-deactivate na account.',
+                    'Nagsisimulang Unverified ang bagong account at awtomatikong pinapadalhan ng branded 1-hour single-use verification email.',
+                    'Kapag in-edit ang detalye o ni-reset ang password, nagiging unverified ang account, awtomatikong nala-logout nang real-time via Reverb, at nagpapadala ng bagong verification link.',
+                    'Magtalaga ng 6-digit Override PIN para sa Operations Head; hinaharangan ng sistema ang pag-demote, pag-deactivate, o pag-archive sa sarili o sa huling aktibong Admin.',
                 ],
             },
             {
-                title: 'Branding, Seguridad at School Year Rollover',
+                title: 'Branding, Patakaran sa Seguridad at School Year Rollover',
                 href: '/admin/settings',
                 summary:
-                    'Mag-upload ng logo ng paaralan, itakda ang header/footer ng resibo, patakaran sa Portal PIN, at aktibo o naka-archive na School Year.',
+                    'Mag-upload o mag-alis ng school logo, itakda ang contact details, header/footer ng resibo, Portal PIN lockout, retention days, at mga School Year.',
                 steps: [
-                    'Gumawa muna ng susunod na School Year bago i-activate at i-archive ang luma.',
-                    'Lahat ng POS shift, requisition, at student roster ay sumusunod sa aktibong School Year.',
+                    'Awtomatikong lumalabas ang in-upload na logo sa buong sistema at naka-embed din sa mga verification email.',
+                    'Gamitin ang inline Edit, Activate, Archive/Unarchive, o Move to Recycle Bin sa pamamahala ng School Year.',
+                    'Lahat ng POS shift, requisition, at student roster ay awtomatikong sumusunod sa aktibong School Year.',
                 ],
             },
             {
-                title: 'Audit Trail, SHA-256 Backups at Recycle Bin',
+                title: 'Immutable Audit Trail at Beripikadong Archives',
+                href: '/admin/audit-logs',
+                summary:
+                    'Suriin ang tamper-evident na tala ng lahat ng aksyon sa bawat role, mag-export ng CSV report, at ligtas na i-archive at linisin ang mga pasong tala.',
+                steps: [
+                    'I-filter ang logs ayon sa keyword, module, role, actor, o petsa at tingnan ang buong detalye ng bawat event.',
+                    'Gamitin ang Export CSV (may confirmation modal) upang i-download ang naka-filter na audit logs.',
+                    'May 90-day minimum floor ang Archive & Prune Expired, nangangailangan ng ARCHIVE at Admin password, gumagawa muna ng SHA-256 verified CSV archive bago maglinis, at nagtatala ng permanenteng meta-log.',
+                ],
+            },
+            {
+                title: 'Database Backup at Restore (SHA-256 Verified)',
                 href: '/admin/backups',
                 summary:
-                    'Suriin ang immutable activity logs, gumawa ng checksum-verified na MariaDB snapshot, at ibalik o tuluyang burahin ang mga naka-archive na tala.',
+                    'Gumawa ng mariadb-dump snapshot, mag-upload ng off-site .SQL backup, suriin ang buong 64-character SHA-256 checksum, at ligtas na mag-restore.',
                 steps: [
-                    'Laging gumawa ng bagong backup bago mag-restore ng mas lumang snapshot.',
-                    'I-type ang RESTORE upang kumpirmahin ang pagpalit ng database.',
+                    'Tumatakbo ang daily auto-backup tuwing 02:00 (pinapanatili ang huling 7 auto-snapshot) bukod sa manual snapshots.',
+                    'Kopyahin ang buong 64-character SHA-256 hash sa isang click, mag-download ng off-site copy, o mag-upload ng .SQL backup para sa disaster recovery.',
+                    'Chine-check muna ang SHA-256, gumagawa ng pre_restore safety snapshot, at kailangan mag-type ng RESTORE. Permanenteng binubura sa disk ang deleted backup upang maiwasan ang DB-filesystem desync.',
+                ],
+            },
+            {
+                title: 'Recycle Bin at FK-Safe Retention Purge',
+                href: '/admin/recycle-bin',
+                summary:
+                    'Maghanap, mag-filter, mag-restore, o tuluyang magbura ng soft-deleted records habang pinoprotektahan ang mga talang naka-link sa kasaysayan ng operasyon.',
+                steps: [
+                    'I-filter ang mga soft-deleted na tala ayon sa module o keyword bago ibalik sa aktibong listahan.',
+                    'Awtomatikong pinoprotektahan laban sa hard-delete ang mga record na ginagamit pa ng sales, stock ledger, o requisitions.',
+                    'Magpatakbo lamang ng expired purge kapag kumpirmadong hindi na kailangan ang mga talang lampas sa retention window.',
+                ],
+            },
+            {
+                title: 'Read-Only Support Inspection',
+                href: '/admin/inspection',
+                summary:
+                    'Suriin ang mga tala ng inventory, POS, requisition, at user sa read-only na Admin view para sa troubleshooting nang walang panganib ng aksidenteng pagbabago.',
+                steps: [
+                    'Gamitin sa pagberipika ng mga discrepancy report mula sa Operations Head o Staff.',
+                    'Naka-disable ang lahat ng write/edit actions dito upang mapanatili ang mahigpit na role separation.',
+                ],
+            },
+            {
+                title: 'Account Profile at Seguridad ng Password',
+                href: '/settings/profile',
+                summary:
+                    'Panatilihing updated ang iyong Admin profile avatar, buong pangalan, email address, contact number, at password.',
+                steps: [
+                    'I-update ang avatar, pangalan, email, at contact number sa Account Profile (kinakailangan ng muling beripikasyon kapag binago ang email).',
+                    'Palitan ang password sa Change Password gamit ang live Password Strength Indicator (8+ chars, uppercase, lowercase, numero, simbolo).',
                 ],
             },
         ],

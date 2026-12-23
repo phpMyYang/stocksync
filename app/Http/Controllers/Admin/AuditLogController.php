@@ -6,12 +6,15 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Services\AuditArchiveService;
 use App\Services\AuditLogger;
 use App\Support\PerPage;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AuditLogController extends Controller
@@ -37,6 +40,7 @@ class AuditLogController extends Controller
             ]);
 
         return Inertia::render('admin/audit-logs/index', [
+            'archiveSummary' => app(AuditArchiveService::class)->summary(),
             'logs' => $logs,
             'modules' => $modules,
             'actors' => $actors,
@@ -141,5 +145,57 @@ class AuditLogController extends Controller
     private function csvSafe(string $value): string
     {
         return preg_match('/^[=+\-@]/', $value) === 1 ? "'".$value : $value;
+    }
+
+    public function archiveAndPrune(Request $request, AuditArchiveService $archiveService): RedirectResponse
+    {
+        $request->validate([
+            'confirmation' => ['required', 'string', 'in:ARCHIVE'],
+            'password' => ['required', 'string', 'current_password'],
+        ], [
+            'confirmation.in' => 'Please type ARCHIVE in uppercase to confirm.',
+            'password.current_password' => 'The password you entered does not match your Admin account password.',
+        ]);
+
+        $result = $archiveService->archiveAndPrune($request->user());
+
+        if ($result['archived_count'] === 0) {
+            return back()->with(
+                'info',
+                "No audit log records older than {$result['retention_days']} days were found to archive."
+            );
+        }
+
+        return back()->with(
+            'success',
+            "Archived and pruned {$result['archived_count']} expired audit log record(s) into {$result['filename']} (SHA-256 verified)."
+        );
+    }
+
+    public function downloadArchive(
+        Request $request,
+        string $filename,
+        AuditArchiveService $archiveService
+    ): BinaryFileResponse|RedirectResponse {
+        $path = $archiveService->resolveArchivePath($filename);
+
+        if (! $archiveService->verifyArchiveIntegrity($path)) {
+            return back()->with(
+                'error',
+                "Archive integrity check failed for {$filename}. File checksum does not match its SHA-256 record."
+            );
+        }
+
+        AuditLogger::log(
+            'audit_logs',
+            'downloaded_audit_archive',
+            "Downloaded verified audit trail archive {$filename}.",
+            $request->user(),
+            ['archive_filename' => $filename]
+        );
+
+        return response()->download($path, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 }

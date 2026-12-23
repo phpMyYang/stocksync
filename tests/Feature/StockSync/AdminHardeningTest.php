@@ -634,4 +634,92 @@ class AdminHardeningTest extends TestCase
             fn (ForceUserLogoutEvent $e) => $e->userId === (string) $head->id
         );
     }
+
+    public function test_audit_logs_archive_and_prune_enforces_password_floor_sha256_and_meta_log(): void
+    {
+        $admin = User::factory()->create([
+            'role' => UserRole::ADMIN,
+            'is_active' => true,
+        ]);
+
+        // Even if DB setting is lowered to 1 day, service enforces 90-day hard minimum floor
+        SystemSetting::updateOrCreate(
+            ['key' => 'audit_log_retention_days'],
+            ['value' => '1', 'group' => 'security', 'type' => 'integer', 'updated_by' => $admin->id]
+        );
+
+        $oldLog = ActivityLog::create([
+            'user_id' => $admin->id,
+            'module' => 'core_accounts',
+            'action' => 'legacy_event',
+            'description' => 'Expired audit entry older than 90 days.',
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+        ]);
+        DB::table('activity_logs')
+            ->where('id', $oldLog->id)
+            ->update(['created_at' => now()->subDays(120)]);
+
+        $recentLog = ActivityLog::create([
+            'user_id' => $admin->id,
+            'module' => 'core_accounts',
+            'action' => 'recent_event',
+            'description' => 'Recent audit entry within 90-day floor.',
+            'ip_address' => '127.0.0.1',
+            'user_agent' => 'PHPUnit',
+        ]);
+        DB::table('activity_logs')
+            ->where('id', $recentLog->id)
+            ->update(['created_at' => now()->subDays(30)]);
+
+        $createdFiles = [];
+        try {
+            // 1. Wrong password & keyword must be rejected
+            $this->actingAs($admin)
+                ->post('/admin/audit-logs/archive-prune', [
+                    'confirmation' => 'DELETE',
+                    'password' => 'wrong-password',
+                ])
+                ->assertSessionHasErrors(['confirmation', 'password']);
+
+            $this->assertDatabaseHas('activity_logs', ['id' => $oldLog->id]);
+
+            // 2. Valid confirmation + password archives expired row, keeps 30-day row, and logs meta-event
+            $this->actingAs($admin)
+                ->post('/admin/audit-logs/archive-prune', [
+                    'confirmation' => 'ARCHIVE',
+                    'password' => 'password',
+                ])
+                ->assertRedirect()
+                ->assertSessionHas('success');
+
+            $this->assertDatabaseMissing('activity_logs', ['id' => $oldLog->id]);
+            $this->assertDatabaseHas('activity_logs', ['id' => $recentLog->id]);
+            $this->assertDatabaseHas('activity_logs', [
+                'module' => 'audit_logs',
+                'action' => 'archived_pruned_audit_logs',
+            ]);
+
+            $archiveFiles = glob(storage_path('app/audit-archives/audit_archive_*.csv')) ?: [];
+            $this->assertNotEmpty($archiveFiles);
+            $latestArchive = end($archiveFiles);
+            $createdFiles[] = $latestArchive;
+            $createdFiles[] = $latestArchive.'.sha256';
+
+            $this->assertFileExists($latestArchive.'.sha256');
+            $this->assertStringContainsString('Expired audit entry older than 90 days.', (string) file_get_contents($latestArchive));
+
+            // 3. Verified archive can be downloaded
+            $filename = basename($latestArchive);
+            $this->actingAs($admin)
+                ->get("/admin/audit-logs/archives/{$filename}/download")
+                ->assertOk();
+        } finally {
+            foreach ($createdFiles as $f) {
+                if (is_file($f)) {
+                    @unlink($f);
+                }
+            }
+        }
+    }
 }

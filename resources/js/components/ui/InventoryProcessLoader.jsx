@@ -66,7 +66,7 @@ export function InlineSyncPill({ label = 'Syncing inventory data...' }) {
         <div
             role="status"
             aria-live="polite"
-            className="fixed top-16 left-1/2 -translate-x-1/2 z-40 pointer-events-none print:hidden"
+            className="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none print:hidden"
         >
             <div className="inline-flex items-center gap-2 rounded-full bg-slate-900/90 text-white px-3.5 py-1.5 text-xs font-semibold shadow-lg border border-emerald-500/30">
                 <RefreshCw className="h-3.5 w-3.5 text-emerald-400 animate-spin" />

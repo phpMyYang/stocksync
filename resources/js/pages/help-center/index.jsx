@@ -13,7 +13,8 @@ import {
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
 import EmptyState from '../../components/ui/EmptyState';
-import { HELP_CENTER_DOCS } from '../../lib/locales/adminOps';
+import { HELP_CENTER_EN } from '../../lib/locales/helpCenterEn';
+import { HELP_CENTER_FIL } from '../../lib/locales/helpCenterFil';
 import { triggerInlineSync } from '../../hooks/use-navigation-loading';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
@@ -50,7 +51,7 @@ export default function HelpCenterIndex() {
     }, [query, t]);
 
     const roleLabel = t(`role.${role}`) !== `role.${role}` ? t(`role.${role}`) : role;
-    const localeDocs = HELP_CENTER_DOCS[locale] || HELP_CENTER_DOCS.en;
+    const localeDocs = locale === 'fil' ? HELP_CENTER_FIL : HELP_CENTER_EN;
     const docs = localeDocs[role] || localeDocs.staff;
 
     const filteredDocs = useMemo(() => {

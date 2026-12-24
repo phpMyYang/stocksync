@@ -17,14 +17,29 @@ class CategoryController extends Controller
 {
     public function index(Request $request): Response
     {
+        $filters = [
+            'search' => trim($request->string('search')->toString()),
+            'status' => $request->string('status')->toString(),
+        ];
+
         $categories = Category::query()
             ->withCount('products')
+            ->when($filters['search'] !== '', function ($q) use ($filters) {
+                $like = '%'.addcslashes($filters['search'], '%_\\').'%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('description', 'like', $like);
+                });
+            })
+            ->when($filters['status'] === 'active', fn ($q) => $q->where('is_active', true))
+            ->when($filters['status'] === 'inactive', fn ($q) => $q->where('is_active', false))
             ->orderBy('name')
             ->paginate(PerPage::resolve($request, 10))
             ->withQueryString();
 
         return Inertia::render('head/inventory/categories', [
             'categories' => $categories,
+            'filters' => $filters,
         ]);
     }
 

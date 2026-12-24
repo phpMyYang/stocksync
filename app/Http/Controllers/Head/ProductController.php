@@ -39,7 +39,7 @@ class ProductController extends Controller
             ->when(($filters['stock_state'] ?? null) === 'low', fn ($q) => $q->whereColumn('stock_quantity', '<=', 'min_stock_level')->where('stock_quantity', '>', 0))
             ->when(($filters['stock_state'] ?? null) === 'out', fn ($q) => $q->where('stock_quantity', '<=', 0))
             ->orderBy('name')
-            ->paginate(PerPage::resolve($request, 15))
+            ->paginate(PerPage::resolve($request, 10))
             ->withQueryString();
 
         return Inertia::render('head/inventory/products', [
@@ -117,6 +117,9 @@ class ProductController extends Controller
                 Storage::disk('public')->delete($product->image_path);
             }
             $product->image_path = $request->file('image')->store('products', 'public');
+        } elseif ($request->boolean('remove_image') && $product->image_path) {
+            Storage::disk('public')->delete($product->image_path);
+            $product->image_path = null;
         }
 
         $product->fill([

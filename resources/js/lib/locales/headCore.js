@@ -23,17 +23,20 @@ export const HEAD_CORE_TRANSLATIONS = {
         'head.dash.free_empty_desc':
             'Create a free student supply kit campaign to track claiming progress here.',
         'head.dash.create_campaign': 'Create Campaign',
-        'head.dash.top_selling_title': 'Top Selling School Supplies (30d)',
+        'head.dash.top_selling_title': 'Top Selling (30d)',
+        'head.dash.top_selling_sub': 'School supplies by quantity sold',
         'head.dash.sold_count': '{count} sold',
         'head.dash.top_selling_empty_title': 'No POS sales yet',
         'head.dash.top_selling_empty_desc':
             'Top-selling school supplies from the last 30 days will rank here.',
-        'head.dash.top_req_title': 'Most Requested Office Supplies (30d)',
+        'head.dash.top_req_title': 'Top Requested (30d)',
+        'head.dash.top_req_sub': 'Office supplies requested vs. released',
         'head.dash.req_rel_count': '{req} req / {rel} rel',
         'head.dash.top_req_empty_title': 'No department requests yet',
         'head.dash.top_req_empty_desc':
             'Most requested office supplies over the last 30 days will appear here.',
         'head.dash.watchlist_title': 'Low-Stock Watchlist',
+        'head.dash.watchlist_sub': 'Items at or below minimum threshold',
         'head.dash.watchlist_empty_title': 'Stock levels are healthy',
         'head.dash.watchlist_empty_desc':
             'All active catalog items are currently above their minimum stock threshold.',
@@ -44,6 +47,7 @@ export const HEAD_CORE_TRANSLATIONS = {
             'Open cashier shifts and expected drawer cash will display here live.',
         'head.dash.activity_title': 'Live Staff Activity Monitor',
         'head.dash.activity_sub': 'Real-time log of frontliner counter operations',
+        'head.dash.activity_item_label': 'activity logs',
         'head.dash.activity_empty_title': 'No staff activity yet',
         'head.dash.activity_empty_desc':
             'Recent cashier checkouts, stock-ins, and kit releases will stream here.',
@@ -201,17 +205,20 @@ export const HEAD_CORE_TRANSLATIONS = {
         'head.dash.free_empty_desc':
             'Gumawa ng kampanya ng libreng supply kit upang masubaybayan ang progreso dito.',
         'head.dash.create_campaign': 'Gumawa ng Kampanya',
-        'head.dash.top_selling_title': 'Pinakamabiling School Supplies (30 araw)',
+        'head.dash.top_selling_title': 'Pinakamabili (30 araw)',
+        'head.dash.top_selling_sub': 'School supplies ayon sa dami ng nabenta',
         'head.dash.sold_count': '{count} nabenta',
         'head.dash.top_selling_empty_title': 'Wala pang benta sa POS',
         'head.dash.top_selling_empty_desc':
             'Lalabas dito ang pinakamabiling school supplies sa nakalipas na 30 araw.',
-        'head.dash.top_req_title': 'Pinakamaraming Request na Office Supplies (30 araw)',
+        'head.dash.top_req_title': 'Pinakamaraming Hiling (30 araw)',
+        'head.dash.top_req_sub': 'Office supplies na hiniling vs. nailabas',
         'head.dash.req_rel_count': '{req} hiniling / {rel} nailabas',
         'head.dash.top_req_empty_title': 'Wala pang request ng departamento',
         'head.dash.top_req_empty_desc':
             'Lalabas dito ang pinakamadalas hilinging office supplies sa nakalipas na 30 araw.',
         'head.dash.watchlist_title': 'Bantay sa Mababang Stock',
+        'head.dash.watchlist_sub': 'Mga produktong nasa o mababa sa limit',
         'head.dash.watchlist_empty_title': 'Maayos ang antas ng stock',
         'head.dash.watchlist_empty_desc':
             'Lahat ng aktibong produkto ay lampas sa kanilang minimum stock alert.',
@@ -222,6 +229,7 @@ export const HEAD_CORE_TRANSLATIONS = {
             'Lalabas dito nang live ang mga bukas na shift ng cashier at inaasahang pera.',
         'head.dash.activity_title': 'Live Monitor ng Aktibidad ng Staff',
         'head.dash.activity_sub': 'Real-time na tala ng mga galaw sa counter',
+        'head.dash.activity_item_label': 'mga tala ng aktibidad',
         'head.dash.activity_empty_title': 'Wala pang aktibidad ng staff',
         'head.dash.activity_empty_desc':
             'Lalabas dito nang live ang mga benta sa POS, stock-in, at paglabas ng kit.',

@@ -52,4 +52,24 @@ class FreeSupplyCampaign extends Model
     {
         return $this->hasMany(StudentClaim::class, 'campaign_id');
     }
+
+    public function scheduleStatus(): string
+    {
+        $today = now()->startOfDay();
+
+        if ($this->starts_at && $today->lt($this->starts_at->copy()->startOfDay())) {
+            return 'upcoming';
+        }
+
+        if ($this->ends_at && $today->gt($this->ends_at->copy()->endOfDay())) {
+            return 'ended';
+        }
+
+        return 'open';
+    }
+
+    public function isWithinScheduleWindow(): bool
+    {
+        return $this->scheduleStatus() === 'open';
+    }
 }

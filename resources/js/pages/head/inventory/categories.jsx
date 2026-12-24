@@ -1,22 +1,64 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { Archive, FileText, FolderTree, Pencil, Plus, Save, X } from 'lucide-react';
+import {
+    Archive,
+    FileText,
+    Filter,
+    FolderTree,
+    Pencil,
+    Plus,
+    RotateCcw,
+    Save,
+    Search,
+    X,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
-export default function CategoriesIndex({ categories = null }) {
+export default function CategoriesIndex({ categories = null, filters = {} }) {
     const { t } = usePreferences();
     const [editingId, setEditingId] = useState(null);
+    const [search, setSearch] = useState(filters.search || '');
+    const [statusFilter, setStatusFilter] = useState(filters.status || '');
+    const firstRender = useRef(true);
     const confirm = useConfirm();
     const categoryRows = Array.isArray(categories) ? categories : categories?.data || [];
     const rowOffset = getRowOffset(categories);
+
+    const statusOptions = useMemo(
+        () => [
+            { value: '', label: t('admin.acc.all_statuses') },
+            { value: 'active', label: t('head.cat.active') },
+            { value: 'inactive', label: t('head.cat.inactive') },
+        ],
+        [t]
+    );
+
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return undefined;
+        }
+        const timer = setTimeout(() => {
+            router.get(
+                '/head/inventory/categories',
+                {
+                    search: search || undefined,
+                    status: statusFilter || undefined,
+                },
+                { preserveState: true, replace: true }
+            );
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [search, statusFilter]);
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
         name: '',
@@ -76,6 +118,8 @@ export default function CategoriesIndex({ categories = null }) {
         if (!ok) return;
         router.delete(`/head/inventory/categories/${cat.id}`, { preserveScroll: true });
     };
+
+    const hasFilters = Boolean(search || statusFilter);
 
     return (
         <AppLayout title="Inventory Categories">
@@ -166,96 +210,142 @@ export default function CategoriesIndex({ categories = null }) {
                     </div>
                 </form>
 
-                <div className="lg:col-span-2 ss-card overflow-hidden h-fit">
-                    <CardHeader
-                        icon={FolderTree}
-                        title={t('head.cat.list_title')}
-                        subtitle={t('head.cat.list_sub')}
-                        tone="emerald"
-                    />
-                    <div className="ss-card-body">
-                        <div className="ss-table-wrap">
-                            <table className="ss-table min-w-[560px]">
-                                <thead>
-                                    <tr>
-                                        <th className="ss-th-num">#</th>
-                                        <th>{t('head.cat.col_name')}</th>
-                                        <th>{t('head.cat.col_products')}</th>
-                                        <th>{t('staff.req.col_status')}</th>
-                                        <th className="ss-sticky-action-th">
-                                            {t('pos.sales.col_actions')}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {categoryRows.map((cat, idx) => (
-                                        <tr key={cat.id}>
-                                            <td className="ss-td-num">{rowOffset + idx + 1}</td>
-                                            <td className="py-3 pr-3">
-                                                <div className="font-semibold text-slate-900">
-                                                    {cat.name}
-                                                </div>
-                                                {cat.description && (
-                                                    <div className="text-[11px] text-slate-500 ss-cell-clamp">
-                                                        {cat.description}
-                                                    </div>
-                                                )}
-                                            </td>
-                                            <td className="py-3 px-3 font-mono">
-                                                {cat.products_count ?? 0}
-                                            </td>
-                                            <td className="py-3 px-3">
-                                                <span
-                                                    className={`px-2 py-0.5 rounded-full font-semibold ${
-                                                        cat.is_active
-                                                            ? 'bg-emerald-100 text-emerald-800'
-                                                            : 'bg-slate-200 text-slate-600'
-                                                    }`}
-                                                >
-                                                    {cat.is_active
-                                                        ? t('head.cat.active')
-                                                        : t('head.cat.inactive')}
-                                                </span>
-                                            </td>
-                                            <td className="py-3 ss-sticky-action-td">
-                                                <ActionButtons
-                                                    actions={[
-                                                        {
-                                                            key: 'edit',
-                                                            label: t('head.cat.edit_action'),
-                                                            icon: Pencil,
-                                                            tone: 'default',
-                                                            onClick: () => startEdit(cat),
-                                                        },
-                                                        {
-                                                            key: 'archive',
-                                                            label: t('head.prod.archive_btn'),
-                                                            icon: Archive,
-                                                            tone: 'rose',
-                                                            onClick: () => archive(cat),
-                                                        },
-                                                    ]}
-                                                />
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {categoryRows.length === 0 && (
-                                        <tr>
-                                            <td colSpan={5} className="ss-td-empty">
-                                                <EmptyState
-                                                    icon={FolderTree}
-                                                    tone="emerald"
-                                                    title={t('head.cat.empty_title')}
-                                                    description={t('head.cat.empty_desc')}
-                                                />
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
+                <div className="lg:col-span-2 space-y-4">
+                    <div className="ss-card p-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <FieldLabel icon={Search}>{t('head.cat.search_label')}</FieldLabel>
+                                <input
+                                    type="text"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder={t('head.cat.search_placeholder')}
+                                    className="ss-input"
+                                />
+                            </div>
+                            <div>
+                                <FieldLabel icon={Filter}>{t('staff.req.col_status')}</FieldLabel>
+                                <PremiumSelect
+                                    searchable={false}
+                                    clearable
+                                    value={statusFilter}
+                                    onChange={setStatusFilter}
+                                    options={statusOptions}
+                                    placeholder={t('admin.acc.all_statuses')}
+                                />
+                            </div>
                         </div>
                     </div>
-                    <ServerPagination paginator={categories} itemLabel={t('head.cat.item_label')} />
+
+                    <div className="ss-card overflow-hidden">
+                        <CardHeader
+                            icon={FolderTree}
+                            title={t('head.cat.list_title')}
+                            subtitle={t('head.cat.list_sub')}
+                            tone="emerald"
+                        />
+                        <div className="ss-card-body">
+                            <div className="ss-table-wrap">
+                                <table className="ss-table min-w-[560px]">
+                                    <thead>
+                                        <tr>
+                                            <th className="ss-th-num">#</th>
+                                            <th>{t('head.cat.col_name')}</th>
+                                            <th>{t('head.cat.col_products')}</th>
+                                            <th>{t('staff.req.col_status')}</th>
+                                            <th className="ss-sticky-action-th">
+                                                {t('pos.sales.col_actions')}
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {categoryRows.map((cat, idx) => (
+                                            <tr key={cat.id}>
+                                                <td className="ss-td-num">{rowOffset + idx + 1}</td>
+                                                <td className="py-3 pr-3">
+                                                    <div className="font-semibold text-slate-900">
+                                                        {cat.name}
+                                                    </div>
+                                                    {cat.description && (
+                                                        <div className="text-[11px] text-slate-500 ss-cell-clamp">
+                                                            {cat.description}
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td className="py-3 px-3 font-mono">
+                                                    {cat.products_count ?? 0}
+                                                </td>
+                                                <td className="py-3 px-3">
+                                                    <span
+                                                        className={`px-2 py-0.5 rounded-full font-semibold ${
+                                                            cat.is_active
+                                                                ? 'bg-emerald-100 text-emerald-800'
+                                                                : 'bg-slate-200 text-slate-600'
+                                                        }`}
+                                                    >
+                                                        {cat.is_active
+                                                            ? t('head.cat.active')
+                                                            : t('head.cat.inactive')}
+                                                    </span>
+                                                </td>
+                                                <td className="py-3 ss-sticky-action-td">
+                                                    <ActionButtons
+                                                        actions={[
+                                                            {
+                                                                key: 'edit',
+                                                                label: t('head.cat.edit_action'),
+                                                                icon: Pencil,
+                                                                tone: 'default',
+                                                                onClick: () => startEdit(cat),
+                                                            },
+                                                            {
+                                                                key: 'archive',
+                                                                label: t('head.prod.archive_btn'),
+                                                                icon: Archive,
+                                                                tone: 'rose',
+                                                                onClick: () => archive(cat),
+                                                            },
+                                                        ]}
+                                                    />
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        {categoryRows.length === 0 && (
+                                            <tr>
+                                                <td colSpan={5} className="ss-td-empty">
+                                                    <EmptyState
+                                                        icon={FolderTree}
+                                                        tone="emerald"
+                                                        title={t('head.cat.empty_title')}
+                                                        description={t('head.cat.empty_desc')}
+                                                        action={
+                                                            hasFilters
+                                                                ? {
+                                                                      label: t(
+                                                                          'head.prod.reset_filters'
+                                                                      ),
+                                                                      icon: RotateCcw,
+                                                                      variant: 'outline',
+                                                                      onClick: () => {
+                                                                          setSearch('');
+                                                                          setStatusFilter('');
+                                                                      },
+                                                                  }
+                                                                : null
+                                                        }
+                                                    />
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <ServerPagination
+                            paginator={categories}
+                            itemLabel={t('head.cat.item_label')}
+                        />
+                    </div>
                 </div>
             </div>
         </AppLayout>

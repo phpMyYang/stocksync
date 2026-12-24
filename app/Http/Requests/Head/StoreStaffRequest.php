@@ -18,7 +18,8 @@ class StoreStaffRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::defaults()],
+            'contact_number' => ['nullable', 'string', 'max:30'],
+            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
             'can_access_pos' => ['boolean'],
             'can_release_free_supplies' => ['boolean'],
             'can_release_dept_requisitions' => ['boolean'],

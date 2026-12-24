@@ -9,6 +9,7 @@ use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Services\AuditLogger;
 use App\Support\PerPage;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -24,25 +25,19 @@ class StudentController extends Controller
     {
         $activeSy = SchoolYear::query()->where('is_active', true)->first();
         $schoolYearId = $request->string('school_year_id')->toString() ?: $activeSy?->id;
-        $filters = $request->only(['search', 'grade_level', 'section']);
-        $filters['school_year_id'] = $schoolYearId;
+        $filters = [
+            'school_year_id' => $schoolYearId,
+            'search' => trim($request->string('search')->toString()),
+            'grade_level' => $request->string('grade_level')->toString(),
+            'section' => $request->string('section')->toString(),
+        ];
 
-        $students = Student::query()
+        $students = $this->filteredQuery($filters)
             ->with('schoolYear:id,name')
-            ->when($schoolYearId, fn ($q) => $q->where('school_year_id', $schoolYearId))
-            ->when($filters['search'] ?? null, function ($q, $search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('student_number', 'like', "%{$search}%")
-                        ->orWhere('first_name', 'like', "%{$search}%")
-                        ->orWhere('last_name', 'like', "%{$search}%");
-                });
-            })
-            ->when($filters['grade_level'] ?? null, fn ($q, $g) => $q->where('grade_level', $g))
-            ->when($filters['section'] ?? null, fn ($q, $s) => $q->where('section', $s))
             ->orderBy('grade_level')
             ->orderBy('section')
             ->orderBy('last_name')
-            ->paginate(PerPage::resolve($request, 15))
+            ->paginate(PerPage::resolve($request, 10))
             ->withQueryString();
 
         $gradeLevels = Student::query()
@@ -51,14 +46,69 @@ class StudentController extends Controller
             ->orderBy('grade_level')
             ->pluck('grade_level');
 
+        $sections = Student::query()
+            ->when($schoolYearId, fn ($q) => $q->where('school_year_id', $schoolYearId))
+            ->when($filters['grade_level'] !== '', fn ($q) => $q->where('grade_level', $filters['grade_level']))
+            ->distinct()
+            ->orderBy('section')
+            ->pluck('section');
+
         return Inertia::render('head/students/index', [
             'students' => $students,
             'schoolYears' => SchoolYear::query()->latest('starts_at')->get(['id', 'name', 'is_active']),
             'activeSchoolYear' => $activeSy,
             'gradeLevels' => $gradeLevels,
+            'sections' => $sections,
             'filters' => $filters,
             'recentImports' => $this->recentImportStatuses(),
         ]);
+    }
+
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $activeSy = SchoolYear::query()->where('is_active', true)->first();
+        $schoolYearId = $request->string('school_year_id')->toString() ?: $activeSy?->id;
+        $filters = [
+            'school_year_id' => $schoolYearId,
+            'search' => trim($request->string('search')->toString()),
+            'grade_level' => $request->string('grade_level')->toString(),
+            'section' => $request->string('section')->toString(),
+        ];
+
+        $rows = $this->filteredQuery($filters)
+            ->with('schoolYear:id,name')
+            ->orderBy('grade_level')
+            ->orderBy('section')
+            ->orderBy('last_name')
+            ->get();
+
+        $filename = 'stocksync_students_roster_'.now()->format('Ymd_His').'.csv';
+
+        AuditLogger::log(
+            'students',
+            'exported_students_csv',
+            "Exported {$rows->count()} student roster record(s) to CSV.",
+            null,
+            ['count' => $rows->count(), 'filters' => $filters]
+        );
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['School Year', 'Student Number', 'Last Name', 'First Name', 'Middle Name', 'Grade Level', 'Section', 'Status']);
+            foreach ($rows as $s) {
+                fputcsv($out, array_map(fn ($v) => $this->safeCsvCell($v), [
+                    $s->schoolYear?->name ?? '',
+                    $s->student_number,
+                    $s->last_name,
+                    $s->first_name,
+                    $s->middle_name ?? '',
+                    $s->grade_level,
+                    $s->section,
+                    $s->is_active ? 'Active' : 'Inactive',
+                ]));
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function store(StoreStudentRequest $request): RedirectResponse
@@ -185,6 +235,32 @@ class StudentController extends Controller
         abort_unless(File::exists($path), 404);
 
         return response()->download($path);
+    }
+
+    private function filteredQuery(array $filters): Builder
+    {
+        return Student::query()
+            ->when($filters['school_year_id'] ?? null, fn ($q, $syId) => $q->where('school_year_id', $syId))
+            ->when(($filters['search'] ?? '') !== '', function ($q) use ($filters) {
+                $like = '%'.addcslashes($filters['search'], '%_\\').'%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('student_number', 'like', $like)
+                        ->orWhere('first_name', 'like', $like)
+                        ->orWhere('last_name', 'like', $like);
+                });
+            })
+            ->when(($filters['grade_level'] ?? '') !== '', fn ($q) => $q->where('grade_level', $filters['grade_level']))
+            ->when(($filters['section'] ?? '') !== '', fn ($q) => $q->where('section', $filters['section']));
+    }
+
+    private function safeCsvCell(mixed $value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str) === 1) {
+            return "'".$str;
+        }
+
+        return $str;
     }
 
     private function recentImportStatuses(): array

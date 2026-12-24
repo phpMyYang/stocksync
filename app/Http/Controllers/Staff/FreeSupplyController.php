@@ -30,7 +30,9 @@ class FreeSupplyController extends Controller
             ->when($activeSy, fn ($q) => $q->where('school_year_id', $activeSy->id))
             ->where('is_active', true)
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->filter(fn (FreeSupplyCampaign $c) => $c->isWithinScheduleWindow())
+            ->values();
 
         $matchedStudents = collect();
         if ($search !== '' && $activeSy) {

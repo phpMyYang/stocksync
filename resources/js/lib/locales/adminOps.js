@@ -580,43 +580,103 @@ export const HELP_CENTER_DOCS = {
         ],
         head: [
             {
-                title: 'Master Catalog, Categories, Suppliers & Barcodes',
+                title: 'Executive Dashboard at Live Monitor ng Aktibidad ng Staff',
+                href: '/head/dashboard',
+                summary:
+                    'Subaybayan ang arawan at buwanang benta sa POS, halaga ng imbentaryo, babala sa mababang stock, mga nakabinbing aksyon, at live na galaw sa counter.',
+                steps: [
+                    'I-click ang anumang bilang sa Action Queue (Requisitions, Adjustments, Voids, o Shifts) upang dumiretso sa nakabinbing pagsusuri.',
+                    'Tingnan ang mga bukas na POS shift at i-paginate ang huling 50 aksyon ng mga kawani sa Live Monitor ng Aktibidad.',
+                ],
+            },
+            {
+                title: 'Mga Ulat at Analytics Center (CSV at Print/PDF)',
+                href: '/head/reports',
+                summary:
+                    'Bumuo ng naka-filter na ulat para sa Benta sa POS, Halaga ng Imbentaryo, Stock Ledger, Requisition ng Departamento, at Libreng Supplies.',
+                steps: [
+                    'I-filter ayon sa Uri ng Ulat, School Year, at Petsa bago mag-generate o mag-print ng PDF summary.',
+                    'Kumpleto ang rows sa Export CSV (kasama ang buong Stock Movement Ledger lampas sa 500-row preview) at may awtomatikong proteksyon laban sa CSV formula injection.',
+                ],
+            },
+            {
+                title: 'Master Katalogo, Kategorya at Mga Supplier',
                 href: '/head/inventory/products',
                 summary:
-                    'Manage sale items, office supplies, and free student kit items with auto-generated barcodes and printable sticker sheets.',
+                    'Pamahalaan ang mga produktong ibinebenta, office supplies, at libreng student kit kasama ang searchable na Kategorya at Direktoryo ng Supplier.',
                 steps: [
-                    'Classify each product accurately (School Supply Sale, Office Supply, or Free Student Kit).',
-                    'Use Barcode Labels to print batch sticker sheets for scanner checkout.',
+                    'Mag-upload ng larawan ng produkto na may live thumbnail preview, o alisin ang lumang larawan kapag nag-e-edit.',
+                    'I-filter ang produkto ayon sa keyword, kategorya, uri, o antas ng stock, at mag-bulk archive sa Recycle Bin.',
                 ],
             },
             {
-                title: 'Stock Card Ledger & Adjustment Approvals',
+                title: 'Napi-print na Barcode Sticker Sheets',
+                href: '/head/inventory/barcodes',
+                summary:
+                    'Gumawa at mag-print ng maramihang barcode sticker sheet para sa mabilisang pag-scan sa POS checkout at stock-in.',
+                steps: [
+                    'Maghanap ng produkto at itakda ang dami ng kopya bawat SKU bago buksan ang print preview.',
+                    'Awtomatikong gumagana ang nabuong SKU barcode kahit walang nakalagay na manufacturer barcode.',
+                ],
+            },
+            {
+                title: 'Stock Card Ledger at Aprubasyon ng Adjustment',
                 href: '/head/inventory/ledger',
                 summary:
-                    'Record incoming supplier deliveries and review staff-submitted damage, loss, or audit variance adjustments.',
+                    'Itala ang mga bagong delivery mula sa supplier at suriin ang mga ulat ng sira, nawawala, o audit variance mula sa mga kawani.',
                 steps: [
-                    'Every movement automatically tracks Balance Before → Balance After.',
-                    'Negative stock deductions are blocked by the Stock Ledger service.',
+                    'Awtomatikong itinatala ng bawat galaw ang Balanse Bago → Bagong Balanse at hinaharangan ang negative stock.',
+                    'Maghanap at mag-filter ng Stock Adjustments ayon sa keyword, uri, at estado bago aprubahan o tanggihan nang may puna.',
                 ],
             },
             {
-                title: 'POS Oversight, Override PIN & Cash Remittance',
+                title: 'Pagsusuri ng POS, Override PIN at Cash Remittance',
                 href: '/head/pos',
                 summary:
-                    'Configure your 6-digit Override PIN, approve or reject POS void requests, and verify closed cashier shift remittances.',
+                    'Itakda ang iyong 6-digit Override PIN, aprubahan o tanggihan ang POS void requests, beripikahin ang remittance ng saradong shift, at suriin ang mga resibo.',
                 steps: [
-                    'Update your 6-digit Head Override PIN under POS & Remittance.',
-                    'Review declared cash vs. expected cash before verifying closed shifts.',
+                    'I-update ang 6-digit Head Override PIN sa POS at Remittance gamit ang iyong kasalukuyang password.',
+                    'Suriin ang idineklarang pera laban sa inaasahang pera bago beripikahin ang shift, at gamitin ang Tingnan / I-print ang Resibo sa Mga Kamakailang Benta.',
                 ],
             },
             {
-                title: 'Departments, Requisitions, Students & Free Kits',
+                title: 'Mga Departamento at Umiikot na Portal PIN',
+                href: '/head/departments',
+                summary:
+                    'Magrehistro ng departamento, magtakda ng buwanang quota ng supplies, mag-rotate ng 6-digit Portal PIN, at mag-unlock ng naka-lock na PIN.',
+                steps: [
+                    'Maglagay ng opsyonal na Monthly Quota bawat departamento upang makita ang nagamit na halaga sa requisition review.',
+                    'I-rotate ang pasong PIN o i-unlock ang departamento matapos ang paulit-ulit na maling pagsubok sa portal.',
+                ],
+            },
+            {
+                title: 'Requisition ng Departamento, Quota at Issuance Slip',
                 href: '/head/requisitions',
                 summary:
-                    'Issue rotating 6-digit Department Portal PINs, approve supply requests, bulk-import student CSV rosters, and track free supply campaigns.',
+                    'Suriin ang online portal at walk-in supply requests na may partial approval, monthly quota tracking, babala sa kulang na stock, at issuance slip.',
                 steps: [
-                    'Rotate or unlock Department PINs anytime from the Departments module.',
-                    'Grant granular Staff permissions in Staff & Permissions.',
+                    'Bantayan ang live Monthly Quota badge at babala kapag mas mataas ang ia-approve kaysa sa kasalukuyang stock.',
+                    'Buksan ang View / Print Issuance Slip sa mga nailabas na requisition upang makita ang pirma, PIN verification, at nailabas na dami.',
+                ],
+            },
+            {
+                title: 'Listahan ng Estudyante at Kampanya ng Libreng Supplies',
+                href: '/head/free-supplies',
+                summary:
+                    'Pamahalaan ang listahan ng estudyante bawat School Year (manual, queued CSV import, section filter, at CSV export) at mga kampanya ng libreng kit.',
+                steps: [
+                    'Gumawa o mag-edit ng Kampanya ng Libreng Supplies na may petsa ng simula at pagtatapos (hinaharangan ang release sa labas ng iskedyul).',
+                    'I-click ang Student Claims sa bawat kampanya upang makita ang kumpletong listahan ng Claimed, Partial, at Unclaimed na estudyante.',
+                ],
+            },
+            {
+                title: 'Pamamahala ng Staff at Matrix ng Pahintulot',
+                href: '/head/staff',
+                summary:
+                    'Gumawa ng staff accounts na may contact number, malakas na password, granular module toggles, email verification, at agarang session revocation.',
+                steps: [
+                    'Nagsisimulang Unverified ang bagong staff at pinapadalhan ng 1-hour single-use verification email; ang pag-edit o password reset ay agad nagla-logout via Reverb at nangangailangan ng re-verification.',
+                    'I-toggle nang live ang access sa bawat module (POS, Libreng Kit, Dept Encode/Release, Stock-In), mag-deactivate, o maglipat sa Admin Recycle Bin.',
                 ],
             },
         ],

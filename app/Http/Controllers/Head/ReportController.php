@@ -25,7 +25,7 @@ class ReportController extends Controller
         $allowed = ['pos', 'inventory', 'ledger', 'requisitions', 'free_supplies'];
         $safeType = in_array($type, $allowed, true) ? $type : 'pos';
 
-        $report = $service->build($safeType, $dateFrom, $dateTo, $schoolYearId ?: null);
+        $report = $service->build($safeType, $dateFrom, $dateTo, $schoolYearId ?: null, false);
         $settings = SystemSetting::query()
             ->whereIn('key', ['school_name', 'school_logo', 'receipt_header'])
             ->pluck('value', 'key');
@@ -58,18 +58,31 @@ class ReportController extends Controller
         $allowed = ['pos', 'inventory', 'ledger', 'requisitions', 'free_supplies'];
         $safeType = in_array($type, $allowed, true) ? $type : 'pos';
 
-        $report = $service->build($safeType, $dateFrom, $dateTo, $schoolYearId ?: null);
+        $report = $service->build($safeType, $dateFrom, $dateTo, $schoolYearId ?: null, true);
         $filename = "stocksync_{$safeType}_report_".now()->format('Ymd_His').'.csv';
 
         AuditLogger::log('reports', 'exported_csv', "Exported {$report['title']} ({$dateFrom} to {$dateTo}).");
 
         return response()->streamDownload(function () use ($report) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, $report['columns']);
+            fputcsv($out, array_map(fn ($c) => $this->safeCsvCell($c), $report['columns']));
             foreach ($report['rows'] as $row) {
-                fputcsv($out, $row);
+                fputcsv($out, array_map(fn ($cell) => $this->safeCsvCell($cell), $row));
             }
             fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv']);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function safeCsvCell(mixed $value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str) === 1) {
+            // Allow plain negative numbers (e.g. -5, -12.50) while neutralizing formula payloads
+            if (! preg_match('/^-\d+(\.\d+)?$/', $str)) {
+                return "'".$str;
+            }
+        }
+
+        return $str;
     }
 }

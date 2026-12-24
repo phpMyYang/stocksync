@@ -10,7 +10,9 @@ import {
     Package,
     Plus,
     Rocket,
+    Save,
     Trash2,
+    X,
     Users,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
@@ -21,6 +23,7 @@ import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import CampaignProgressCard from '../../../components/free-supplies/CampaignProgressCard';
+import CampaignClaimsModal from '../../../components/free-supplies/CampaignClaimsModal';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
@@ -42,6 +45,8 @@ export default function FreeSupplyCampaignsIndex({
     const [qtyPerStudent, setQtyPerStudent] = useState('1');
     const [kitItems, setKitItems] = useState([]);
     const [submitting, setSubmitting] = useState(false);
+    const [editingCampaignId, setEditingCampaignId] = useState(null);
+    const [claimsCampaign, setClaimsCampaign] = useState(null);
     const confirm = useConfirm();
 
     const kitProductOptions = useMemo(
@@ -90,6 +95,36 @@ export default function FreeSupplyCampaignsIndex({
         setKitItems((prev) => prev.filter((i) => i.product_id !== productId));
     };
 
+    const startEditCampaign = (c) => {
+        setEditingCampaignId(c.id);
+        setName(c.name || '');
+        setDescription(c.description || '');
+        setTargetGrade(c.target_grade_level || '');
+        setTargetSection(c.target_section || '');
+        setStartsAt(c.starts_at || '');
+        setEndsAt(c.ends_at || '');
+        setKitItems(
+            (c.items || []).map((i) => ({
+                product_id: i.product_id,
+                name: i.name,
+                unit: i.unit || 'pcs',
+                quantity_per_student: Number(i.quantity_per_student || 1),
+            }))
+        );
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const cancelEditCampaign = () => {
+        setEditingCampaignId(null);
+        setName('');
+        setDescription('');
+        setTargetGrade('');
+        setTargetSection('');
+        setStartsAt('');
+        setEndsAt('');
+        setSelectedProdId('');
+        setKitItems([]);
+    };
     const createCampaign = async (e) => {
         e.preventDefault();
         if (!name.trim() || kitItems.length === 0) return;
@@ -113,37 +148,31 @@ export default function FreeSupplyCampaignsIndex({
         });
         if (!ok) return;
 
+        const payload = {
+            name,
+            description: description || null,
+            target_grade_level: targetGrade || null,
+            target_section: targetSection || null,
+            starts_at: startsAt || null,
+            ends_at: endsAt || null,
+            is_active: true,
+            items: kitItems.map((i) => ({
+                product_id: i.product_id,
+                quantity_per_student: i.quantity_per_student,
+            })),
+        };
+
         setSubmitting(true);
-        router.post(
-            '/head/free-supplies',
-            {
-                name,
-                description: description || null,
-                target_grade_level: targetGrade || null,
-                target_section: targetSection || null,
-                starts_at: startsAt || null,
-                ends_at: endsAt || null,
-                is_active: true,
-                items: kitItems.map((i) => ({
-                    product_id: i.product_id,
-                    quantity_per_student: i.quantity_per_student,
-                })),
-            },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setName('');
-                    setDescription('');
-                    setTargetGrade('');
-                    setTargetSection('');
-                    setStartsAt('');
-                    setEndsAt('');
-                    setSelectedProdId('');
-                    setKitItems([]);
-                },
-                onFinish: () => setSubmitting(false),
-            }
-        );
+        const method = editingCampaignId ? 'put' : 'post';
+        const url = editingCampaignId
+            ? `/head/free-supplies/${editingCampaignId}`
+            : '/head/free-supplies';
+
+        router[method](url, payload, {
+            preserveScroll: true,
+            onSuccess: () => cancelEditCampaign(),
+            onFinish: () => setSubmitting(false),
+        });
     };
 
     const toggleCampaign = async (c) => {
@@ -338,14 +367,34 @@ export default function FreeSupplyCampaignsIndex({
                         </div>
                     )}
 
-                    <button
-                        type="submit"
-                        disabled={submitting || kitItems.length === 0 || !name.trim()}
-                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                    >
-                        <Rocket className="h-3.5 w-3.5" />
-                        {submitting ? t('head.free.creating') : t('head.free.launch_btn')}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button
+                            type="submit"
+                            disabled={submitting || kitItems.length === 0 || !name.trim()}
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            {editingCampaignId ? (
+                                <Save className="h-3.5 w-3.5" />
+                            ) : (
+                                <Rocket className="h-3.5 w-3.5" />
+                            )}
+                            {submitting
+                                ? t('staff.stock.saving')
+                                : editingCampaignId
+                                  ? 'Update Campaign'
+                                  : t('head.free.launch_btn')}
+                        </button>
+                        {editingCampaignId && (
+                            <button
+                                type="button"
+                                onClick={cancelEditCampaign}
+                                className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                                {t('common.cancel')}
+                            </button>
+                        )}
+                    </div>
                 </div>
             </form>
 
@@ -354,6 +403,8 @@ export default function FreeSupplyCampaignsIndex({
                     <CampaignProgressCard
                         key={c.id}
                         campaign={c}
+                        onEdit={startEditCampaign}
+                        onViewClaims={setClaimsCampaign}
                         onToggle={toggleCampaign}
                         onArchive={archiveCampaign}
                     />
@@ -383,6 +434,10 @@ export default function FreeSupplyCampaignsIndex({
                     itemLabel={t('staff.free.item_campaigns')}
                 />
             </div>
+            <CampaignClaimsModal
+                campaign={claimsCampaign}
+                onClose={() => setClaimsCampaign(null)}
+            />
         </AppLayout>
     );
 }

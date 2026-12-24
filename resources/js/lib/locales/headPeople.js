@@ -170,6 +170,22 @@ export const HEAD_PEOPLE_TRANSLATIONS = {
         'head.staff.empty_desc':
             'Use the Create Staff Account form above to provision counter staff and assign module permissions.',
         'head.staff.item_label': 'staff members',
+        'head.staff.search_label': 'Search Staff',
+        'head.staff.search_placeholder': 'Search by full name, email, or contact number...',
+        'head.staff.save_short': 'Save Matrix',
+        'head.staff.edit_btn': 'Edit Staff',
+        'head.staff.cancel_edit': 'Cancel Edit',
+        'head.staff.confirm_update_title': 'Update Staff Account?',
+        'head.staff.confirm_update_msg':
+            'Saving changes will mark this staff account unverified, sign out active sessions immediately, and send a new verification email.',
+        'head.staff.confirm_reset_title': 'Reset Staff Password?',
+        'head.staff.confirm_reset_msg':
+            'This will replace the password, revoke active sessions immediately, and send a new verification email.',
+        'head.staff.confirm_delete_title': 'Move Staff Account to Recycle Bin?',
+        'head.staff.confirm_delete_msg':
+            'Active sessions will be signed out immediately. This staff account can be restored from the Admin Recycle Bin.',
+        'head.staff.empty_filter_title': 'No matching staff accounts',
+        'head.staff.empty_filter_desc': 'Try clearing your search keyword or status filter.',
     },
     fil: {
         // Student CSV Import Card
@@ -343,5 +359,21 @@ export const HEAD_PEOPLE_TRANSLATIONS = {
         'head.staff.empty_desc':
             'Gamitin ang form sa itaas upang gumawa ng counter staff at magtakda ng pahintulot.',
         'head.staff.item_label': 'mga kawani',
+        'head.staff.search_label': 'Maghanap ng Staff',
+        'head.staff.search_placeholder': 'Hanapin ang pangalan, email, o contact number...',
+        'head.staff.save_short': 'I-save',
+        'head.staff.edit_btn': 'I-edit ang Staff',
+        'head.staff.cancel_edit': 'Kanselahin',
+        'head.staff.confirm_update_title': 'I-update ang Staff Account?',
+        'head.staff.confirm_update_msg':
+            'Ang pagbabago ay gagawing unverified ang account, agad na ila-logout ang aktibong sesyon, at magpapadala ng bagong verification email.',
+        'head.staff.confirm_reset_title': 'I-reset ang Password ng Staff?',
+        'head.staff.confirm_reset_msg':
+            'Papalitan nito ang password, agad na ila-logout ang aktibong sesyon, at magpapadala ng bagong verification email.',
+        'head.staff.confirm_delete_title': 'Ilipat ang Staff Account sa Recycle Bin?',
+        'head.staff.confirm_delete_msg':
+            'Agad na ila-logout ang aktibong sesyon. Maaari itong ibalik mula sa Admin Recycle Bin.',
+        'head.staff.empty_filter_title': 'Walang tugmang staff account',
+        'head.staff.empty_filter_desc': 'Subukang linisin ang search keyword o filter ng estado.',
     },
 };

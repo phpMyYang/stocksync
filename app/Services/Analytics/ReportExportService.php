@@ -15,14 +15,19 @@ class ReportExportService
 {
     public function __construct(private readonly FreeSupplyProgressService $freeSupplyProgress) {}
 
-    public function build(string $type, string $dateFrom, string $dateTo, ?string $schoolYearId = null): array
-    {
+    public function build(
+        string $type,
+        string $dateFrom,
+        string $dateTo,
+        ?string $schoolYearId = null,
+        bool $forExport = false
+    ): array {
         $from = $dateFrom.' 00:00:00';
         $to = $dateTo.' 23:59:59';
 
         return match ($type) {
             'inventory' => $this->inventoryReport(),
-            'ledger' => $this->ledgerReport($from, $to, $schoolYearId),
+            'ledger' => $this->ledgerReport($from, $to, $schoolYearId, $forExport),
             'requisitions' => $this->requisitionsReport($from, $to, $schoolYearId),
             'free_supplies' => $this->freeSuppliesReport($schoolYearId),
             default => $this->posSalesReport($from, $to, $schoolYearId),
@@ -102,22 +107,34 @@ class ReportExportService
         ];
     }
 
-    private function ledgerReport(string $from, string $to, ?string $syId): array
+    private function ledgerReport(string $from, string $to, ?string $syId, bool $forExport = false): array
     {
-        $movements = StockMovement::query()
-            ->with(['product:id,name,sku', 'performer:id,name'])
+        $baseQuery = StockMovement::query()
             ->when($syId, fn ($q) => $q->where('school_year_id', $syId))
-            ->whereBetween('created_at', [$from, $to])
-            ->latest()
-            ->limit(500)
-            ->get();
+            ->whereBetween('created_at', [$from, $to]);
+
+        $totalMatching = (clone $baseQuery)->count();
+        $totalIn = (int) (clone $baseQuery)->where('quantity_change', '>', 0)->sum('quantity_change');
+        $totalOut = (int) (clone $baseQuery)->where('quantity_change', '<', 0)->sum('quantity_change');
+
+        $query = $baseQuery
+            ->with(['product:id,name,sku', 'performer:id,name'])
+            ->latest();
+
+        if (! $forExport) {
+            $query->limit(500);
+        }
+
+        $movements = $query->get();
 
         return [
             'title' => 'Stock Movement Ledger Report',
             'summary' => [
-                'Movements Shown' => (string) $movements->count(),
-                'Total In (+)' => '+'.$movements->where('quantity_change', '>', 0)->sum('quantity_change'),
-                'Total Out (-)' => (string) $movements->where('quantity_change', '<', 0)->sum('quantity_change'),
+                'Movements Shown' => $totalMatching > $movements->count()
+                    ? "{$movements->count()} of {$totalMatching}"
+                    : (string) $movements->count(),
+                'Total In (+)' => '+'.$totalIn,
+                'Total Out (-)' => (string) $totalOut,
             ],
             'columns' => ['Date', 'Ref #', 'SKU', 'Product', 'Type', 'Change', 'Before', 'After', 'Actor'],
             'rows' => $movements->map(fn (StockMovement $m) => [

@@ -114,7 +114,7 @@ export function formatDate(value, { fallback = '-' } = {}) {
     return phDateFormatter.format(date);
 }
 
-export function formatDateTime(value, { seconds = false, showTz = true, fallback = '-' } = {}) {
+export function formatDateTime(value, { seconds = false, showTz = false, fallback = '-' } = {}) {
     const date = parsePhDate(value);
     if (!date) return fallback;
     const formatted = seconds
@@ -130,7 +130,7 @@ export function formatShortDateTime(value, { showTz = false, fallback = '-' } = 
     return showTz ? `${formatted} ${PH_TZ_LABEL}` : formatted;
 }
 
-export function formatTime(value, { seconds = false, showTz = true, fallback = '-' } = {}) {
+export function formatTime(value, { seconds = false, showTz = false, fallback = '-' } = {}) {
     const date = parsePhDate(value);
     if (!date) return fallback;
     const formatted = seconds ? phTimeSecondsFormatter.format(date) : phTimeFormatter.format(date);

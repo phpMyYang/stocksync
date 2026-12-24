@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
-import { getPhTodayIso, PH_TZ_LABEL } from '../../lib/format';
+import { getPhTodayIso } from '../../lib/format';
 
 const MONTHS = [
     'January',
@@ -441,7 +441,6 @@ export function PremiumTimePicker({
                 <option value="AM">AM</option>
                 <option value="PM">PM</option>
             </select>
-            <span className="text-[11px] font-semibold text-slate-400">{PH_TZ_LABEL}</span>
             {!value && <span className="text-xs text-slate-400 ml-auto">{placeholder}</span>}
         </div>
     );

@@ -124,6 +124,18 @@ body::-webkit-scrollbar-track {
         word-break: normal;
     }
 
+    .ss-table tbody td.ss-td-nowrap {
+        @apply whitespace-nowrap;
+        max-width: none;
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+
+    .ss-table tbody td.ss-td-nowrap > span,
+    .ss-table tbody td.ss-td-nowrap > div {
+        white-space: nowrap;
+    }
+
     .ss-table tbody tr:last-child td {
         @apply border-b-0;
     }
@@ -621,7 +633,7 @@ body::-webkit-scrollbar-track {
     [data-sileo-viewport],
     [data-sileo-toast],
     [data-sileo-canvas],
-    section[aria-label*="Notification"] {
+    section[aria-label*='Notification'] {
         display: none !important;
         visibility: hidden !important;
         opacity: 0 !important;

@@ -431,7 +431,7 @@ export default function StaffFreeSuppliesIndex({
                                     {claimRows.map((clm, idx) => (
                                         <tr key={clm.id}>
                                             <td className="ss-td-num">{claimOffset + idx + 1}</td>
-                                            <td className="py-2.5 pr-3">
+                                            <td className="py-2.5 pr-3 ss-td-nowrap">
                                                 <div className="font-mono font-semibold text-slate-900">
                                                     {clm.reference_number}
                                                 </div>
@@ -461,7 +461,7 @@ export default function StaffFreeSuppliesIndex({
                                                 </div>
                                             </td>
                                             <td className="py-2.5 px-3">{clm.campaign?.name}</td>
-                                            <td className="py-2.5 px-3">
+                                            <td className="py-2.5 px-3 ss-td-nowrap">
                                                 <span
                                                     className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
                                                         clm.status === 'claimed'

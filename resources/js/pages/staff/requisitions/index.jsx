@@ -242,7 +242,7 @@ export default function StaffRequisitionsIndex({
                                                             })}
                                                         </ul>
                                                     </td>
-                                                    <td className="py-3 px-3 space-y-1">
+                                                    <td className="py-3 px-3 space-y-1 ss-td-nowrap">
                                                         <span className="uppercase font-semibold text-emerald-700 block">
                                                             {getStatusLabel(req.status)}
                                                         </span>
@@ -356,7 +356,7 @@ export default function StaffRequisitionsIndex({
                                             </td>
                                             <td className="py-2.5 px-3">{req.department?.name}</td>
                                             <td className="py-2.5 px-3">{req.received_by_name}</td>
-                                            <td className="py-2.5 px-3 uppercase font-semibold text-emerald-700">
+                                            <td className="py-2.5 px-3 uppercase font-semibold text-emerald-700 ss-td-nowrap">
                                                 {getMethodLabel(req.pickup_verified_via)}
                                             </td>
                                             <td className="py-2.5 ss-sticky-action-td">

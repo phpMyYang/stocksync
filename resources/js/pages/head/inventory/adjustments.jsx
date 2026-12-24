@@ -223,7 +223,7 @@ export default function AdjustmentsIndex({
                                                 })}
                                             </div>
                                         </td>
-                                        <td className="py-3 px-3">
+                                        <td className="py-3 px-3 ss-td-nowrap">
                                             <span
                                                 className={`uppercase px-2 py-0.5 rounded-full font-semibold ${
                                                     adj.status === 'approved'

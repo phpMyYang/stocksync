@@ -345,9 +345,25 @@ export default function ReportsIndex({
                                         <td className="ss-td-num">
                                             {getRowOffset(rowPagination) + rIdx + 1}
                                         </td>
-                                        {row.map((cell, cIdx) => (
-                                            <td key={cIdx}>{cell}</td>
-                                        ))}
+                                        {row.map((cell, cIdx) => {
+                                            const colName = String(
+                                                columns[cIdx] || ''
+                                            ).toLowerCase();
+                                            const isNoWrap =
+                                                /(date|time|status|state|opened|closed|created|released|claimed|petsa|oras|estado)/.test(
+                                                    colName
+                                                );
+                                            return (
+                                                <td
+                                                    key={cIdx}
+                                                    className={
+                                                        isNoWrap ? 'ss-td-nowrap' : undefined
+                                                    }
+                                                >
+                                                    {cell}
+                                                </td>
+                                            );
+                                        })}
                                     </tr>
                                 ))}
                                 {rows.length === 0 && (

@@ -362,13 +362,11 @@ export default function BackupsIndex({ backups = [] }) {
                                                 </button>
                                             </div>
                                         </td>
-                                        <td className="py-3 px-3 whitespace-nowrap">
-                                            {b.size_kb} KB
-                                        </td>
-                                        <td className="py-3 px-3 whitespace-nowrap text-slate-500">
+                                        <td className="py-3 px-3 ss-td-nowrap">{b.size_kb} KB</td>
+                                        <td className="py-3 px-3 ss-td-nowrap text-slate-500">
                                             {formatDateTime(b.created_at, { seconds: true })}
                                         </td>
-                                        <td className="py-3 px-3 whitespace-nowrap">
+                                        <td className="py-3 px-3 ss-td-nowrap">
                                             <span
                                                 className={`px-2 py-0.5 rounded-full font-semibold ${
                                                     b.integrity_ok

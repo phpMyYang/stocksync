@@ -21,6 +21,8 @@ class StudentClaim extends Model
         'status',
         'released_by',
         'claimed_at',
+        'received_by_name',
+        'signature_path',
         'remarks',
     ];
 

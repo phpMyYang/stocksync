@@ -87,9 +87,9 @@ export const HELP_CENTER_STAFF_DOCS = {
             href: '/staff/free-supplies',
             perms: ['can_release_free_supplies'],
             summary:
-                'Scan Student ID/LRN barcodes to check eligible campaigns, view upcoming/ended schedule notices, release partial or full kits, and filter past claims.',
+                'Search by Student Number, LRN, or name to check eligible campaigns, view upcoming/ended schedule notices, release partial or full kits, and filter past claims.',
             steps: [
-                'Search by LRN or student name; an empty-state notice confirms when no active student matches your query.',
+                'Search by Student Number, LRN, or student name; an empty-state notice confirms when no active student matches your query.',
                 'Blue/amber banners notify you if a campaign for the student grade is Upcoming or Ended outside its schedule window.',
                 'Partial releases track remaining balances automatically, completed kits activate the Double-Claim Lock, and My Recent Releases supports search/status filters.',
             ],
@@ -183,9 +183,9 @@ export const HELP_CENTER_STAFF_DOCS = {
             href: '/staff/free-supplies',
             perms: ['can_release_free_supplies'],
             summary:
-                'I-scan ang Student ID/LRN upang makita ang kwalipikadong kampanya, abiso ng iskedyul, bahagya o buong paglabas, at filter ng mga claim.',
+                'Maghanap gamit ang Student Number, LRN, o pangalan upang makita ang kwalipikadong kampanya, abiso ng iskedyul, bahagya o buong paglabas, at filter ng mga claim.',
             steps: [
-                'Maghanap gamit ang LRN o pangalan; may malinaw na abiso kung walang aktibong estudyanteng tumugma.',
+                'Maghanap gamit ang Student Number, LRN, o pangalan; may malinaw na abiso kung walang aktibong estudyanteng tumugma.',
                 'Nagpapakita ng banner kung ang kampanya para sa baitang ng estudyante ay magbubukas pa lang o tapos na.',
                 'Binabantayan ng partial release ang natitirang balanse, naka-lock ang kumpletong claim, at may search/status filter ang listahan ng claims.',
             ],

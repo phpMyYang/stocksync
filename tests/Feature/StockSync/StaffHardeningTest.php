@@ -31,11 +31,13 @@ use App\Models\SchoolYear;
 use App\Models\StaffModulePermission;
 use App\Models\StockAdjustment;
 use App\Models\Student;
+use App\Models\StudentClaim;
 use App\Models\User;
 use App\Services\Inventory\StockLedgerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -587,9 +589,12 @@ class StaffHardeningTest extends TestCase
         $student = Student::create([
             'school_year_id' => $sy->id,
             'student_number' => '2026-9901',
+            'lrn' => '109876543210',
             'first_name' => 'Maria',
             'last_name' => 'Clara',
+            'suffix' => 'Jr.',
             'grade_level' => 'Grade 10',
+            'strand' => 'STEM',
             'section' => 'Rizal',
             'is_active' => true,
         ]);
@@ -649,12 +654,16 @@ class StaffHardeningTest extends TestCase
             ['product_id' => $notebook->id, 'quantity' => 1],
         ], 'Partial release', $staff);
 
+        // 2a. Scan by Student Number
         $this->actingAs($staff)
             ->get('/staff/free-supplies?search=2026-9901&claim_status=partial&claim_search=Maria')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('staff/free-supplies/index')
                 ->where('selectedStudent.student_number', '2026-9901')
+                ->where('selectedStudent.lrn', '109876543210')
+                ->where('selectedStudent.strand', 'STEM')
+                ->where('selectedStudent.suffix', 'Jr.')
                 ->has('eligibleCampaigns', 1)
                 ->where('eligibleCampaigns.0.name', 'Open Grade 10 Kit')
                 ->has('scheduledCampaignNotices', 2)
@@ -662,12 +671,56 @@ class StaffHardeningTest extends TestCase
                 ->where('myClaims.data.0.status', 'partial')
             );
 
-        // 3. Filtering myClaims by claimed returns 0 since only partial claim exists
+        // 2b. Scan by LRN + filter claims by LRN
+        $this->actingAs($staff)
+            ->get('/staff/free-supplies?search=109876543210&claim_search=109876543210')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('staff/free-supplies/index')
+                ->where('selectedStudent.student_number', '2026-9901')
+                ->where('selectedStudent.lrn', '109876543210')
+                ->has('myClaims.data', 1)
+            );
+
+        // 2c. HTTP release requires signature_data and saves PNG signature + receiver name on student_claims
+        Storage::fake('public');
+        $this->actingAs($staff)
+            ->post('/staff/free-supplies/release', [
+                'campaign_id' => $openCampaign->id,
+                'student_id' => $student->id,
+                'received_by_name' => 'Maria Clara Jr.',
+                'items' => [['product_id' => $pen->id, 'quantity' => 1]],
+            ])
+            ->assertSessionHasErrors('signature_data');
+
+        $fakePng = 'data:image/png;base64,'.base64_encode(str_repeat('PNGDATA', 30));
+        $this->actingAs($staff)
+            ->post('/staff/free-supplies/release', [
+                'campaign_id' => $openCampaign->id,
+                'student_id' => $student->id,
+                'received_by_name' => 'Parent of Maria',
+                'signature_data' => $fakePng,
+                'remarks' => 'Completed with parent signature',
+                'items' => [['product_id' => $pen->id, 'quantity' => 1]],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $savedClaim = StudentClaim::where('student_id', $student->id)
+            ->where('campaign_id', $openCampaign->id)
+            ->firstOrFail();
+        $this->assertSame('Parent of Maria', $savedClaim->received_by_name);
+        $this->assertNotNull($savedClaim->signature_path);
+        Storage::disk('public')->assertExists($savedClaim->signature_path);
+
+        // 3. Claim is now fully claimed (partial filter returns 0, claimed filter returns 1 with signature_path)
         $this->actingAs($staff)
             ->get('/staff/free-supplies?claim_status=claimed')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->has('myClaims.data', 0)
+                ->has('myClaims.data', 1)
+                ->where('myClaims.data.0.received_by_name', 'Parent of Maria')
+                ->where('myClaims.data.0.signature_path', $savedClaim->signature_path)
             );
     }
 }

@@ -1,11 +1,15 @@
 export const STAFF_FREE_TRANSLATIONS = {
     en: {
         // Staff Free Supplies Releasing
-        'staff.free.scan_label': 'Scan Student ID / LRN Barcode or Search Student Name',
-        'staff.free.scan_placeholder': 'Scan LRN / Student ID or type name + Enter...',
+        'staff.free.scan_label': 'Search Student by Student Number, LRN, or Name',
+        'staff.free.scan_placeholder': 'Type Student Number, LRN, or student name...',
         'staff.free.find_btn': 'Find Student',
         'staff.free.selected_student': 'Selected Student',
-        'staff.free.student_id_prefix': 'ID:',
+        'staff.free.student_id_prefix': 'Student #:',
+        'staff.free.lrn_prefix': 'LRN:',
+        'staff.free.slip_student_number': 'Student Number',
+        'staff.free.slip_lrn_only': 'LRN',
+        'staff.free.slip_grade_strand_section': 'Grade, Strand & Section',
         'staff.free.clear_selection': 'Clear Selection',
         'staff.free.no_campaigns_title': 'No eligible campaigns for this student',
         'staff.free.no_campaigns_desc':
@@ -20,7 +24,7 @@ export const STAFF_FREE_TRANSLATIONS = {
         'staff.free.print_slip': 'Print Claim Slip',
         'staff.free.empty_claims_title': 'No student kits released yet',
         'staff.free.empty_claims_desc':
-            'Scan a Student ID or search by name above to release eligible free supply kits.',
+            'Search a Student Number, LRN, or name above to release eligible free supply kits.',
         'staff.free.item_claims': 'claims',
         'staff.free.status_claimed': 'Claimed',
         'staff.free.status_partial': 'Partial',
@@ -53,6 +57,9 @@ export const STAFF_FREE_TRANSLATIONS = {
         'staff.free.col_stock': 'Stock',
         'staff.free.col_release_now': 'Release Now',
         'staff.free.done': 'Done',
+        'staff.free.receiver_label': 'Received By (Student / Guardian)',
+        'staff.free.receiver_placeholder': 'Student or parent/guardian full name',
+        'staff.free.signature_required_hint': 'Digital signature is required before releasing.',
         'staff.free.remarks_label': 'Release Remarks',
         'staff.free.remarks_placeholder': 'e.g., Partial release — ID lace pending...',
         'staff.free.fill_max': 'Fill Max Available',
@@ -82,13 +89,21 @@ export const STAFF_FREE_TRANSLATIONS = {
     },
     fil: {
         // Staff Free Supplies Releasing
-        'staff.free.scan_label': 'I-scan ang Student ID / LRN Barcode o Hanapin ang Pangalan',
+        'staff.free.scan_label': 'Hanapin ang Estudyante gamit ang Student Number, LRN, o Pangalan',
         'staff.free.scan_placeholder':
-            'I-scan ang LRN / Student ID o i-type ang pangalan + Enter...',
+            'I-type ang Student Number, LRN, o pangalan ng estudyante...',
         'staff.free.find_btn': 'Hanapin ang Estudyante',
         'staff.free.selected_student': 'Napiling Estudyante',
-        'staff.free.student_id_prefix': 'ID:',
+        'staff.free.student_id_prefix': 'Student #:',
+        'staff.free.lrn_prefix': 'LRN:',
+        'staff.free.slip_student_number': 'Student Number',
+        'staff.free.slip_lrn_only': 'LRN',
+        'staff.free.slip_grade_strand_section': 'Grade, Strand & Section',
         'staff.free.clear_selection': 'Alisin ang Pinili',
+        'staff.free.lrn_prefix': 'LRN:',
+        'staff.free.slip_student_number': 'Student Number',
+        'staff.free.slip_lrn_only': 'LRN',
+        'staff.free.slip_grade_strand_section': 'Baitang, Strand at Seksyon',
         'staff.free.no_campaigns_title': 'Walang tugmang kampanya para sa estudyanteng ito',
         'staff.free.no_campaigns_desc':
             'Walang aktibong kampanya ng libreng supply kit para sa {grade} — {section} sa ngayon.',
@@ -102,7 +117,7 @@ export const STAFF_FREE_TRANSLATIONS = {
         'staff.free.print_slip': 'I-print ang Claim Slip',
         'staff.free.empty_claims_title': 'Wala pang nailabas na student kit',
         'staff.free.empty_claims_desc':
-            'Mag-scan ng Student ID o maghanap ng pangalan sa itaas upang maglabas ng libreng supply kit.',
+            'Maghanap ng Student Number, LRN, o pangalan sa itaas upang maglabas ng libreng supply kit.',
         'staff.free.item_claims': 'mga claim',
         'staff.free.status_claimed': 'Nakuha Na',
         'staff.free.status_partial': 'Bahagya',
@@ -135,6 +150,9 @@ export const STAFF_FREE_TRANSLATIONS = {
         'staff.free.col_stock': 'Stock',
         'staff.free.col_release_now': 'Ilabas Ngayon',
         'staff.free.done': 'Tapos Na',
+        'staff.free.receiver_label': 'Tinanggap Ni (Estudyante / Magulang)',
+        'staff.free.receiver_placeholder': 'Buong pangalan ng estudyante o magulang',
+        'staff.free.signature_required_hint': 'Kailangan ng digital na pirma bago mailabas.',
         'staff.free.remarks_label': 'Tala sa Paglabas',
         'staff.free.remarks_placeholder': 'hal. Bahagyang paglabas — kulang pa ng ID lace...',
         'staff.free.fill_max': 'Punuin ang Available',

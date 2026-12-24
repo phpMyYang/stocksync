@@ -49,6 +49,8 @@ class RequisitionController extends Controller
             ->join('requisition_items', 'requisitions.id', '=', 'requisition_items.requisition_id')
             ->join('products', 'requisition_items.product_id', '=', 'products.id')
             ->where('requisitions.status', RequisitionStatus::RELEASED->value)
+            ->whereNull('requisitions.deleted_at')
+            ->whereNull('requisition_items.deleted_at')
             ->whereBetween('requisitions.released_at', [now()->startOfMonth(), now()->endOfMonth()])
             ->groupBy('requisitions.department_id')
             ->selectRaw('requisitions.department_id, COALESCE(SUM(requisition_items.released_qty * products.cost_price), 0) as used_amount')

@@ -186,13 +186,28 @@ class FreeSupplyCampaignController extends Controller
                 $deduped[$pid] = ($deduped[$pid] ?? 0) + (int) $row['quantity_per_student'];
             }
 
-            $campaign->items()->delete();
+            $campaign->items()
+                ->whereNotIn('product_id', array_keys($deduped))
+                ->delete();
+
             foreach ($deduped as $pid => $qty) {
-                FreeSupplyCampaignItem::create([
-                    'campaign_id' => $campaign->id,
-                    'product_id' => $pid,
-                    'quantity_per_student' => $qty,
-                ]);
+                $existing = FreeSupplyCampaignItem::withTrashed()
+                    ->where('campaign_id', $campaign->id)
+                    ->where('product_id', $pid)
+                    ->first();
+
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                    }
+                    $existing->update(['quantity_per_student' => $qty]);
+                } else {
+                    FreeSupplyCampaignItem::create([
+                        'campaign_id' => $campaign->id,
+                        'product_id' => $pid,
+                        'quantity_per_student' => $qty,
+                    ]);
+                }
             }
 
             AuditLogger::log('free_supplies', 'updated_campaign', "Updated free supply campaign '{$campaign->name}'.", $campaign);
@@ -212,7 +227,7 @@ class FreeSupplyCampaignController extends Controller
         $claims = StudentClaim::query()
             ->with('releaser:id,name')
             ->where('campaign_id', $campaign->id)
-            ->get(['id', 'student_id', 'claim_number', 'status', 'claimed_at', 'released_by'])
+            ->get(['id', 'student_id', 'reference_number', 'status', 'claimed_at', 'released_by'])
             ->keyBy('student_id');
 
         $rows = $students->map(function (Student $s) use ($claims) {
@@ -225,7 +240,7 @@ class FreeSupplyCampaignController extends Controller
                 'grade_level' => $s->grade_level,
                 'section' => $s->section,
                 'status' => $claim?->status?->value ?? 'unclaimed',
-                'claim_number' => $claim?->claim_number,
+                'claim_number' => $claim?->reference_number,
                 'claimed_at' => $claim?->claimed_at?->format('Y-m-d H:i'),
                 'released_by' => $claim?->releaser?->name,
             ];

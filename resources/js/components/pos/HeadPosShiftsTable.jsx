@@ -107,7 +107,9 @@ export default function HeadPosShiftsTable({
                                 ) : (
                                     <span className="text-[11px] text-slate-400">
                                         {sh.verifier
-                                            ? t('head.pos.verified_by', { name: sh.verifier.name })
+                                            ? t('head.pos.verified_by', {
+                                                  name: sh.verifier.name,
+                                              })
                                             : t('status.open')}
                                     </span>
                                 )}

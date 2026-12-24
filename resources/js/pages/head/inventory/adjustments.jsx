@@ -10,6 +10,7 @@ import {
     X,
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
+import StockAdjustmentForm from '../../../components/inventory/StockAdjustmentForm';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel, { CharCounter } from '../../../components/ui/FieldLabel';
@@ -17,7 +18,6 @@ import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
-import StockAdjustmentForm from '../../../components/inventory/StockAdjustmentForm';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
@@ -311,7 +311,7 @@ export default function AdjustmentsIndex({
                                                         : t('head.adj.empty_title')
                                                 }
                                                 description={
-                                                    selectedStatus !== 'all'
+                                                    hasFilters
                                                         ? t('head.adj.empty_filtered_desc')
                                                         : t('head.adj.empty_desc')
                                                 }

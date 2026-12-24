@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
 import {
     Archive,
@@ -29,6 +29,7 @@ import { usePreferences } from '../../../contexts/PreferencesContext';
 export default function DepartmentsIndex({ departments = null, revealedPin = null }) {
     const { t } = usePreferences();
     const [editingId, setEditingId] = useState(null);
+    const formRef = useRef(null);
     const confirm = useConfirm();
     const departmentRows = Array.isArray(departments) ? departments : departments?.data || [];
     const rowOffset = getRowOffset(departments);
@@ -52,6 +53,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
             custom_pin: '',
             is_active: !!dept.is_active,
         });
+        formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     const cancelEdit = () => {
@@ -151,8 +153,13 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                 </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <form onSubmit={submit} className="ss-card overflow-hidden h-fit">
+            <div className="space-y-6">
+                {/* Row 1: Register / Edit Department Form */}
+                <form
+                    ref={formRef}
+                    onSubmit={submit}
+                    className="ss-card overflow-hidden scroll-mt-24"
+                >
                     <CardHeader
                         icon={Building2}
                         title={editingId ? t('head.dept.edit_title') : t('head.dept.add_title')}
@@ -160,30 +167,30 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                         tone={editingId ? 'amber' : 'blue'}
                     />
                     <div className="ss-card-body space-y-4">
-                        <div>
-                            <FieldLabel
-                                icon={Building2}
-                                required
-                                value={form.data.name}
-                                maxLength={150}
-                            >
-                                {t('head.dept.name_label')}
-                            </FieldLabel>
-                            <input
-                                type="text"
-                                required
-                                maxLength={150}
-                                value={form.data.name}
-                                onChange={(e) => form.setData('name', e.target.value)}
-                                placeholder={t('head.dept.name_placeholder')}
-                                className="ss-input"
-                            />
-                            {form.errors.name && (
-                                <p className="text-xs text-rose-600 mt-1">{form.errors.name}</p>
-                            )}
-                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                            <div className="sm:col-span-2">
+                                <FieldLabel
+                                    icon={Building2}
+                                    required
+                                    value={form.data.name}
+                                    maxLength={150}
+                                >
+                                    {t('head.dept.name_label')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    required
+                                    maxLength={150}
+                                    value={form.data.name}
+                                    onChange={(e) => form.setData('name', e.target.value)}
+                                    placeholder={t('head.dept.name_placeholder')}
+                                    className="ss-input"
+                                />
+                                {form.errors.name && (
+                                    <p className="text-xs text-rose-600 mt-1">{form.errors.name}</p>
+                                )}
+                            </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
                                 <FieldLabel
                                     icon={Hash}
@@ -206,6 +213,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                     <p className="text-xs text-rose-600 mt-1">{form.errors.code}</p>
                                 )}
                             </div>
+
                             <div>
                                 <FieldLabel icon={Banknote}>
                                     {t('head.dept.quota_label')}
@@ -220,94 +228,98 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                     className="ss-input font-mono"
                                 />
                             </div>
-                        </div>
 
-                        <div>
-                            <FieldLabel
-                                icon={User}
-                                value={form.data.contact_person}
-                                maxLength={120}
-                            >
-                                {t('head.dept.contact_label')}
-                            </FieldLabel>
-                            <input
-                                type="text"
-                                maxLength={120}
-                                placeholder={t('head.dept.contact_placeholder')}
-                                value={form.data.contact_person}
-                                onChange={(e) => form.setData('contact_person', e.target.value)}
-                                className="ss-input"
-                            />
-                        </div>
-
-                        {!editingId && (
-                            <div>
+                            <div className="sm:col-span-2">
                                 <FieldLabel
-                                    icon={KeyRound}
-                                    value={form.data.custom_pin}
-                                    maxLength={6}
+                                    icon={User}
+                                    value={form.data.contact_person}
+                                    maxLength={120}
                                 >
-                                    {t('head.dept.custom_pin_label')}
+                                    {t('head.dept.contact_label')}
                                 </FieldLabel>
                                 <input
                                     type="text"
-                                    inputMode="numeric"
-                                    maxLength={6}
-                                    value={form.data.custom_pin}
-                                    onChange={(e) => form.setData('custom_pin', e.target.value)}
-                                    placeholder={t('head.dept.custom_pin_placeholder')}
-                                    className="ss-input font-mono tracking-widest"
+                                    maxLength={120}
+                                    placeholder={t('head.dept.contact_placeholder')}
+                                    value={form.data.contact_person}
+                                    onChange={(e) => form.setData('contact_person', e.target.value)}
+                                    className="ss-input"
                                 />
-                                {form.errors.custom_pin && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {form.errors.custom_pin}
-                                    </p>
-                                )}
                             </div>
-                        )}
 
-                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={form.data.is_active}
-                                onChange={(e) => form.setData('is_active', e.target.checked)}
-                                className="rounded border-slate-300 text-emerald-600"
-                            />
-                            {t('head.dept.active_toggle')}
-                        </label>
-
-                        <div className="flex flex-wrap gap-2 pt-1">
-                            <button
-                                type="submit"
-                                disabled={form.processing}
-                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                            >
-                                {editingId ? (
-                                    <Save className="h-3.5 w-3.5" />
-                                ) : (
-                                    <Plus className="h-3.5 w-3.5" />
-                                )}
-                                {form.processing
-                                    ? t('staff.stock.saving')
-                                    : editingId
-                                      ? t('head.dept.update_btn')
-                                      : t('head.dept.create_btn')}
-                            </button>
-                            {editingId && (
-                                <button
-                                    type="button"
-                                    onClick={cancelEdit}
-                                    className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                                >
-                                    <X className="h-3.5 w-3.5" />
-                                    {t('pos.close.cancel')}
-                                </button>
+                            {!editingId && (
+                                <div className="sm:col-span-2">
+                                    <FieldLabel
+                                        icon={KeyRound}
+                                        value={form.data.custom_pin}
+                                        maxLength={6}
+                                    >
+                                        {t('head.dept.custom_pin_label')}
+                                    </FieldLabel>
+                                    <input
+                                        type="text"
+                                        inputMode="numeric"
+                                        maxLength={6}
+                                        value={form.data.custom_pin}
+                                        onChange={(e) => form.setData('custom_pin', e.target.value)}
+                                        placeholder={t('head.dept.custom_pin_placeholder')}
+                                        className="ss-input font-mono tracking-widest"
+                                    />
+                                    {form.errors.custom_pin && (
+                                        <p className="text-xs text-rose-600 mt-1">
+                                            {form.errors.custom_pin}
+                                        </p>
+                                    )}
+                                </div>
                             )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={form.data.is_active}
+                                    onChange={(e) => form.setData('is_active', e.target.checked)}
+                                    className="rounded border-slate-300 text-emerald-600"
+                                />
+                                {t('head.dept.active_toggle')}
+                            </label>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                {editingId && (
+                                    <button
+                                        type="button"
+                                        disabled={form.processing}
+                                        onClick={cancelEdit}
+                                        className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                    >
+                                        <X className="h-3.5 w-3.5" />
+                                        {t('pos.close.cancel')}
+                                    </button>
+                                )}
+                                <button
+                                    type="submit"
+                                    disabled={form.processing}
+                                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                                >
+                                    {editingId ? (
+                                        <Save className="h-3.5 w-3.5" />
+                                    ) : (
+                                        <Plus className="h-3.5 w-3.5" />
+                                    )}
+                                    {form.processing
+                                        ? t('staff.stock.saving')
+                                        : editingId
+                                          ? t('head.dept.update_btn')
+                                          : t('head.dept.create_btn')}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </form>
 
-                <div className="lg:col-span-2 ss-card overflow-hidden h-fit">
+                {/* Row 2: Registered Departments Table */}
+                <div className="ss-card overflow-hidden">
                     <CardHeader
                         icon={Building2}
                         title={t('head.dept.list_title')}
@@ -316,13 +328,15 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                     />
                     <div className="ss-card-body">
                         <div className="ss-table-wrap">
-                            <table className="ss-table min-w-[680px]">
+                            <table className="ss-table min-w-[860px]">
                                 <thead>
                                     <tr>
                                         <th className="ss-th-num">#</th>
                                         <th>{t('staff.req.col_dept')}</th>
+                                        <th>{t('head.dept.code_label')}</th>
+                                        <th className="text-right">{t('head.dept.col_quota')}</th>
                                         <th>{t('head.dept.col_pin_security')}</th>
-                                        <th className="text-right">
+                                        <th className="text-center">
                                             {t('head.dept.col_requests')}
                                         </th>
                                         <th className="ss-sticky-action-th">
@@ -336,42 +350,53 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                             <td className="ss-td-num">{rowOffset + idx + 1}</td>
                                             <td className="py-3 pr-3">
                                                 <div className="font-semibold text-slate-900">
-                                                    {d.name}{' '}
-                                                    <span className="font-mono text-[11px] text-emerald-700">
-                                                        ({d.code})
+                                                    {d.name}
+                                                </div>
+                                                <div className="mt-1 text-[11px] text-slate-500 flex items-center gap-1.5">
+                                                    <User className="h-3 w-3 text-slate-400 shrink-0" />
+                                                    <span>
+                                                        {d.contact_person ||
+                                                            t('head.dept.no_contact')}
                                                     </span>
                                                 </div>
-                                                <div className="text-[11px] text-slate-500">
-                                                    {d.contact_person || t('head.dept.no_contact')}
-                                                    {d.monthly_quota
-                                                        ? t('head.dept.quota_inline', {
-                                                              amount: formatCurrency(
-                                                                  d.monthly_quota
-                                                              ),
-                                                          })
-                                                        : ''}
-                                                </div>
                                             </td>
-                                            <td className="py-3 px-3">
+                                            <td className="py-3 px-3 ss-td-wide whitespace-nowrap break-normal">
+                                                <span className="inline-block px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200/80 font-mono text-[11px] font-bold text-emerald-800 uppercase whitespace-nowrap">
+                                                    {d.code}
+                                                </span>
+                                            </td>
+                                            <td className="py-3 px-3 text-right font-mono ss-td-wide whitespace-nowrap break-normal">
+                                                {d.monthly_quota !== null &&
+                                                d.monthly_quota !== '' ? (
+                                                    <span className="font-semibold text-slate-800">
+                                                        {formatCurrency(d.monthly_quota)}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-slate-400 font-sans text-[11px]">
+                                                        {t('head.dept.no_quota')}
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="py-3 px-3 ss-td-wide whitespace-nowrap break-normal">
                                                 {d.is_locked ? (
-                                                    <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">
+                                                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold whitespace-nowrap">
                                                         {t('head.dept.locked_until', {
                                                             date: d.pin_locked_until,
                                                         })}
                                                     </span>
                                                 ) : d.is_pin_expired ? (
-                                                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">
+                                                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap">
                                                         {t('head.dept.pin_expired')}
                                                     </span>
                                                 ) : (
-                                                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                                                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap">
                                                         {t('head.dept.valid_until', {
                                                             date: d.pin_expires_at || '-',
                                                         })}
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="py-3 px-3 text-right font-mono">
+                                            <td className="py-3 px-3 text-center font-mono font-semibold text-slate-700 ss-td-wide whitespace-nowrap break-normal">
                                                 {d.requisitions_count}
                                             </td>
                                             <td className="py-3 ss-sticky-action-td">
@@ -413,7 +438,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                     ))}
                                     {departmentRows.length === 0 && (
                                         <tr>
-                                            <td colSpan={5} className="ss-td-empty">
+                                            <td colSpan={7} className="ss-td-empty">
                                                 <EmptyState
                                                     icon={Building2}
                                                     tone="blue"

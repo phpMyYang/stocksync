@@ -43,7 +43,7 @@ final class PhDate
         }
     }
 
-    public static function dateTime(mixed $value, bool $withSeconds = false, bool $withTz = true): ?string
+    public static function dateTime(mixed $value, bool $withSeconds = false, bool $withTz = false): ?string
     {
         $carbon = self::parse($value);
         if (! $carbon) {
@@ -62,7 +62,7 @@ final class PhDate
         return $carbon?->format('M d, Y');
     }
 
-    public static function time(mixed $value, bool $withSeconds = false, bool $withTz = true): ?string
+    public static function time(mixed $value, bool $withSeconds = false, bool $withTz = false): ?string
     {
         $carbon = self::parse($value);
         if (! $carbon) {
@@ -74,7 +74,7 @@ final class PhDate
         return $carbon->format($format).($withTz ? ' '.self::TZ_LABEL : '');
     }
 
-    public static function nowDateTime(bool $withSeconds = true, bool $withTz = true): string
+    public static function nowDateTime(bool $withSeconds = true, bool $withTz = false): string
     {
         return self::dateTime(now(self::TIMEZONE), $withSeconds, $withTz) ?? '';
     }

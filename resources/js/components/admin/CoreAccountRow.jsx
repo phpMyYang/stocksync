@@ -217,7 +217,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                 {
                                     key: 'edit',
                                     label: editing
-                                        ? t('admin.acc.cancel_edit')
+                                        ? t('common.cancel')
                                         : t('admin.acc.edit_acc'),
                                     icon: editing ? X : Pencil,
                                     tone: 'blue',
@@ -232,7 +232,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                 {
                                     key: 'reset',
                                     label: resetting
-                                        ? t('admin.acc.cancel_reset')
+                                        ? t('common.cancel')
                                         : t('admin.acc.reset_pw'),
                                     icon: resetting ? X : KeyRound,
                                     tone: 'default',

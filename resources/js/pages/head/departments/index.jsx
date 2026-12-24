@@ -294,7 +294,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                         className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                                     >
                                         <X className="h-3.5 w-3.5" />
-                                        {t('pos.close.cancel')}
+                                        {t('common.cancel')}
                                     </button>
                                 )}
                                 <button

@@ -94,6 +94,7 @@ export default function InspectionDetailModal({ tab, record, onClose }) {
                     <button
                         type="button"
                         onClick={onClose}
+                        aria-label={t('common.close')}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 cursor-pointer"
                     >
                         <X className="h-4 w-4" />
@@ -221,6 +222,17 @@ export default function InspectionDetailModal({ tab, record, onClose }) {
                             )}
                         </div>
                     )}
+                </div>
+
+                <div className="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                    >
+                        <X className="h-3.5 w-3.5" />
+                        {t('common.close')}
+                    </button>
                 </div>
             </div>
         </div>

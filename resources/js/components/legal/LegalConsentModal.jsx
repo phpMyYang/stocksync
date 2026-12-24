@@ -7,6 +7,7 @@ import {
     OPEN_LEGAL_MODAL_EVENT,
 } from './legalContent';
 import { formatDateTime } from '../../lib/format';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 const TABS = [
     { id: 'terms', label: 'Terms & Conditions', icon: FileText },
@@ -29,6 +30,7 @@ function readSavedConsent() {
 }
 
 export default function LegalConsentModal({ schoolName = 'StockSync Academy' }) {
+    const { t } = usePreferences();
     const [consent, setConsent] = useState(() => readSavedConsent());
     const [isOpen, setIsOpen] = useState(() => !readSavedConsent());
     const [activeTab, setActiveTab] = useState('terms');
@@ -134,7 +136,7 @@ export default function LegalConsentModal({ schoolName = 'StockSync Academy' }) 
                             type="button"
                             onClick={() => setIsOpen(false)}
                             className="rounded-lg p-1.5 text-emerald-100 hover:bg-white/15 transition cursor-pointer"
-                            aria-label="Close legal notice"
+                            aria-label={t('common.close')}
                         >
                             <X className="h-4 w-4" />
                         </button>
@@ -236,7 +238,7 @@ export default function LegalConsentModal({ schoolName = 'StockSync Academy' }) 
                                 className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 transition cursor-pointer"
                             >
                                 <X className="h-3.5 w-3.5" />
-                                Close
+                                {t('common.close')}
                             </button>
                         </div>
                     )}

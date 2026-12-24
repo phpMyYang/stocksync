@@ -146,6 +146,10 @@ export const TRANSLATIONS = {
         'pagination.prev': 'Prev',
         'pagination.next': 'Next',
 
+        // Common Buttons
+        'common.cancel': 'Cancel',
+        'common.close': 'Close',
+
         // Flash Toasts & Footer
         'toast.success': 'Success',
         'toast.error': 'Error',
@@ -276,6 +280,10 @@ export const TRANSLATIONS = {
         'pagination.of': 'sa',
         'pagination.prev': 'Nakaraan',
         'pagination.next': 'Susunod',
+
+        // Common Buttons
+        'common.cancel': 'Kanselahin',
+        'common.close': 'Isara',
 
         // Flash Toasts & Footer
         'toast.success': 'Matagumpay',

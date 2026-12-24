@@ -81,7 +81,7 @@ export default function ArchivePruneAuditModal({ open, onClose, summary }) {
                         type="button"
                         disabled={processing}
                         onClick={onClose}
-                        aria-label="Close modal"
+                        aria-label={t('common.close')}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
                     >
                         <X className="h-4 w-4" />
@@ -178,6 +178,7 @@ export default function ArchivePruneAuditModal({ open, onClose, summary }) {
                             onClick={onClose}
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
+                            <X className="h-3.5 w-3.5" />
                             {t('common.cancel')}
                         </button>
                         <button

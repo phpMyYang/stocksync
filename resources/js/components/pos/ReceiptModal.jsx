@@ -137,24 +137,34 @@ export default function ReceiptModal({
                     <span className="text-[11px] font-semibold text-slate-500">
                         {t('pos.receipt.paper_size')}
                     </span>
-                    <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold">
-                        {[
-                            { value: 80, label: t('pos.receipt.size_80mm') },
-                            { value: 58, label: t('pos.receipt.size_58mm') },
-                        ].map((opt) => (
-                            <button
-                                key={opt.value}
-                                type="button"
-                                onClick={() => changePaperWidth(opt.value)}
-                                className={`px-2 py-1 rounded-md cursor-pointer transition ${
-                                    paperWidth === opt.value
-                                        ? 'bg-emerald-600 text-white shadow-2xs'
-                                        : 'text-slate-600 hover:text-slate-900'
-                                }`}
-                            >
-                                {opt.label}
-                            </button>
-                        ))}
+                    <div className="flex items-center gap-1.5">
+                        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px] font-semibold">
+                            {[
+                                { value: 80, label: t('pos.receipt.size_80mm') },
+                                { value: 58, label: t('pos.receipt.size_58mm') },
+                            ].map((opt) => (
+                                <button
+                                    key={opt.value}
+                                    type="button"
+                                    onClick={() => changePaperWidth(opt.value)}
+                                    className={`px-2 py-1 rounded-md cursor-pointer transition ${
+                                        paperWidth === opt.value
+                                            ? 'bg-emerald-600 text-white shadow-2xs'
+                                            : 'text-slate-600 hover:text-slate-900'
+                                    }`}
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label={t('common.close')}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
                     </div>
                 </div>
 
@@ -324,7 +334,7 @@ export default function ReceiptModal({
                         className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     >
                         <X className="h-3.5 w-3.5" />
-                        {t('pos.receipt.close_btn')}
+                        {t('common.close')}
                     </button>
                 </div>
             </div>

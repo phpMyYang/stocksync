@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     Activity,
+    AlertTriangle,
     Banknote,
     ClipboardList,
     Clock,
@@ -13,6 +14,8 @@ import {
 import AppLayout from '../../layouts/AppLayout';
 import { CardHeader, KpiCard } from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
+import { ClientPagination } from '../../components/ui/Pagination';
+import useClientPagination from '../../hooks/use-client-pagination';
 import {
     formatCompactCurrency,
     formatCompactNumber,
@@ -28,6 +31,83 @@ export default function StaffDashboard({ summary = {} }) {
     const kpis = summary.kpis || {};
     const activeShift = summary.active_shift;
     const activity = summary.recent_activity || [];
+    const activityPagination = useClientPagination(activity, 5, String(activity.length));
+
+    const kpiCards = [];
+    if (perms.can_access_pos) {
+        kpiCards.push(
+            {
+                key: 'sales',
+                icon: Banknote,
+                tone: 'emerald',
+                href: '/staff/shifts',
+                label: t('staff.dash.kpi_sales'),
+                value: formatCompactCurrency(kpis.today_sales),
+                fullValue: formatCurrency(kpis.today_sales),
+                subtitle: t('staff.dash.kpi_sales_sub', {
+                    count: formatNumber(kpis.today_tx_count),
+                }),
+            },
+            {
+                key: 'shift',
+                icon: Clock,
+                tone: activeShift ? 'emerald' : 'amber',
+                href: '/staff/pos',
+                label: t('staff.dash.kpi_shift'),
+                value: activeShift ? activeShift.shift_number : t('staff.dash.no_open_shift'),
+                subtitle: activeShift
+                    ? t('staff.dash.drawer_sub', {
+                          amount: formatCurrency(activeShift.expected_cash),
+                      })
+                    : t('staff.dash.open_in_pos'),
+            }
+        );
+    }
+    if (perms.can_release_dept_requisitions || perms.can_encode_dept_requisitions) {
+        kpiCards.push({
+            key: 'pickups',
+            icon: ClipboardList,
+            tone: 'blue',
+            href: '/staff/requisitions',
+            label: t('staff.dash.kpi_pickups'),
+            value: formatCompactNumber(kpis.ready_requisitions),
+            fullValue: formatNumber(kpis.ready_requisitions),
+            subtitle: t('staff.dash.kpi_pickups_sub'),
+        });
+    }
+    if (perms.can_release_free_supplies) {
+        kpiCards.push({
+            key: 'kits',
+            icon: Gift,
+            tone: 'violet',
+            href: '/staff/free-supplies',
+            label: t('staff.dash.kpi_kits'),
+            value: formatCompactNumber(kpis.claims_today),
+            fullValue: formatNumber(kpis.claims_today),
+            subtitle: t('staff.dash.kpi_kits_sub'),
+        });
+    }
+    if (perms.can_stock_in) {
+        kpiCards.push({
+            key: 'low_stock',
+            icon: AlertTriangle,
+            tone: (kpis.low_stock_count ?? 0) > 0 ? 'amber' : 'emerald',
+            href: '/staff/stock-in',
+            label: t('staff.dash.kpi_low_stock'),
+            value: formatCompactNumber(kpis.low_stock_count),
+            fullValue: formatNumber(kpis.low_stock_count),
+            subtitle: t('staff.dash.kpi_low_stock_sub'),
+        });
+    }
+
+    const kpiGridClass =
+        kpiCards.length === 1
+            ? 'grid-cols-1'
+            : kpiCards.length === 2
+              ? 'grid-cols-1 sm:grid-cols-2'
+              : kpiCards.length === 3
+                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
 
     const shortcuts = [];
     if (perms.can_access_pos) {
@@ -71,47 +151,13 @@ export default function StaffDashboard({ summary = {} }) {
 
     return (
         <AppLayout title="Staff Operations Dashboard">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <KpiCard
-                    icon={Banknote}
-                    tone="emerald"
-                    label={t('staff.dash.kpi_sales')}
-                    value={formatCompactCurrency(kpis.today_sales)}
-                    fullValue={formatCurrency(kpis.today_sales)}
-                    subtitle={t('staff.dash.kpi_sales_sub', {
-                        count: formatNumber(kpis.today_tx_count),
-                    })}
-                />
-                <KpiCard
-                    icon={ClipboardList}
-                    tone="blue"
-                    label={t('staff.dash.kpi_pickups')}
-                    value={formatCompactNumber(kpis.ready_requisitions)}
-                    fullValue={formatNumber(kpis.ready_requisitions)}
-                    subtitle={t('staff.dash.kpi_pickups_sub')}
-                />
-                <KpiCard
-                    icon={Gift}
-                    tone="violet"
-                    label={t('staff.dash.kpi_kits')}
-                    value={formatCompactNumber(kpis.claims_today)}
-                    fullValue={formatNumber(kpis.claims_today)}
-                    subtitle={t('staff.dash.kpi_kits_sub')}
-                />
-                <KpiCard
-                    icon={Clock}
-                    tone={activeShift ? 'emerald' : 'amber'}
-                    label={t('staff.dash.kpi_shift')}
-                    value={activeShift ? activeShift.shift_number : t('staff.dash.no_open_shift')}
-                    subtitle={
-                        activeShift
-                            ? t('staff.dash.drawer_sub', {
-                                  amount: formatCurrency(activeShift.expected_cash),
-                              })
-                            : t('staff.dash.open_in_pos')
-                    }
-                />
-            </div>
+            {kpiCards.length > 0 && (
+                <div className={`grid ${kpiGridClass} gap-4 mb-6`}>
+                    {kpiCards.map(({ key, ...props }) => (
+                        <KpiCard key={key} {...props} />
+                    ))}
+                </div>
+            )}
 
             <div className="ss-card overflow-hidden mb-6">
                 <CardHeader
@@ -167,32 +213,46 @@ export default function StaffDashboard({ summary = {} }) {
                     compact
                 />
                 <div className="ss-card-body">
-                    <ul className="divide-y divide-slate-100 text-xs">
-                        {activity.map((log) => (
-                            <li key={log.id} className="py-2 flex flex-wrap justify-between gap-2">
-                                <span className="min-w-0 flex-1 break-words">
-                                    <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-[10px] mr-1.5">
-                                        {log.module}
-                                    </span>
-                                    <span className="text-slate-700">{log.description}</span>
-                                </span>
-                                <span className="font-mono text-[11px] text-slate-400 shrink-0">
-                                    {String(log.created_at).replace('T', ' ').slice(5, 16)}
-                                </span>
-                            </li>
-                        ))}
-                        {activity.length === 0 && (
-                            <li>
-                                <EmptyState
-                                    icon={Activity}
-                                    tone="slate"
+                    {activity.length === 0 ? (
+                        <EmptyState
+                            icon={Activity}
+                            tone="slate"
+                            compact
+                            title={t('staff.dash.activity_empty_title')}
+                            description={t('staff.dash.activity_empty_desc')}
+                        />
+                    ) : (
+                        <>
+                            <ul className="divide-y divide-slate-100 text-xs">
+                                {activityPagination.paginatedItems.map((log) => (
+                                    <li
+                                        key={log.id}
+                                        className="py-2 flex flex-wrap justify-between gap-2"
+                                    >
+                                        <span className="min-w-0 flex-1 break-words">
+                                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-[10px] mr-1.5">
+                                                {log.module}
+                                            </span>
+                                            <span className="text-slate-700">
+                                                {log.description}
+                                            </span>
+                                        </span>
+                                        <span className="font-mono text-[11px] text-slate-400 shrink-0">
+                                            {String(log.created_at).replace('T', ' ').slice(5, 16)}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="mt-4 rounded-xl border border-emerald-100 dark:border-emerald-900/60 overflow-hidden">
+                                <ClientPagination
+                                    pagination={activityPagination}
+                                    perPageOptions={[5, 10, 25, 50]}
+                                    itemLabel={t('staff.dash.activity_item_label')}
                                     compact
-                                    title={t('staff.dash.activity_empty_title')}
-                                    description={t('staff.dash.activity_empty_desc')}
                                 />
-                            </li>
-                        )}
-                    </ul>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
         </AppLayout>

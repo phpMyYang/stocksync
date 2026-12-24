@@ -1,8 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Gift, Printer, ScanBarcode, Search, X } from 'lucide-react';
+import {
+    CalendarClock,
+    Filter,
+    Gift,
+    Printer,
+    RotateCcw,
+    ScanBarcode,
+    Search,
+    UserX,
+    X,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -24,15 +35,31 @@ export default function StaffFreeSuppliesIndex({
     matchedStudents = [],
     selectedStudent = null,
     eligibleCampaigns = [],
+    scheduledCampaignNotices = [],
     myClaims = null,
+    claimFilters = {},
     lastSlip = null,
     branding = {},
 }) {
     const { t } = usePreferences();
     const [search, setSearch] = useState(initialSearch);
+    const [claimSearch, setClaimSearch] = useState(claimFilters.claim_search || '');
+    const [claimStatus, setClaimStatus] = useState(claimFilters.claim_status || '');
     const [slipTarget, setSlipTarget] = useState(lastSlip);
+    const firstRender = useRef(true);
+
     const claimRows = Array.isArray(myClaims) ? myClaims : myClaims?.data || [];
     const claimOffset = getRowOffset(myClaims);
+    const hasClaimFilters = Boolean(claimSearch.trim() || claimStatus);
+
+    const claimStatusOptions = useMemo(
+        () => [
+            { value: '', label: t('staff.shifts.status_all') },
+            { value: 'claimed', label: t('staff.free.status_claimed') },
+            { value: 'partial', label: t('staff.free.status_partial') },
+        ],
+        [t]
+    );
 
     const campaignPagination = useClientPagination(
         eligibleCampaigns,
@@ -46,26 +73,62 @@ export default function StaffFreeSuppliesIndex({
         }
     }, [lastSlip]);
 
+    const buildQueryParams = (overrides = {}) => {
+        const params = {
+            search: initialSearch || undefined,
+            student_id: selectedStudent?.id || undefined,
+            claim_search: claimSearch.trim() || undefined,
+            claim_status: claimStatus || undefined,
+            ...overrides,
+        };
+        return Object.fromEntries(
+            Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
+        );
+    };
+
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return;
+        }
+        const timer = setTimeout(() => {
+            router.get('/staff/free-supplies', buildQueryParams(), {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [claimSearch, claimStatus]);
+
     const runLookup = (e) => {
         e.preventDefault();
-        router.get('/staff/free-supplies', search.trim() ? { search: search.trim() } : {}, {
-            preserveState: true,
-            replace: true,
-        });
+        router.get(
+            '/staff/free-supplies',
+            buildQueryParams({ search: search.trim() || undefined, student_id: undefined }),
+            { preserveState: true, replace: true }
+        );
     };
 
     const selectStudent = (studentId) => {
         router.get(
             '/staff/free-supplies',
-            { search: search.trim() || undefined, student_id: studentId },
+            buildQueryParams({ search: search.trim() || undefined, student_id: studentId }),
             { preserveState: true, replace: true }
         );
     };
 
     const clearStudentSelection = () => {
         setSearch('');
-        router.get('/staff/free-supplies', {}, { replace: true });
+        router.get(
+            '/staff/free-supplies',
+            buildQueryParams({ search: undefined, student_id: undefined }),
+            { replace: true }
+        );
     };
+
+    const showNoStudentFound =
+        Boolean(initialSearch) && !selectedStudent && matchedStudents.length === 0;
 
     return (
         <AppLayout title="Free Student Supplies Releasing">
@@ -111,6 +174,26 @@ export default function StaffFreeSuppliesIndex({
                             ))}
                         </div>
                     )}
+
+                    {showNoStudentFound && (
+                        <div className="pt-2">
+                            <EmptyState
+                                icon={UserX}
+                                tone="amber"
+                                compact
+                                title={t('staff.free.no_student_title')}
+                                description={t('staff.free.no_student_desc', {
+                                    query: initialSearch,
+                                })}
+                                action={{
+                                    label: t('staff.free.clear_selection'),
+                                    icon: RotateCcw,
+                                    variant: 'outline',
+                                    onClick: clearStudentSelection,
+                                }}
+                            />
+                        </div>
+                    )}
                 </form>
 
                 {selectedStudent && (
@@ -138,6 +221,37 @@ export default function StaffFreeSuppliesIndex({
                                 {t('staff.free.clear_selection')}
                             </button>
                         </div>
+
+                        {scheduledCampaignNotices.length > 0 && (
+                            <div className="space-y-2">
+                                {scheduledCampaignNotices.map((notice) => {
+                                    const isUpcoming = notice.schedule_status === 'upcoming';
+                                    return (
+                                        <div
+                                            key={notice.id}
+                                            className={`rounded-xl border px-4 py-2.5 text-xs flex items-center gap-2.5 ${
+                                                isUpcoming
+                                                    ? 'border-blue-200 bg-blue-50 text-blue-800'
+                                                    : 'border-amber-200 bg-amber-50 text-amber-800'
+                                            }`}
+                                        >
+                                            <CalendarClock className="h-4 w-4 shrink-0" />
+                                            <span className="font-medium">
+                                                {isUpcoming
+                                                    ? t('staff.free.upcoming_notice', {
+                                                          name: notice.name,
+                                                          date: notice.starts_at || '-',
+                                                      })
+                                                    : t('staff.free.ended_notice', {
+                                                          name: notice.name,
+                                                          date: notice.ends_at || '-',
+                                                      })}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
 
                         {eligibleCampaigns.length > 0 ? (
                             <>
@@ -188,7 +302,48 @@ export default function StaffFreeSuppliesIndex({
                         subtitle={t('staff.free.recent_sub')}
                         tone="violet"
                     />
-                    <div className="ss-card-body">
+                    <div className="ss-card-body space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                            <div className="sm:col-span-6">
+                                <FieldLabel icon={Search} size="xs">
+                                    {t('staff.free.col_claim_ref')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    value={claimSearch}
+                                    onChange={(e) => setClaimSearch(e.target.value)}
+                                    placeholder={t('staff.free.claim_search_placeholder')}
+                                    className="ss-input"
+                                />
+                            </div>
+                            <div className="sm:col-span-4">
+                                <FieldLabel icon={Filter} size="xs">
+                                    {t('staff.req.col_status')}
+                                </FieldLabel>
+                                <PremiumSelect
+                                    value={claimStatus}
+                                    onChange={setClaimStatus}
+                                    options={claimStatusOptions}
+                                    placeholder={t('staff.shifts.status_all')}
+                                />
+                            </div>
+                            <div className="sm:col-span-2 flex justify-end">
+                                {hasClaimFilters && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setClaimSearch('');
+                                            setClaimStatus('');
+                                        }}
+                                        className="ss-btn w-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                    >
+                                        <RotateCcw className="h-3.5 w-3.5" />
+                                        {t('staff.shifts.clear_filters')}
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[700px]">
                                 <thead>
@@ -255,8 +410,31 @@ export default function StaffFreeSuppliesIndex({
                                                 <EmptyState
                                                     icon={Gift}
                                                     tone="violet"
-                                                    title={t('staff.free.empty_claims_title')}
-                                                    description={t('staff.free.empty_claims_desc')}
+                                                    title={
+                                                        hasClaimFilters
+                                                            ? t('staff.shifts.filtered_empty_title')
+                                                            : t('staff.free.empty_claims_title')
+                                                    }
+                                                    description={
+                                                        hasClaimFilters
+                                                            ? t('staff.shifts.filtered_empty_desc')
+                                                            : t('staff.free.empty_claims_desc')
+                                                    }
+                                                    action={
+                                                        hasClaimFilters
+                                                            ? {
+                                                                  label: t(
+                                                                      'staff.shifts.clear_filters'
+                                                                  ),
+                                                                  icon: RotateCcw,
+                                                                  variant: 'outline',
+                                                                  onClick: () => {
+                                                                      setClaimSearch('');
+                                                                      setClaimStatus('');
+                                                                  },
+                                                              }
+                                                            : null
+                                                    }
                                                 />
                                             </td>
                                         </tr>

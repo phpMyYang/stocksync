@@ -158,22 +158,30 @@ class AnalyticsService
         $staff->loadMissing('staffPermissions');
         $perms = $staff->staffPermissions;
 
-        $activeShift = PosShift::query()
-            ->where('user_id', $staff->id)
-            ->where('status', PosShiftStatus::OPEN)
-            ->first(['id', 'shift_number', 'opened_at', 'expected_cash']);
+        $canPos = (bool) $perms?->can_access_pos;
 
-        $myTodaySales = (float) PosSale::query()
-            ->where('cashier_id', $staff->id)
-            ->where('status', PosSaleStatus::COMPLETED)
-            ->whereDate('created_at', today())
-            ->sum('total_amount');
+        $activeShift = $canPos
+            ? PosShift::query()
+                ->where('user_id', $staff->id)
+                ->where('status', PosShiftStatus::OPEN)
+                ->first(['id', 'shift_number', 'opened_at', 'expected_cash'])
+            : null;
 
-        $myTodayTxCount = PosSale::query()
-            ->where('cashier_id', $staff->id)
-            ->where('status', PosSaleStatus::COMPLETED)
-            ->whereDate('created_at', today())
-            ->count();
+        $myTodaySales = $canPos
+            ? (float) PosSale::query()
+                ->where('cashier_id', $staff->id)
+                ->where('status', PosSaleStatus::COMPLETED)
+                ->whereDate('created_at', today())
+                ->sum('total_amount')
+            : 0.0;
+
+        $myTodayTxCount = $canPos
+            ? PosSale::query()
+                ->where('cashier_id', $staff->id)
+                ->where('status', PosSaleStatus::COMPLETED)
+                ->whereDate('created_at', today())
+                ->count()
+            : 0;
 
         $readyRequisitions = ($perms?->can_release_dept_requisitions)
             ? Requisition::whereIn('status', [
@@ -194,7 +202,7 @@ class AnalyticsService
         $recentActivity = ActivityLog::query()
             ->where('user_id', $staff->id)
             ->latest()
-            ->limit(10)
+            ->limit(50)
             ->get(['id', 'module', 'action', 'description', 'created_at']);
 
         return [

@@ -28,6 +28,23 @@ class RequisitionController extends Controller
         $canRelease = (bool) ($user->staffPermissions?->can_release_dept_requisitions ?? false);
         $canEncode = (bool) ($user->staffPermissions?->can_encode_dept_requisitions ?? false);
 
+        $search = trim($request->string('search')->toString());
+        $departmentId = trim($request->string('department_id')->toString());
+        $like = $search !== '' ? '%'.addcslashes($search, '%_\\').'%' : null;
+
+        $applyFilters = function ($query) use ($departmentId, $like) {
+            $query
+                ->when($departmentId !== '', fn ($q) => $q->where('department_id', $departmentId))
+                ->when($like !== null, function ($q) use ($like) {
+                    $q->where(function ($sub) use ($like) {
+                        $sub->where('reference_number', 'like', $like)
+                            ->orWhere('requester_name', 'like', $like)
+                            ->orWhere('purpose', 'like', $like)
+                            ->orWhereHas('department', fn ($dq) => $dq->where('name', 'like', $like)->orWhere('code', 'like', $like));
+                    });
+                });
+        };
+
         $releasable = $canRelease
             ? Requisition::query()
                 ->with([
@@ -40,8 +57,23 @@ class RequisitionController extends Controller
                     RequisitionStatus::PARTIALLY_APPROVED,
                     RequisitionStatus::READY_FOR_PICKUP,
                 ])
+                ->tap($applyFilters)
                 ->latest('reviewed_at')
                 ->paginate(PerPage::resolve($request, 10, 'releasable_per_page'), ['*'], 'releasable_page')
+                ->withQueryString()
+            : null;
+
+        $myEncoded = $canEncode
+            ? Requisition::query()
+                ->with([
+                    'department:id,name,code',
+                    'reviewer:id,name',
+                    'items.product:id,name,sku,unit_of_measure',
+                ])
+                ->where('encoded_by', $user->id)
+                ->tap($applyFilters)
+                ->latest()
+                ->paginate(PerPage::resolve($request, 10, 'encoded_per_page'), ['*'], 'encoded_page')
                 ->withQueryString()
             : null;
 
@@ -70,25 +102,21 @@ class RequisitionController extends Controller
             : null;
 
         $settings = SystemSetting::query()
-            ->whereIn('key', [
-                'school_name',
-                'school_logo',
-                'receipt_header',
-                'receipt_footer',
-                'school_address',
-                'school_mobile',
-                'school_telephone',
-                'school_email',
-            ])
+            ->whereIn('key', ['school_name', 'school_logo', 'receipt_header'])
             ->pluck('value', 'key');
 
         return Inertia::render('staff/requisitions/index', [
             'canRelease' => $canRelease,
             'canEncode' => $canEncode,
             'releasable' => $releasable,
+            'myEncoded' => $myEncoded,
             'myReleased' => $myReleased,
+            'filters' => [
+                'search' => $search,
+                'department_id' => $departmentId,
+            ],
             'lastSlip' => $lastSlip,
-            'departments' => $canEncode
+            'departments' => ($canEncode || $canRelease)
                 ? Department::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'code'])
                 : [],
             'officeSupplies' => $canEncode
@@ -102,11 +130,6 @@ class RequisitionController extends Controller
                 'school_name' => $settings['school_name'] ?? 'StockSync Academy',
                 'school_logo' => $settings['school_logo'] ?? null,
                 'receipt_header' => $settings['receipt_header'] ?? '',
-                'receipt_footer' => $settings['receipt_footer'] ?? '',
-                'school_address' => $settings['school_address'] ?? '',
-                'school_mobile' => $settings['school_mobile'] ?? '',
-                'school_telephone' => $settings['school_telephone'] ?? '',
-                'school_email' => $settings['school_email'] ?? '',
             ],
         ]);
     }

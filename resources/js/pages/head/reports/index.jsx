@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     BarChart3,
     Calendar,
@@ -20,6 +20,7 @@ import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
+import PrintableReportSheet from '../../../components/analytics/PrintableReportSheet';
 
 export default function ReportsIndex({
     report = {},
@@ -28,6 +29,7 @@ export default function ReportsIndex({
     branding = {},
     generatedAt = '',
 }) {
+    const { auth } = usePage().props;
     const { t } = usePreferences();
     const [type, setType] = useState(filters.type || 'pos');
     const [dateFrom, setDateFrom] = useState(filters.date_from || '');
@@ -58,8 +60,39 @@ export default function ReportsIndex({
         [schoolYears, t]
     );
 
-    const applyFilters = (e) => {
+    const resolveReportLabel = (val) =>
+        reportTypes.find((r) => r.value === val)?.label || report.title || val;
+
+    const resolveSchoolYearLabel = (val) =>
+        schoolYearOptions.find((sy) => sy.value === val)?.label || t('head.reports.all_sy');
+
+    const activeType = filters.type || 'pos';
+    const activeDateFrom = filters.date_from || '';
+    const activeDateTo = filters.date_to || '';
+    const activeSchoolYearId = filters.school_year_id || '';
+
+    const activeReportLabel = resolveReportLabel(activeType);
+    const activeSchoolYearLabel = resolveSchoolYearLabel(activeSchoolYearId);
+
+    const applyFilters = async (e) => {
         e.preventDefault();
+
+        const ok = await confirm({
+            title: t('head.reports.generate_confirm_title'),
+            message: t('head.reports.generate_confirm_msg'),
+            confirmLabel: t('head.reports.generate_confirm_btn'),
+            tone: 'emerald',
+            details: [
+                { label: t('head.reports.type_label'), value: resolveReportLabel(type) },
+                { label: t('head.reports.sy_label'), value: resolveSchoolYearLabel(schoolYearId) },
+                {
+                    label: t('head.reports.period_label').replace(':', ''),
+                    value: `${dateFrom || t('head.reports.period_start')} ${t('head.reports.period_to')} ${dateTo || t('head.reports.period_latest')}`,
+                },
+            ],
+        });
+        if (!ok) return;
+
         router.get(
             '/head/reports',
             {
@@ -73,14 +106,11 @@ export default function ReportsIndex({
     };
 
     const csvParams = new URLSearchParams({
-        type,
-        date_from: dateFrom,
-        date_to: dateTo,
-        ...(schoolYearId ? { school_year_id: schoolYearId } : {}),
+        type: activeType,
+        date_from: activeDateFrom,
+        date_to: activeDateTo,
+        ...(activeSchoolYearId ? { school_year_id: activeSchoolYearId } : {}),
     }).toString();
-
-    const selectedReportLabel =
-        reportTypes.find((r) => r.value === type)?.label || report.title || type;
 
     const summaryEntries = Object.entries(report.summary || {});
     const columns = report.columns || [];
@@ -93,10 +123,11 @@ export default function ReportsIndex({
             confirmLabel: t('head.reports.export_csv'),
             tone: 'emerald',
             details: [
-                { label: t('head.reports.type_label'), value: selectedReportLabel },
+                { label: t('head.reports.type_label'), value: activeReportLabel },
+                { label: t('head.reports.sy_label'), value: activeSchoolYearLabel },
                 {
                     label: t('head.reports.period_label').replace(':', ''),
-                    value: `${dateFrom || t('head.reports.period_start')} ${t('head.reports.period_to')} ${dateTo || t('head.reports.period_latest')}`,
+                    value: `${activeDateFrom || t('head.reports.period_start')} ${t('head.reports.period_to')} ${activeDateTo || t('head.reports.period_latest')}`,
                 },
                 {
                     label: t('head.reports.rows_label'),
@@ -115,25 +146,39 @@ export default function ReportsIndex({
             confirmLabel: t('head.reports.print_pdf'),
             tone: 'emerald',
             details: [
-                { label: t('head.reports.type_label'), value: selectedReportLabel },
+                { label: t('head.reports.type_label'), value: activeReportLabel },
+                { label: t('head.reports.sy_label'), value: activeSchoolYearLabel },
                 {
                     label: t('head.reports.period_label').replace(':', ''),
-                    value: `${dateFrom || t('head.reports.period_start')} ${t('head.reports.period_to')} ${dateTo || t('head.reports.period_latest')}`,
+                    value: `${activeDateFrom || t('head.reports.period_start')} ${t('head.reports.period_to')} ${activeDateTo || t('head.reports.period_latest')}`,
+                },
+                {
+                    label: t('head.reports.rows_label'),
+                    value: t('head.reports.rows_val', { count: rows.length }),
                 },
             ],
         });
         if (!ok) return;
-        setTimeout(() => window.print(), 80);
+        setTimeout(() => window.print(), 100);
     };
 
     const rowPagination = useClientPagination(
         rows,
         15,
-        `${filters.type || ''}|${filters.date_from || ''}|${filters.date_to || ''}|${filters.school_year_id || ''}|${rows.length}`
+        `${activeType}|${activeDateFrom}|${activeDateTo}|${activeSchoolYearId}|${rows.length}`
     );
 
     return (
         <AppLayout title="Reports & Analytics Center">
+            <style>{`
+                @media print {
+                    @page {
+                        size: A4 landscape;
+                        margin: 10mm 12mm;
+                    }
+                }
+            `}</style>
+
             <form onSubmit={applyFilters} className="ss-card overflow-hidden mb-6 print:hidden">
                 <CardHeader
                     icon={BarChart3}
@@ -223,8 +268,9 @@ export default function ReportsIndex({
                 </div>
             </form>
 
-            <div className="ss-card overflow-hidden print:border-0">
-                <div className="p-6 print:p-0">
+            {/* Screen Preview Card */}
+            <div className="ss-card overflow-hidden print:hidden">
+                <div className="p-6">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 mb-5">
                         <div className="flex items-center gap-3 min-w-0">
                             {branding.school_logo && (
@@ -239,7 +285,7 @@ export default function ReportsIndex({
                                     {branding.school_name || 'StockSync Academy'}
                                 </h2>
                                 <p className="text-xs font-semibold text-emerald-700">
-                                    {selectedReportLabel}
+                                    {activeReportLabel}
                                 </p>
                                 {branding.receipt_header && (
                                     <p className="text-[11px] text-slate-400">
@@ -250,8 +296,8 @@ export default function ReportsIndex({
                         </div>
                         <div className="text-right text-[11px] text-slate-500">
                             <div>
-                                {t('head.reports.period_label')} <strong>{dateFrom}</strong>{' '}
-                                {t('head.reports.period_to')} <strong>{dateTo}</strong>
+                                {t('head.reports.period_label')} <strong>{activeDateFrom}</strong>{' '}
+                                {t('head.reports.period_to')} <strong>{activeDateTo}</strong>
                             </div>
                             <div>
                                 {t('head.reports.generated_label')} {generatedAt}
@@ -283,7 +329,7 @@ export default function ReportsIndex({
                         </div>
                     )}
 
-                    <div className="ss-table-wrap print:hidden">
+                    <div className="ss-table-wrap">
                         <table className="ss-table min-w-[720px]">
                             <thead>
                                 <tr>
@@ -316,7 +362,9 @@ export default function ReportsIndex({
                                                 title={t('head.reports.empty_title')}
                                                 description={t('head.reports.empty_desc')}
                                                 action={
-                                                    schoolYearId || dateFrom || dateTo
+                                                    activeSchoolYearId ||
+                                                    activeDateFrom ||
+                                                    activeDateTo
                                                         ? {
                                                               label: t(
                                                                   'head.reports.reset_filters'
@@ -346,35 +394,6 @@ export default function ReportsIndex({
                             </tbody>
                         </table>
                     </div>
-
-                    <div className="hidden print:block">
-                        <table className="ss-table">
-                            <thead>
-                                <tr className="border-b-2 border-slate-200 uppercase text-slate-500">
-                                    <th className="py-2 pr-2 text-center w-8">#</th>
-                                    {columns.map((col) => (
-                                        <th key={col} className="py-2 pr-3">
-                                            {col}
-                                        </th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {rows.map((row, rIdx) => (
-                                    <tr key={rIdx} className="border-t border-slate-100">
-                                        <td className="py-2 pr-2 text-center font-mono text-slate-500">
-                                            {rIdx + 1}
-                                        </td>
-                                        {row.map((cell, cIdx) => (
-                                            <td key={cIdx} className="py-2 pr-3 text-slate-700">
-                                                {cell}
-                                            </td>
-                                        ))}
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
                 </div>
 
                 <ClientPagination
@@ -383,6 +402,20 @@ export default function ReportsIndex({
                     itemLabel={t('head.reports.item_rows')}
                 />
             </div>
+
+            {/* Dedicated Executive Print / Save PDF Layout */}
+            <PrintableReportSheet
+                branding={branding}
+                reportLabel={activeReportLabel}
+                schoolYearLabel={activeSchoolYearLabel}
+                dateFrom={activeDateFrom}
+                dateTo={activeDateTo}
+                generatedAt={generatedAt}
+                preparedBy={auth?.user?.name || ''}
+                summaryEntries={summaryEntries}
+                columns={columns}
+                rows={rows}
+            />
         </AppLayout>
     );
 }

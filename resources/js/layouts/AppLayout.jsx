@@ -198,7 +198,7 @@ export default function AppLayout({
         HEADER_TONE_STYLES[headerTone || pageMeta.tone] || HEADER_TONE_STYLES.emerald;
 
     return (
-        <div className="min-h-screen flex flex-col bg-[#f4faf5] text-slate-900 print:bg-white">
+        <div className="min-h-screen flex flex-col bg-[#f4faf5] text-slate-900 print:block print:min-h-0 print:bg-white">
             <FlashToaster />
 
             <WorkspaceNavbar
@@ -216,7 +216,7 @@ export default function AppLayout({
                 navItems={navItems}
             />
 
-            <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row gap-6 print:max-w-none print:p-0">
+            <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row gap-6 print:block print:max-w-none print:p-0 print:gap-0">
                 <aside
                     className={`${
                         mobileMenuOpen ? 'flex' : 'hidden'

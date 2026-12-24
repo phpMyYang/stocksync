@@ -97,6 +97,20 @@ export const HEAD_CORE_TRANSLATIONS = {
         'head.reports.rows_val': '{count} {{count|row|rows}}',
         'head.reports.print_confirm_title': 'Print or Save Report as PDF?',
         'head.reports.print_confirm_msg': 'Open the print dialog for the full report table.',
+        'head.reports.generate_confirm_title': 'Generate Operations Report?',
+        'head.reports.generate_confirm_msg':
+            'Load and compute the report using your selected module, school year, and date range.',
+        'head.reports.generate_confirm_btn': 'Generate Report',
+        'head.reports.print_doc_badge': 'Official Operations Report',
+        'head.reports.print_sy_label': 'School Year:',
+        'head.reports.print_records_label': 'Total Records:',
+        'head.reports.print_prepared_by': 'Prepared by',
+        'head.reports.print_noted_by': 'Reviewed & Noted by',
+        'head.reports.print_head_role': 'Operations Head',
+        'head.reports.print_admin_role': 'School Administrator / Principal',
+        'head.reports.print_date_signed': 'Date:',
+        'head.reports.print_system_note': 'System-generated official report from StockSync',
+        'head.reports.print_empty_row': 'No records found for the selected report parameters.',
 
         // Master Product Catalog & Product Form
         'head.prod.kpi_total': 'Total Catalog Items',
@@ -280,6 +294,20 @@ export const HEAD_CORE_TRANSLATIONS = {
         'head.reports.print_confirm_title': 'I-print o I-save ang Ulat bilang PDF?',
         'head.reports.print_confirm_msg':
             'Buksan ang print dialog para sa buong talahanayan ng ulat.',
+        'head.reports.generate_confirm_title': 'Bumuo ng Ulat ng Operasyon?',
+        'head.reports.generate_confirm_msg':
+            'Kunin at buuin ang ulat gamit ang napiling uri ng ulat, school year, at saklaw ng petsa.',
+        'head.reports.generate_confirm_btn': 'Bumuo ng Ulat',
+        'head.reports.print_doc_badge': 'Opisyal na Ulat ng Operasyon',
+        'head.reports.print_sy_label': 'Taong Panuruan:',
+        'head.reports.print_records_label': 'Kabuuang Tala:',
+        'head.reports.print_prepared_by': 'Inihanda ni',
+        'head.reports.print_noted_by': 'Sinuri at Pinagtibay ni',
+        'head.reports.print_head_role': 'Operations Head',
+        'head.reports.print_admin_role': 'Punong-Guro / Tagapamahala ng Paaralan',
+        'head.reports.print_date_signed': 'Petsa:',
+        'head.reports.print_system_note': 'Opisyal na ulat na nabuo mula sa StockSync',
+        'head.reports.print_empty_row': 'Walang nahanap na tala para sa napiling filter ng ulat.',
 
         // Master Product Catalog & Product Form
         'head.prod.kpi_total': 'Kabuuang Produkto sa Katalogo',

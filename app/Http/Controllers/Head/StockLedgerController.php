@@ -32,13 +32,14 @@ class StockLedgerController extends Controller
             ->when($filters['product_id'] ?? null, fn ($q, $pid) => $q->where('product_id', $pid))
             ->when($filters['movement_type'] ?? null, fn ($q, $type) => $q->where('movement_type', $type))
             ->when($filters['search'] ?? null, function ($q, $search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('reference_number', 'like', "%{$search}%")
-                        ->orWhere('remarks', 'like', "%{$search}%");
+                $like = '%'.addcslashes(trim((string) $search), '%_\\').'%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('reference_number', 'like', $like)
+                        ->orWhere('remarks', 'like', $like);
                 });
             })
             ->latest()
-            ->paginate(PerPage::resolve($request, 15))
+            ->paginate(PerPage::resolve($request, 10))
             ->withQueryString();
 
         return Inertia::render('head/inventory/ledger', [
@@ -63,12 +64,24 @@ class StockLedgerController extends Controller
     public function adjustments(Request $request): Response
     {
         $status = $request->string('status', 'all')->toString();
+        $search = trim($request->string('search')->toString());
+        $adjustmentType = $request->string('adjustment_type')->toString();
 
         $adjustments = StockAdjustment::query()
             ->with(['product:id,name,sku,stock_quantity', 'requester:id,name,role', 'reviewer:id,name'])
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
+            ->when($adjustmentType !== '', fn ($q) => $q->where('adjustment_type', $adjustmentType))
+            ->when($search !== '', function ($q) use ($search) {
+                $like = '%'.addcslashes($search, '%_\\').'%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('reference_number', 'like', $like)
+                        ->orWhere('reason', 'like', $like)
+                        ->orWhereHas('product', fn ($pq) => $pq->where('name', 'like', $like)->orWhere('sku', 'like', $like))
+                        ->orWhereHas('requester', fn ($rq) => $rq->where('name', 'like', $like));
+                });
+            })
             ->latest()
-            ->paginate(PerPage::resolve($request, 15))
+            ->paginate(PerPage::resolve($request, 10))
             ->withQueryString();
 
         return Inertia::render('head/inventory/adjustments', [
@@ -79,6 +92,11 @@ class StockLedgerController extends Controller
                 'label' => str_replace('_', ' ', ucwords($t->value, '_')),
             ]),
             'selectedStatus' => $status,
+            'filters' => [
+                'status' => $status,
+                'search' => $search,
+                'adjustment_type' => $adjustmentType,
+            ],
         ]);
     }
 

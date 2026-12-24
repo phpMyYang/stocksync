@@ -18,6 +18,8 @@ import {
 import AppLayout from '../../layouts/AppLayout';
 import SalesTrendChart from '../../components/analytics/SalesTrendChart';
 import { CardHeader, KpiCard } from '../../components/ui/Card';
+import { ClientPagination } from '../../components/ui/Pagination';
+import useClientPagination from '../../hooks/use-client-pagination';
 import EmptyState from '../../components/ui/EmptyState';
 import {
     formatCompactCurrency,
@@ -36,6 +38,7 @@ export default function HeadDashboard({ analytics = {} }) {
     const campaigns = analytics.campaigns || [];
     const openShifts = analytics.open_shifts || [];
     const staffActivity = analytics.staff_activity || [];
+    const activityPagination = useClientPagination(staffActivity, 5, String(staffActivity.length));
 
     return (
         <AppLayout title="Head Executive Dashboard">
@@ -197,6 +200,7 @@ export default function HeadDashboard({ analytics = {} }) {
                     <CardHeader
                         icon={ShoppingBag}
                         title={t('head.dash.top_selling_title')}
+                        subtitle={t('head.dash.top_selling_sub')}
                         tone="emerald"
                         compact
                     />
@@ -231,6 +235,7 @@ export default function HeadDashboard({ analytics = {} }) {
                     <CardHeader
                         icon={ClipboardList}
                         title={t('head.dash.top_req_title')}
+                        subtitle={t('head.dash.top_req_sub')}
                         tone="blue"
                         compact
                     />
@@ -268,6 +273,7 @@ export default function HeadDashboard({ analytics = {} }) {
                     <CardHeader
                         icon={AlertTriangle}
                         title={t('head.dash.watchlist_title')}
+                        subtitle={t('head.dash.watchlist_sub')}
                         tone="amber"
                         compact
                     />
@@ -300,7 +306,7 @@ export default function HeadDashboard({ analytics = {} }) {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="ss-card overflow-hidden">
+                <div className="ss-card overflow-hidden h-fit">
                     <CardHeader
                         icon={Clock}
                         title={t('head.dash.shifts_title', { count: openShifts.length })}
@@ -351,36 +357,51 @@ export default function HeadDashboard({ analytics = {} }) {
                         compact
                     />
                     <div className="ss-card-body">
-                        <ul className="divide-y divide-slate-100 text-xs">
-                            {staffActivity.map((log) => (
-                                <li
-                                    key={log.id}
-                                    className="py-2 flex flex-wrap justify-between gap-2"
-                                >
-                                    <span className="min-w-0 flex-1 break-words">
-                                        <strong className="text-slate-900">{log.user?.name}</strong>{' '}
-                                        <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-[10px]">
-                                            {log.module}
-                                        </span>{' '}
-                                        <span className="text-slate-600">{log.description}</span>
-                                    </span>
-                                    <span className="font-mono text-[11px] text-slate-400 shrink-0">
-                                        {String(log.created_at).replace('T', ' ').slice(5, 16)}
-                                    </span>
-                                </li>
-                            ))}
-                            {staffActivity.length === 0 && (
-                                <li>
-                                    <EmptyState
-                                        icon={Activity}
-                                        tone="slate"
+                        {staffActivity.length === 0 ? (
+                            <EmptyState
+                                icon={Activity}
+                                tone="slate"
+                                compact
+                                title={t('head.dash.activity_empty_title')}
+                                description={t('head.dash.activity_empty_desc')}
+                            />
+                        ) : (
+                            <>
+                                <ul className="divide-y divide-slate-100 text-xs">
+                                    {activityPagination.paginatedItems.map((log) => (
+                                        <li
+                                            key={log.id}
+                                            className="py-2 flex flex-wrap justify-between gap-2"
+                                        >
+                                            <span className="min-w-0 flex-1 break-words">
+                                                <strong className="text-slate-900">
+                                                    {log.user?.name}
+                                                </strong>{' '}
+                                                <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-[10px]">
+                                                    {log.module}
+                                                </span>{' '}
+                                                <span className="text-slate-600">
+                                                    {log.description}
+                                                </span>
+                                            </span>
+                                            <span className="font-mono text-[11px] text-slate-400 shrink-0">
+                                                {String(log.created_at)
+                                                    .replace('T', ' ')
+                                                    .slice(5, 16)}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <div className="mt-4 rounded-xl border border-emerald-100 dark:border-emerald-900/60 overflow-hidden">
+                                    <ClientPagination
+                                        pagination={activityPagination}
+                                        perPageOptions={[5, 10, 25, 50]}
+                                        itemLabel={t('head.dash.activity_item_label')}
                                         compact
-                                        title={t('head.dash.activity_empty_title')}
-                                        description={t('head.dash.activity_empty_desc')}
                                     />
-                                </li>
-                            )}
-                        </ul>
+                                </div>
+                            </>
+                        )}
                     </div>
                 </div>
             </div>

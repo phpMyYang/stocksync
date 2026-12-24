@@ -1,15 +1,30 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Ban, Banknote, Check, CheckCircle2, Clock, Receipt, X } from 'lucide-react';
+import {
+    Ban,
+    Banknote,
+    Check,
+    CheckCircle2,
+    Clock,
+    Filter,
+    Receipt,
+    RotateCcw,
+    Search,
+    X,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
-import { CharCounter } from '../../../components/ui/FieldLabel';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader, KpiCard } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import HeadOverridePinForm from '../../../components/pos/HeadOverridePinForm';
+import HeadPosShiftsTable from '../../../components/pos/HeadPosShiftsTable';
+import HeadPosSalesTable from '../../../components/pos/HeadPosSalesTable';
+import ReceiptModal from '../../../components/pos/ReceiptModal';
 import {
     formatCompactCurrency,
     formatCompactNumber,
@@ -24,11 +39,18 @@ export default function HeadPosOversightIndex({
     voidRequests = null,
     recentSales = null,
     hasOverridePin = false,
+    filters = {},
+    branding = {},
     stats = {},
 }) {
     const { t } = usePreferences();
     const [verifyNotes, setVerifyNotes] = useState({});
+    const [search, setSearch] = useState(filters.search || '');
+    const [statusFilter, setStatusFilter] = useState(filters.status || '');
+    const [selectedSale, setSelectedSale] = useState(null);
+    const firstRender = useRef(true);
     const confirm = useConfirm();
+
     const shiftRows = Array.isArray(shifts) ? shifts : shifts?.data || [];
     const voidRows = Array.isArray(voidRequests) ? voidRequests : voidRequests?.data || [];
     const saleRows = Array.isArray(recentSales) ? recentSales : recentSales?.data || [];
@@ -43,8 +65,60 @@ export default function HeadPosOversightIndex({
         return portal !== `portal.status_${st}` ? portal : st;
     };
 
+    const statusOptions = useMemo(() => {
+        const base = [{ value: '', label: t('admin.acc.all_statuses') }];
+        if (activeTab === 'voids') {
+            return [
+                ...base,
+                { value: 'pending', label: statusLabel('pending') },
+                { value: 'approved', label: statusLabel('approved') },
+                { value: 'rejected', label: statusLabel('rejected') },
+            ];
+        }
+        if (activeTab === 'sales') {
+            return [
+                ...base,
+                { value: 'completed', label: statusLabel('completed') },
+                { value: 'voided', label: statusLabel('voided') },
+            ];
+        }
+        return [
+            ...base,
+            { value: 'open', label: statusLabel('open') },
+            { value: 'closed', label: statusLabel('closed') },
+            { value: 'verified', label: statusLabel('verified') },
+        ];
+    }, [activeTab, t]);
+
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return undefined;
+        }
+        const timer = setTimeout(() => {
+            router.get(
+                '/head/pos',
+                {
+                    tab: activeTab,
+                    search: search || undefined,
+                    status: statusFilter || undefined,
+                },
+                { preserveState: true, replace: true }
+            );
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [search, statusFilter]);
+
     const switchTab = (tab) => {
+        setSearch('');
+        setStatusFilter('');
         router.get('/head/pos', { tab }, { preserveState: true, replace: true });
+    };
+
+    const resetFilters = () => {
+        setSearch('');
+        setStatusFilter('');
+        router.get('/head/pos', { tab: activeTab }, { preserveState: true, replace: true });
     };
 
     const verifyShift = async (shiftId) => {
@@ -91,6 +165,8 @@ export default function HeadPosOversightIndex({
         );
     };
 
+    const hasFilters = Boolean(search || statusFilter);
+
     return (
         <AppLayout title="POS Oversight, Void Approvals & Cash Remittance">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -122,33 +198,59 @@ export default function HeadPosOversightIndex({
 
             <HeadOverridePinForm hasOverridePin={hasOverridePin} />
 
-            <div className="flex flex-wrap gap-2 mb-4">
-                {[
-                    { id: 'shifts', label: t('head.pos.tab_shifts'), icon: Clock },
-                    {
-                        id: 'voids',
-                        label: t('head.pos.tab_voids', { count: stats.pending_voids || 0 }),
-                        icon: Ban,
-                    },
-                    { id: 'sales', label: t('head.pos.tab_sales'), icon: Receipt },
-                ].map((tab) => {
-                    const Icon = tab.icon;
-                    return (
-                        <button
-                            key={tab.id}
-                            type="button"
-                            onClick={() => switchTab(tab.id)}
-                            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer ${
-                                activeTab === tab.id
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'bg-white border border-emerald-100 text-slate-700'
-                            }`}
-                        >
-                            <Icon className="h-3.5 w-3.5" />
-                            {tab.label}
-                        </button>
-                    );
-                })}
+            <div className="ss-card p-4 mb-5 space-y-3.5">
+                <div className="flex flex-wrap gap-2">
+                    {[
+                        { id: 'shifts', label: t('head.pos.tab_shifts'), icon: Clock },
+                        {
+                            id: 'voids',
+                            label: t('head.pos.tab_voids', { count: stats.pending_voids || 0 }),
+                            icon: Ban,
+                        },
+                        { id: 'sales', label: t('head.pos.tab_sales'), icon: Receipt },
+                    ].map((tab) => {
+                        const Icon = tab.icon;
+                        return (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => switchTab(tab.id)}
+                                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer ${
+                                    activeTab === tab.id
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-white border border-emerald-100 text-slate-700'
+                                }`}
+                            >
+                                <Icon className="h-3.5 w-3.5" />
+                                {tab.label}
+                            </button>
+                        );
+                    })}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <FieldLabel icon={Search}>{t('head.pos.search_label')}</FieldLabel>
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder={t('head.pos.search_placeholder')}
+                            className="ss-input"
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel icon={Filter}>{t('staff.req.col_status')}</FieldLabel>
+                        <PremiumSelect
+                            searchable={false}
+                            clearable
+                            value={statusFilter}
+                            onChange={setStatusFilter}
+                            options={statusOptions}
+                            placeholder={t('admin.acc.all_statuses')}
+                        />
+                    </div>
+                </div>
             </div>
 
             <div className="ss-card overflow-hidden">
@@ -174,132 +276,16 @@ export default function HeadPosOversightIndex({
                 />
                 <div className="ss-card-body">
                     {activeTab === 'shifts' && (
-                        <div className="ss-table-wrap">
-                            <table className="ss-table min-w-[800px]">
-                                <thead>
-                                    <tr>
-                                        <th className="ss-th-num">#</th>
-                                        <th>{t('head.pos.col_shift_cashier')}</th>
-                                        <th className="text-right">
-                                            {t('staff.shifts.col_expected')}
-                                        </th>
-                                        <th className="text-right">
-                                            {t('staff.shifts.col_declared')}
-                                        </th>
-                                        <th className="text-right">
-                                            {t('staff.shifts.col_variance')}
-                                        </th>
-                                        <th>{t('staff.shifts.col_status')}</th>
-                                        <th className="ss-sticky-action-th">
-                                            {t('head.pos.col_remittance')}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {shiftRows.map((sh, idx) => (
-                                        <tr key={sh.id} className="align-top">
-                                            <td className="ss-td-num">{shiftOffset + idx + 1}</td>
-                                            <td className="py-3 pr-3">
-                                                <div className="font-mono font-semibold text-slate-900">
-                                                    {sh.shift_number}
-                                                </div>
-                                                <div className="text-slate-600">
-                                                    {t('head.pos.sales_count', {
-                                                        name: sh.user?.name || '-',
-                                                        count: sh.sales_count ?? 0,
-                                                    })}
-                                                </div>
-                                            </td>
-                                            <td className="py-3 px-3 text-right ss-money">
-                                                {formatCurrency(sh.expected_cash)}
-                                            </td>
-                                            <td className="py-3 px-3 text-right ss-money">
-                                                {sh.declared_cash !== null
-                                                    ? formatCurrency(sh.declared_cash)
-                                                    : '-'}
-                                            </td>
-                                            <td className="py-3 px-3 text-right ss-money font-bold">
-                                                {sh.variance !== null ? (
-                                                    <span
-                                                        className={
-                                                            Number(sh.variance) < 0
-                                                                ? 'text-rose-700'
-                                                                : Number(sh.variance) > 0
-                                                                  ? 'text-blue-700'
-                                                                  : 'text-emerald-700'
-                                                        }
-                                                    >
-                                                        {formatCurrency(sh.variance)}
-                                                    </span>
-                                                ) : (
-                                                    '-'
-                                                )}
-                                            </td>
-                                            <td className="py-3 px-3 uppercase font-semibold">
-                                                {statusLabel(sh.status)}
-                                            </td>
-                                            <td className="py-3 ss-sticky-action-td">
-                                                {sh.status === 'closed' ? (
-                                                    <div className="flex items-center justify-end gap-1.5">
-                                                        <CharCounter
-                                                            value={verifyNotes[sh.id] || ''}
-                                                            maxLength={300}
-                                                        />
-                                                        <input
-                                                            type="text"
-                                                            maxLength={300}
-                                                            placeholder={t(
-                                                                'head.pos.verify_note_placeholder'
-                                                            )}
-                                                            value={verifyNotes[sh.id] || ''}
-                                                            onChange={(e) =>
-                                                                setVerifyNotes((prev) => ({
-                                                                    ...prev,
-                                                                    [sh.id]: e.target.value,
-                                                                }))
-                                                            }
-                                                            className="ss-input-sm w-40"
-                                                        />
-                                                        <ActionButtons
-                                                            actions={[
-                                                                {
-                                                                    key: 'verify',
-                                                                    label: t('head.pos.verify_btn'),
-                                                                    icon: CheckCircle2,
-                                                                    tone: 'solidEmerald',
-                                                                    onClick: () =>
-                                                                        verifyShift(sh.id),
-                                                                },
-                                                            ]}
-                                                        />
-                                                    </div>
-                                                ) : (
-                                                    <span className="text-[11px] text-slate-400">
-                                                        {sh.verifier
-                                                            ? t('head.pos.verified_by', {
-                                                                  name: sh.verifier.name,
-                                                              })
-                                                            : t('status.open')}
-                                                    </span>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {shiftRows.length === 0 && (
-                                        <tr>
-                                            <td colSpan={7} className="ss-td-empty">
-                                                <EmptyState
-                                                    icon={Clock}
-                                                    tone="blue"
-                                                    title={t('head.pos.empty_shifts_title')}
-                                                    description={t('head.pos.empty_shifts_desc')}
-                                                />
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                        <HeadPosShiftsTable
+                            shiftRows={shiftRows}
+                            shiftOffset={shiftOffset}
+                            verifyNotes={verifyNotes}
+                            setVerifyNotes={setVerifyNotes}
+                            statusLabel={statusLabel}
+                            onVerifyShift={verifyShift}
+                            hasFilters={hasFilters}
+                            onResetFilters={resetFilters}
+                        />
                     )}
 
                     {activeTab === 'voids' && (
@@ -378,6 +364,18 @@ export default function HeadPosOversightIndex({
                                                     tone="emerald"
                                                     title={t('head.pos.empty_voids_title')}
                                                     description={t('head.pos.empty_voids_desc')}
+                                                    action={
+                                                        hasFilters
+                                                            ? {
+                                                                  label: t(
+                                                                      'head.prod.reset_filters'
+                                                                  ),
+                                                                  icon: RotateCcw,
+                                                                  variant: 'outline',
+                                                                  onClick: resetFilters,
+                                                              }
+                                                            : null
+                                                    }
                                                 />
                                             </td>
                                         </tr>
@@ -388,61 +386,14 @@ export default function HeadPosOversightIndex({
                     )}
 
                     {activeTab === 'sales' && (
-                        <div className="ss-table-wrap">
-                            <table className="ss-table min-w-[720px]">
-                                <thead>
-                                    <tr>
-                                        <th className="ss-th-num">#</th>
-                                        <th>{t('staff.shifts.col_receipt')}</th>
-                                        <th>{t('staff.shifts.col_date')}</th>
-                                        <th>{t('head.pos.col_cashier_shift')}</th>
-                                        <th>{t('staff.shifts.col_status')}</th>
-                                        <th className="text-right">
-                                            {t('staff.shifts.col_total')}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {saleRows.map((sale, idx) => (
-                                        <tr key={sale.id}>
-                                            <td className="ss-td-num">{saleOffset + idx + 1}</td>
-                                            <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
-                                                {sale.receipt_number}
-                                            </td>
-                                            <td className="py-2.5 px-3 text-slate-500">
-                                                {String(sale.created_at)
-                                                    .replace('T', ' ')
-                                                    .slice(0, 19)}
-                                            </td>
-                                            <td className="py-2.5 px-3">
-                                                <div>{sale.cashier?.name}</div>
-                                                <div className="font-mono text-[11px] text-slate-400">
-                                                    {sale.shift?.shift_number}
-                                                </div>
-                                            </td>
-                                            <td className="py-2.5 px-3 uppercase font-semibold">
-                                                {statusLabel(sale.status)}
-                                            </td>
-                                            <td className="py-2.5 pl-3 text-right ss-money font-bold">
-                                                {formatCurrency(sale.total_amount)}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {saleRows.length === 0 && (
-                                        <tr>
-                                            <td colSpan={6} className="ss-td-empty">
-                                                <EmptyState
-                                                    icon={Receipt}
-                                                    tone="slate"
-                                                    title={t('head.pos.empty_sales_title')}
-                                                    description={t('head.pos.empty_sales_desc')}
-                                                />
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                        <HeadPosSalesTable
+                            saleRows={saleRows}
+                            saleOffset={saleOffset}
+                            statusLabel={statusLabel}
+                            onViewReceipt={setSelectedSale}
+                            hasFilters={hasFilters}
+                            onResetFilters={resetFilters}
+                        />
                     )}
                 </div>
 
@@ -471,6 +422,12 @@ export default function HeadPosOversightIndex({
                     />
                 )}
             </div>
+
+            <ReceiptModal
+                sale={selectedSale}
+                branding={branding}
+                onClose={() => setSelectedSale(null)}
+            />
         </AppLayout>
     );
 }

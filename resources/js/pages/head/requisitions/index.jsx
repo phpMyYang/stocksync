@@ -17,12 +17,15 @@ import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { KpiCard } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import RequisitionReviewCard from '../../../components/requisitions/RequisitionReviewCard';
+import IssuanceSlipModal from '../../../components/requisitions/IssuanceSlipModal';
 import { formatCompactNumber, formatNumber } from '../../../lib/format';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function HeadRequisitionsIndex({
     requisitions,
     departments = [],
+    departmentMonthlyUsed = {},
+    branding = {},
     filters = {},
     stats = {},
 }) {
@@ -30,6 +33,7 @@ export default function HeadRequisitionsIndex({
     const [status, setStatus] = useState(filters.status || 'all');
     const [departmentId, setDepartmentId] = useState(filters.department_id || '');
     const [search, setSearch] = useState(filters.search || '');
+    const [activeSlip, setActiveSlip] = useState(null);
     const firstRender = useRef(true);
 
     const statusOptions = useMemo(
@@ -146,7 +150,12 @@ export default function HeadRequisitionsIndex({
 
             <div className="space-y-4">
                 {rows.map((req) => (
-                    <RequisitionReviewCard key={req.id} req={req} />
+                    <RequisitionReviewCard
+                        key={req.id}
+                        req={req}
+                        monthlyUsed={Number(departmentMonthlyUsed[req.department_id] || 0)}
+                        onViewSlip={setActiveSlip}
+                    />
                 ))}
                 {rows.length === 0 && (
                     <div className="ss-card p-6">
@@ -185,6 +194,11 @@ export default function HeadRequisitionsIndex({
             <div className="mt-5 ss-card overflow-hidden">
                 <ServerPagination paginator={requisitions} itemLabel={t('head.req.item_label')} />
             </div>
+            <IssuanceSlipModal
+                slip={activeSlip}
+                branding={branding}
+                onClose={() => setActiveSlip(null)}
+            />
         </AppLayout>
     );
 }

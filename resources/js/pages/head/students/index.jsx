@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Archive, Calendar, GraduationCap, Pencil, RotateCcw, Search } from 'lucide-react';
+import {
+    Archive,
+    Calendar,
+    Download,
+    GraduationCap,
+    Layers,
+    Pencil,
+    RotateCcw,
+    Search,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import {
@@ -23,6 +32,7 @@ export default function StudentsIndex({
     schoolYears = [],
     activeSchoolYear = null,
     gradeLevels = [],
+    sections = [],
     filters = {},
     recentImports = [],
 }) {
@@ -32,6 +42,7 @@ export default function StudentsIndex({
     );
     const [search, setSearch] = useState(filters.search || '');
     const [gradeLevel, setGradeLevel] = useState(filters.grade_level || '');
+    const [section, setSection] = useState(filters.section || '');
     const [editingStudent, setEditingStudent] = useState(null);
     const firstRender = useRef(true);
     const confirm = useConfirm();
@@ -54,6 +65,14 @@ export default function StudentsIndex({
         [gradeLevels, t]
     );
 
+    const sectionFilterOptions = useMemo(
+        () => [
+            { value: '', label: 'All Sections' },
+            ...sections.map((sec) => ({ value: sec, label: sec })),
+        ],
+        [sections]
+    );
+
     useEffect(() => {
         if (firstRender.current) {
             firstRender.current = false;
@@ -66,12 +85,13 @@ export default function StudentsIndex({
                     school_year_id: schoolYearId || undefined,
                     search: search || undefined,
                     grade_level: gradeLevel || undefined,
+                    section: section || undefined,
                 },
                 { preserveState: true, replace: true }
             );
         }, 300);
         return () => clearTimeout(timer);
-    }, [schoolYearId, search, gradeLevel]);
+    }, [schoolYearId, search, gradeLevel, section]);
 
     const archiveStudent = async (s) => {
         const ok = await confirm({
@@ -89,6 +109,27 @@ export default function StudentsIndex({
     };
 
     const rows = students?.data || [];
+
+    const handleExportCsv = async () => {
+        const params = new URLSearchParams();
+        if (schoolYearId) params.set('school_year_id', schoolYearId);
+        if (search) params.set('search', search);
+        if (gradeLevel) params.set('grade_level', gradeLevel);
+        if (section) params.set('section', section);
+        const total = students?.total ?? rows.length;
+        const ok = await confirm({
+            title: 'Export Student Roster to CSV?',
+            message: 'Download the currently filtered student roster as a CSV file?',
+            confirmLabel: 'Download CSV',
+            tone: 'emerald',
+            details: [{ label: 'Matching Students', value: String(total) }],
+        });
+        if (!ok) return;
+        const qs = params.toString();
+        window.location.assign(
+            qs ? `/head/students/export-csv?${qs}` : '/head/students/export-csv'
+        );
+    };
     const selection = useTableSelection(rows.map((s) => s.id));
 
     const bulkArchiveStudents = async () => {
@@ -153,6 +194,18 @@ export default function StudentsIndex({
                             options={gradeFilterOptions}
                             placeholder={t('head.stu.all_grades')}
                             searchPlaceholder={t('head.stu.grade_search')}
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel icon={Layers}>Section</FieldLabel>
+                        <PremiumSelect
+                            searchable
+                            clearable
+                            value={section}
+                            onChange={setSection}
+                            options={sectionFilterOptions}
+                            placeholder="All Sections"
+                            searchPlaceholder="Search section..."
                         />
                     </div>
                     <div>

@@ -20,6 +20,8 @@ export const HEAD_INVENTORY_TRANSLATIONS = {
         'head.cat.empty_desc':
             'Create your first inventory category on the left to organize school and office supplies.',
         'head.cat.item_label': 'categories',
+        'head.cat.search_label': 'Search Categories',
+        'head.cat.search_placeholder': 'Search category name or description...',
         'head.cat.confirm_update_title': 'Update Category?',
         'head.cat.confirm_create_title': 'Create Inventory Category?',
         'head.cat.confirm_update_msg': 'Apply these updates to this inventory category?',
@@ -53,6 +55,8 @@ export const HEAD_INVENTORY_TRANSLATIONS = {
         'head.sup.empty_desc':
             'Add an accredited supplier on the left to link vendor deliveries in the Stock Card Ledger.',
         'head.sup.item_label': 'suppliers',
+        'head.sup.search_label': 'Search Suppliers',
+        'head.sup.search_placeholder': 'Search supplier, contact, email, or phone...',
         'head.sup.confirm_update_title': 'Update Supplier Details?',
         'head.sup.confirm_add_title': 'Add New Supplier?',
         'head.sup.confirm_update_msg': 'Save these changes to the supplier directory record?',
@@ -135,6 +139,12 @@ export const HEAD_INVENTORY_TRANSLATIONS = {
             'Submitted audit variances and staff damage or missing item reports will appear here.',
         'head.adj.show_all': 'Show All Statuses',
         'head.adj.item_label': 'adjustments',
+        'head.adj.search_label': 'Search Adjustments',
+        'head.adj.search_placeholder': 'Search ref #, product, SKU, reason, or requester...',
+        'head.adj.all_types': 'All Adjustment Types',
+        'head.prod.remove_image': 'Remove Image',
+        'head.prod.undo_remove_image': 'Keep Current Image',
+        'head.prod.image_marked_remove': 'Current image will be removed on save.',
 
         // Barcode Labels
         'head.bar.filter_label': 'Filter Products',
@@ -192,6 +202,8 @@ export const HEAD_INVENTORY_TRANSLATIONS = {
         'head.cat.empty_desc':
             'Gumawa ng iyong unang kategorya sa kaliwa upang maiayos ang school at office supplies.',
         'head.cat.item_label': 'mga kategorya',
+        'head.cat.search_label': 'Maghanap ng Kategorya',
+        'head.cat.search_placeholder': 'Hanapin ang pangalan o deskripsyon ng kategorya...',
         'head.cat.confirm_update_title': 'I-update ang Kategorya?',
         'head.cat.confirm_create_title': 'Gumawa ng Kategorya ng Imbentaryo?',
         'head.cat.confirm_update_msg': 'Ilapat ang mga pagbabagong ito sa kategorya?',
@@ -226,6 +238,8 @@ export const HEAD_INVENTORY_TRANSLATIONS = {
         'head.sup.empty_desc':
             'Magdagdag ng supplier sa kaliwa upang maiugnay ang mga delivery sa Stock Card Ledger.',
         'head.sup.item_label': 'mga supplier',
+        'head.sup.search_label': 'Maghanap ng Supplier',
+        'head.sup.search_placeholder': 'Hanapin ang supplier, kontak, email, o telepono...',
         'head.sup.confirm_update_title': 'I-update ang Detalye ng Supplier?',
         'head.sup.confirm_add_title': 'Magdagdag ng Bagong Supplier?',
         'head.sup.confirm_update_msg': 'I-save ang mga pagbabagong ito sa direktoryo ng supplier?',
@@ -309,6 +323,13 @@ export const HEAD_INVENTORY_TRANSLATIONS = {
             'Lalabas dito ang mga naisumiteng audit variance at ulat ng sira o nawawalang gamit.',
         'head.adj.show_all': 'Ipakita Lahat ng Estado',
         'head.adj.item_label': 'mga adjustment',
+        'head.adj.search_label': 'Maghanap ng Adjustment',
+        'head.adj.search_placeholder':
+            'Hanapin ang ref #, produkto, SKU, dahilan, o nag-request...',
+        'head.adj.all_types': 'Lahat ng Uri ng Adjustment',
+        'head.prod.remove_image': 'Alisin ang Larawan',
+        'head.prod.undo_remove_image': 'Panatilihin ang Larawan',
+        'head.prod.image_marked_remove': 'Aalisin ang kasalukuyang larawan kapag nag-save.',
 
         // Barcode Labels
         'head.bar.filter_label': 'Salain ang mga Produkto',

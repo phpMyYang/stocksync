@@ -7,6 +7,7 @@ use App\Http\Requests\Requisition\StoreDepartmentRequest;
 use App\Models\Department;
 use App\Services\AuditLogger;
 use App\Services\Requisition\DepartmentPinService;
+use App\Services\Requisition\DepartmentQuotaService;
 use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,19 +17,27 @@ use Inertia\Response;
 
 class DepartmentController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, DepartmentQuotaService $quotaService): Response
     {
-        $departments = Department::query()
+        $paginator = Department::query()
             ->withCount('requisitions')
             ->orderBy('name')
             ->paginate(PerPage::resolve($request, 10))
-            ->withQueryString()
-            ->through(fn (Department $d) => [
+            ->withQueryString();
+
+        $spendMap = $quotaService->monthlySpendMap($paginator->getCollection()->pluck('id')->all());
+
+        $departments = $paginator->through(function (Department $d) use ($spendMap, $quotaService) {
+            $used = $spendMap[$d->id] ?? 0.0;
+            $quota = $d->monthly_quota !== null ? (float) $d->monthly_quota : null;
+
+            return [
                 'id' => $d->id,
                 'name' => $d->name,
                 'code' => $d->code,
                 'contact_person' => $d->contact_person,
                 'monthly_quota' => $d->monthly_quota,
+                'quota_summary' => $quotaService->formatSummary($quota, $used),
                 'pin_expires_at' => $d->pin_expires_at?->format('Y-m-d'),
                 'is_pin_expired' => $d->pin_expires_at?->isPast() ?? false,
                 'is_locked' => $d->pin_locked_until?->isFuture() ?? false,
@@ -36,7 +45,8 @@ class DepartmentController extends Controller
                 'failed_pin_attempts' => $d->failed_pin_attempts,
                 'is_active' => $d->is_active,
                 'requisitions_count' => $d->requisitions_count,
-            ]);
+            ];
+        });
 
         return Inertia::render('head/departments/index', [
             'departments' => $departments,

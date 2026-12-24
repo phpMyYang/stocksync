@@ -1,9 +1,15 @@
-import { Archive, Gift, Pause, Play } from 'lucide-react';
+import { Archive, Gift, Pause, Pencil, Play, Users } from 'lucide-react';
 import ActionButtons from '../ui/ActionButtons';
 import { CardHeader } from '../ui/Card';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
-export default function CampaignProgressCard({ campaign, onToggle, onArchive }) {
+export default function CampaignProgressCard({
+    campaign,
+    onEdit,
+    onViewClaims,
+    onToggle,
+    onArchive,
+}) {
     const { t } = usePreferences();
     const prog = campaign.progress || {};
     const targetGrade = `${campaign.target_grade_level || t('head.free.all_grades')}${
@@ -32,7 +38,22 @@ export default function CampaignProgressCard({ campaign, onToggle, onArchive }) 
                             {campaign.is_active ? t('head.cat.active') : t('head.free.paused')}
                         </span>
                         <ActionButtons
+                            maxInline={2}
                             actions={[
+                                {
+                                    key: 'claims',
+                                    label: 'Student Claims',
+                                    icon: Users,
+                                    tone: 'blue',
+                                    onClick: () => onViewClaims?.(campaign),
+                                },
+                                {
+                                    key: 'edit',
+                                    label: 'Edit Campaign',
+                                    icon: Pencil,
+                                    tone: 'default',
+                                    onClick: () => onEdit?.(campaign),
+                                },
                                 {
                                     key: 'toggle',
                                     label: campaign.is_active

@@ -121,6 +121,10 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             ->name('staff.permissions.update');
         Route::patch('/staff/{staff}/toggle-status', [StaffController::class, 'toggleStatus'])
             ->name('staff.toggle-status');
+        Route::put('/staff/{staff}', [StaffController::class, 'update'])->name('staff.update');
+        Route::put('/staff/{staff}/reset-password', [StaffController::class, 'resetPassword'])
+            ->name('staff.reset-password');
+        Route::delete('/staff/{staff}', [StaffController::class, 'destroy'])->name('staff.destroy');
 
         Route::prefix('inventory')->name('inventory.')->group(function () {
             Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
@@ -177,12 +181,15 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             Route::delete('/{student}', [StudentController::class, 'destroy'])->name('destroy');
             Route::post('/import', [StudentController::class, 'importCsv'])->name('import');
             Route::get('/template', [StudentController::class, 'downloadTemplate'])->name('template');
+            Route::get('/export-csv', [StudentController::class, 'exportCsv'])->name('export-csv');
             Route::get('/error-report/{filename}', [StudentController::class, 'downloadErrorReport'])->name('error-report');
         });
 
         Route::prefix('free-supplies')->name('free-supplies.')->group(function () {
             Route::get('/', [FreeSupplyCampaignController::class, 'index'])->name('index');
             Route::post('/', [FreeSupplyCampaignController::class, 'store'])->name('store');
+            Route::put('/{campaign}', [FreeSupplyCampaignController::class, 'update'])->name('update');
+            Route::get('/{campaign}/claims', [FreeSupplyCampaignController::class, 'claims'])->name('claims');
             Route::patch('/{campaign}/toggle', [FreeSupplyCampaignController::class, 'toggleActive'])->name('toggle');
             Route::delete('/{campaign}', [FreeSupplyCampaignController::class, 'destroy'])->name('destroy');
         });

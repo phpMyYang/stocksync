@@ -222,7 +222,7 @@ class FreeSupplyCampaignController extends Controller
             ->orderBy('grade_level')
             ->orderBy('section')
             ->orderBy('last_name')
-            ->get(['id', 'student_number', 'first_name', 'middle_name', 'last_name', 'grade_level', 'section']);
+            ->get(['id', 'student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section']);
 
         $claims = StudentClaim::query()
             ->with('releaser:id,name')
@@ -236,8 +236,10 @@ class FreeSupplyCampaignController extends Controller
             return [
                 'student_id' => $s->id,
                 'student_number' => $s->student_number,
+                'lrn' => $s->lrn,
                 'full_name' => $s->full_name,
                 'grade_level' => $s->grade_level,
+                'strand' => $s->strand,
                 'section' => $s->section,
                 'status' => $claim?->status?->value ?? 'unclaimed',
                 'claim_number' => $claim?->reference_number,

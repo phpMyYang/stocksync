@@ -41,12 +41,13 @@ class FreeSupplyController extends Controller
                 ->where('is_active', true)
                 ->where(function ($q) use ($search) {
                     $q->where('student_number', 'like', "%{$search}%")
+                        ->orWhere('lrn', 'like', "%{$search}%")
                         ->orWhere('first_name', 'like', "%{$search}%")
                         ->orWhere('last_name', 'like', "%{$search}%");
                 })
                 ->orderBy('last_name')
                 ->limit(15)
-                ->get(['id', 'school_year_id', 'student_number', 'first_name', 'middle_name', 'last_name', 'grade_level', 'section', 'is_active']);
+                ->get(['id', 'school_year_id', 'student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section', 'is_active']);
         }
 
         // Auto-select exact barcode/ID match if student_id isn't explicitly chosen
@@ -56,7 +57,10 @@ class FreeSupplyController extends Controller
         } elseif ($search !== '' && $matchedStudents->count() === 1) {
             $student = $matchedStudents->first();
         } elseif ($search !== '') {
-            $student = $matchedStudents->first(fn ($s) => strcasecmp($s->student_number, $search) === 0);
+            $student = $matchedStudents->first(
+                fn ($s) => strcasecmp($s->student_number, $search) === 0
+                    || ($s->lrn && strcasecmp($s->lrn, $search) === 0)
+            );
         }
 
         $eligibleCampaigns = [];
@@ -104,7 +108,7 @@ class FreeSupplyController extends Controller
         $myClaims = StudentClaim::query()
             ->with([
                 'campaign:id,name',
-                'student:id,student_number,first_name,middle_name,last_name,grade_level,section',
+                'student:id,student_number,lrn,first_name,middle_name,last_name,suffix,grade_level,strand,section',
                 'releaser:id,name',
                 'items.product:id,name,sku,unit_of_measure',
             ])
@@ -118,7 +122,7 @@ class FreeSupplyController extends Controller
             ? StudentClaim::query()
                 ->with([
                     'campaign:id,name',
-                    'student:id,student_number,first_name,middle_name,last_name,grade_level,section',
+                    'student:id,student_number,lrn,first_name,middle_name,last_name,suffix,grade_level,strand,section',
                     'releaser:id,name',
                     'items.product:id,name,sku,unit_of_measure',
                 ])

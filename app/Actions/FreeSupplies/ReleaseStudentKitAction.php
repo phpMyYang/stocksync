@@ -221,7 +221,7 @@ class ReleaseStudentKitAction
 
             return $claim->fresh([
                 'campaign:id,name',
-                'student:id,student_number,first_name,middle_name,last_name,grade_level,section',
+                'student:id,student_number,lrn,first_name,middle_name,last_name,suffix,grade_level,strand,section',
                 'releaser:id,name',
                 'items.product:id,name,sku,unit_of_measure',
             ]);

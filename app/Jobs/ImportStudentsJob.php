@@ -58,7 +58,18 @@ class ImportStudentsJob implements ShouldQueue
             ->flip()
             ->all();
 
+        $existingLrns = Student::query()
+            ->withTrashed()
+            ->where('school_year_id', $this->schoolYearId)
+            ->whereNotNull('lrn')
+            ->where('lrn', '!=', '')
+            ->pluck('lrn')
+            ->map(fn ($n) => strtoupper(trim((string) $n)))
+            ->flip()
+            ->all();
+
         $seenInFile = [];
+        $seenLrnsInFile = [];
         $inserted = 0;
         $failedRows = [];
         $rowNum = 0;
@@ -80,7 +91,7 @@ class ImportStudentsJob implements ShouldQueue
                     );
                     $headerMap = array_flip($normalized);
 
-                    foreach (['student_number', 'first_name', 'last_name', 'grade_level', 'section'] as $requiredCol) {
+                    foreach (['student_number', 'lrn', 'first_name', 'last_name', 'grade_level', 'strand', 'section'] as $requiredCol) {
                         if (! array_key_exists($requiredCol, $headerMap)) {
                             fclose($handle);
                             $this->writeStatus('failed', [
@@ -97,17 +108,26 @@ class ImportStudentsJob implements ShouldQueue
                 $get = fn (string $col): string => isset($headerMap[$col]) ? trim((string) ($row[$headerMap[$col]] ?? '')) : '';
 
                 $studentNumber = strtoupper($get('student_number'));
+                $lrn = $get('lrn');
+                $lrnKey = strtoupper($lrn);
                 $firstName = $get('first_name');
                 $lastName = $get('last_name');
                 $middleName = $get('middle_name');
+                $suffix = $get('suffix');
                 $gradeLevel = $get('grade_level');
+                $strand = $get('strand');
                 $section = $get('section');
 
                 $errors = [];
                 if ($studentNumber === '') {
-                    $errors[] = 'Missing student_number/LRN';
+                    $errors[] = 'Missing student_number';
                 } elseif (strlen($studentNumber) > 50) {
                     $errors[] = 'student_number exceeds 50 chars';
+                }
+                if ($lrn === '') {
+                    $errors[] = 'Missing lrn';
+                } elseif (strlen($lrn) > 20) {
+                    $errors[] = 'lrn exceeds 20 chars';
                 }
                 if ($firstName === '') {
                     $errors[] = 'Missing first_name';
@@ -115,8 +135,16 @@ class ImportStudentsJob implements ShouldQueue
                 if ($lastName === '') {
                     $errors[] = 'Missing last_name';
                 }
+                if ($suffix !== '' && strlen($suffix) > 20) {
+                    $errors[] = 'suffix exceeds 20 chars';
+                }
                 if ($gradeLevel === '') {
                     $errors[] = 'Missing grade_level';
+                }
+                if ($strand === '') {
+                    $errors[] = 'Missing strand';
+                } elseif (strlen($strand) > 60) {
+                    $errors[] = 'strand exceeds 60 chars';
                 }
                 if ($section === '') {
                     $errors[] = 'Missing section';
@@ -126,7 +154,15 @@ class ImportStudentsJob implements ShouldQueue
                     if (isset($seenInFile[$studentNumber])) {
                         $errors[] = 'Duplicate student_number inside CSV file';
                     } elseif (isset($existingNumbers[$studentNumber])) {
-                        $errors[] = 'Student ID/LRN already exists in this School Year';
+                        $errors[] = 'Student Number already exists in this School Year';
+                    }
+                }
+
+                if ($lrn !== '') {
+                    if (isset($seenLrnsInFile[$lrnKey])) {
+                        $errors[] = 'Duplicate LRN inside CSV file';
+                    } elseif (isset($existingLrns[$lrnKey])) {
+                        $errors[] = 'LRN already exists in this School Year';
                     }
                 }
 
@@ -134,10 +170,13 @@ class ImportStudentsJob implements ShouldQueue
                     $failedRows[] = [
                         $rowNum,
                         $studentNumber,
+                        $lrn,
                         $firstName,
-                        $lastName,
                         $middleName,
+                        $lastName,
+                        $suffix,
                         $gradeLevel,
+                        $strand,
                         $section,
                         implode('; ', $errors),
                     ];
@@ -146,16 +185,22 @@ class ImportStudentsJob implements ShouldQueue
                 }
 
                 $seenInFile[$studentNumber] = true;
+                if ($lrn !== '') {
+                    $seenLrnsInFile[$lrnKey] = true;
+                }
                 $now = now();
 
                 $batchBuffer[] = [
                     'id' => (string) Str::uuid7(),
                     'school_year_id' => $this->schoolYearId,
                     'student_number' => $studentNumber,
+                    'lrn' => $lrn !== '' ? $lrn : null,
                     'first_name' => $firstName,
                     'last_name' => $lastName,
                     'middle_name' => $middleName !== '' ? $middleName : null,
+                    'suffix' => $suffix !== '' ? $suffix : null,
                     'grade_level' => $gradeLevel,
+                    'strand' => $strand !== '' ? $strand : null,
                     'section' => $section,
                     'is_active' => true,
                     'created_at' => $now,
@@ -180,7 +225,7 @@ class ImportStudentsJob implements ShouldQueue
             if (! empty($failedRows)) {
                 $errorReportFile = "errors_{$this->batchId}.csv";
                 $errHandle = fopen($reportDir.DIRECTORY_SEPARATOR.$errorReportFile, 'w');
-                fputcsv($errHandle, ['row_number', 'student_number', 'first_name', 'last_name', 'middle_name', 'grade_level', 'section', 'errors']);
+                fputcsv($errHandle, ['row_number', 'student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section', 'errors']);
                 foreach ($failedRows as $failedRow) {
                     fputcsv($errHandle, $failedRow);
                 }

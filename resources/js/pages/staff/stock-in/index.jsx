@@ -1,29 +1,14 @@
-import { useMemo, useState } from 'react';
-import { router, useForm } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    Boxes,
-    FileText,
-    Hash,
-    MessageSquareWarning,
-    Package,
-    PackagePlus,
-    PackageSearch,
-    RotateCcw,
-    Search,
-    Send,
-    StickyNote,
-    Truck,
-} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { router } from '@inertiajs/react';
+import { AlertTriangle, Boxes, PackageSearch, RotateCcw, Search } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
-import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
+import StaffStockForms from '../../../components/inventory/StaffStockForms';
 import StaffStockHistoryCards from '../../../components/inventory/StaffStockHistoryCards';
-import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function StaffStockInIndex({
@@ -34,310 +19,45 @@ export default function StaffStockInIndex({
     myMovements,
     myAdjustments,
     search: initialSearch = '',
+    lowStockOnly: initialLowStockOnly = false,
 }) {
     const { t } = usePreferences();
     const [search, setSearch] = useState(initialSearch);
-    const confirm = useConfirm();
+    const [lowStockOnly, setLowStockOnly] = useState(Boolean(initialLowStockOnly));
+    const firstRender = useRef(true);
+
     const productRows = Array.isArray(products) ? products : products?.data || [];
     const productRowOffset = getRowOffset(products);
     const selectProducts = productOptions.length > 0 ? productOptions : productRows;
     const movementRows = Array.isArray(myMovements) ? myMovements : myMovements?.data || [];
     const adjustmentRows = Array.isArray(myAdjustments) ? myAdjustments : myAdjustments?.data || [];
+    const hasFilter = Boolean(search.trim() || lowStockOnly);
 
-    const productSelectOptions = useMemo(
-        () =>
-            selectProducts.map((p) => ({
-                value: p.id,
-                label: p.name,
-                sublabel: `SKU: ${p.sku}`,
-                badge: t('staff.stock.stock_badge', { count: p.stock_quantity }),
-                keywords: p.sku,
-            })),
-        [selectProducts, t]
-    );
-
-    const supplierSelectOptions = useMemo(
-        () => [
-            { value: '', label: t('staff.stock.direct_supplier') },
-            ...suppliers.map((s) => ({ value: s.id, label: s.name })),
-        ],
-        [suppliers, t]
-    );
-
-    const adjustmentTypeOptions = useMemo(
-        () => adjustmentTypes.map((item) => ({ value: item.value, label: item.label })),
-        [adjustmentTypes]
-    );
-
-    const receiveForm = useForm({
-        product_id: '',
-        supplier_id: '',
-        quantity: '1',
-        unit_cost: '',
-        reference_number: '',
-        remarks: '',
-    });
-
-    const adjForm = useForm({
-        product_id: '',
-        adjustment_type: '',
-        direction: 'out',
-        quantity: '1',
-        reason: '',
-    });
-
-    const filterCatalog = (e) => {
-        e.preventDefault();
-        router.get('/staff/stock-in', search.trim() ? { search: search.trim() } : {}, {
-            preserveState: true,
-            replace: true,
-        });
-    };
-
-    const submitReceive = async (e) => {
-        e.preventDefault();
-        const prod = selectProducts.find(
-            (p) => String(p.id) === String(receiveForm.data.product_id)
-        );
-        const ok = await confirm({
-            title: t('staff.stock.receive_confirm_title'),
-            message: t('staff.stock.receive_confirm_msg'),
-            confirmLabel: t('staff.stock.encode_btn'),
-            tone: 'emerald',
-            details: [
-                {
-                    label: t('staff.stock.product_label'),
-                    value: prod ? `${prod.sku} — ${prod.name}` : '-',
-                },
-                { label: t('staff.stock.quantity_label'), value: `+${receiveForm.data.quantity}` },
-                {
-                    label: t('staff.req.col_ref'),
-                    value: receiveForm.data.reference_number || t('staff.stock.ref_auto'),
-                },
-            ],
-        });
-        if (!ok) return;
-        receiveForm.post('/staff/stock-in/receive', {
-            preserveScroll: true,
-            onSuccess: () =>
-                receiveForm.reset('quantity', 'unit_cost', 'reference_number', 'remarks'),
-        });
-    };
-
-    const submitAdjustment = async (e) => {
-        e.preventDefault();
-        const prod = selectProducts.find((p) => String(p.id) === String(adjForm.data.product_id));
-        const ok = await confirm({
-            title: t('staff.stock.adj_confirm_title'),
-            message: t('staff.stock.adj_confirm_msg'),
-            confirmLabel: t('staff.stock.adj_confirm_btn'),
-            tone: 'amber',
-            details: [
-                {
-                    label: t('staff.stock.product_label'),
-                    value: prod ? `${prod.sku} — ${prod.name}` : '-',
-                },
-                { label: t('staff.stock.issue_type'), value: adjForm.data.adjustment_type },
-                { label: t('staff.stock.quantity_label'), value: `-${adjForm.data.quantity}` },
-            ],
-        });
-        if (!ok) return;
-        adjForm.post('/staff/stock-in/adjustments', {
-            preserveScroll: true,
-            onSuccess: () => adjForm.reset('quantity', 'reason'),
-        });
-    };
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return;
+        }
+        const timer = setTimeout(() => {
+            const params = {};
+            if (search.trim()) params.search = search.trim();
+            if (lowStockOnly) params.low_stock_only = 1;
+            router.get('/staff/stock-in', params, {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [search, lowStockOnly]);
 
     return (
         <AppLayout title="Stock-In Receiving & Low-Stock Monitor">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                <form onSubmit={submitReceive} className="ss-card overflow-hidden">
-                    <CardHeader
-                        icon={PackagePlus}
-                        title={t('staff.stock.receive_title')}
-                        subtitle={t('staff.stock.receive_sub')}
-                        tone="emerald"
-                    />
-                    <div className="ss-card-body space-y-4">
-                        <div>
-                            <FieldLabel icon={Package} required>
-                                {t('staff.stock.product_label')}
-                            </FieldLabel>
-                            <PremiumSelect
-                                required
-                                searchable
-                                value={receiveForm.data.product_id}
-                                onChange={(val) => receiveForm.setData('product_id', val)}
-                                options={productSelectOptions}
-                                placeholder={t('staff.stock.product_placeholder')}
-                                searchPlaceholder={t('staff.stock.product_search')}
-                            />
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div>
-                                <FieldLabel icon={Truck}>
-                                    {t('staff.stock.supplier_label')}
-                                </FieldLabel>
-                                <PremiumSelect
-                                    searchable
-                                    clearable
-                                    value={receiveForm.data.supplier_id}
-                                    onChange={(val) => receiveForm.setData('supplier_id', val)}
-                                    options={supplierSelectOptions}
-                                    placeholder={t('staff.stock.supplier_placeholder')}
-                                    searchPlaceholder={t('staff.stock.supplier_search')}
-                                />
-                            </div>
-                            <div>
-                                <FieldLabel icon={Hash} required>
-                                    {t('staff.stock.qty_plus')}
-                                </FieldLabel>
-                                <input
-                                    type="number"
-                                    min="1"
-                                    required
-                                    placeholder={t('staff.stock.qty_placeholder')}
-                                    value={receiveForm.data.quantity}
-                                    onChange={(e) =>
-                                        receiveForm.setData('quantity', e.target.value)
-                                    }
-                                    className="ss-input font-mono"
-                                />
-                            </div>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div>
-                                <FieldLabel
-                                    icon={FileText}
-                                    value={receiveForm.data.reference_number}
-                                    maxLength={100}
-                                >
-                                    {t('staff.stock.ref_label')}
-                                </FieldLabel>
-                                <input
-                                    type="text"
-                                    maxLength={100}
-                                    value={receiveForm.data.reference_number}
-                                    onChange={(e) =>
-                                        receiveForm.setData('reference_number', e.target.value)
-                                    }
-                                    placeholder={t('staff.stock.ref_placeholder')}
-                                    className="ss-input font-mono"
-                                />
-                            </div>
-                            <div>
-                                <FieldLabel
-                                    icon={StickyNote}
-                                    value={receiveForm.data.remarks}
-                                    maxLength={500}
-                                >
-                                    {t('staff.stock.remarks_label')}
-                                </FieldLabel>
-                                <input
-                                    type="text"
-                                    maxLength={500}
-                                    placeholder={t('staff.stock.remarks_placeholder')}
-                                    value={receiveForm.data.remarks}
-                                    onChange={(e) => receiveForm.setData('remarks', e.target.value)}
-                                    className="ss-input"
-                                />
-                            </div>
-                        </div>
-                        <button
-                            type="submit"
-                            disabled={receiveForm.processing || selectProducts.length === 0}
-                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                        >
-                            <PackagePlus className="h-3.5 w-3.5" />
-                            {receiveForm.processing
-                                ? t('staff.stock.saving')
-                                : t('staff.stock.encode_btn')}
-                        </button>
-                    </div>
-                </form>
-
-                <form onSubmit={submitAdjustment} className="ss-card overflow-hidden">
-                    <CardHeader
-                        icon={AlertTriangle}
-                        title={t('staff.stock.adj_title')}
-                        subtitle={t('staff.stock.adj_sub')}
-                        tone="amber"
-                    />
-                    <div className="ss-card-body space-y-4">
-                        <div>
-                            <FieldLabel icon={Package} required>
-                                {t('staff.stock.product_label')}
-                            </FieldLabel>
-                            <PremiumSelect
-                                required
-                                searchable
-                                value={adjForm.data.product_id}
-                                onChange={(val) => adjForm.setData('product_id', val)}
-                                options={productSelectOptions}
-                                placeholder={t('staff.stock.product_placeholder')}
-                                searchPlaceholder={t('staff.stock.product_search')}
-                            />
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div>
-                                <FieldLabel icon={AlertTriangle} required>
-                                    {t('staff.stock.issue_type')}
-                                </FieldLabel>
-                                <PremiumSelect
-                                    required
-                                    searchable={false}
-                                    value={adjForm.data.adjustment_type}
-                                    onChange={(val) => adjForm.setData('adjustment_type', val)}
-                                    options={adjustmentTypeOptions}
-                                    placeholder={t('staff.stock.issue_placeholder')}
-                                />
-                            </div>
-                            <div>
-                                <FieldLabel icon={Hash} required>
-                                    {t('staff.stock.quantity_label')}
-                                </FieldLabel>
-                                <input
-                                    type="number"
-                                    min="1"
-                                    required
-                                    placeholder="1"
-                                    value={adjForm.data.quantity}
-                                    onChange={(e) => adjForm.setData('quantity', e.target.value)}
-                                    className="ss-input font-mono"
-                                />
-                            </div>
-                        </div>
-                        <div>
-                            <FieldLabel
-                                icon={MessageSquareWarning}
-                                required
-                                value={adjForm.data.reason}
-                                maxLength={500}
-                            >
-                                {t('staff.stock.reason_label')}
-                            </FieldLabel>
-                            <input
-                                type="text"
-                                required
-                                minLength={5}
-                                maxLength={500}
-                                value={adjForm.data.reason}
-                                onChange={(e) => adjForm.setData('reason', e.target.value)}
-                                placeholder={t('staff.stock.reason_placeholder')}
-                                className="ss-input"
-                            />
-                        </div>
-                        <button
-                            type="submit"
-                            disabled={adjForm.processing || selectProducts.length === 0}
-                            className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
-                        >
-                            <Send className="h-3.5 w-3.5" />
-                            {t('staff.stock.adj_submit_btn')}
-                        </button>
-                    </div>
-                </form>
-            </div>
+            <StaffStockForms
+                selectProducts={selectProducts}
+                suppliers={suppliers}
+                adjustmentTypes={adjustmentTypes}
+            />
 
             <div className="ss-card mb-6 overflow-hidden">
                 <CardHeader
@@ -346,10 +66,7 @@ export default function StaffStockInIndex({
                     subtitle={t('staff.stock.levels_sub')}
                     tone="blue"
                     action={
-                        <form
-                            onSubmit={filterCatalog}
-                            className="flex items-end gap-2 w-full sm:w-auto"
-                        >
+                        <div className="flex flex-wrap items-end gap-2 w-full sm:w-auto">
                             <div className="flex-1 sm:w-56">
                                 <FieldLabel icon={Search} size="xs">
                                     {t('staff.stock.filter_label')}
@@ -363,13 +80,31 @@ export default function StaffStockInIndex({
                                 />
                             </div>
                             <button
-                                type="submit"
-                                className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shrink-0"
+                                type="button"
+                                onClick={() => setLowStockOnly((prev) => !prev)}
+                                className={`ss-btn-sm border shrink-0 transition ${
+                                    lowStockOnly
+                                        ? 'border-rose-500 bg-rose-600 text-white hover:bg-rose-700'
+                                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                }`}
                             >
-                                <Search className="h-3.5 w-3.5" />
-                                {t('staff.stock.find_btn')}
+                                <AlertTriangle className="h-3.5 w-3.5" />
+                                {t('staff.stock.low_stock_only')}
                             </button>
-                        </form>
+                            {hasFilter && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSearch('');
+                                        setLowStockOnly(false);
+                                    }}
+                                    className="ss-btn-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shrink-0"
+                                >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    {t('staff.stock.clear_filter')}
+                                </button>
+                            )}
+                        </div>
                     }
                 />
                 <div className="ss-card-body">
@@ -415,31 +150,24 @@ export default function StaffStockInIndex({
                                                 icon={PackageSearch}
                                                 tone="amber"
                                                 title={
-                                                    search || initialSearch
+                                                    hasFilter
                                                         ? t('staff.stock.empty_match_title')
                                                         : t('staff.stock.empty_catalog_title')
                                                 }
                                                 description={
-                                                    search || initialSearch
+                                                    hasFilter
                                                         ? t('staff.stock.empty_match_desc')
                                                         : t('staff.stock.empty_catalog_desc')
                                                 }
                                                 action={
-                                                    search || initialSearch
+                                                    hasFilter
                                                         ? {
                                                               label: t('staff.stock.clear_filter'),
                                                               icon: RotateCcw,
                                                               variant: 'outline',
                                                               onClick: () => {
                                                                   setSearch('');
-                                                                  router.get(
-                                                                      '/staff/stock-in',
-                                                                      {},
-                                                                      {
-                                                                          preserveState: true,
-                                                                          replace: true,
-                                                                      }
-                                                                  );
+                                                                  setLowStockOnly(false);
                                                               },
                                                           }
                                                         : null

@@ -1,14 +1,24 @@
 import { useEffect, useState } from 'react';
-import { router } from '@inertiajs/react';
-import { Gift, PackageCheck, RotateCcw, StickyNote } from 'lucide-react';
+import { router, usePage } from '@inertiajs/react';
+import { Gift, PackageCheck, RotateCcw, StickyNote, User } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import { TableCheckbox } from '../ui/TableUtils';
 import { CardHeader } from '../ui/Card';
+import SignaturePad from '../requisitions/SignaturePad';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
+function getStudentDisplayName(student) {
+    if (!student) return '';
+    if (student.full_name) return student.full_name;
+    return [student.first_name, student.middle_name, student.last_name, student.suffix]
+        .filter(Boolean)
+        .join(' ');
+}
+
 export default function CampaignReleaseCard({ campaign, student }) {
     const { t } = usePreferences();
+    const pageErrors = usePage().props.errors || {};
 
     const buildInitialQuantities = () => {
         const map = {};
@@ -19,12 +29,18 @@ export default function CampaignReleaseCard({ campaign, student }) {
     };
 
     const [qtyMap, setQtyMap] = useState(buildInitialQuantities);
+    const [receivedByName, setReceivedByName] = useState(() => getStudentDisplayName(student));
+    const [signatureData, setSignatureData] = useState('');
+    const [sigKey, setSigKey] = useState(0);
     const [remarks, setRemarks] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const confirm = useConfirm();
 
     useEffect(() => {
         setQtyMap(buildInitialQuantities());
+        setReceivedByName(getStudentDisplayName(student));
+        setSignatureData('');
+        setSigKey((k) => k + 1);
         setRemarks('');
     }, [campaign.id, student.id, campaign.claim_status]);
 
@@ -67,11 +83,10 @@ export default function CampaignReleaseCard({ campaign, student }) {
 
     const submitRelease = async (e) => {
         e.preventDefault();
-        if (isLocked || totalToRelease <= 0) return;
+        if (isLocked || totalToRelease <= 0 || !signatureData) return;
 
-        const studentName =
-            student.full_name ||
-            [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' ');
+        const studentName = getStudentDisplayName(student);
+        const receiver = receivedByName.trim() || studentName;
         const ok = await confirm({
             title: t('staff.free.modal_confirm_title'),
             message: t('staff.free.modal_confirm_msg'),
@@ -83,6 +98,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                     label: t('staff.free.col_student'),
                     value: `${student.student_number} — ${studentName}`,
                 },
+                { label: t('staff.req.modal_recipient'), value: receiver },
                 {
                     label: t('staff.free.total_units'),
                     value: t('staff.free.total_units_val', { count: totalToRelease }),
@@ -97,6 +113,8 @@ export default function CampaignReleaseCard({ campaign, student }) {
             {
                 campaign_id: campaign.id,
                 student_id: student.id,
+                received_by_name: receiver,
+                signature_data: signatureData,
                 remarks: remarks || null,
                 items: (campaign.items || []).map((item) => ({
                     product_id: item.product_id,
@@ -105,6 +123,11 @@ export default function CampaignReleaseCard({ campaign, student }) {
             },
             {
                 preserveScroll: true,
+                onSuccess: () => {
+                    setSignatureData('');
+                    setSigKey((k) => k + 1);
+                    setRemarks('');
+                },
                 onFinish: () => setSubmitting(false),
             }
         );
@@ -259,40 +282,85 @@ export default function CampaignReleaseCard({ campaign, student }) {
                             </table>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-3 border-t border-slate-100">
-                            <div className="flex-1 min-w-[220px]">
-                                <FieldLabel icon={StickyNote} value={remarks} maxLength={500}>
-                                    {t('staff.free.remarks_label')}
-                                </FieldLabel>
-                                <input
-                                    type="text"
-                                    maxLength={500}
-                                    value={remarks}
-                                    onChange={(e) => setRemarks(e.target.value)}
-                                    placeholder={t('staff.free.remarks_placeholder')}
-                                    className="ss-input"
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+                            <div className="space-y-3">
+                                <div>
+                                    <FieldLabel
+                                        icon={User}
+                                        required
+                                        value={receivedByName}
+                                        maxLength={150}
+                                    >
+                                        {t('staff.free.receiver_label')}
+                                    </FieldLabel>
+                                    <input
+                                        type="text"
+                                        required
+                                        maxLength={150}
+                                        value={receivedByName}
+                                        onChange={(e) => setReceivedByName(e.target.value)}
+                                        placeholder={t('staff.free.receiver_placeholder')}
+                                        className="ss-input"
+                                    />
+                                    {pageErrors.received_by_name && (
+                                        <p className="text-xs text-rose-600 mt-1">
+                                            {pageErrors.received_by_name}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <FieldLabel icon={StickyNote} value={remarks} maxLength={500}>
+                                        {t('staff.free.remarks_label')}
+                                    </FieldLabel>
+                                    <input
+                                        type="text"
+                                        maxLength={500}
+                                        value={remarks}
+                                        onChange={(e) => setRemarks(e.target.value)}
+                                        placeholder={t('staff.free.remarks_placeholder')}
+                                        className="ss-input"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <SignaturePad
+                                    key={`${campaign.id}-${student.id}-${sigKey}`}
+                                    onChange={setSignatureData}
                                 />
+                                {pageErrors.signature_data && (
+                                    <p className="text-xs text-rose-600 mt-1">
+                                        {pageErrors.signature_data}
+                                    </p>
+                                )}
+                                {!signatureData && !pageErrors.signature_data && (
+                                    <p className="text-[11px] text-amber-600 mt-1">
+                                        {t('staff.free.signature_required_hint')}
+                                    </p>
+                                )}
                             </div>
-                            <div className="flex flex-wrap gap-2 shrink-0">
-                                <button
-                                    type="button"
-                                    onClick={() => setQtyMap(buildInitialQuantities())}
-                                    className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                                >
-                                    <RotateCcw className="h-3.5 w-3.5" />
-                                    {t('staff.free.fill_max')}
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={submitting || totalToRelease <= 0}
-                                    className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                                >
-                                    <PackageCheck className="h-3.5 w-3.5" />
-                                    {submitting
-                                        ? t('staff.req.modal_releasing')
-                                        : t('staff.free.confirm_btn')}
-                                </button>
-                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                            <button
+                                type="button"
+                                onClick={() => setQtyMap(buildInitialQuantities())}
+                                className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                {t('staff.free.fill_max')}
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={submitting || totalToRelease <= 0 || !signatureData}
+                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50"
+                            >
+                                <PackageCheck className="h-3.5 w-3.5" />
+                                {submitting
+                                    ? t('staff.req.modal_releasing')
+                                    : t('staff.free.confirm_btn')}
+                            </button>
                         </div>
                     </form>
                 )}

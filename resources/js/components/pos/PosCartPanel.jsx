@@ -128,10 +128,12 @@ export default function PosCartPanel({
                     <div className="mt-2 flex flex-wrap gap-1.5">
                         <button
                             type="button"
+                            disabled={cart.length === 0 || cartTotal <= 0}
                             onClick={() => onAmountTenderedChange(cartTotal.toFixed(2))}
-                            className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-800 cursor-pointer"
+                            className="rounded border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed px-2 py-1 text-[11px] font-semibold text-emerald-800 cursor-pointer transition"
                         >
                             {t('pos.cart.exact_btn')}
+                            {cartTotal > 0 ? ` (${formatCurrency(cartTotal)})` : ''}
                         </button>
                         {[50, 100, 200, 500, 1000].map((bill) => (
                             <button

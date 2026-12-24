@@ -10,9 +10,11 @@ use App\Enums\ProductType;
 use App\Enums\RequisitionStatus;
 use App\Enums\UserRole;
 use App\Events\HeadOperationEvent;
+use App\Events\StaffNotificationEvent;
 use App\Jobs\ImportStudentsJob;
 use App\Models\Category;
 use App\Models\Department;
+use App\Models\FreeSupplyCampaign;
 use App\Models\PosSale;
 use App\Models\PosShift;
 use App\Models\PosVoidRequest;
@@ -338,5 +340,150 @@ class NotificationCenterTest extends TestCase
 
         Event::assertDispatched(HeadOperationEvent::class, fn ($e) => $e->type === 'department.pin_locked');
         Event::assertDispatched(HeadOperationEvent::class, fn ($e) => $e->type === 'students.import_completed');
+    }
+
+    public function test_staff_receives_deep_linked_notifications_and_reverb_broadcasts_for_all_reviews(): void
+    {
+        Event::fake([StaffNotificationEvent::class]);
+
+        $head = User::factory()->create(['role' => UserRole::HEAD, 'is_active' => true]);
+        $sy = SchoolYear::create([
+            'name' => 'SY 2026-2027',
+            'starts_at' => '2026-06-01',
+            'ends_at' => '2027-03-31',
+            'is_active' => true,
+        ]);
+
+        $encoderStaff = User::factory()->create(['role' => UserRole::STAFF, 'is_active' => true]);
+        StaffModulePermission::create([
+            'user_id' => $encoderStaff->id,
+            'can_access_pos' => true,
+            'can_stock_in' => true,
+            'can_encode_dept_requisitions' => true,
+            'can_release_dept_requisitions' => false,
+            'can_release_free_supplies' => true,
+        ]);
+
+        // 1. Walk-in approved (encoder without release perm) & Walk-in rejected both notify encoder with deep links
+        $dept = Department::create([
+            'name' => 'Science Dept',
+            'code' => 'SCI',
+            'access_pin_hash' => Hash::make('123456'),
+            'is_active' => true,
+        ]);
+
+        $walkInApproved = Requisition::create([
+            'reference_number' => 'REQ-WALKIN-OK1',
+            'department_id' => $dept->id,
+            'school_year_id' => $sy->id,
+            'requester_name' => 'Sir Leo',
+            'status' => RequisitionStatus::PENDING,
+            'encoded_by' => $encoderStaff->id,
+        ]);
+        $walkInApproved->update(['status' => RequisitionStatus::READY_FOR_PICKUP]);
+
+        $walkInRejected = Requisition::create([
+            'reference_number' => 'REQ-WALKIN-NO2',
+            'department_id' => $dept->id,
+            'school_year_id' => $sy->id,
+            'requester_name' => 'Maam Bea',
+            'status' => RequisitionStatus::PENDING,
+            'encoded_by' => $encoderStaff->id,
+        ]);
+        $walkInRejected->update([
+            'status' => RequisitionStatus::REJECTED,
+            'review_remarks' => 'Over monthly quota',
+        ]);
+
+        // 2. POS Void Approved & Shift Verified deep-link directly to Staff Shift Log filters
+        $shift = PosShift::create([
+            'shift_number' => 'SHF-STAFF-777',
+            'user_id' => $encoderStaff->id,
+            'school_year_id' => $sy->id,
+            'opening_cash' => 500,
+            'expected_cash' => 500,
+            'declared_cash' => 500,
+            'status' => PosShiftStatus::CLOSED,
+            'opened_at' => now(),
+            'closed_at' => now(),
+        ]);
+        $sale = PosSale::create([
+            'receipt_number' => 'POS-STAFF-888',
+            'pos_shift_id' => $shift->id,
+            'cashier_id' => $encoderStaff->id,
+            'school_year_id' => $sy->id,
+            'subtotal' => 90,
+            'total_amount' => 90,
+            'amount_tendered' => 100,
+            'change_amount' => 10,
+            'status' => PosSaleStatus::COMPLETED,
+        ]);
+        $voidReq = PosVoidRequest::create([
+            'pos_sale_id' => $sale->id,
+            'requested_by' => $encoderStaff->id,
+            'reason' => 'Duplicate punch',
+            'status' => AdjustmentStatus::PENDING,
+        ]);
+        $voidReq->update(['status' => AdjustmentStatus::APPROVED, 'approved_by' => $head->id]);
+        $shift->update(['status' => PosShiftStatus::VERIFIED, 'verified_by' => $head->id]);
+
+        // 3. Stock Adjustment reviewed deep-links to SKU & Free Kit Campaign re-activation notifies staff
+        $cat = Category::create(['name' => 'Supplies', 'slug' => 'supplies', 'is_active' => true]);
+        $prod = Product::create([
+            'category_id' => $cat->id,
+            'sku' => 'SKU-STF-01',
+            'name' => 'Chalk',
+            'product_type' => ProductType::OFFICE_SUPPLY,
+            'unit_of_measure' => 'box',
+            'cost_price' => 30,
+            'selling_price' => 0,
+            'stock_quantity' => 20,
+            'min_stock_level' => 5,
+            'is_active' => true,
+        ]);
+        $adj = StockAdjustment::create([
+            'reference_number' => 'ADJ-STF-999',
+            'product_id' => $prod->id,
+            'school_year_id' => $sy->id,
+            'requested_by' => $encoderStaff->id,
+            'adjustment_type' => AdjustmentType::DAMAGED,
+            'quantity_delta' => -2,
+            'reason' => 'Wet box',
+            'status' => AdjustmentStatus::PENDING,
+        ]);
+        $adj->update(['status' => AdjustmentStatus::APPROVED, 'reviewed_by' => $head->id]);
+
+        $campaign = FreeSupplyCampaign::create([
+            'school_year_id' => $sy->id,
+            'name' => 'Draft Kit Campaign',
+            'target_grade_level' => 'Grade 11',
+            'is_active' => false,
+            'created_by' => $head->id,
+        ]);
+        $campaign->update(['is_active' => true]);
+
+        $notifs = WorkspaceNotification::where('user_id', $encoderStaff->id)->get();
+        $titleKeys = $notifs->pluck('title_key')->all();
+        $hrefs = $notifs->pluck('href')->all();
+
+        $this->assertContains('notif.staff.walkin_approved_title', $titleKeys);
+        $this->assertContains('notif.staff.walkin_rejected_title', $titleKeys);
+        $this->assertContains('notif.staff.void_approved_title', $titleKeys);
+        $this->assertContains('notif.staff.shift_verified_title', $titleKeys);
+        $this->assertContains('notif.staff.adj_approved_title', $titleKeys);
+        $this->assertContains('notif.staff.campaign_reopened_title', $titleKeys);
+
+        $this->assertContains('/staff/requisitions?search=REQ-WALKIN-OK1', $hrefs);
+        $this->assertContains('/staff/requisitions?search=REQ-WALKIN-NO2', $hrefs);
+        $this->assertContains('/staff/shifts?sale_status=voided&sale_search=POS-STAFF-888', $hrefs);
+        $this->assertContains('/staff/shifts?shift_status=verified&shift_search=SHF-STAFF-777', $hrefs);
+        $this->assertContains('/staff/stock-in?search=SKU-STF-01', $hrefs);
+
+        Event::assertDispatched(StaffNotificationEvent::class, fn ($e) => $e->type === 'requisition.walkin_approved');
+        Event::assertDispatched(StaffNotificationEvent::class, fn ($e) => $e->type === 'requisition.walkin_rejected');
+        Event::assertDispatched(StaffNotificationEvent::class, fn ($e) => $e->type === 'pos.void_approved');
+        Event::assertDispatched(StaffNotificationEvent::class, fn ($e) => $e->type === 'pos.shift_verified');
+        Event::assertDispatched(StaffNotificationEvent::class, fn ($e) => $e->type === 'inventory.adjustment_approved');
+        Event::assertDispatched(StaffNotificationEvent::class, fn ($e) => $e->type === 'free_supplies.campaign_reopened');
     }
 }

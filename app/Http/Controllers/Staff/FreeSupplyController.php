@@ -22,48 +22,106 @@ class FreeSupplyController extends Controller
     public function index(Request $request, FreeSupplyProgressService $progress): Response
     {
         $activeSy = SchoolYear::query()->where('is_active', true)->first();
-        $search = trim($request->string('search')->toString());
+        $rawSearch = preg_replace('/[\x00-\x1F\x7F]+/', '', $request->string('search')->toString()) ?? '';
+        $search = trim(preg_replace('/^(?:lrn|student\s*(?:id|no\.?|number)?|id)\s*[:#\-]\s*/i', '', $rawSearch) ?? $rawSearch);
         $selectedStudentId = $request->string('student_id')->toString();
+        $claimSearch = trim($request->string('claim_search')->toString());
+        $claimStatus = trim($request->string('claim_status')->toString());
 
-        $activeCampaigns = FreeSupplyCampaign::query()
+        $like = $search !== '' ? '%'.addcslashes($search, '%_\\').'%' : null;
+        $claimLike = $claimSearch !== '' ? '%'.addcslashes($claimSearch, '%_\\').'%' : null;
+
+        $allActiveCampaigns = FreeSupplyCampaign::query()
             ->with(['items.product:id,name,sku,unit_of_measure,stock_quantity'])
             ->when($activeSy, fn ($q) => $q->where('school_year_id', $activeSy->id))
             ->where('is_active', true)
             ->orderBy('name')
-            ->get()
+            ->get();
+
+        $activeCampaigns = $allActiveCampaigns
             ->filter(fn (FreeSupplyCampaign $c) => $c->isWithinScheduleWindow())
             ->values();
 
+        $studentColumns = [
+            'id',
+            'school_year_id',
+            'student_number',
+            'lrn',
+            'first_name',
+            'middle_name',
+            'last_name',
+            'suffix',
+            'grade_level',
+            'strand',
+            'section',
+            'is_active',
+        ];
+
+        $normalized = preg_replace('/[\s-]+/', '', $search) ?? '';
+        $normalizedLike = $normalized !== '' ? '%'.addcslashes($normalized, '%_\\').'%' : null;
+
         $matchedStudents = collect();
-        if ($search !== '' && $activeSy) {
+        if ($like !== null && $activeSy) {
+            $tokens = preg_split('/\s+/', $search) ?: [];
+
             $matchedStudents = Student::query()
                 ->where('school_year_id', $activeSy->id)
                 ->where('is_active', true)
-                ->where(function ($q) use ($search) {
-                    $q->where('student_number', 'like', "%{$search}%")
-                        ->orWhere('lrn', 'like', "%{$search}%")
-                        ->orWhere('first_name', 'like', "%{$search}%")
-                        ->orWhere('last_name', 'like', "%{$search}%");
+                ->where(function ($q) use ($like, $tokens, $normalized, $normalizedLike) {
+                    $q->where('student_number', 'like', $like)
+                        ->orWhere('lrn', 'like', $like)
+                        ->orWhere('first_name', 'like', $like)
+                        ->orWhere('middle_name', 'like', $like)
+                        ->orWhere('last_name', 'like', $like)
+                        ->orWhere('strand', 'like', $like)
+                        ->orWhere('section', 'like', $like);
+
+                    if ($normalizedLike !== null && $normalized !== '') {
+                        $q->orWhereRaw("REPLACE(REPLACE(student_number, '-', ''), ' ', '') LIKE ?", [$normalizedLike])
+                            ->orWhereRaw("REPLACE(REPLACE(COALESCE(lrn, ''), '-', ''), ' ', '') LIKE ?", [$normalizedLike]);
+                    }
+
+                    if (count($tokens) > 1) {
+                        $q->orWhere(function ($nameQuery) use ($tokens) {
+                            foreach ($tokens as $token) {
+                                $tokenLike = '%'.addcslashes($token, '%_\\').'%';
+                                $nameQuery->where(function ($sub) use ($tokenLike) {
+                                    $sub->where('first_name', 'like', $tokenLike)
+                                        ->orWhere('middle_name', 'like', $tokenLike)
+                                        ->orWhere('last_name', 'like', $tokenLike)
+                                        ->orWhere('suffix', 'like', $tokenLike);
+                                });
+                            }
+                        });
+                    }
                 })
                 ->orderBy('last_name')
                 ->limit(15)
-                ->get(['id', 'school_year_id', 'student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section', 'is_active']);
+                ->get($studentColumns);
         }
 
-        // Auto-select exact barcode/ID match if student_id isn't explicitly chosen
+        // Auto-select exact Student Number or LRN barcode scan match
         $student = null;
         if ($selectedStudentId !== '') {
             $student = Student::query()->find($selectedStudentId);
         } elseif ($search !== '' && $matchedStudents->count() === 1) {
             $student = $matchedStudents->first();
         } elseif ($search !== '') {
-            $student = $matchedStudents->first(
-                fn ($s) => strcasecmp($s->student_number, $search) === 0
-                    || ($s->lrn && strcasecmp($s->lrn, $search) === 0)
-            );
+            $student = $matchedStudents->first(function ($s) use ($search, $normalized) {
+                $sn = (string) $s->student_number;
+                $lrn = (string) ($s->lrn ?? '');
+                $snNorm = preg_replace('/[\s-]+/', '', $sn) ?? '';
+                $lrnNorm = preg_replace('/[\s-]+/', '', $lrn) ?? '';
+
+                return strcasecmp($sn, $search) === 0
+                    || ($lrn !== '' && strcasecmp($lrn, $search) === 0)
+                    || ($normalized !== '' && strcasecmp($snNorm, $normalized) === 0)
+                    || ($normalized !== '' && $lrnNorm !== '' && strcasecmp($lrnNorm, $normalized) === 0);
+            });
         }
 
         $eligibleCampaigns = [];
+        $scheduledCampaignNotices = [];
         if ($student) {
             $existingClaims = StudentClaim::query()
                 ->with('items')
@@ -103,16 +161,49 @@ class FreeSupplyController extends Controller
                     })->values(),
                 ];
             }
+
+            foreach ($allActiveCampaigns as $campaign) {
+                $window = $campaign->scheduleStatus();
+                if ($window === 'open' || ! $progress->isStudentEligible($campaign, $student)) {
+                    continue;
+                }
+                $scheduledCampaignNotices[] = [
+                    'id' => $campaign->id,
+                    'name' => $campaign->name,
+                    'schedule_status' => $window,
+                    'starts_at' => $campaign->starts_at?->format('Y-m-d'),
+                    'ends_at' => $campaign->ends_at?->format('Y-m-d'),
+                ];
+            }
         }
+
+        $studentRelation = 'student:id,student_number,lrn,first_name,middle_name,last_name,suffix,grade_level,strand,section';
 
         $myClaims = StudentClaim::query()
             ->with([
                 'campaign:id,name',
-                'student:id,student_number,lrn,first_name,middle_name,last_name,suffix,grade_level,strand,section',
+                $studentRelation,
                 'releaser:id,name',
                 'items.product:id,name,sku,unit_of_measure',
             ])
             ->where('released_by', $request->user()->id)
+            ->when($claimLike !== null, function ($q) use ($claimLike) {
+                $q->where(function ($sub) use ($claimLike) {
+                    $sub->where('reference_number', 'like', $claimLike)
+                        ->orWhereHas('campaign', fn ($cq) => $cq->where('name', 'like', $claimLike))
+                        ->orWhereHas('student', function ($sq) use ($claimLike) {
+                            $sq->where('student_number', 'like', $claimLike)
+                                ->orWhere('lrn', 'like', $claimLike)
+                                ->orWhere('first_name', 'like', $claimLike)
+                                ->orWhere('last_name', 'like', $claimLike)
+                                ->orWhere('strand', 'like', $claimLike);
+                        });
+                });
+            })
+            ->when(
+                in_array($claimStatus, ['claimed', 'partial'], true),
+                fn ($q) => $q->where('status', $claimStatus)
+            )
             ->latest('claimed_at')
             ->paginate(PerPage::resolve($request, 10, 'claims_per_page'), ['*'], 'claims_page')
             ->withQueryString();
@@ -122,7 +213,7 @@ class FreeSupplyController extends Controller
             ? StudentClaim::query()
                 ->with([
                     'campaign:id,name',
-                    'student:id,student_number,lrn,first_name,middle_name,last_name,suffix,grade_level,strand,section',
+                    $studentRelation,
                     'releaser:id,name',
                     'items.product:id,name,sku,unit_of_measure',
                 ])
@@ -133,24 +224,28 @@ class FreeSupplyController extends Controller
             ->whereIn('key', ['school_name', 'school_logo', 'receipt_header'])
             ->pluck('value', 'key');
 
+        $formatStudent = fn (Student $s) => [
+            'id' => $s->id,
+            'student_number' => $s->student_number,
+            'lrn' => $s->lrn,
+            'full_name' => $s->full_name,
+            'suffix' => $s->suffix,
+            'grade_level' => $s->grade_level,
+            'strand' => $s->strand,
+            'section' => $s->section,
+        ];
+
         return Inertia::render('staff/free-supplies/index', [
             'search' => $search,
-            'matchedStudents' => $matchedStudents->map(fn ($s) => [
-                'id' => $s->id,
-                'student_number' => $s->student_number,
-                'full_name' => $s->full_name,
-                'grade_level' => $s->grade_level,
-                'section' => $s->section,
-            ]),
-            'selectedStudent' => $student ? [
-                'id' => $student->id,
-                'student_number' => $student->student_number,
-                'full_name' => $student->full_name,
-                'grade_level' => $student->grade_level,
-                'section' => $student->section,
-            ] : null,
+            'matchedStudents' => $matchedStudents->map($formatStudent),
+            'selectedStudent' => $student ? $formatStudent($student) : null,
             'eligibleCampaigns' => $eligibleCampaigns,
+            'scheduledCampaignNotices' => $scheduledCampaignNotices,
             'myClaims' => $myClaims,
+            'claimFilters' => [
+                'claim_search' => $claimSearch,
+                'claim_status' => $claimStatus,
+            ],
             'lastSlip' => $lastSlip,
             'branding' => [
                 'school_name' => $settings['school_name'] ?? 'StockSync Academy',
@@ -169,7 +264,9 @@ class FreeSupplyController extends Controller
             studentId: $data['student_id'],
             releaseItems: $data['items'],
             remarks: $data['remarks'] ?? null,
-            staff: $request->user()
+            staff: $request->user(),
+            receivedByName: $data['received_by_name'] ?? null,
+            signatureData: $data['signature_data'] ?? null
         );
 
         return back()

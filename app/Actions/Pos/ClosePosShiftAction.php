@@ -2,10 +2,12 @@
 
 namespace App\Actions\Pos;
 
+use App\Enums\AdjustmentStatus;
 use App\Enums\PosSaleStatus;
 use App\Enums\PosShiftStatus;
 use App\Models\PosSale;
 use App\Models\PosShift;
+use App\Models\PosVoidRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Realtime\RealtimeBroadcaster;
@@ -27,6 +29,17 @@ class ClosePosShiftAction
             if (! $shift) {
                 throw ValidationException::withMessages([
                     'shift' => 'No open shift found to close.',
+                ]);
+            }
+
+            $pendingVoidsCount = PosVoidRequest::query()
+                ->where('status', AdjustmentStatus::PENDING)
+                ->whereHas('sale', fn ($q) => $q->where('pos_shift_id', $shift->id))
+                ->count();
+
+            if ($pendingVoidsCount > 0) {
+                throw ValidationException::withMessages([
+                    'shift' => "Cannot close shift {$shift->shift_number} while {$pendingVoidsCount} pending void request(s) await Head review.",
                 ]);
             }
 

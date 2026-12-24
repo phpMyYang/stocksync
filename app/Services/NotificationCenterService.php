@@ -35,22 +35,40 @@ class NotificationCenterService
         }
     }
 
-    public static function notifyStaffWithPermission(string $permissionColumn, array $payload): void
+    /**
+     * @return array<int, string>
+     */
+    public static function staffIdsWithPermission(string $permissionColumn): array
     {
         try {
-            if (! Schema::hasTable('workspace_notifications')) {
-                return;
-            }
-            $userIds = User::query()
+            return User::query()
                 ->where('role', UserRole::STAFF)
                 ->where('is_active', true)
                 ->whereHas('staffPermissions', fn ($q) => $q->where($permissionColumn, true))
                 ->pluck('id')
+                ->map(fn ($id) => (string) $id)
                 ->all();
+        } catch (Throwable) {
+            return [];
+        }
+    }
 
+    /**
+     * @return array<int, string>
+     */
+    public static function notifyStaffWithPermission(string $permissionColumn, array $payload): array
+    {
+        try {
+            if (! Schema::hasTable('workspace_notifications')) {
+                return [];
+            }
+            $userIds = self::staffIdsWithPermission($permissionColumn);
             self::notifyUsers($userIds, $payload);
+
+            return $userIds;
         } catch (Throwable) {
             // Never interrupt core transactions
+            return [];
         }
     }
 

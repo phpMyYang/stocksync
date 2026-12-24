@@ -615,3 +615,15 @@ body::-webkit-scrollbar-track {
         page-break-inside: avoid !important;
     }
 }
+
+/* Hide Sileo toasts in print previews and printed receipts/slips/reports */
+@media print {
+    [data-sileo-viewport],
+    [data-sileo-toast],
+    [data-sileo-canvas],
+    section[aria-label*="Notification"] {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+    }
+}

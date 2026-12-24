@@ -19,6 +19,7 @@ import {
     SlidersHorizontal,
 } from 'lucide-react';
 import EmptyState from '../ui/EmptyState';
+import { canStaffAccessHref } from '../../lib/staffRouteAccess';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 const ICON_MAP = {
@@ -227,9 +228,15 @@ export default function NotificationsBell() {
             await markSingleRead(item);
         }
         setOpen(false);
-        if (item.href) {
-            router.visit(item.href);
+        if (!item.href) return;
+        if (!canStaffAccessHref(userRole, userPerms, item.href)) {
+            sileo.warning({
+                title: t('notif.staff.module_locked_title'),
+                description: t('notif.staff.module_locked_desc'),
+            });
+            return;
         }
+        router.visit(item.href);
     };
 
     const handleMarkAllRead = async () => {

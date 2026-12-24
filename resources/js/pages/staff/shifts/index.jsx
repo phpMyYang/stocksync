@@ -1,5 +1,15 @@
-import { useState } from 'react';
-import { Banknote, Clock, Receipt, ShoppingBag, ShoppingCart } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { router, usePage } from '@inertiajs/react';
+import {
+    Banknote,
+    Clock,
+    Filter,
+    Receipt,
+    RotateCcw,
+    Search,
+    ShoppingBag,
+    ShoppingCart,
+} from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import ReceiptModal from '../../../components/pos/ReceiptModal';
 import { ServerPagination } from '../../../components/ui/Pagination';
@@ -7,6 +17,8 @@ import { getRowOffset } from '../../../components/ui/TableUtils';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader, KpiCard } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
+import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
 import {
     formatCompactCurrency,
     formatCompactNumber,
@@ -18,11 +30,21 @@ import { usePreferences } from '../../../contexts/PreferencesContext';
 export default function StaffShiftsIndex({
     shifts = null,
     sales = null,
+    filters = {},
     summary = {},
     branding = {},
 }) {
+    const { auth } = usePage().props;
     const { t } = usePreferences();
+    const canAccessPos = Boolean(auth?.permissions?.can_access_pos);
+
     const [selectedReceipt, setSelectedReceipt] = useState(null);
+    const [shiftSearch, setShiftSearch] = useState(filters.shift_search || '');
+    const [shiftStatus, setShiftStatus] = useState(filters.shift_status || '');
+    const [saleSearch, setSaleSearch] = useState(filters.sale_search || '');
+    const [saleStatus, setSaleStatus] = useState(filters.sale_status || '');
+    const firstRender = useRef(true);
+
     const shiftRows = Array.isArray(shifts) ? shifts : shifts?.data || [];
     const saleRows = Array.isArray(sales) ? sales : sales?.data || [];
     const shiftOffset = getRowOffset(shifts);
@@ -33,6 +55,48 @@ export default function StaffShiftsIndex({
         const translated = t(key);
         return translated === key ? st : translated;
     };
+
+    const shiftStatusOptions = useMemo(
+        () => [
+            { value: '', label: t('staff.shifts.status_all') },
+            { value: 'open', label: t('status.open') },
+            { value: 'closed', label: t('status.closed') },
+            { value: 'verified', label: t('status.verified') },
+        ],
+        [t]
+    );
+
+    const saleStatusOptions = useMemo(
+        () => [
+            { value: '', label: t('staff.shifts.status_all') },
+            { value: 'completed', label: t('status.completed') },
+            { value: 'voided', label: t('status.voided') },
+        ],
+        [t]
+    );
+
+    useEffect(() => {
+        if (firstRender.current) {
+            firstRender.current = false;
+            return;
+        }
+        const timer = setTimeout(() => {
+            const params = {};
+            if (shiftSearch.trim()) params.shift_search = shiftSearch.trim();
+            if (shiftStatus) params.shift_status = shiftStatus;
+            if (saleSearch.trim()) params.sale_search = saleSearch.trim();
+            if (saleStatus) params.sale_status = saleStatus;
+            router.get('/staff/shifts', params, {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [shiftSearch, shiftStatus, saleSearch, saleStatus]);
+
+    const hasShiftFilters = Boolean(shiftSearch.trim() || shiftStatus);
+    const hasSaleFilters = Boolean(saleSearch.trim() || saleStatus);
 
     return (
         <AppLayout title="My Shift & Transaction Log">
@@ -63,7 +127,46 @@ export default function StaffShiftsIndex({
                         subtitle={t('staff.shifts.history_sub')}
                         tone="blue"
                     />
-                    <div className="ss-card-body">
+                    <div className="ss-card-body space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                            <div className="flex-1 min-w-0">
+                                <FieldLabel icon={Search} size="xs">
+                                    {t('staff.shifts.col_shift')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    value={shiftSearch}
+                                    onChange={(e) => setShiftSearch(e.target.value)}
+                                    placeholder={t('staff.shifts.search_shifts_placeholder')}
+                                    className="ss-input"
+                                />
+                            </div>
+                            <div className="w-full sm:w-56 shrink-0">
+                                <FieldLabel icon={Filter} size="xs">
+                                    {t('staff.shifts.col_status')}
+                                </FieldLabel>
+                                <PremiumSelect
+                                    value={shiftStatus}
+                                    onChange={setShiftStatus}
+                                    options={shiftStatusOptions}
+                                    placeholder={t('staff.shifts.status_all')}
+                                />
+                            </div>
+                            {hasShiftFilters && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setShiftSearch('');
+                                        setShiftStatus('');
+                                    }}
+                                    className="ss-btn shrink-0 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    {t('staff.shifts.clear_filters')}
+                                </button>
+                            )}
+                        </div>
+
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[720px]">
                                 <thead>
@@ -146,14 +249,40 @@ export default function StaffShiftsIndex({
                                                 <EmptyState
                                                     icon={Clock}
                                                     tone="blue"
-                                                    title={t('staff.shifts.empty_title')}
-                                                    description={t('staff.shifts.empty_desc')}
-                                                    action={{
-                                                        label: t('staff.shifts.open_pos_btn'),
-                                                        icon: ShoppingCart,
-                                                        variant: 'secondary',
-                                                        href: '/staff/pos',
-                                                    }}
+                                                    title={
+                                                        hasShiftFilters
+                                                            ? t('staff.shifts.filtered_empty_title')
+                                                            : t('staff.shifts.empty_title')
+                                                    }
+                                                    description={
+                                                        hasShiftFilters
+                                                            ? t('staff.shifts.filtered_empty_desc')
+                                                            : t('staff.shifts.empty_desc')
+                                                    }
+                                                    action={
+                                                        hasShiftFilters
+                                                            ? {
+                                                                  label: t(
+                                                                      'staff.shifts.clear_filters'
+                                                                  ),
+                                                                  icon: RotateCcw,
+                                                                  variant: 'outline',
+                                                                  onClick: () => {
+                                                                      setShiftSearch('');
+                                                                      setShiftStatus('');
+                                                                  },
+                                                              }
+                                                            : canAccessPos
+                                                              ? {
+                                                                    label: t(
+                                                                        'staff.shifts.open_pos_btn'
+                                                                    ),
+                                                                    icon: ShoppingCart,
+                                                                    variant: 'secondary',
+                                                                    href: '/staff/pos',
+                                                                }
+                                                              : null
+                                                    }
                                                 />
                                             </td>
                                         </tr>
@@ -177,7 +306,46 @@ export default function StaffShiftsIndex({
                         subtitle={t('staff.shifts.receipts_sub')}
                         tone="emerald"
                     />
-                    <div className="ss-card-body">
+                    <div className="ss-card-body space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                            <div className="flex-1 min-w-0">
+                                <FieldLabel icon={Search} size="xs">
+                                    {t('staff.shifts.col_receipt')}
+                                </FieldLabel>
+                                <input
+                                    type="text"
+                                    value={saleSearch}
+                                    onChange={(e) => setSaleSearch(e.target.value)}
+                                    placeholder={t('staff.shifts.search_sales_placeholder')}
+                                    className="ss-input"
+                                />
+                            </div>
+                            <div className="w-full sm:w-56 shrink-0">
+                                <FieldLabel icon={Filter} size="xs">
+                                    {t('staff.shifts.col_status')}
+                                </FieldLabel>
+                                <PremiumSelect
+                                    value={saleStatus}
+                                    onChange={setSaleStatus}
+                                    options={saleStatusOptions}
+                                    placeholder={t('staff.shifts.status_all')}
+                                />
+                            </div>
+                            {hasSaleFilters && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSaleSearch('');
+                                        setSaleStatus('');
+                                    }}
+                                    className="ss-btn shrink-0 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    {t('staff.shifts.clear_filters')}
+                                </button>
+                            )}
+                        </div>
+
                         <div className="ss-table-wrap">
                             <table className="ss-table min-w-[680px]">
                                 <thead>
@@ -237,10 +405,31 @@ export default function StaffShiftsIndex({
                                                 <EmptyState
                                                     icon={Receipt}
                                                     tone="slate"
-                                                    title={t('staff.shifts.receipts_empty_title')}
-                                                    description={t(
-                                                        'staff.shifts.receipts_empty_desc'
-                                                    )}
+                                                    title={
+                                                        hasSaleFilters
+                                                            ? t('staff.shifts.filtered_empty_title')
+                                                            : t('staff.shifts.receipts_empty_title')
+                                                    }
+                                                    description={
+                                                        hasSaleFilters
+                                                            ? t('staff.shifts.filtered_empty_desc')
+                                                            : t('staff.shifts.receipts_empty_desc')
+                                                    }
+                                                    action={
+                                                        hasSaleFilters
+                                                            ? {
+                                                                  label: t(
+                                                                      'staff.shifts.clear_filters'
+                                                                  ),
+                                                                  icon: RotateCcw,
+                                                                  variant: 'outline',
+                                                                  onClick: () => {
+                                                                      setSaleSearch('');
+                                                                      setSaleStatus('');
+                                                                  },
+                                                              }
+                                                            : null
+                                                    }
                                                 />
                                             </td>
                                         </tr>

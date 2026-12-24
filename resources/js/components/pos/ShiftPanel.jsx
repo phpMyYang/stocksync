@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { Banknote, Lock, PlayCircle, StickyNote, X } from 'lucide-react';
+import { AlertTriangle, Banknote, Lock, PlayCircle, StickyNote, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
 import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
@@ -98,7 +98,7 @@ export function OpenShiftCard() {
     );
 }
 
-export function CloseShiftModal({ shift, onClose }) {
+export function CloseShiftModal({ shift, pendingVoidsCount = 0, onClose }) {
     const { t } = usePreferences();
     const confirm = useConfirm();
     const form = useForm({
@@ -108,6 +108,7 @@ export function CloseShiftModal({ shift, onClose }) {
 
     if (!shift) return null;
 
+    const hasPendingVoids = pendingVoidsCount > 0;
     const declaredNum = Number(form.data.declared_cash || 0);
     const expectedNum = Number(shift.expected_cash || 0);
     const previewVariance = declaredNum - expectedNum;
@@ -115,6 +116,7 @@ export function CloseShiftModal({ shift, onClose }) {
 
     const submit = async (e) => {
         e.preventDefault();
+        if (hasPendingVoids) return;
         const ok = await confirm({
             title: t('pos.close.confirm_title'),
             message: t('pos.close.confirm_msg'),
@@ -145,6 +147,21 @@ export function CloseShiftModal({ shift, onClose }) {
                     </strong>
                 </p>
 
+                {hasPendingVoids && (
+                    <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800 flex items-start gap-2">
+                        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+                        <span>
+                            {t('pos.close.pending_void_block', { count: pendingVoidsCount })}
+                        </span>
+                    </div>
+                )}
+
+                {form.errors.shift && (
+                    <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 font-medium">
+                        {form.errors.shift}
+                    </div>
+                )}
+
                 <form onSubmit={submit} className="mt-4 space-y-4">
                     <div>
                         <FieldLabel icon={Banknote} required>
@@ -155,9 +172,10 @@ export function CloseShiftModal({ shift, onClose }) {
                             step="0.01"
                             min="0"
                             required
+                            disabled={hasPendingVoids}
                             value={form.data.declared_cash}
                             onChange={(e) => form.setData('declared_cash', e.target.value)}
-                            className="ss-input text-base font-mono font-bold"
+                            className="ss-input text-base font-mono font-bold disabled:opacity-60"
                             placeholder="0.00"
                         />
                         {form.data.declared_cash !== '' && (
@@ -182,10 +200,11 @@ export function CloseShiftModal({ shift, onClose }) {
                         <textarea
                             rows={2}
                             maxLength={300}
+                            disabled={hasPendingVoids}
                             value={form.data.notes}
                             onChange={(e) => form.setData('notes', e.target.value)}
                             placeholder={t('pos.close.notes_placeholder')}
-                            className="ss-textarea"
+                            className="ss-textarea disabled:opacity-60"
                         />
                     </div>
 
@@ -200,8 +219,8 @@ export function CloseShiftModal({ shift, onClose }) {
                         </button>
                         <button
                             type="submit"
-                            disabled={form.processing}
-                            className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
+                            disabled={form.processing || hasPendingVoids}
+                            className="ss-btn bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-50"
                         >
                             <Lock className="h-3.5 w-3.5" />
                             {form.processing ? t('pos.close.closing') : t('pos.close.submit_btn')}

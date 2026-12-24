@@ -300,9 +300,9 @@ const PAGE_META_RULES = [
         tone: 'violet',
         title_fil: 'Paglabas ng Libreng Supply para sa Estudyante',
         description:
-            'Scan Student IDs or LRNs to release eligible free supply kits with double-claim protection.',
+            'Search by Student Number, LRN, or name to release eligible free supply kits with double-claim protection.',
         description_fil:
-            'I-scan ang Student ID o LRN upang ibigay ang libreng supply kit na may double-claim protection.',
+            'Maghanap gamit ang Student Number, LRN, o pangalan upang ibigay ang libreng supply kit na may double-claim protection.',
     },
     {
         match: '/staff/quick-guide',

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { sileo } from 'sileo';
-import { PackageSearch, Plus, RotateCcw, ScanBarcode, Search } from 'lucide-react';
+import { Layers, Package, PackageSearch, Plus, RotateCcw, ScanBarcode, Search } from 'lucide-react';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import PremiumSelect from '../../../components/ui/PremiumSelect';
 import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import AppLayout from '../../../layouts/AppLayout';
@@ -19,16 +20,21 @@ import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function StaffPosIndex({
     activeShift = null,
+    shiftStats = {},
     products = [],
+    scanCatalog = [],
+    categories = [],
     shiftSales = [],
     heads = [],
     branding = {},
     lastReceipt = null,
     search: initialSearch = '',
+    categoryId: initialCategoryId = '',
 }) {
     const user = usePage().props.auth?.user;
     const { t } = usePreferences();
     const [search, setSearch] = useState(initialSearch);
+    const [categoryId, setCategoryId] = useState(initialCategoryId);
     const [scanCode, setScanCode] = useState('');
     const [cart, setCart] = useState([]);
     const [customerName, setCustomerName] = useState('');
@@ -39,7 +45,19 @@ export default function StaffPosIndex({
     const [voidTarget, setVoidTarget] = useState(null);
     const firstRender = useRef(true);
     const confirm = useConfirm();
-    const productPagination = useClientPagination(products, 12, `${search}|${products.length}`);
+    const productPagination = useClientPagination(
+        products,
+        12,
+        `${search}|${categoryId}|${products.length}`
+    );
+
+    const categoryOptions = useMemo(
+        () => [
+            { value: '', label: t('pos.category_all') },
+            ...categories.map((c) => ({ value: c.id, label: c.name })),
+        ],
+        [categories, t]
+    );
 
     useEffect(() => {
         if (lastReceipt) {
@@ -53,13 +71,16 @@ export default function StaffPosIndex({
             return;
         }
         const timer = setTimeout(() => {
-            router.get('/staff/pos', search ? { search } : {}, {
+            const params = {};
+            if (search.trim()) params.search = search.trim();
+            if (categoryId) params.category_id = categoryId;
+            router.get('/staff/pos', params, {
                 preserveState: true,
                 replace: true,
             });
         }, 300);
         return () => clearTimeout(timer);
-    }, [search]);
+    }, [search, categoryId]);
 
     const addToCart = (product) => {
         if (product.stock_quantity <= 0) {
@@ -108,7 +129,8 @@ export default function StaffPosIndex({
         const code = scanCode.trim().toLowerCase();
         if (!code) return;
 
-        const match = products.find(
+        const lookupPool = scanCatalog.length > 0 ? scanCatalog : products;
+        const match = lookupPool.find(
             (p) => (p.barcode && p.barcode.toLowerCase() === code) || p.sku.toLowerCase() === code
         );
 
@@ -151,6 +173,7 @@ export default function StaffPosIndex({
 
     const tenderedNum = Number(amountTendered || 0);
     const changeAmount = Math.max(0, tenderedNum - cartTotal);
+    const hasFilter = Boolean(search.trim() || categoryId);
 
     const submitCheckout = async (e) => {
         e.preventDefault();
@@ -209,12 +232,13 @@ export default function StaffPosIndex({
                     <>
                         <PosShiftStatusBar
                             activeShift={activeShift}
+                            shiftStats={shiftStats}
                             onEndShift={() => setShowCloseModal(true)}
                         />
 
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
                             <div className="lg:col-span-2 space-y-4">
-                                <div className="ss-card p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div className="ss-card p-4 space-y-3.5">
                                     <div>
                                         <FieldLabel icon={ScanBarcode}>
                                             {t('pos.scanner_label')}
@@ -225,28 +249,43 @@ export default function StaffPosIndex({
                                                 value={scanCode}
                                                 onChange={(e) => setScanCode(e.target.value)}
                                                 placeholder={t('pos.scanner_placeholder')}
-                                                className="ss-input flex-1 border-emerald-300 bg-emerald-50/40 font-mono"
+                                                className="ss-input flex-1 min-w-0 border-emerald-300 bg-emerald-50/40 font-mono"
                                             />
                                             <button
                                                 type="submit"
-                                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
+                                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 px-4"
                                             >
                                                 <Plus className="h-3.5 w-3.5" />
                                                 {t('pos.add_btn')}
                                             </button>
                                         </form>
                                     </div>
-                                    <div>
-                                        <FieldLabel icon={Search}>
-                                            {t('pos.search_label')}
-                                        </FieldLabel>
-                                        <input
-                                            type="text"
-                                            value={search}
-                                            onChange={(e) => setSearch(e.target.value)}
-                                            placeholder={t('pos.search_placeholder')}
-                                            className="ss-input"
-                                        />
+                                    <div className="pt-3 border-t border-emerald-100 flex flex-col sm:flex-row sm:items-end gap-3">
+                                        <div className="flex-1 min-w-0">
+                                            <FieldLabel icon={Search}>
+                                                {t('pos.search_label')}
+                                            </FieldLabel>
+                                            <input
+                                                type="text"
+                                                value={search}
+                                                onChange={(e) => setSearch(e.target.value)}
+                                                placeholder={t('pos.search_placeholder')}
+                                                className="ss-input"
+                                            />
+                                        </div>
+                                        <div className="w-full sm:w-56 shrink-0">
+                                            <FieldLabel icon={Layers}>
+                                                {t('pos.category_label')}
+                                            </FieldLabel>
+                                            <PremiumSelect
+                                                searchable
+                                                value={categoryId}
+                                                onChange={setCategoryId}
+                                                options={categoryOptions}
+                                                placeholder={t('pos.category_all')}
+                                                searchPlaceholder={t('pos.category_search')}
+                                            />
+                                        </div>
                                     </div>
                                 </div>
 
@@ -259,18 +298,31 @@ export default function StaffPosIndex({
                                             onClick={() => addToCart(p)}
                                             className="text-left ss-card hover:border-emerald-400 disabled:opacity-50 p-3.5 transition cursor-pointer flex flex-col justify-between"
                                         >
-                                            <div>
-                                                <div className="flex items-start justify-between gap-2">
-                                                    <span className="font-semibold text-sm text-slate-900 line-clamp-2">
-                                                        {p.name}
+                                            <div className="flex items-start gap-2.5">
+                                                {p.image_path ? (
+                                                    <img
+                                                        src={`/storage/${p.image_path}`}
+                                                        alt={p.name}
+                                                        className="h-10 w-10 rounded-lg object-cover border border-emerald-100 shrink-0"
+                                                    />
+                                                ) : (
+                                                    <span className="h-10 w-10 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 inline-flex items-center justify-center shrink-0">
+                                                        <Package className="h-4 w-4" />
                                                     </span>
-                                                    <span className="ss-money text-sm font-bold text-emerald-700 shrink-0">
-                                                        {formatCurrency(p.selling_price)}
-                                                    </span>
+                                                )}
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <span className="font-semibold text-sm text-slate-900 line-clamp-2">
+                                                            {p.name}
+                                                        </span>
+                                                        <span className="ss-money text-sm font-bold text-emerald-700 shrink-0">
+                                                            {formatCurrency(p.selling_price)}
+                                                        </span>
+                                                    </div>
+                                                    <p className="font-mono text-[11px] text-slate-400 mt-0.5 truncate">
+                                                        {p.sku}
+                                                    </p>
                                                 </div>
-                                                <p className="font-mono text-[11px] text-slate-400 mt-0.5 truncate">
-                                                    {p.sku}
-                                                </p>
                                             </div>
                                             <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
                                                 <span className="text-slate-500 truncate min-w-0">
@@ -296,22 +348,25 @@ export default function StaffPosIndex({
                                                 icon={PackageSearch}
                                                 tone="amber"
                                                 title={
-                                                    search
+                                                    hasFilter
                                                         ? t('pos.empty_search_title')
                                                         : t('pos.empty_catalog_title')
                                                 }
                                                 description={
-                                                    search
+                                                    hasFilter
                                                         ? t('pos.empty_search_desc')
                                                         : t('pos.empty_catalog_desc')
                                                 }
                                                 action={
-                                                    search
+                                                    hasFilter
                                                         ? {
                                                               label: t('pos.clear_search'),
                                                               icon: RotateCcw,
                                                               variant: 'outline',
-                                                              onClick: () => setSearch(''),
+                                                              onClick: () => {
+                                                                  setSearch('');
+                                                                  setCategoryId('');
+                                                              },
                                                           }
                                                         : null
                                                 }
@@ -368,7 +423,11 @@ export default function StaffPosIndex({
             <VoidSaleModal sale={voidTarget} heads={heads} onClose={() => setVoidTarget(null)} />
 
             {showCloseModal && (
-                <CloseShiftModal shift={activeShift} onClose={() => setShowCloseModal(false)} />
+                <CloseShiftModal
+                    shift={activeShift}
+                    pendingVoidsCount={shiftStats.pending_voids_count || 0}
+                    onClose={() => setShowCloseModal(false)}
+                />
             )}
         </AppLayout>
     );

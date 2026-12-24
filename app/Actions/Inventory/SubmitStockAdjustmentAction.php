@@ -48,13 +48,16 @@ class SubmitStockAdjustmentAction
             $requester
         );
 
-        RealtimeBroadcaster::notifyHead(
-            type: 'inventory.adjustment_requested',
-            title: 'Pending Stock Adjustment',
-            message: "{$requester->name} submitted {$adjustment->reference_number} for {$product->name} (".($delta > 0 ? "+{$delta}" : (string) $delta).').',
-            severity: 'warning',
-            meta: ['reference_number' => $adjustment->reference_number]
-        );
+        if ($requester->isStaff()) {
+            $signedDelta = $delta > 0 ? "+{$delta}" : (string) $delta;
+            RealtimeBroadcaster::notifyHead(
+                type: 'inventory.adjustment_requested',
+                title: 'Stock Adjustment Request',
+                message: "{$requester->name} submitted a {$type->value} adjustment ({$signedDelta}) for {$product->name} [{$adjustment->reference_number}].",
+                severity: 'warning',
+                meta: ['reference_number' => $adjustment->reference_number, 'adjustment_id' => $adjustment->id]
+            );
+        }
 
         return $adjustment;
     }

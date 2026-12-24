@@ -7,12 +7,14 @@ use App\Actions\Pos\OpenPosShiftAction;
 use App\Actions\Pos\ProcessPosSaleAction;
 use App\Actions\Pos\VoidPosSaleAction;
 use App\Enums\AdjustmentStatus;
+use App\Enums\PosSaleStatus;
 use App\Enums\PosShiftStatus;
 use App\Enums\ProductType;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pos\StorePosSaleRequest;
 use App\Http\Requests\Pos\VoidPosSaleRequest;
+use App\Models\Category;
 use App\Models\PosSale;
 use App\Models\PosShift;
 use App\Models\PosVoidRequest;
@@ -33,25 +35,46 @@ class PosController extends Controller
     {
         $user = $request->user();
         $search = trim($request->string('search')->toString());
+        $categoryId = trim($request->string('category_id')->toString());
+        $like = $search !== '' ? '%'.addcslashes($search, '%_\\').'%' : null;
 
         $activeShift = PosShift::query()
             ->where('user_id', $user->id)
             ->where('status', PosShiftStatus::OPEN)
             ->first();
 
+        $productCols = ['id', 'category_id', 'sku', 'barcode', 'name', 'image_path', 'unit_of_measure', 'selling_price', 'stock_quantity'];
+
         $products = Product::query()
             ->with('category:id,name')
             ->where('is_active', true)
             ->where('product_type', ProductType::SCHOOL_SUPPLY_SALE)
-            ->when($search !== '', function ($q) use ($search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('name', 'like', "%{$search}%")
-                        ->orWhere('sku', 'like', "%{$search}%")
-                        ->orWhere('barcode', 'like', "%{$search}%");
+            ->when($categoryId !== '', fn ($q) => $q->where('category_id', $categoryId))
+            ->when($like !== null, function ($q) use ($like) {
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('sku', 'like', $like)
+                        ->orWhere('barcode', 'like', $like);
                 });
             })
             ->orderBy('name')
-            ->get(['id', 'category_id', 'sku', 'barcode', 'name', 'image_path', 'unit_of_measure', 'selling_price', 'stock_quantity']);
+            ->get($productCols);
+
+        // Full active POS catalog so USB barcode scan always resolves even under active search/category filters
+        $scanCatalog = ($search === '' && $categoryId === '')
+            ? $products
+            : Product::query()
+                ->with('category:id,name')
+                ->where('is_active', true)
+                ->where('product_type', ProductType::SCHOOL_SUPPLY_SALE)
+                ->orderBy('name')
+                ->get($productCols);
+
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->whereHas('products', fn ($q) => $q->where('is_active', true)->where('product_type', ProductType::SCHOOL_SUPPLY_SALE))
+            ->orderBy('name')
+            ->get(['id', 'name']);
 
         $shiftSales = $activeShift
             ? PosSale::query()
@@ -61,6 +84,25 @@ class PosController extends Controller
                 ->paginate(PerPage::resolve($request, 10, 'sales_per_page'), ['*'], 'sales_page')
                 ->withQueryString()
             : null;
+
+        $shiftStats = $activeShift ? [
+            'completed_count' => PosSale::query()
+                ->where('pos_shift_id', $activeShift->id)
+                ->where('status', PosSaleStatus::COMPLETED)
+                ->count(),
+            'voided_count' => PosSale::query()
+                ->where('pos_shift_id', $activeShift->id)
+                ->where('status', PosSaleStatus::VOIDED)
+                ->count(),
+            'pending_voids_count' => PosVoidRequest::query()
+                ->where('status', AdjustmentStatus::PENDING)
+                ->whereHas('sale', fn ($q) => $q->where('pos_shift_id', $activeShift->id))
+                ->count(),
+        ] : [
+            'completed_count' => 0,
+            'voided_count' => 0,
+            'pending_voids_count' => 0,
+        ];
 
         $heads = User::query()
             ->where('role', UserRole::HEAD)
@@ -82,7 +124,10 @@ class PosController extends Controller
 
         return Inertia::render('staff/pos/index', [
             'activeShift' => $activeShift,
+            'shiftStats' => $shiftStats,
             'products' => $products,
+            'scanCatalog' => $scanCatalog,
+            'categories' => $categories,
             'shiftSales' => $shiftSales,
             'heads' => $heads,
             'branding' => [
@@ -93,6 +138,7 @@ class PosController extends Controller
             ],
             'lastReceipt' => $lastReceipt,
             'search' => $search,
+            'categoryId' => $categoryId,
         ]);
     }
 
@@ -135,6 +181,15 @@ class PosController extends Controller
             abort(403, 'You can only request voids for your own sales.');
         }
 
+        $sale->loadMissing('shift');
+        if ($sale->shift && $sale->shift->status === PosShiftStatus::VERIFIED) {
+            return back()->with('error', "Receipt {$sale->receipt_number} belongs to a verified shift and can no longer be voided.");
+        }
+
+        if ($sale->status !== PosSaleStatus::COMPLETED) {
+            return back()->with('error', "Receipt {$sale->receipt_number} is already voided.");
+        }
+
         $data = $request->validated();
 
         if ($data['mode'] === 'pin') {
@@ -175,10 +230,10 @@ class PosController extends Controller
 
         RealtimeBroadcaster::notifyHead(
             type: 'pos.void_requested',
-            title: 'POS Void Request',
-            message: "{$request->user()->name} requested a void for {$sale->receipt_number} (₱".number_format((float) $sale->total_amount, 2).').',
+            title: 'POS Void Approval Request',
+            message: "{$request->user()->name} requested a void for receipt {$sale->receipt_number} (₱".number_format((float) $sale->total_amount, 2).').',
             severity: 'warning',
-            meta: ['receipt_number' => $sale->receipt_number]
+            meta: ['receipt_number' => $sale->receipt_number, 'void_request_id' => $voidReq->id]
         );
 
         return back()->with('info', "Void request for {$sale->receipt_number} sent to Head for approval.");

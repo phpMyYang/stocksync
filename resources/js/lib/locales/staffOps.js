@@ -29,7 +29,7 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.stock.unit_cost_placeholder': 'Optional cost...',
         'staff.stock.dir_label': 'Direction',
 
-        'staff.stock.adj_title': 'Report Damaged / Missing Item (Head Approval)',
+        'staff.stock.adj_title': 'Report Damaged / Missing Item',
         'staff.stock.adj_sub': 'Submit stock variance reports for Operations Head review',
         'staff.stock.issue_type': 'Issue Type',
         'staff.stock.issue_placeholder': 'Select issue type...',
@@ -225,7 +225,7 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.stock.unit_cost_placeholder': 'Opsyonal na halaga...',
         'staff.stock.dir_label': 'Direksyon',
 
-        'staff.stock.adj_title': 'Iulat ang Sira / Nawawalang Gamit (Para sa Head)',
+        'staff.stock.adj_title': 'Iulat ang Sira / Nawawalang Gamit',
         'staff.stock.adj_sub': 'Magsumite ng ulat ng adjustment para suriin ng Operations Head',
         'staff.stock.issue_type': 'Uri ng Isyu',
         'staff.stock.issue_placeholder': 'Piliin ang uri ng isyu...',

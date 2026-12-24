@@ -86,6 +86,11 @@ export function useRealtimeEvents(user) {
                         event.title || 'Module Access Revoked',
                         'Access to this module was disabled. Returning to your dashboard.'
                     );
+                    window.dispatchEvent(
+                        new CustomEvent('stocksync:notifications-sync', {
+                            detail: { suppressToast: true },
+                        })
+                    );
                     router.visit('/staff/dashboard', { replace: true });
                     return;
                 }

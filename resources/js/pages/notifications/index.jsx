@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
+import { sileo } from 'sileo';
 import {
     AlertTriangle,
     ArrowUpRight,
@@ -28,6 +29,7 @@ import PremiumSelect from '../../components/ui/PremiumSelect';
 import { CardHeader, KpiCard } from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
 import { formatCompactNumber, formatNumber } from '../../lib/format';
+import { canStaffAccessHref } from '../../lib/staffRouteAccess';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 const ICON_MAP = {
@@ -57,6 +59,9 @@ export default function NotificationsIndex({
     categories = [],
     filters = {},
 }) {
+    const { auth } = usePage().props;
+    const userRole = auth?.user?.role;
+    const userPerms = auth?.permissions || {};
     const { t } = usePreferences();
     const [status, setStatus] = useState(filters.status || 'all');
     const [category, setCategory] = useState(filters.category || '');
@@ -111,6 +116,18 @@ export default function NotificationsIndex({
         router.post('/api/notifications/read-all', {}, { preserveScroll: true });
     };
 
+    const navigateToNotification = (href) => {
+        if (!href) return;
+        if (!canStaffAccessHref(userRole, userPerms, href)) {
+            sileo.warning({
+                title: t('notif.staff.module_locked_title'),
+                description: t('notif.staff.module_locked_desc'),
+            });
+            return;
+        }
+        router.visit(href);
+    };
+
     const openNotification = (item) => {
         if (!item.is_read) {
             router.post(
@@ -118,14 +135,12 @@ export default function NotificationsIndex({
                 {},
                 {
                     preserveScroll: true,
-                    onSuccess: () => {
-                        if (item.href) router.visit(item.href);
-                    },
+                    onSuccess: () => navigateToNotification(item.href),
                 }
             );
             return;
         }
-        if (item.href) router.visit(item.href);
+        navigateToNotification(item.href);
     };
 
     return (

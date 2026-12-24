@@ -96,7 +96,15 @@ export const NOTIFICATION_TRANSLATIONS = {
             'Operations Head rejected your void request ({amount}). Sale remains active.',
         'notif.staff.adj_approved_title': 'Stock Adjustment Approved: {ref}',
         'notif.staff.adj_rejected_title': 'Stock Adjustment Rejected: {ref}',
+        'notif.staff.walkin_approved_title': 'Walk-In Request Approved: {ref}',
+        'notif.staff.walkin_approved_body': '{dept} · Approved for {requester}',
+        'notif.staff.walkin_rejected_title': 'Walk-In Request Rejected: {ref}',
+        'notif.staff.walkin_rejected_body': '{dept} · {remarks}',
         'notif.staff.campaign_title': 'New Free Kit Campaign: {name}',
+        'notif.staff.campaign_reopened_title': 'Free Kit Campaign Active: {name}',
+        'notif.staff.module_locked_title': 'Module Access Disabled',
+        'notif.staff.module_locked_desc':
+            'This module is currently disabled for your account. Ask your Operations Head to re-enable it.',
         'notif.staff.campaign_body': 'Open for claiming · Target: {grade}',
         'notif.staff.perms_title': 'Counter Permissions Updated',
         'notif.staff.perms_body':
@@ -212,7 +220,15 @@ export const NOTIFICATION_TRANSLATIONS = {
             'Tinanggihan ng Head ang void request ({amount}). Nananatiling aktibo ang benta.',
         'notif.staff.adj_approved_title': 'Aprubado ang Stock Adjustment: {ref}',
         'notif.staff.adj_rejected_title': 'Tinanggihan ang Stock Adjustment: {ref}',
+        'notif.staff.walkin_approved_title': 'Aprubado ang Walk-In Request: {ref}',
+        'notif.staff.walkin_approved_body': '{dept} · Aprubado para kay {requester}',
+        'notif.staff.walkin_rejected_title': 'Tinanggihan ang Walk-In Request: {ref}',
+        'notif.staff.walkin_rejected_body': '{dept} · {remarks}',
         'notif.staff.campaign_title': 'Bagong Libreng Kit Campaign: {name}',
+        'notif.staff.campaign_reopened_title': 'Aktibo na ang Libreng Kit Campaign: {name}',
+        'notif.staff.module_locked_title': 'Nakapatay ang Access sa Module',
+        'notif.staff.module_locked_desc':
+            'Kasalukuyang naka-disable ang module na ito sa iyong account. Makipag-ugnayan sa iyong Operations Head.',
         'notif.staff.campaign_body': 'Bukas para sa pagkuha · Target: {grade}',
         'notif.staff.perms_title': 'Na-update ang mga Pahintulot sa Counter',
         'notif.staff.perms_body':

@@ -12,6 +12,7 @@ use App\Models\Requisition;
 use App\Models\StaffModulePermission;
 use App\Models\StockAdjustment;
 use App\Models\SystemSetting;
+use App\Services\Realtime\RealtimeBroadcaster;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Queue\Events\JobFailed;
@@ -64,10 +65,12 @@ class NotificationHooksRegistrar
                 return;
             }
             $status = self::enumVal($req->status);
-            $req->loadMissing('department:id,name');
+            $req->load(['department:id,name', 'encoder:id,name,role,is_active']);
+            $deptName = $req->department?->name ?? 'Department';
+            $staffHref = '/staff/requisitions?search='.urlencode($req->reference_number);
 
             if (in_array($status, ['approved', 'partially_approved', 'ready_for_pickup'], true)) {
-                NotificationCenterService::notifyStaffWithPermission('can_release_dept_requisitions', [
+                $notifiedReleasers = NotificationCenterService::notifyStaffWithPermission('can_release_dept_requisitions', [
                     'category' => 'requisition',
                     'tone' => 'emerald',
                     'icon' => 'requisition',
@@ -75,11 +78,80 @@ class NotificationHooksRegistrar
                     'title_params' => ['ref' => $req->reference_number],
                     'body_key' => 'notif.staff.req_ready_body',
                     'body_params' => [
-                        'dept' => $req->department?->name ?? 'Department',
+                        'dept' => $deptName,
                         'requester' => $req->requester_name,
                     ],
-                    'href' => '/staff/requisitions',
+                    'href' => $staffHref,
                 ]);
+
+                foreach ($notifiedReleasers as $staffId) {
+                    RealtimeBroadcaster::notifyStaff(
+                        userId: $staffId,
+                        type: 'requisition.ready',
+                        title: "Ready for Pickup: {$req->reference_number}",
+                        message: "{$deptName} · Approved for {$req->requester_name}.",
+                        severity: 'success',
+                        meta: ['reference_number' => $req->reference_number]
+                    );
+                }
+
+                // Also alert the walk-in encoder if they don't already have release permission
+                $encoder = $req->encoder;
+                if (
+                    $encoder
+                    && $encoder->is_active
+                    && $encoder->role === UserRole::STAFF
+                    && ! in_array((string) $encoder->id, $notifiedReleasers, true)
+                ) {
+                    NotificationCenterService::notifyUsers([$encoder->id], [
+                        'category' => 'requisition',
+                        'tone' => 'emerald',
+                        'icon' => 'requisition',
+                        'title_key' => 'notif.staff.walkin_approved_title',
+                        'title_params' => ['ref' => $req->reference_number],
+                        'body_key' => 'notif.staff.walkin_approved_body',
+                        'body_params' => [
+                            'dept' => $deptName,
+                            'requester' => $req->requester_name,
+                        ],
+                        'href' => $staffHref,
+                    ]);
+
+                    RealtimeBroadcaster::notifyStaff(
+                        userId: (string) $encoder->id,
+                        type: 'requisition.walkin_approved',
+                        title: "Walk-In Request Approved: {$req->reference_number}",
+                        message: "{$deptName} ({$req->requester_name}) was approved by Head.",
+                        severity: 'success',
+                        meta: ['reference_number' => $req->reference_number]
+                    );
+                }
+            } elseif ($status === 'rejected') {
+                $encoder = $req->encoder;
+                if ($encoder && $encoder->is_active && $encoder->role === UserRole::STAFF) {
+                    NotificationCenterService::notifyUsers([$encoder->id], [
+                        'category' => 'requisition',
+                        'tone' => 'rose',
+                        'icon' => 'requisition',
+                        'title_key' => 'notif.staff.walkin_rejected_title',
+                        'title_params' => ['ref' => $req->reference_number],
+                        'body_key' => 'notif.staff.walkin_rejected_body',
+                        'body_params' => [
+                            'dept' => $deptName,
+                            'remarks' => $req->review_remarks ?: 'Rejected by Operations Head',
+                        ],
+                        'href' => $staffHref,
+                    ]);
+
+                    RealtimeBroadcaster::notifyStaff(
+                        userId: (string) $encoder->id,
+                        type: 'requisition.walkin_rejected',
+                        title: "Walk-In Request Rejected: {$req->reference_number}",
+                        message: "{$deptName} · ".($req->review_remarks ?: 'Rejected by Operations Head.'),
+                        severity: 'warning',
+                        meta: ['reference_number' => $req->reference_number]
+                    );
+                }
             } elseif ($status === 'released') {
                 NotificationCenterService::notifyRole(UserRole::HEAD, [
                     'category' => 'requisition',
@@ -89,7 +161,7 @@ class NotificationHooksRegistrar
                     'title_params' => ['ref' => $req->reference_number],
                     'body_key' => 'notif.head.req_released_body',
                     'body_params' => [
-                        'dept' => $req->department?->name ?? 'Department',
+                        'dept' => $deptName,
                         'receiver' => $req->received_by_name ?: $req->requester_name,
                     ],
                     'href' => '/head/requisitions?status=released&search='.urlencode($req->reference_number),
@@ -108,7 +180,7 @@ class NotificationHooksRegistrar
 
             $vr->loadMissing([
                 'sale:id,receipt_number,total_amount',
-                'requester:id,name',
+                'requester:id,name,role,is_active',
                 'approver:id,name',
             ]);
             $receipt = $vr->sale?->receipt_number ?? '-';
@@ -154,12 +226,16 @@ class NotificationHooksRegistrar
             if (! in_array($status, ['approved', 'rejected'], true)) {
                 return;
             }
-            $vr->loadMissing(['sale:id,receipt_number,total_amount', 'requester:id,role']);
-            if ($vr->requester?->role !== UserRole::STAFF) {
+            $vr->load(['sale:id,receipt_number,total_amount', 'requester:id,name,role,is_active']);
+            if ($vr->requester?->role !== UserRole::STAFF || ! $vr->requester->is_active) {
                 return;
             }
 
             $isApproved = $status === 'approved';
+            $receipt = $vr->sale?->receipt_number ?? '-';
+            $amount = '₱'.number_format((float) ($vr->sale?->total_amount ?? 0), 2);
+            $saleStatus = $isApproved ? 'voided' : 'completed';
+
             NotificationCenterService::notifyUsers([$vr->requester->id], [
                 'category' => 'pos',
                 'tone' => $isApproved ? 'emerald' : 'rose',
@@ -167,15 +243,28 @@ class NotificationHooksRegistrar
                 'title_key' => $isApproved
                     ? 'notif.staff.void_approved_title'
                     : 'notif.staff.void_rejected_title',
-                'title_params' => ['receipt' => $vr->sale?->receipt_number ?? '-'],
+                'title_params' => ['receipt' => $receipt],
                 'body_key' => $isApproved
                     ? 'notif.staff.void_approved_body'
                     : 'notif.staff.void_rejected_body',
                 'body_params' => [
-                    'amount' => '₱'.number_format((float) ($vr->sale?->total_amount ?? 0), 2),
+                    'amount' => $amount,
                 ],
-                'href' => '/staff/shifts',
+                'href' => '/staff/shifts?sale_status='.$saleStatus.'&sale_search='.urlencode($receipt),
             ]);
+
+            RealtimeBroadcaster::notifyStaff(
+                userId: (string) $vr->requester->id,
+                type: $isApproved ? 'pos.void_approved' : 'pos.void_rejected',
+                title: $isApproved
+                    ? "Void Approved: {$receipt}"
+                    : "Void Rejected: {$receipt}",
+                message: $isApproved
+                    ? "Operations Head approved your void request ({$amount}). Stock restored."
+                    : "Operations Head rejected your void request ({$amount}).",
+                severity: $isApproved ? 'success' : 'warning',
+                meta: ['receipt_number' => $receipt]
+            );
         });
 
         PosShift::updated(function (PosShift $shift) {
@@ -183,7 +272,7 @@ class NotificationHooksRegistrar
                 return;
             }
             $status = self::enumVal($shift->status);
-            $shift->loadMissing('user:id,name,role');
+            $shift->load('user:id,name,role,is_active');
 
             if ($status === 'closed') {
                 NotificationCenterService::notifyRole(UserRole::HEAD, [
@@ -199,7 +288,8 @@ class NotificationHooksRegistrar
                     ],
                     'href' => '/head/pos?tab=shifts&status=closed&search='.urlencode($shift->shift_number),
                 ]);
-            } elseif ($status === 'verified' && $shift->user?->role === UserRole::STAFF) {
+            } elseif ($status === 'verified' && $shift->user?->role === UserRole::STAFF && $shift->user->is_active) {
+                $amount = '₱'.number_format((float) ($shift->declared_cash ?? $shift->expected_cash ?? 0), 2);
                 NotificationCenterService::notifyUsers([$shift->user->id], [
                     'category' => 'pos',
                     'tone' => 'emerald',
@@ -208,10 +298,19 @@ class NotificationHooksRegistrar
                     'title_params' => ['shift' => $shift->shift_number],
                     'body_key' => 'notif.staff.shift_verified_body',
                     'body_params' => [
-                        'amount' => '₱'.number_format((float) ($shift->declared_cash ?? $shift->expected_cash ?? 0), 2),
+                        'amount' => $amount,
                     ],
-                    'href' => '/staff/shifts',
+                    'href' => '/staff/shifts?shift_status=verified&shift_search='.urlencode($shift->shift_number),
                 ]);
+
+                RealtimeBroadcaster::notifyStaff(
+                    userId: (string) $shift->user->id,
+                    type: 'pos.shift_verified',
+                    title: "Shift Verified: {$shift->shift_number}",
+                    message: "Operations Head verified your remittance ({$amount}).",
+                    severity: 'success',
+                    meta: ['shift_number' => $shift->shift_number]
+                );
             }
         });
     }
@@ -222,7 +321,7 @@ class NotificationHooksRegistrar
             if (self::enumVal($adj->status) !== 'pending') {
                 return;
             }
-            $adj->loadMissing('product:id,name');
+            $adj->loadMissing('product:id,name,sku');
             $delta = (int) $adj->quantity_delta;
             NotificationCenterService::notifyRole(UserRole::HEAD, [
                 'category' => 'inventory',
@@ -247,12 +346,18 @@ class NotificationHooksRegistrar
             if (! in_array($status, ['approved', 'rejected'], true)) {
                 return;
             }
-            $adj->loadMissing(['product:id,name', 'requester:id,role']);
-            if ($adj->requester?->role !== UserRole::STAFF) {
+            $adj->load(['product:id,name,sku', 'requester:id,name,role,is_active']);
+            if ($adj->requester?->role !== UserRole::STAFF || ! $adj->requester->is_active) {
                 return;
             }
 
             $isApproved = $status === 'approved';
+            $signedDelta = ((int) $adj->quantity_delta > 0 ? '+' : '').(int) $adj->quantity_delta;
+            $productName = $adj->product?->name ?? 'Product';
+            $href = $adj->product?->sku
+                ? '/staff/stock-in?search='.urlencode($adj->product->sku)
+                : '/staff/stock-in';
+
             NotificationCenterService::notifyUsers([$adj->requester->id], [
                 'category' => 'inventory',
                 'tone' => $isApproved ? 'emerald' : 'rose',
@@ -263,11 +368,22 @@ class NotificationHooksRegistrar
                 'title_params' => ['ref' => $adj->reference_number],
                 'body_key' => 'notif.head.adj_body',
                 'body_params' => [
-                    'product' => $adj->product?->name ?? 'Product',
-                    'delta' => ((int) $adj->quantity_delta > 0 ? '+' : '').(int) $adj->quantity_delta,
+                    'product' => $productName,
+                    'delta' => $signedDelta,
                 ],
-                'href' => '/staff/stock-in',
+                'href' => $href,
             ]);
+
+            RealtimeBroadcaster::notifyStaff(
+                userId: (string) $adj->requester->id,
+                type: $isApproved ? 'inventory.adjustment_approved' : 'inventory.adjustment_rejected',
+                title: $isApproved
+                    ? "Adjustment Approved: {$adj->reference_number}"
+                    : "Adjustment Rejected: {$adj->reference_number}",
+                message: "{$productName} ({$signedDelta})".($adj->review_remarks ? " — {$adj->review_remarks}" : ''),
+                severity: $isApproved ? 'success' : 'warning',
+                meta: ['reference_number' => $adj->reference_number]
+            );
         });
 
         Product::updated(function (Product $product) {
@@ -307,28 +423,64 @@ class NotificationHooksRegistrar
                 'href' => '/head/inventory/products?search='.urlencode($product->sku),
             ]);
 
-            NotificationCenterService::notifyStaffWithPermission('can_stock_in', [
+            $stockStaffIds = NotificationCenterService::notifyStaffWithPermission('can_stock_in', [
                 ...$base,
                 'href' => '/staff/stock-in?search='.urlencode($product->sku),
             ]);
+
+            foreach ($stockStaffIds as $staffId) {
+                RealtimeBroadcaster::notifyStaff(
+                    userId: $staffId,
+                    type: $crossedOut ? 'inventory.out_of_stock' : 'inventory.low_stock',
+                    title: $crossedOut ? "Out of Stock: {$product->name}" : "Low Stock Alert: {$product->name}",
+                    message: "SKU {$product->sku} · On-hand: {$newQty} / Min: {$min}",
+                    severity: $crossedOut ? 'error' : 'warning',
+                    meta: ['sku' => $product->sku]
+                );
+            }
         });
 
-        FreeSupplyCampaign::created(function (FreeSupplyCampaign $campaign) {
-            if (! $campaign->is_active) {
-                return;
-            }
-            NotificationCenterService::notifyStaffWithPermission('can_release_free_supplies', [
+        $notifyCampaignActive = function (FreeSupplyCampaign $campaign, bool $reactivated = false): void {
+            $grade = $campaign->target_grade_level ?: 'All Grades';
+            $staffIds = NotificationCenterService::notifyStaffWithPermission('can_release_free_supplies', [
                 'category' => 'free_supplies',
                 'tone' => 'violet',
                 'icon' => 'gift',
-                'title_key' => 'notif.staff.campaign_title',
+                'title_key' => $reactivated
+                    ? 'notif.staff.campaign_reopened_title'
+                    : 'notif.staff.campaign_title',
                 'title_params' => ['name' => $campaign->name],
                 'body_key' => 'notif.staff.campaign_body',
                 'body_params' => [
-                    'grade' => $campaign->target_grade_level ?: 'All Grades',
+                    'grade' => $grade,
                 ],
                 'href' => '/staff/free-supplies',
             ]);
+
+            foreach ($staffIds as $staffId) {
+                RealtimeBroadcaster::notifyStaff(
+                    userId: $staffId,
+                    type: $reactivated ? 'free_supplies.campaign_reopened' : 'free_supplies.campaign_created',
+                    title: ($reactivated ? 'Free Kit Campaign Active: ' : 'New Free Kit Campaign: ').$campaign->name,
+                    message: "Open for claiming · Target: {$grade}",
+                    severity: 'info',
+                    meta: ['campaign_id' => $campaign->id]
+                );
+            }
+        };
+
+        FreeSupplyCampaign::created(function (FreeSupplyCampaign $campaign) use ($notifyCampaignActive) {
+            if (! $campaign->is_active) {
+                return;
+            }
+            $notifyCampaignActive($campaign, false);
+        });
+
+        FreeSupplyCampaign::updated(function (FreeSupplyCampaign $campaign) use ($notifyCampaignActive) {
+            if (! $campaign->wasChanged('is_active') || ! $campaign->is_active) {
+                return;
+            }
+            $notifyCampaignActive($campaign, true);
         });
 
         StaffModulePermission::updated(function (StaffModulePermission $perm) {

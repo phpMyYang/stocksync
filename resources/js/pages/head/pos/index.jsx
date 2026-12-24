@@ -331,7 +331,7 @@ export default function HeadPosOversightIndex({
                                                         {vr.reason}
                                                     </div>
                                                 </td>
-                                                <td className="py-3 px-3 uppercase font-semibold">
+                                                <td className="py-3 px-3 uppercase font-semibold ss-td-nowrap">
                                                     {statusLabel(vr.status)}
                                                 </td>
                                                 <td className="py-3 ss-sticky-action-td">

@@ -315,10 +315,10 @@ export default function RecycleBinIndex({
                                             <td className="py-3 px-3 font-semibold text-slate-900">
                                                 {item.display_name}
                                             </td>
-                                            <td className="py-3 px-3 text-slate-500">
+                                            <td className="py-3 px-3 text-slate-500 ss-td-nowrap">
                                                 {formatDateTime(item.deleted_at, { seconds: true })}
                                             </td>
-                                            <td className="py-3 px-3 text-slate-500">
+                                            <td className="py-3 px-3 text-slate-500 ss-td-nowrap">
                                                 {formatDate(item.purge_at)}
                                             </td>
                                             <td className="py-3 ss-sticky-action-td">

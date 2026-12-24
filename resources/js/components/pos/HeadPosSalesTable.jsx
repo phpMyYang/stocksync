@@ -42,7 +42,7 @@ export default function HeadPosSalesTable({
                                     </div>
                                 )}
                             </td>
-                            <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-slate-500 ss-td-nowrap">
                                 {formatDateTime(sale.created_at)}
                             </td>
                             <td className="py-2.5 px-3">
@@ -51,7 +51,7 @@ export default function HeadPosSalesTable({
                                     {sale.shift?.shift_number}
                                 </div>
                             </td>
-                            <td className="py-2.5 px-3 uppercase font-semibold">
+                            <td className="py-2.5 px-3 uppercase font-semibold ss-td-nowrap">
                                 <span
                                     className={`px-2 py-0.5 rounded-full text-[11px] ${
                                         sale.status === 'voided'

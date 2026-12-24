@@ -233,7 +233,7 @@ export default function SupportInspectionIndex({
                                             <td className="py-2.5 px-3">
                                                 {item.category?.name || '-'}
                                             </td>
-                                            <td className="py-2.5 px-3 uppercase">
+                                            <td className="py-2.5 px-3 uppercase ss-td-nowrap">
                                                 {String(item.product_type).replaceAll('_', ' ')}
                                             </td>
                                             <td className="py-2.5 px-3 text-right font-mono">
@@ -288,7 +288,7 @@ export default function SupportInspectionIndex({
                                             <td className="py-2.5 px-3">
                                                 {sale.cashier?.name || '-'}
                                             </td>
-                                            <td className="py-2.5 px-3 uppercase">
+                                            <td className="py-2.5 px-3 uppercase ss-td-nowrap">
                                                 {statusLabel(sale.status)}
                                             </td>
                                             <td className="py-2.5 px-3 text-right ss-money font-semibold">
@@ -338,7 +338,7 @@ export default function SupportInspectionIndex({
                                                 {req.department?.name || '-'}
                                             </td>
                                             <td className="py-2.5 px-3">{req.requester_name}</td>
-                                            <td className="py-2.5 px-3 uppercase">
+                                            <td className="py-2.5 px-3 uppercase ss-td-nowrap">
                                                 {statusLabel(req.status)}
                                             </td>
                                             <td className="py-2.5 ss-sticky-action-td">

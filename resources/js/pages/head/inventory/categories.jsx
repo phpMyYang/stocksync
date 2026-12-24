@@ -275,7 +275,7 @@ export default function CategoriesIndex({ categories = null, filters = {} }) {
                                                 <td className="py-3 px-3 font-mono">
                                                     {cat.products_count ?? 0}
                                                 </td>
-                                                <td className="py-3 px-3">
+                                                <td className="py-3 px-3 ss-td-nowrap">
                                                     <span
                                                         className={`px-2 py-0.5 rounded-full font-semibold ${
                                                             cat.is_active

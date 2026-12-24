@@ -80,7 +80,7 @@ export default function StaffEncodedRequisitionsCard({ myEncoded = null }) {
                                             </div>
                                         ))}
                                     </td>
-                                    <td className="py-2.5 pl-3">
+                                    <td className="py-2.5 pl-3 ss-td-nowrap">
                                         <span
                                             className={`uppercase px-2 py-0.5 rounded-full text-[10px] font-bold ${statusBadgeClass(
                                                 req.status

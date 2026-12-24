@@ -100,10 +100,10 @@ export default function AuditArchivesCard({ summary }) {
                                             <td className="whitespace-nowrap font-mono text-slate-600">
                                                 {item.size_human}
                                             </td>
-                                            <td className="whitespace-nowrap text-slate-500">
+                                            <td className="ss-td-nowrap text-slate-500">
                                                 {formatDateTime(item.created_at, { seconds: true })}
                                             </td>
-                                            <td className="whitespace-nowrap">
+                                            <td className="ss-td-nowrap">
                                                 <span
                                                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                                         verified

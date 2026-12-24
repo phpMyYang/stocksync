@@ -286,7 +286,7 @@ export default function AuditLogsIndex({
                                 {rows.map((log, idx) => (
                                     <tr key={log.id} className="align-top">
                                         <td className="ss-td-num">{rowOffset + idx + 1}</td>
-                                        <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
+                                        <td className="py-2.5 pr-3 ss-td-nowrap text-slate-500">
                                             {formatDateTime(log.created_at, { seconds: true })}
                                         </td>
                                         <td className="py-2.5 px-3 whitespace-nowrap">

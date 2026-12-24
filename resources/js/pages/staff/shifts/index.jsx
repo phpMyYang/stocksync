@@ -128,8 +128,8 @@ export default function StaffShiftsIndex({
                         tone="blue"
                     />
                     <div className="ss-card-body space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                            <div className="sm:col-span-6">
+                        <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                            <div className="flex-1 min-w-0">
                                 <FieldLabel icon={Search} size="xs">
                                     {t('staff.shifts.col_shift')}
                                 </FieldLabel>
@@ -141,7 +141,7 @@ export default function StaffShiftsIndex({
                                     className="ss-input"
                                 />
                             </div>
-                            <div className="sm:col-span-4">
+                            <div className="w-full sm:w-56 shrink-0">
                                 <FieldLabel icon={Filter} size="xs">
                                     {t('staff.shifts.col_status')}
                                 </FieldLabel>
@@ -152,21 +152,19 @@ export default function StaffShiftsIndex({
                                     placeholder={t('staff.shifts.status_all')}
                                 />
                             </div>
-                            <div className="sm:col-span-2 flex justify-end">
-                                {hasShiftFilters && (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setShiftSearch('');
-                                            setShiftStatus('');
-                                        }}
-                                        className="ss-btn w-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                                    >
-                                        <RotateCcw className="h-3.5 w-3.5" />
-                                        {t('staff.shifts.clear_filters')}
-                                    </button>
-                                )}
-                            </div>
+                            {hasShiftFilters && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setShiftSearch('');
+                                        setShiftStatus('');
+                                    }}
+                                    className="ss-btn shrink-0 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    {t('staff.shifts.clear_filters')}
+                                </button>
+                            )}
                         </div>
 
                         <div className="ss-table-wrap">
@@ -309,8 +307,8 @@ export default function StaffShiftsIndex({
                         tone="emerald"
                     />
                     <div className="ss-card-body space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                            <div className="sm:col-span-6">
+                        <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                            <div className="flex-1 min-w-0">
                                 <FieldLabel icon={Search} size="xs">
                                     {t('staff.shifts.col_receipt')}
                                 </FieldLabel>
@@ -322,7 +320,7 @@ export default function StaffShiftsIndex({
                                     className="ss-input"
                                 />
                             </div>
-                            <div className="sm:col-span-4">
+                            <div className="w-full sm:w-56 shrink-0">
                                 <FieldLabel icon={Filter} size="xs">
                                     {t('staff.shifts.col_status')}
                                 </FieldLabel>
@@ -333,21 +331,19 @@ export default function StaffShiftsIndex({
                                     placeholder={t('staff.shifts.status_all')}
                                 />
                             </div>
-                            <div className="sm:col-span-2 flex justify-end">
-                                {hasSaleFilters && (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setSaleSearch('');
-                                            setSaleStatus('');
-                                        }}
-                                        className="ss-btn w-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                                    >
-                                        <RotateCcw className="h-3.5 w-3.5" />
-                                        {t('staff.shifts.clear_filters')}
-                                    </button>
-                                )}
-                            </div>
+                            {hasSaleFilters && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSaleSearch('');
+                                        setSaleStatus('');
+                                    }}
+                                    className="ss-btn shrink-0 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                                >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    {t('staff.shifts.clear_filters')}
+                                </button>
+                            )}
                         </div>
 
                         <div className="ss-table-wrap">

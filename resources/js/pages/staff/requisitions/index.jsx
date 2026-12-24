@@ -111,8 +111,8 @@ export default function StaffRequisitionsIndex({
                 )}
 
                 {(canRelease || canEncode) && (
-                    <div className="ss-card p-4 mb-6 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                        <div className="sm:col-span-6">
+                    <div className="ss-card p-4 mb-6 flex flex-col sm:flex-row sm:items-end gap-3">
+                        <div className="flex-1 min-w-0">
                             <FieldLabel icon={Search} size="xs">
                                 {t('staff.req.col_ref_dept')}
                             </FieldLabel>
@@ -124,7 +124,7 @@ export default function StaffRequisitionsIndex({
                                 className="ss-input"
                             />
                         </div>
-                        <div className="sm:col-span-4">
+                        <div className="w-full sm:w-64 shrink-0">
                             <FieldLabel icon={Building2} size="xs">
                                 {t('staff.req.col_dept')}
                             </FieldLabel>
@@ -137,18 +137,16 @@ export default function StaffRequisitionsIndex({
                                 searchPlaceholder={t('staff.req.dept_search')}
                             />
                         </div>
-                        <div className="sm:col-span-2 flex justify-end">
-                            {hasFilter && (
-                                <button
-                                    type="button"
-                                    onClick={resetFilters}
-                                    className="ss-btn w-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                                >
-                                    <RotateCcw className="h-3.5 w-3.5" />
-                                    {t('staff.shifts.clear_filters')}
-                                </button>
-                            )}
-                        </div>
+                        {hasFilter && (
+                            <button
+                                type="button"
+                                onClick={resetFilters}
+                                className="ss-btn shrink-0 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                {t('staff.shifts.clear_filters')}
+                            </button>
+                        )}
                     </div>
                 )}
 

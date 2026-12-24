@@ -197,6 +197,9 @@ export const STAFF_POS_TRANSLATIONS = {
         'pos.receipt.each': '{price} ea',
         'pos.receipt.total_upper': 'TOTAL',
         'pos.receipt.cash_tendered': 'Cash Tendered',
+        'pos.receipt.paper_size': 'Paper Size:',
+        'pos.receipt.size_80mm': '80mm Thermal',
+        'pos.receipt.size_58mm': '58mm Mini',
 
         'pos.void.title': 'Void Sale:',
         'pos.void.subtitle_prefix': 'Amount:',
@@ -431,6 +434,9 @@ export const STAFF_POS_TRANSLATIONS = {
         'pos.receipt.each': '{price} bawat isa',
         'pos.receipt.total_upper': 'KABUUAN',
         'pos.receipt.cash_tendered': 'Ibinayad na Pera',
+        'pos.receipt.paper_size': 'Sukat ng Papel:',
+        'pos.receipt.size_80mm': '80mm Thermal',
+        'pos.receipt.size_58mm': '58mm Mini',
 
         'pos.void.title': 'I-void ang Benta:',
         'pos.void.subtitle_prefix': 'Halaga:',

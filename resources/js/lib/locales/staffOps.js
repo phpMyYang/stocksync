@@ -150,6 +150,20 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.req.slip_signature': 'Captured Signature:',
         'staff.req.slip_confirm_title': 'Print Supply Issuance Slip?',
         'staff.req.slip_confirm_msg': 'Open the print dialog for this department issuance slip.',
+        'staff.req.slip_doc_badge': 'Official Issuance Document',
+        'staff.req.slip_purpose': 'Purpose',
+        'staff.req.slip_remarks': 'Approval Remarks',
+        'staff.req.slip_col_unit': 'Unit',
+        'staff.req.slip_total_label': 'Total Units',
+        'staff.req.slip_ack_note':
+            'I hereby acknowledge receipt of the above-listed office supplies in good order and complete quantity.',
+        'staff.req.slip_sig_approved': 'Approved By',
+        'staff.req.slip_sig_released': 'Released By',
+        'staff.req.slip_sig_received': 'Received By',
+        'staff.req.slip_role_head': 'Operations Head',
+        'staff.req.slip_role_staff': 'Releasing Staff',
+        'staff.req.slip_role_receiver': 'Department Representative',
+        'staff.req.slip_system_note': 'System-generated official issuance slip from StockSync',
 
         // Signature Pad
         'sig.title': 'Receiver Digital Signature',
@@ -378,6 +392,20 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.req.slip_signature': 'Nakuhang Pirma:',
         'staff.req.slip_confirm_title': 'I-print ang Issuance Slip?',
         'staff.req.slip_confirm_msg': 'Buksan ang print dialog para sa issuance slip na ito.',
+        'staff.req.slip_doc_badge': 'Opisyal na Dokumento ng Paglabas',
+        'staff.req.slip_purpose': 'Layunin',
+        'staff.req.slip_remarks': 'Tala ng Pag-apruba',
+        'staff.req.slip_col_unit': 'Yunit',
+        'staff.req.slip_total_label': 'Kabuuang Bilang',
+        'staff.req.slip_ack_note':
+            'Pinatutunayan kong natanggap ko ang mga nakalistang office supplies nang maayos at kumpleto ang bilang.',
+        'staff.req.slip_sig_approved': 'Inaprubahan Ni',
+        'staff.req.slip_sig_released': 'Inilabas Ni',
+        'staff.req.slip_sig_received': 'Tinanggap Ni',
+        'staff.req.slip_role_head': 'Operations Head',
+        'staff.req.slip_role_staff': 'Naglabas na Kawani',
+        'staff.req.slip_role_receiver': 'Kinatawan ng Departamento',
+        'staff.req.slip_system_note': 'Opisyal na issuance slip na nabuo mula sa StockSync',
 
         // Signature Pad
         'sig.title': 'Digital na Pirma ng Tatanggap',

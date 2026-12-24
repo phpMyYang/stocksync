@@ -70,7 +70,16 @@ class RequisitionController extends Controller
             : null;
 
         $settings = SystemSetting::query()
-            ->whereIn('key', ['school_name', 'school_logo', 'receipt_header'])
+            ->whereIn('key', [
+                'school_name',
+                'school_logo',
+                'receipt_header',
+                'receipt_footer',
+                'school_address',
+                'school_mobile',
+                'school_telephone',
+                'school_email',
+            ])
             ->pluck('value', 'key');
 
         return Inertia::render('staff/requisitions/index', [
@@ -93,6 +102,11 @@ class RequisitionController extends Controller
                 'school_name' => $settings['school_name'] ?? 'StockSync Academy',
                 'school_logo' => $settings['school_logo'] ?? null,
                 'receipt_header' => $settings['receipt_header'] ?? '',
+                'receipt_footer' => $settings['receipt_footer'] ?? '',
+                'school_address' => $settings['school_address'] ?? '',
+                'school_mobile' => $settings['school_mobile'] ?? '',
+                'school_telephone' => $settings['school_telephone'] ?? '',
+                'school_email' => $settings['school_email'] ?? '',
             ],
         ]);
     }

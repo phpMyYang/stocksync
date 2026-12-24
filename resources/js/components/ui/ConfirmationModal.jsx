@@ -12,6 +12,13 @@ const TONE_STYLES = {
         badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
         badgeText: 'Confirm Action',
     },
+    blue: {
+        icon: CheckCircle2,
+        iconBox: 'bg-blue-50 border-blue-200 text-blue-700',
+        confirmBtn: 'bg-blue-600 hover:bg-blue-700 text-white focus:ring-blue-200',
+        badge: 'bg-blue-50 text-blue-800 border-blue-200',
+        badgeText: 'Confirm Update',
+    },
     amber: {
         icon: AlertTriangle,
         iconBox: 'bg-amber-50 border-amber-200 text-amber-700',

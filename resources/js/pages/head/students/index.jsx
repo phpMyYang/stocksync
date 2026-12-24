@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
 import {
     Archive,
+    BookOpen,
     Calendar,
     Download,
     GraduationCap,
@@ -27,11 +28,17 @@ import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
+function formatRosterName(s) {
+    const firstParts = [s.first_name, s.middle_name, s.suffix].filter(Boolean).join(' ');
+    return `${s.last_name}, ${firstParts}`.trim();
+}
+
 export default function StudentsIndex({
     students,
     schoolYears = [],
     activeSchoolYear = null,
     gradeLevels = [],
+    strands = [],
     sections = [],
     filters = {},
     recentImports = [],
@@ -42,9 +49,11 @@ export default function StudentsIndex({
     );
     const [search, setSearch] = useState(filters.search || '');
     const [gradeLevel, setGradeLevel] = useState(filters.grade_level || '');
+    const [strand, setStrand] = useState(filters.strand || '');
     const [section, setSection] = useState(filters.section || '');
     const [editingStudent, setEditingStudent] = useState(null);
     const firstRender = useRef(true);
+    const formAnchorRef = useRef(null);
     const confirm = useConfirm();
 
     const schoolYearOptions = useMemo(
@@ -65,12 +74,20 @@ export default function StudentsIndex({
         [gradeLevels, t]
     );
 
+    const strandFilterOptions = useMemo(
+        () => [
+            { value: '', label: t('head.stu.all_strands') },
+            ...strands.map((st) => ({ value: st, label: st })),
+        ],
+        [strands, t]
+    );
+
     const sectionFilterOptions = useMemo(
         () => [
-            { value: '', label: 'All Sections' },
+            { value: '', label: t('head.stu.all_sections') },
             ...sections.map((sec) => ({ value: sec, label: sec })),
         ],
-        [sections]
+        [sections, t]
     );
 
     useEffect(() => {
@@ -85,13 +102,19 @@ export default function StudentsIndex({
                     school_year_id: schoolYearId || undefined,
                     search: search || undefined,
                     grade_level: gradeLevel || undefined,
+                    strand: strand || undefined,
                     section: section || undefined,
                 },
                 { preserveState: true, replace: true }
             );
         }, 300);
         return () => clearTimeout(timer);
-    }, [schoolYearId, search, gradeLevel, section]);
+    }, [schoolYearId, search, gradeLevel, strand, section]);
+
+    const startEdit = (s) => {
+        setEditingStudent(s);
+        formAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
 
     const archiveStudent = async (s) => {
         const ok = await confirm({
@@ -100,8 +123,9 @@ export default function StudentsIndex({
             confirmLabel: t('head.prod.archive_confirm_btn'),
             tone: 'rose',
             details: [
-                { label: t('staff.free.slip_lrn'), value: s.student_number },
-                { label: t('head.cat.col_name'), value: `${s.last_name}, ${s.first_name}` },
+                { label: t('head.stu.student_number'), value: s.student_number },
+                ...(s.lrn ? [{ label: t('head.stu.col_lrn'), value: s.lrn }] : []),
+                { label: t('head.cat.col_name'), value: formatRosterName(s) },
             ],
         });
         if (!ok) return;
@@ -115,6 +139,7 @@ export default function StudentsIndex({
         if (schoolYearId) params.set('school_year_id', schoolYearId);
         if (search) params.set('search', search);
         if (gradeLevel) params.set('grade_level', gradeLevel);
+        if (strand) params.set('strand', strand);
         if (section) params.set('section', section);
         const total = students?.total ?? rows.length;
         const ok = await confirm({
@@ -130,6 +155,7 @@ export default function StudentsIndex({
             qs ? `/head/students/export-csv?${qs}` : '/head/students/export-csv'
         );
     };
+
     const selection = useTableSelection(rows.map((s) => s.id));
 
     const bulkArchiveStudents = async () => {
@@ -157,22 +183,24 @@ export default function StudentsIndex({
         );
     };
 
-    const hasFilters = Boolean(search || gradeLevel);
+    const hasFilters = Boolean(search || gradeLevel || strand || section);
 
     return (
         <AppLayout title="Student Masterlist & CSV Import">
             <div className="space-y-6">
                 <StudentCsvImportCard schoolYearId={schoolYearId} recentImports={recentImports} />
 
-                <StudentFormCard
-                    key={editingStudent?.id || 'create'}
-                    student={editingStudent}
-                    schoolYearId={schoolYearId}
-                    onDone={() => setEditingStudent(null)}
-                    onCancel={() => setEditingStudent(null)}
-                />
+                <div ref={formAnchorRef} className="scroll-mt-24">
+                    <StudentFormCard
+                        key={editingStudent?.id || 'create'}
+                        student={editingStudent}
+                        schoolYearId={schoolYearId}
+                        onDone={() => setEditingStudent(null)}
+                        onCancel={() => setEditingStudent(null)}
+                    />
+                </div>
 
-                <div className="ss-card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="ss-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
                     <div>
                         <FieldLabel icon={Calendar}>{t('head.reports.sy_label')}</FieldLabel>
                         <PremiumSelect
@@ -197,15 +225,27 @@ export default function StudentsIndex({
                         />
                     </div>
                     <div>
-                        <FieldLabel icon={Layers}>Section</FieldLabel>
+                        <FieldLabel icon={BookOpen}>{t('head.stu.strand_label')}</FieldLabel>
+                        <PremiumSelect
+                            searchable
+                            clearable
+                            value={strand}
+                            onChange={setStrand}
+                            options={strandFilterOptions}
+                            placeholder={t('head.stu.all_strands')}
+                            searchPlaceholder={t('head.stu.strand_search')}
+                        />
+                    </div>
+                    <div>
+                        <FieldLabel icon={Layers}>{t('head.stu.section_label')}</FieldLabel>
                         <PremiumSelect
                             searchable
                             clearable
                             value={section}
                             onChange={setSection}
                             options={sectionFilterOptions}
-                            placeholder="All Sections"
-                            searchPlaceholder="Search section..."
+                            placeholder={t('head.stu.all_sections')}
+                            searchPlaceholder={t('head.stu.section_search')}
                         />
                     </div>
                     <div>
@@ -226,6 +266,16 @@ export default function StudentsIndex({
                         title={t('head.stu.table_title')}
                         subtitle={t('head.stu.table_sub')}
                         tone="violet"
+                        action={
+                            <button
+                                type="button"
+                                onClick={handleExportCsv}
+                                className="ss-btn-sm border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+                            >
+                                <Download className="h-3.5 w-3.5" />
+                                {t('head.reports.export_csv')}
+                            </button>
+                        }
                     />
                     <div className="ss-card-body">
                         <TableSelectionBar
@@ -246,7 +296,7 @@ export default function StudentsIndex({
                         </TableSelectionBar>
 
                         <div className="ss-table-wrap">
-                            <table className="ss-table min-w-[700px]">
+                            <table className="ss-table min-w-[900px]">
                                 <thead>
                                     <tr>
                                         <th className="ss-th-check">
@@ -258,9 +308,11 @@ export default function StudentsIndex({
                                                 ariaLabel={t('head.stu.select_all_aria')}
                                             />
                                         </th>
-                                        <th>{t('staff.free.slip_lrn')}</th>
+                                        <th>{t('head.stu.student_number')}</th>
+                                        <th>{t('head.stu.col_lrn')}</th>
                                         <th>{t('head.stu.col_fullname')}</th>
                                         <th>{t('staff.free.slip_grade_section')}</th>
+                                        <th>{t('head.stu.strand_label')}</th>
                                         <th>{t('staff.req.col_status')}</th>
                                         <th className="ss-sticky-action-th">
                                             {t('pos.sales.col_actions')}
@@ -284,19 +336,32 @@ export default function StudentsIndex({
                                                         })}
                                                     />
                                                 </td>
-                                                <td className="font-mono font-bold text-slate-900">
+                                                <td className="font-mono font-bold text-slate-900 ss-td-wide whitespace-nowrap break-normal">
                                                     {s.student_number}
                                                 </td>
-                                                <td className="font-medium text-slate-900">
-                                                    {s.last_name}, {s.first_name}{' '}
-                                                    {s.middle_name || ''}
+                                                <td className="font-mono text-slate-600 ss-td-wide whitespace-nowrap break-normal">
+                                                    {s.lrn || (
+                                                        <span className="text-slate-400">-</span>
+                                                    )}
                                                 </td>
-                                                <td className="text-slate-600">
+                                                <td className="font-medium text-slate-900">
+                                                    {formatRosterName(s)}
+                                                </td>
+                                                <td className="text-slate-600 ss-td-wide whitespace-nowrap break-normal">
                                                     {s.grade_level} — {s.section}
                                                 </td>
-                                                <td>
+                                                <td className="ss-td-wide whitespace-nowrap break-normal">
+                                                    {s.strand ? (
+                                                        <span className="inline-block px-2 py-0.5 rounded bg-blue-50 border border-blue-200/80 text-[11px] font-semibold text-blue-800 whitespace-nowrap">
+                                                            {s.strand}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-slate-400">-</span>
+                                                    )}
+                                                </td>
+                                                <td className="ss-td-wide whitespace-nowrap break-normal">
                                                     <span
-                                                        className={`px-2 py-0.5 rounded-full font-semibold ${
+                                                        className={`inline-block px-2 py-0.5 rounded-full font-semibold whitespace-nowrap ${
                                                             s.is_active
                                                                 ? 'bg-emerald-100 text-emerald-800'
                                                                 : 'bg-slate-200 text-slate-600'
@@ -315,7 +380,7 @@ export default function StudentsIndex({
                                                                 label: t('head.stu.edit_action'),
                                                                 icon: Pencil,
                                                                 tone: 'default',
-                                                                onClick: () => setEditingStudent(s),
+                                                                onClick: () => startEdit(s),
                                                             },
                                                             {
                                                                 key: 'archive',
@@ -332,7 +397,7 @@ export default function StudentsIndex({
                                     })}
                                     {rows.length === 0 && (
                                         <tr>
-                                            <td colSpan={6} className="ss-td-empty">
+                                            <td colSpan={8} className="ss-td-empty">
                                                 <EmptyState
                                                     icon={GraduationCap}
                                                     tone="violet"
@@ -357,6 +422,8 @@ export default function StudentsIndex({
                                                                   onClick: () => {
                                                                       setSearch('');
                                                                       setGradeLevel('');
+                                                                      setStrand('');
+                                                                      setSection('');
                                                                   },
                                                               }
                                                             : null

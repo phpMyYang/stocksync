@@ -5,7 +5,6 @@ namespace App\Actions\Staff;
 use App\Enums\UserRole;
 use App\Models\StaffModulePermission;
 use App\Models\User;
-use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -35,15 +34,6 @@ class CreateStaffAction
                 'can_stock_in' => (bool) ($data['can_stock_in'] ?? false),
                 'updated_by' => $head->id,
             ]);
-
-            AuditLogger::log(
-                'staff_management',
-                'created_staff',
-                "Created staff account {$staff->name} ({$staff->email}) and dispatched email verification.",
-                $staff,
-                ['contact_number' => $contact],
-                $head
-            );
 
             return $staff;
         });

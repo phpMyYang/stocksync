@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Actions\Inventory\RecordStockInAction;
 use App\Actions\Inventory\SubmitStockAdjustmentAction;
 use App\Enums\AdjustmentType;
+use App\Enums\StockMovementType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\StoreStockAdjustmentRequest;
 use App\Http\Requests\Inventory\StoreStockInRequest;
@@ -23,20 +24,23 @@ class InventoryController extends Controller
     public function index(Request $request): Response
     {
         $search = trim($request->string('search')->toString());
+        $lowStockOnly = $request->boolean('low_stock_only');
+        $like = $search !== '' ? '%'.addcslashes($search, '%_\\').'%' : null;
 
         $productOptions = Product::query()
             ->where('is_active', true)
             ->orderBy('name')
-            ->get(['id', 'sku', 'name', 'stock_quantity']);
+            ->get(['id', 'sku', 'name', 'stock_quantity', 'cost_price']);
 
         $products = Product::query()
             ->with('category:id,name')
             ->where('is_active', true)
-            ->when($search !== '', function ($q) use ($search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('name', 'like', "%{$search}%")
-                        ->orWhere('sku', 'like', "%{$search}%")
-                        ->orWhere('barcode', 'like', "%{$search}%");
+            ->when($lowStockOnly, fn ($q) => $q->whereColumn('stock_quantity', '<=', 'min_stock_level'))
+            ->when($like !== null, function ($q) use ($like) {
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('sku', 'like', $like)
+                        ->orWhere('barcode', 'like', $like);
                 });
             })
             ->orderByRaw('CASE WHEN stock_quantity <= min_stock_level THEN 0 ELSE 1 END')
@@ -51,6 +55,7 @@ class InventoryController extends Controller
         $myMovements = StockMovement::query()
             ->with(['product:id,name,sku', 'supplier:id,name'])
             ->where('performed_by', $request->user()->id)
+            ->where('movement_type', StockMovementType::STOCK_IN)
             ->latest()
             ->paginate(PerPage::resolve($request, 10, 'movements_per_page'), ['*'], 'movements_page')
             ->withQueryString();
@@ -73,6 +78,7 @@ class InventoryController extends Controller
             'myMovements' => $myMovements,
             'myAdjustments' => $myAdjustments,
             'search' => $search,
+            'lowStockOnly' => $lowStockOnly,
         ]);
     }
 

@@ -15,10 +15,13 @@ class Student extends Model
     protected $fillable = [
         'school_year_id',
         'student_number',
+        'lrn',
         'first_name',
         'last_name',
         'middle_name',
+        'suffix',
         'grade_level',
+        'strand',
         'section',
         'is_active',
     ];
@@ -42,6 +45,14 @@ class Student extends Model
 
     public function getFullNameAttribute(): string
     {
-        return trim("{$this->first_name} {$this->middle_name} {$this->last_name}");
+        $attrs = $this->getAttributes();
+        $parts = array_filter([
+            $attrs['first_name'] ?? null,
+            $attrs['middle_name'] ?? null,
+            $attrs['last_name'] ?? null,
+            $attrs['suffix'] ?? null,
+        ], fn ($v) => $v !== null && trim((string) $v) !== '');
+
+        return implode(' ', $parts);
     }
 }

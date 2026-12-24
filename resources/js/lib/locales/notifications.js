@@ -66,6 +66,15 @@ export const NOTIFICATION_TRANSLATIONS = {
         'notif.head.shift_body': '{name} declared {amount} in cash drawer',
         'notif.head.adj_title': 'Pending Stock Adjustment: {ref}',
         'notif.head.adj_body': '{product} ({delta})',
+        'notif.head.void_override_title': 'POS Voided via Override PIN: {receipt}',
+        'notif.head.void_override_body': '{name} voided ({amount}) using {approver} Override PIN',
+        'notif.head.dept_locked_title': 'Department PIN Locked: {dept} ({code})',
+        'notif.head.dept_locked_body':
+            'Locked for {minutes}m after repeated invalid Portal PIN attempts',
+        'notif.head.csv_done_title': 'Student CSV Import Finished ({batch})',
+        'notif.head.csv_done_body': '{inserted} added · {failed} skipped/failed',
+        'notif.head.csv_failed_title': 'Student CSV Import Failed ({batch})',
+        'notif.head.csv_failed_body': '{error}',
 
         // Stock Alerts (Head & Staff)
         'notif.stock.out_title': 'Out of Stock: {name}',
@@ -87,7 +96,15 @@ export const NOTIFICATION_TRANSLATIONS = {
             'Operations Head rejected your void request ({amount}). Sale remains active.',
         'notif.staff.adj_approved_title': 'Stock Adjustment Approved: {ref}',
         'notif.staff.adj_rejected_title': 'Stock Adjustment Rejected: {ref}',
+        'notif.staff.walkin_approved_title': 'Walk-In Request Approved: {ref}',
+        'notif.staff.walkin_approved_body': '{dept} · Approved for {requester}',
+        'notif.staff.walkin_rejected_title': 'Walk-In Request Rejected: {ref}',
+        'notif.staff.walkin_rejected_body': '{dept} · {remarks}',
         'notif.staff.campaign_title': 'New Free Kit Campaign: {name}',
+        'notif.staff.campaign_reopened_title': 'Free Kit Campaign Active: {name}',
+        'notif.staff.module_locked_title': 'Module Access Disabled',
+        'notif.staff.module_locked_desc':
+            'This module is currently disabled for your account. Ask your Operations Head to re-enable it.',
         'notif.staff.campaign_body': 'Open for claiming · Target: {grade}',
         'notif.staff.perms_title': 'Counter Permissions Updated',
         'notif.staff.perms_body':
@@ -172,6 +189,16 @@ export const NOTIFICATION_TRANSLATIONS = {
         'notif.head.shift_body': 'Nagdeklara si {name} ng {amount} sa drawer',
         'notif.head.adj_title': 'Nakabinbing Stock Adjustment: {ref}',
         'notif.head.adj_body': '{product} ({delta})',
+        'notif.head.void_override_title': 'Na-void via Override PIN: {receipt}',
+        'notif.head.void_override_body':
+            'Ni-void ni {name} ({amount}) gamit ang Override PIN ni {approver}',
+        'notif.head.dept_locked_title': 'Na-lock ang Portal PIN: {dept} ({code})',
+        'notif.head.dept_locked_body':
+            'Naka-lock ng {minutes}m matapos ang sunod-sunod na maling PIN',
+        'notif.head.csv_done_title': 'Tapos na ang Student CSV Import ({batch})',
+        'notif.head.csv_done_body': '{inserted} naidagdag · {failed} nalaktawan/nabigo',
+        'notif.head.csv_failed_title': 'Nabigo ang Student CSV Import ({batch})',
+        'notif.head.csv_failed_body': '{error}',
 
         // Stock Alerts (Head & Staff)
         'notif.stock.out_title': 'Ubos na ang Stock: {name}',
@@ -193,7 +220,15 @@ export const NOTIFICATION_TRANSLATIONS = {
             'Tinanggihan ng Head ang void request ({amount}). Nananatiling aktibo ang benta.',
         'notif.staff.adj_approved_title': 'Aprubado ang Stock Adjustment: {ref}',
         'notif.staff.adj_rejected_title': 'Tinanggihan ang Stock Adjustment: {ref}',
+        'notif.staff.walkin_approved_title': 'Aprubado ang Walk-In Request: {ref}',
+        'notif.staff.walkin_approved_body': '{dept} · Aprubado para kay {requester}',
+        'notif.staff.walkin_rejected_title': 'Tinanggihan ang Walk-In Request: {ref}',
+        'notif.staff.walkin_rejected_body': '{dept} · {remarks}',
         'notif.staff.campaign_title': 'Bagong Libreng Kit Campaign: {name}',
+        'notif.staff.campaign_reopened_title': 'Aktibo na ang Libreng Kit Campaign: {name}',
+        'notif.staff.module_locked_title': 'Nakapatay ang Access sa Module',
+        'notif.staff.module_locked_desc':
+            'Kasalukuyang naka-disable ang module na ito sa iyong account. Makipag-ugnayan sa iyong Operations Head.',
         'notif.staff.campaign_body': 'Bukas para sa pagkuha · Target: {grade}',
         'notif.staff.perms_title': 'Na-update ang mga Pahintulot sa Counter',
         'notif.staff.perms_body':

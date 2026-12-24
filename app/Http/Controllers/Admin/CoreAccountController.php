@@ -69,7 +69,7 @@ class CoreAccountController extends Controller
             'contact_number' => $data['contact_number'] ?? null,
             'role' => $data['role'],
             'password' => Hash::make($data['password']),
-            'override_pin' => ! empty($data['override_pin']) ? Hash::make($data['override_pin']) : null,
+            'override_pin' => $data['role'] === UserRole::HEAD->value && ! empty($data['override_pin']) ? Hash::make($data['override_pin']) : null,
             'is_active' => true,
             'email_verified_at' => null,
         ]);
@@ -115,7 +115,7 @@ class CoreAccountController extends Controller
         }
 
         $nextContact = ($data['contact_number'] ?? '') !== '' ? $data['contact_number'] : null;
-        $pinChanged = ! empty($data['override_pin']);
+        $pinChanged = $newRole === UserRole::HEAD->value && ! empty($data['override_pin']);
         $hasChanges = $account->name !== $data['name']
             || strcasecmp($account->email, $data['email']) !== 0
             || ($account->contact_number ?: null) !== $nextContact
@@ -136,7 +136,9 @@ class CoreAccountController extends Controller
             'email_verification_expires_at' => null,
         ];
 
-        if ($pinChanged) {
+        if ($newRole !== UserRole::HEAD->value) {
+            $updates['override_pin'] = null;
+        } elseif ($pinChanged) {
             $updates['override_pin'] = Hash::make($data['override_pin']);
         }
 

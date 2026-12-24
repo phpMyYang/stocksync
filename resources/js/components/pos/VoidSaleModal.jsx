@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useForm } from '@inertiajs/react';
 import { Ban, KeyRound, MessageSquareWarning, Send, UserCheck, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
@@ -19,7 +19,23 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
 
     const headOptions = useMemo(() => heads.map((h) => ({ value: h.id, label: h.name })), [heads]);
 
+    useEffect(() => {
+        if (!sale) return;
+        form.setData({
+            mode: heads.length > 0 ? 'pin' : 'request',
+            head_id: '',
+            override_pin: '',
+            reason: '',
+        });
+        form.clearErrors();
+    }, [sale?.id, heads.length]);
+
     if (!sale) return null;
+
+    const handleClose = () => {
+        form.clearErrors();
+        onClose();
+    };
 
     const submit = async (e) => {
         e.preventDefault();
@@ -40,6 +56,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
             preserveScroll: true,
             onSuccess: () => {
                 form.reset();
+                form.clearErrors();
                 onClose();
             },
         });
@@ -56,6 +73,12 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                     <strong className="ss-money">{formatCurrency(sale.total_amount)}</strong>.{' '}
                     {t('pos.void.subtitle_suffix')}
                 </p>
+
+                {form.errors.sale && (
+                    <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 font-medium">
+                        {form.errors.sale}
+                    </div>
+                )}
 
                 <form onSubmit={submit} className="mt-4 space-y-4">
                     <div className="grid grid-cols-2 gap-2">
@@ -101,6 +124,11 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                     placeholder={t('pos.void.head_placeholder')}
                                     searchPlaceholder={t('pos.void.head_search')}
                                 />
+                                {form.errors.head_id && (
+                                    <p className="text-xs text-rose-600 mt-1">
+                                        {form.errors.head_id}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <FieldLabel
@@ -157,7 +185,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                     <div className="flex justify-end gap-2 pt-2">
                         <button
                             type="button"
-                            onClick={onClose}
+                            onClick={handleClose}
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             <X className="h-3.5 w-3.5" />

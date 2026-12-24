@@ -60,7 +60,16 @@ class RequisitionController extends Controller
 
         $brandingSettings = Schema::hasTable('system_settings')
             ? SystemSetting::query()
-                ->whereIn('key', ['school_name', 'school_logo'])
+                ->whereIn('key', [
+                    'school_name',
+                    'school_logo',
+                    'receipt_header',
+                    'receipt_footer',
+                    'school_address',
+                    'school_mobile',
+                    'school_telephone',
+                    'school_email',
+                ])
                 ->pluck('value', 'key')
             : collect();
 
@@ -71,6 +80,12 @@ class RequisitionController extends Controller
             'branding' => [
                 'school_name' => $brandingSettings['school_name'] ?? 'StockSync Academy',
                 'school_logo' => $brandingSettings['school_logo'] ?? null,
+                'receipt_header' => $brandingSettings['receipt_header'] ?? '',
+                'receipt_footer' => $brandingSettings['receipt_footer'] ?? '',
+                'school_address' => $brandingSettings['school_address'] ?? '',
+                'school_mobile' => $brandingSettings['school_mobile'] ?? '',
+                'school_telephone' => $brandingSettings['school_telephone'] ?? '',
+                'school_email' => $brandingSettings['school_email'] ?? '',
             ],
             'filters' => $filters,
             'stats' => [

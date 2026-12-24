@@ -77,6 +77,17 @@ class StaffController extends Controller
         $staff = $action->execute($request->validated(), $request->user());
         $mailSent = $this->sendVerificationEmail($staff, 'staff account creation');
 
+        AuditLogger::log(
+            'staff_management',
+            'created_staff',
+            "Created staff account {$staff->name} ({$staff->email}) and dispatched email verification.",
+            $staff,
+            [
+                'contact_number' => ($staff->getAttributes()['contact_number'] ?? null),
+                'verification_email_sent' => $mailSent,
+            ]
+        );
+
         if (! $mailSent) {
             return back()->with(
                 'warning',

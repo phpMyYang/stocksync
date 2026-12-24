@@ -67,14 +67,16 @@ class GlobalSearchService
         $students = Student::query()
             ->where(function ($q) use ($like) {
                 $q->where('student_number', 'like', $like)
+                    ->orWhere('lrn', 'like', $like)
                     ->orWhere('first_name', 'like', $like)
                     ->orWhere('last_name', 'like', $like)
                     ->orWhere('grade_level', 'like', $like)
+                    ->orWhere('strand', 'like', $like)
                     ->orWhere('section', 'like', $like);
             })
             ->orderBy('last_name')
             ->limit(5)
-            ->get(['id', 'student_number', 'first_name', 'middle_name', 'last_name', 'grade_level', 'section']);
+            ->get(['id', 'student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section']);
 
         if ($students->isNotEmpty()) {
             $groups[] = [
@@ -435,12 +437,13 @@ class GlobalSearchService
                 ->where('is_active', true)
                 ->where(function ($q) use ($like) {
                     $q->where('student_number', 'like', $like)
+                        ->orWhere('lrn', 'like', $like)
                         ->orWhere('first_name', 'like', $like)
                         ->orWhere('last_name', 'like', $like);
                 })
                 ->orderBy('last_name')
                 ->limit(5)
-                ->get(['id', 'student_number', 'first_name', 'last_name', 'grade_level', 'section']);
+                ->get(['id', 'student_number', 'lrn', 'first_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section']);
 
             if ($students->isNotEmpty()) {
                 $groups[] = [

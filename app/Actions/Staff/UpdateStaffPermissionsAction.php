@@ -12,18 +12,35 @@ class UpdateStaffPermissionsAction
 {
     public function execute(User $staff, array $permissions, User $head): StaffModulePermission
     {
-        $record = DB::transaction(function () use ($staff, $permissions, $head) {
-            $record = StaffModulePermission::updateOrCreate(
-                ['user_id' => $staff->id],
-                [
-                    'can_access_pos' => (bool) $permissions['can_access_pos'],
-                    'can_release_free_supplies' => (bool) $permissions['can_release_free_supplies'],
-                    'can_release_dept_requisitions' => (bool) $permissions['can_release_dept_requisitions'],
-                    'can_encode_dept_requisitions' => (bool) $permissions['can_encode_dept_requisitions'],
-                    'can_stock_in' => (bool) $permissions['can_stock_in'],
+        $normalized = [
+            'can_access_pos' => (bool) $permissions['can_access_pos'],
+            'can_release_free_supplies' => (bool) $permissions['can_release_free_supplies'],
+            'can_release_dept_requisitions' => (bool) $permissions['can_release_dept_requisitions'],
+            'can_encode_dept_requisitions' => (bool) $permissions['can_encode_dept_requisitions'],
+            'can_stock_in' => (bool) $permissions['can_stock_in'],
+        ];
+
+        $record = DB::transaction(function () use ($staff, $normalized, $head) {
+            $record = StaffModulePermission::withTrashed()
+                ->where('user_id', $staff->id)
+                ->first();
+
+            if ($record) {
+                if ($record->trashed()) {
+                    $record->restore();
+                }
+
+                $record->update([
+                    ...$normalized,
                     'updated_by' => $head->id,
-                ]
-            );
+                ]);
+            } else {
+                $record = StaffModulePermission::create([
+                    'user_id' => $staff->id,
+                    ...$normalized,
+                    'updated_by' => $head->id,
+                ]);
+            }
 
             ActivityLog::create([
                 'user_id' => $head->id,
@@ -32,7 +49,7 @@ class UpdateStaffPermissionsAction
                 'auditable_type' => User::class,
                 'auditable_id' => $staff->id,
                 'description' => "Updated module permissions for {$staff->name}.",
-                'properties' => $permissions,
+                'properties' => $normalized,
                 'ip_address' => request()->ip(),
                 'user_agent' => request()->userAgent(),
             ]);
@@ -45,7 +62,8 @@ class UpdateStaffPermissionsAction
             type: 'permissions.updated',
             title: 'Module Permissions Updated',
             message: "{$head->name} updated your operational module access.",
-            severity: 'info'
+            severity: 'info',
+            meta: ['permissions' => $normalized]
         );
 
         return $record;

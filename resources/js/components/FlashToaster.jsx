@@ -15,5 +15,17 @@ export default function FlashToaster() {
         if (flash.info) sileo.info({ title: t('toast.info'), description: flash.info });
     }, [flash, t]);
 
-    return <Toaster position="top-right" theme={resolvedTheme} />;
+    useEffect(() => {
+        const clearOnPrint = () => {
+            sileo.clear?.();
+        };
+        window.addEventListener('beforeprint', clearOnPrint);
+        return () => window.removeEventListener('beforeprint', clearOnPrint);
+    }, []);
+
+    return (
+        <div className="print:hidden">
+            <Toaster position="top-right" theme={resolvedTheme} />
+        </div>
+    );
 }

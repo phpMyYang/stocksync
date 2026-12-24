@@ -24,8 +24,12 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.stock.receive_confirm_msg':
             'This will immediately add the received quantity to product stock and log a ledger entry.',
         'staff.stock.quantity_label': 'Quantity',
+        'staff.stock.unit_cost_placeholder': 'Optional cost...',
+        'staff.stock.dir_label': 'Direction',
+        'staff.stock.unit_cost_placeholder': 'Optional cost...',
+        'staff.stock.dir_label': 'Direction',
 
-        'staff.stock.adj_title': 'Report Damaged / Missing Item (Head Approval)',
+        'staff.stock.adj_title': 'Report Damaged / Missing Item',
         'staff.stock.adj_sub': 'Submit stock variance reports for Operations Head review',
         'staff.stock.issue_type': 'Issue Type',
         'staff.stock.issue_placeholder': 'Select issue type...',
@@ -53,6 +57,8 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.stock.empty_catalog_desc':
             'Active inventory items will appear here once added by the Operations Head.',
         'staff.stock.clear_filter': 'Clear Filter',
+        'staff.stock.low_stock_only': 'Low-Stock Only',
+        'staff.stock.low_stock_only': 'Low-Stock Only',
 
         'staff.stock.hist_in_title': 'My Recent Stock-In Encodings',
         'staff.stock.hist_in_empty_title': 'No deliveries encoded yet',
@@ -64,6 +70,10 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.stock.hist_adj_empty_desc':
             'Damaged or missing item reports you submit for Head approval will appear here.',
         'staff.stock.item_requests': 'requests',
+        'staff.stock.head_remarks': 'Head Note:',
+        'staff.stock.reviewed_by': 'Reviewed by {name}',
+        'staff.stock.head_remarks': 'Head Note:',
+        'staff.stock.reviewed_by': 'Reviewed by {name}',
 
         // Staff Requisitions & Modals
         'staff.req.ready_title': 'Approved Requests Ready for Pickup ({count})',
@@ -90,6 +100,20 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.req.released_empty_desc':
             'Completed department supply releases you process will be archived here for reprinting.',
         'staff.req.item_slips': 'issuance slips',
+        'staff.req.encoded_title': 'My Encoded Walk-In Requests',
+        'staff.req.encoded_sub': 'Track status of walk-in requests you encoded',
+        'staff.req.encoded_empty_title': 'No walk-in requests encoded yet',
+        'staff.req.encoded_empty_desc': 'Walk-in requests you submit appear here.',
+        'staff.req.search_placeholder': 'Search ref #, requester, or dept...',
+        'staff.req.all_depts': 'All Departments',
+        'staff.req.shortage_badge': 'Stock Shortage',
+        'staff.req.encoded_title': 'My Encoded Walk-In Requests',
+        'staff.req.encoded_sub': 'Track status of walk-in requests you encoded',
+        'staff.req.encoded_empty_title': 'No walk-in requests encoded yet',
+        'staff.req.encoded_empty_desc': 'Walk-in requests you submit appear here.',
+        'staff.req.search_placeholder': 'Search ref #, requester, or dept...',
+        'staff.req.all_depts': 'All Departments',
+        'staff.req.shortage_badge': 'Stock Shortage',
 
         // Walk-In Requisition Form
         'staff.req.walkin_title': 'Encode Walk-In Department Request',
@@ -150,82 +174,26 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.req.slip_signature': 'Captured Signature:',
         'staff.req.slip_confirm_title': 'Print Supply Issuance Slip?',
         'staff.req.slip_confirm_msg': 'Open the print dialog for this department issuance slip.',
+        'staff.req.slip_doc_badge': 'Official Issuance Document',
+        'staff.req.slip_purpose': 'Purpose',
+        'staff.req.slip_remarks': 'Approval Remarks',
+        'staff.req.slip_col_unit': 'Unit',
+        'staff.req.slip_total_label': 'Total Units',
+        'staff.req.slip_ack_note':
+            'I hereby acknowledge receipt of the above-listed office supplies in good order and complete quantity.',
+        'staff.req.slip_sig_approved': 'Approved By',
+        'staff.req.slip_sig_released': 'Released By',
+        'staff.req.slip_sig_received': 'Received By',
+        'staff.req.slip_role_head': 'Operations Head',
+        'staff.req.slip_role_staff': 'Releasing Staff',
+        'staff.req.slip_role_receiver': 'Department Representative',
+        'staff.req.slip_system_note': 'System-generated official issuance slip from StockSync',
 
         // Signature Pad
         'sig.title': 'Receiver Digital Signature',
         'sig.clear': 'Clear Pad',
         'sig.captured': 'Signature captured.',
         'sig.hint': 'Sign inside the box using mouse, finger, or stylus.',
-
-        // Staff Free Supplies Releasing
-        'staff.free.scan_label': 'Scan Student ID / LRN Barcode or Search Student Name',
-        'staff.free.scan_placeholder': 'Scan LRN / Student ID or type name + Enter...',
-        'staff.free.find_btn': 'Find Student',
-        'staff.free.selected_student': 'Selected Student',
-        'staff.free.student_id_prefix': 'ID:',
-        'staff.free.clear_selection': 'Clear Selection',
-        'staff.free.no_campaigns_title': 'No eligible campaigns for this student',
-        'staff.free.no_campaigns_desc':
-            'No active free supply kit campaigns currently apply to {grade} — {section}.',
-        'staff.free.item_campaigns': 'campaigns',
-        'staff.free.recent_title': 'My Recent Free Kit Releases',
-        'staff.free.recent_sub': 'Student supply kit claims released under your account',
-        'staff.free.col_claim_ref': 'Claim Ref #',
-        'staff.free.col_student': 'Student',
-        'staff.free.col_campaign': 'Campaign',
-        'staff.free.col_slip': 'Claim Slip',
-        'staff.free.print_slip': 'Print Claim Slip',
-        'staff.free.empty_claims_title': 'No student kits released yet',
-        'staff.free.empty_claims_desc':
-            'Scan a Student ID or search by name above to release eligible free supply kits.',
-        'staff.free.item_claims': 'claims',
-        'staff.free.status_claimed': 'Claimed',
-        'staff.free.status_partial': 'Partial',
-
-        // Campaign Release Card
-        'staff.free.badge_locked': 'Already Claimed (Locked)',
-        'staff.free.badge_partial': 'Partially Claimed',
-        'staff.free.badge_eligible': 'Eligible — Unclaimed',
-        'staff.free.lock_heading': 'DOUBLE-CLAIM LOCK ACTIVE:',
-        'staff.free.lock_body_prefix':
-            'This student already received the complete kit under reference',
-        'staff.free.lock_body_on': 'on',
-        'staff.free.lock_body_suffix': 'Further release is blocked.',
-        'staff.free.select_all_aria': 'Select all kit items to release',
-        'staff.free.select_item_aria': 'Select {name} for release',
-        'staff.free.col_kit_item': 'Kit Item',
-        'staff.free.col_entitled': 'Entitled',
-        'staff.free.col_claimed': 'Claimed',
-        'staff.free.col_remaining': 'Remaining',
-        'staff.free.col_stock': 'Stock',
-        'staff.free.col_release_now': 'Release Now',
-        'staff.free.done': 'Done',
-        'staff.free.remarks_label': 'Release Remarks',
-        'staff.free.remarks_placeholder': 'e.g., Partial release — ID lace pending...',
-        'staff.free.fill_max': 'Fill Max Available',
-        'staff.free.confirm_btn': 'Confirm Release & Print Slip',
-        'staff.free.modal_confirm_title': 'Confirm Free Kit Release?',
-        'staff.free.modal_confirm_msg':
-            'Selected kit items will be deducted from inventory and recorded for this student.',
-        'staff.free.modal_confirm_btn': 'Release & Print Slip',
-        'staff.free.total_units': 'Total Units',
-        'staff.free.total_units_val': '{count} {{count|item|items}}',
-
-        // Claim Slip Modal
-        'staff.free.slip_heading': 'Free Student Supplies Claim Slip',
-        'staff.free.slip_fully_claimed': 'FULLY CLAIMED',
-        'staff.free.slip_partial_claim': 'PARTIAL CLAIM',
-        'staff.free.slip_lrn': 'Student ID / LRN',
-        'staff.free.slip_student_name': 'Student Name',
-        'staff.free.slip_grade_section': 'Grade & Section',
-        'staff.free.slip_released_by': 'Released By',
-        'staff.free.slip_datetime': 'Date / Time',
-        'staff.free.slip_col_balance': 'Balance',
-        'staff.free.slip_remarks': 'Remarks:',
-        'staff.free.slip_sig_student': 'Student / Guardian Signature',
-        'staff.free.slip_sig_staff': 'Releasing Staff',
-        'staff.free.slip_print_title': 'Print Student Claim Slip?',
-        'staff.free.slip_print_msg': 'Open the print dialog for this free supply kit claim slip.',
     },
     fil: {
         // Staff Stock-In & Low-Stock Monitor
@@ -252,8 +220,12 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.stock.receive_confirm_msg':
             'Agad na idaragdag ang natanggap na dami sa stock ng produkto at itatala sa ledger.',
         'staff.stock.quantity_label': 'Dami',
+        'staff.stock.unit_cost_placeholder': 'Opsyonal na halaga...',
+        'staff.stock.dir_label': 'Direksyon',
+        'staff.stock.unit_cost_placeholder': 'Opsyonal na halaga...',
+        'staff.stock.dir_label': 'Direksyon',
 
-        'staff.stock.adj_title': 'Iulat ang Sira / Nawawalang Gamit (Para sa Head)',
+        'staff.stock.adj_title': 'Iulat ang Sira / Nawawalang Gamit',
         'staff.stock.adj_sub': 'Magsumite ng ulat ng adjustment para suriin ng Operations Head',
         'staff.stock.issue_type': 'Uri ng Isyu',
         'staff.stock.issue_placeholder': 'Piliin ang uri ng isyu...',
@@ -281,6 +253,8 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.stock.empty_catalog_desc':
             'Lalabas dito ang mga aktibong gamit kapag naidagdag na ng Operations Head.',
         'staff.stock.clear_filter': 'Burahin ang Filter',
+        'staff.stock.low_stock_only': 'Low-Stock Lang',
+        'staff.stock.low_stock_only': 'Low-Stock Lang',
 
         'staff.stock.hist_in_title': 'Mga Kamakailan Kong Stock-In',
         'staff.stock.hist_in_empty_title': 'Wala pang naitalang delivery',
@@ -292,6 +266,10 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.stock.hist_adj_empty_desc':
             'Lalabas dito ang mga ulat ng sira o nawawalang gamit na isinumite mo sa Head.',
         'staff.stock.item_requests': 'mga request',
+        'staff.stock.head_remarks': 'Tala ng Head:',
+        'staff.stock.reviewed_by': 'Sinuri ni {name}',
+        'staff.stock.head_remarks': 'Tala ng Head:',
+        'staff.stock.reviewed_by': 'Sinuri ni {name}',
 
         // Staff Requisitions & Modals
         'staff.req.ready_title': 'Aprubadong Request na Handa nang Kunin ({count})',
@@ -318,6 +296,20 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.req.released_empty_desc':
             'Lalabas dito ang mga natapos mong paglabas ng supply upang mai-print muli anumang oras.',
         'staff.req.item_slips': 'mga issuance slip',
+        'staff.req.encoded_title': 'Mga In-encode Kong Walk-In Request',
+        'staff.req.encoded_sub': 'Subaybayan ang estado ng in-encode mong request',
+        'staff.req.encoded_empty_title': 'Wala pang in-encode na walk-in',
+        'staff.req.encoded_empty_desc': 'Lalabas dito ang mga isinumiteng walk-in.',
+        'staff.req.search_placeholder': 'Hanapin ang ref #, pangalan, o dept...',
+        'staff.req.all_depts': 'Lahat ng Departamento',
+        'staff.req.shortage_badge': 'Kulang ang Stock',
+        'staff.req.encoded_title': 'Mga In-encode Kong Walk-In Request',
+        'staff.req.encoded_sub': 'Subaybayan ang estado ng in-encode mong request',
+        'staff.req.encoded_empty_title': 'Wala pang in-encode na walk-in',
+        'staff.req.encoded_empty_desc': 'Lalabas dito ang mga isinumiteng walk-in.',
+        'staff.req.search_placeholder': 'Hanapin ang ref #, pangalan, o dept...',
+        'staff.req.all_depts': 'Lahat ng Departamento',
+        'staff.req.shortage_badge': 'Kulang ang Stock',
 
         // Walk-In Requisition Form
         'staff.req.walkin_title': 'Itala ang Walk-In Request ng Departamento',
@@ -378,82 +370,25 @@ export const STAFF_OPS_TRANSLATIONS = {
         'staff.req.slip_signature': 'Nakuhang Pirma:',
         'staff.req.slip_confirm_title': 'I-print ang Issuance Slip?',
         'staff.req.slip_confirm_msg': 'Buksan ang print dialog para sa issuance slip na ito.',
+        'staff.req.slip_doc_badge': 'Opisyal na Dokumento ng Paglabas',
+        'staff.req.slip_purpose': 'Layunin',
+        'staff.req.slip_remarks': 'Tala ng Pag-apruba',
+        'staff.req.slip_col_unit': 'Yunit',
+        'staff.req.slip_total_label': 'Kabuuang Bilang',
+        'staff.req.slip_ack_note':
+            'Pinatutunayan kong natanggap ko ang mga nakalistang office supplies nang maayos at kumpleto ang bilang.',
+        'staff.req.slip_sig_approved': 'Inaprubahan Ni',
+        'staff.req.slip_sig_released': 'Inilabas Ni',
+        'staff.req.slip_sig_received': 'Tinanggap Ni',
+        'staff.req.slip_role_head': 'Operations Head',
+        'staff.req.slip_role_staff': 'Naglabas na Kawani',
+        'staff.req.slip_role_receiver': 'Kinatawan ng Departamento',
+        'staff.req.slip_system_note': 'Opisyal na issuance slip na nabuo mula sa StockSync',
 
         // Signature Pad
         'sig.title': 'Digital na Pirma ng Tatanggap',
         'sig.clear': 'Burahin ang Pirma',
         'sig.captured': 'Nakuha na ang pirma.',
         'sig.hint': 'Pumirma sa loob ng kahon gamit ang mouse, daliri, o stylus.',
-
-        // Staff Free Supplies Releasing
-        'staff.free.scan_label': 'I-scan ang Student ID / LRN Barcode o Hanapin ang Pangalan',
-        'staff.free.scan_placeholder':
-            'I-scan ang LRN / Student ID o i-type ang pangalan + Enter...',
-        'staff.free.find_btn': 'Hanapin ang Estudyante',
-        'staff.free.selected_student': 'Napiling Estudyante',
-        'staff.free.student_id_prefix': 'ID:',
-        'staff.free.clear_selection': 'Alisin ang Pinili',
-        'staff.free.no_campaigns_title': 'Walang tugmang kampanya para sa estudyanteng ito',
-        'staff.free.no_campaigns_desc':
-            'Walang aktibong kampanya ng libreng supply kit para sa {grade} — {section} sa ngayon.',
-        'staff.free.item_campaigns': 'mga kampanya',
-        'staff.free.recent_title': 'Mga Kamakailan Kong Nailabas na Libreng Kit',
-        'staff.free.recent_sub': 'Mga claim ng libreng kit na naproseso sa iyong account',
-        'staff.free.col_claim_ref': 'Claim Ref #',
-        'staff.free.col_student': 'Estudyante',
-        'staff.free.col_campaign': 'Kampanya',
-        'staff.free.col_slip': 'Claim Slip',
-        'staff.free.print_slip': 'I-print ang Claim Slip',
-        'staff.free.empty_claims_title': 'Wala pang nailabas na student kit',
-        'staff.free.empty_claims_desc':
-            'Mag-scan ng Student ID o maghanap ng pangalan sa itaas upang maglabas ng libreng supply kit.',
-        'staff.free.item_claims': 'mga claim',
-        'staff.free.status_claimed': 'Nakuha Na',
-        'staff.free.status_partial': 'Bahagya',
-
-        // Campaign Release Card
-        'staff.free.badge_locked': 'Nakuha Na (Naka-lock)',
-        'staff.free.badge_partial': 'Bahagyang Nakuha',
-        'staff.free.badge_eligible': 'Kwalipikado — Hindi Pa Nakukuha',
-        'staff.free.lock_heading': 'AKTIBO ANG DOUBLE-CLAIM LOCK:',
-        'staff.free.lock_body_prefix':
-            'Nakuha na ng estudyanteng ito ang kumpletong kit sa ilalim ng reference na',
-        'staff.free.lock_body_on': 'noong',
-        'staff.free.lock_body_suffix': 'Hinaharangan na ang karagdagang paglabas.',
-        'staff.free.select_all_aria': 'Piliin lahat ng kit item na ilalabas',
-        'staff.free.select_item_aria': 'Piliin ang {name} para ilabas',
-        'staff.free.col_kit_item': 'Gamit sa Kit',
-        'staff.free.col_entitled': 'Nakatakda',
-        'staff.free.col_claimed': 'Nakuha',
-        'staff.free.col_remaining': 'Natitira',
-        'staff.free.col_stock': 'Stock',
-        'staff.free.col_release_now': 'Ilabas Ngayon',
-        'staff.free.done': 'Tapos Na',
-        'staff.free.remarks_label': 'Tala sa Paglabas',
-        'staff.free.remarks_placeholder': 'hal. Bahagyang paglabas — kulang pa ng ID lace...',
-        'staff.free.fill_max': 'Punuin ang Available',
-        'staff.free.confirm_btn': 'Kumpirmahin at I-print ang Slip',
-        'staff.free.modal_confirm_title': 'Kumpirmahin ang Paglabas ng Libreng Kit?',
-        'staff.free.modal_confirm_msg':
-            'Ibabawas sa imbentaryo ang mga napiling gamit at itatala sa pangalan ng estudyanteng ito.',
-        'staff.free.modal_confirm_btn': 'Ilabas at I-print ang Slip',
-        'staff.free.total_units': 'Kabuuang Dami',
-        'staff.free.total_units_val': '{count} piraso',
-
-        // Claim Slip Modal
-        'staff.free.slip_heading': 'Claim Slip ng Libreng Supply ng Estudyante',
-        'staff.free.slip_fully_claimed': 'KUMPLETONG NAKUHA',
-        'staff.free.slip_partial_claim': 'BAHAGYANG NAKUHA',
-        'staff.free.slip_lrn': 'Student ID / LRN',
-        'staff.free.slip_student_name': 'Pangalan ng Estudyante',
-        'staff.free.slip_grade_section': 'Baitang at Seksyon',
-        'staff.free.slip_released_by': 'Inilabas Ni',
-        'staff.free.slip_datetime': 'Petsa / Oras',
-        'staff.free.slip_col_balance': 'Balanse',
-        'staff.free.slip_remarks': 'Tala:',
-        'staff.free.slip_sig_student': 'Pirma ng Estudyante / Magulang',
-        'staff.free.slip_sig_staff': 'Naglabas na Kawani',
-        'staff.free.slip_print_title': 'I-print ang Student Claim Slip?',
-        'staff.free.slip_print_msg': 'Buksan ang print dialog para sa claim slip na ito.',
     },
 };

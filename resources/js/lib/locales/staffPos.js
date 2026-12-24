@@ -30,6 +30,9 @@ export const STAFF_POS_TRANSLATIONS = {
         'staff.dash.activity_empty_title': 'No operations recorded today',
         'staff.dash.activity_empty_desc':
             'Your POS checkouts, stock deliveries, and supply releases will appear here as you work.',
+        'staff.dash.kpi_low_stock': 'Low-Stock Watchlist',
+        'staff.dash.kpi_low_stock_sub': 'Items at or below minimum stock',
+        'staff.dash.activity_item_label': 'activities',
 
         'staff.guide.title': 'Active Counter Permissions',
         'staff.guide.sub': 'Live module access assigned to your staff account',
@@ -72,17 +75,31 @@ export const STAFF_POS_TRANSLATIONS = {
         'staff.shifts.receipts_empty_desc':
             'Receipts from your completed sales will be listed here so you can view or reprint them anytime.',
         'staff.shifts.item_receipts': 'receipts',
+        'staff.shifts.search_shifts_placeholder': 'Search shift # or notes...',
+        'staff.shifts.search_sales_placeholder': 'Search receipt #, buyer, or shift...',
+        'staff.shifts.status_all': 'All Statuses',
+        'staff.shifts.clear_filters': 'Reset Filters',
+        'staff.shifts.filtered_empty_title': 'No matching records found',
+        'staff.shifts.filtered_empty_desc': 'Try adjusting your search keyword or status filter.',
 
         // POS Counter, Cart & Shift Panels
         'pos.shift.active': 'Active Shift',
         'pos.shift.opening_float': 'Opening Float',
         'pos.shift.expected_drawer': 'Expected Drawer',
         'pos.shift.end_btn': 'End Shift & Declare Cash',
+        'pos.shift.completed_count': 'Completed',
+        'pos.shift.voided_count': 'Voided',
+        'pos.shift.pending_voids_badge': '{count} Pending Void',
+        'pos.close.pending_void_block':
+            'Cannot close shift while {count} pending void request(s) await Head review.',
         'pos.scanner_label': 'Barcode / SKU Scanner',
         'pos.scanner_placeholder': 'Scan Barcode / SKU + Enter...',
         'pos.add_btn': 'Add',
         'pos.search_label': 'Search School Supplies',
         'pos.search_placeholder': 'Search school supplies...',
+        'pos.category_label': 'Category',
+        'pos.category_all': 'All Categories',
+        'pos.category_search': 'Search category...',
         'pos.stock_badge': 'Stock: {count}',
         'pos.item_products': 'products',
         'pos.toast_oos_title': 'Out of Stock',
@@ -180,6 +197,9 @@ export const STAFF_POS_TRANSLATIONS = {
         'pos.receipt.each': '{price} ea',
         'pos.receipt.total_upper': 'TOTAL',
         'pos.receipt.cash_tendered': 'Cash Tendered',
+        'pos.receipt.paper_size': 'Paper Size:',
+        'pos.receipt.size_80mm': '80mm Thermal',
+        'pos.receipt.size_58mm': '58mm Mini',
 
         'pos.void.title': 'Void Sale:',
         'pos.void.subtitle_prefix': 'Amount:',
@@ -245,6 +265,9 @@ export const STAFF_POS_TRANSLATIONS = {
         'staff.dash.activity_empty_title': 'Wala pang naitalang operasyon ngayon',
         'staff.dash.activity_empty_desc':
             'Lalabas dito ang iyong mga POS checkout, stock-in delivery, at mga inilabas na supply habang nagtatrabaho ka.',
+        'staff.dash.kpi_low_stock': 'Mga Low-Stock Item',
+        'staff.dash.kpi_low_stock_sub': 'Mga gamit na mababa na ang stock',
+        'staff.dash.activity_item_label': 'mga aktibidad',
 
         'staff.guide.title': 'Mga Aktibong Pahintulot sa Counter',
         'staff.guide.sub': 'Live na access ng mga module para sa iyong staff account',
@@ -287,17 +310,32 @@ export const STAFF_POS_TRANSLATIONS = {
         'staff.shifts.receipts_empty_desc':
             'Lalabas dito ang mga resibo ng iyong natapos na benta upang mabalikan o mai-print muli anumang oras.',
         'staff.shifts.item_receipts': 'mga resibo',
+        'staff.shifts.search_shifts_placeholder': 'Maghanap ng shift # o tala...',
+        'staff.shifts.search_sales_placeholder': 'Maghanap ng resibo #, mamimili, o shift...',
+        'staff.shifts.status_all': 'Lahat ng Estado',
+        'staff.shifts.clear_filters': 'I-reset ang Filter',
+        'staff.shifts.filtered_empty_title': 'Walang tumugmang tala',
+        'staff.shifts.filtered_empty_desc':
+            'Subukang baguhin ang iyong hinahanap o filter ng estado.',
 
         // POS Counter, Cart & Shift Panels
         'pos.shift.active': 'Aktibong Shift',
         'pos.shift.opening_float': 'Panimulang Pera',
         'pos.shift.expected_drawer': 'Inaasahang Pera sa Drawer',
         'pos.shift.end_btn': 'Isara ang Shift at Mag-remit',
+        'pos.shift.completed_count': 'Tapos Na',
+        'pos.shift.voided_count': 'Voided',
+        'pos.shift.pending_voids_badge': '{count} Nakabinbing Void',
+        'pos.close.pending_void_block':
+            'Hindi maisasara ang shift habang may {count} nakabinbing void request para sa Head.',
         'pos.scanner_label': 'Barcode / SKU Scanner',
         'pos.scanner_placeholder': 'I-scan ang Barcode / SKU + Enter...',
         'pos.add_btn': 'Idagdag',
         'pos.search_label': 'Maghanap ng School Supplies',
         'pos.search_placeholder': 'Maghanap ng school supplies...',
+        'pos.category_label': 'Kategorya',
+        'pos.category_all': 'Lahat ng Kategorya',
+        'pos.category_search': 'Maghanap ng kategorya...',
         'pos.stock_badge': 'Stock: {count}',
         'pos.item_products': 'mga produkto',
         'pos.toast_oos_title': 'Ubos na ang Stock',
@@ -396,6 +434,9 @@ export const STAFF_POS_TRANSLATIONS = {
         'pos.receipt.each': '{price} bawat isa',
         'pos.receipt.total_upper': 'KABUUAN',
         'pos.receipt.cash_tendered': 'Ibinayad na Pera',
+        'pos.receipt.paper_size': 'Sukat ng Papel:',
+        'pos.receipt.size_80mm': '80mm Thermal',
+        'pos.receipt.size_58mm': '58mm Mini',
 
         'pos.void.title': 'I-void ang Benta:',
         'pos.void.subtitle_prefix': 'Halaga:',

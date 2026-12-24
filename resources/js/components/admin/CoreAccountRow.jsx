@@ -45,13 +45,14 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
         password_confirmation: '',
     });
 
-    const editForm = useForm({
+    const initialEditData = {
         name: account.name || '',
         email: account.email || '',
         contact_number: account.contact_number || '',
         role: account.role || 'head',
         override_pin: '',
-    });
+    };
+    const editForm = useForm(initialEditData);
 
     const { isStrong: isResetStrong } = evaluatePasswordStrength(resetForm.data.password);
     const resetPasswordsMatch =
@@ -222,7 +223,10 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                     tone: 'blue',
                                     onClick: () => {
                                         setResetting(false);
-                                        setEditing((prev) => !prev);
+                                        if (editing) return setEditing(false);
+                                        editForm.setData(initialEditData);
+                                        editForm.clearErrors();
+                                        setEditing(true);
                                     },
                                 },
                                 {
@@ -234,6 +238,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                     tone: 'default',
                                     onClick: () => {
                                         setEditing(false);
+                                        resetForm.clearErrors();
                                         setResetting((prev) => !prev);
                                     },
                                 },
@@ -345,7 +350,13 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                     disabled={isSelf}
                                     searchable={false}
                                     value={editForm.data.role}
-                                    onChange={(val) => editForm.setData('role', val)}
+                                    onChange={(val) =>
+                                        editForm.setData((prev) => ({
+                                            ...prev,
+                                            role: val,
+                                            override_pin: val === 'head' ? prev.override_pin : '',
+                                        }))
+                                    }
                                     options={roleOptions}
                                     placeholder={t('admin.acc.role_placeholder')}
                                 />

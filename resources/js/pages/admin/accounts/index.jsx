@@ -198,7 +198,13 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                 required
                                 searchable={false}
                                 value={data.role}
-                                onChange={(val) => setData('role', val)}
+                                onChange={(val) =>
+                                    setData((prev) => ({
+                                        ...prev,
+                                        role: val,
+                                        override_pin: val === 'head' ? prev.override_pin : '',
+                                    }))
+                                }
                                 options={roleOptions}
                                 placeholder={t('admin.acc.role_placeholder')}
                             />

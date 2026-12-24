@@ -29,12 +29,14 @@ class StudentController extends Controller
             'school_year_id' => $schoolYearId,
             'search' => trim($request->string('search')->toString()),
             'grade_level' => $request->string('grade_level')->toString(),
+            'strand' => $request->string('strand')->toString(),
             'section' => $request->string('section')->toString(),
         ];
 
         $students = $this->filteredQuery($filters)
             ->with('schoolYear:id,name')
             ->orderBy('grade_level')
+            ->orderBy('strand')
             ->orderBy('section')
             ->orderBy('last_name')
             ->paginate(PerPage::resolve($request, 10))
@@ -46,9 +48,19 @@ class StudentController extends Controller
             ->orderBy('grade_level')
             ->pluck('grade_level');
 
+        $strands = Student::query()
+            ->when($schoolYearId, fn ($q) => $q->where('school_year_id', $schoolYearId))
+            ->when($filters['grade_level'] !== '', fn ($q) => $q->where('grade_level', $filters['grade_level']))
+            ->whereNotNull('strand')
+            ->where('strand', '!=', '')
+            ->distinct()
+            ->orderBy('strand')
+            ->pluck('strand');
+
         $sections = Student::query()
             ->when($schoolYearId, fn ($q) => $q->where('school_year_id', $schoolYearId))
             ->when($filters['grade_level'] !== '', fn ($q) => $q->where('grade_level', $filters['grade_level']))
+            ->when($filters['strand'] !== '', fn ($q) => $q->where('strand', $filters['strand']))
             ->distinct()
             ->orderBy('section')
             ->pluck('section');
@@ -58,6 +70,7 @@ class StudentController extends Controller
             'schoolYears' => SchoolYear::query()->latest('starts_at')->get(['id', 'name', 'is_active']),
             'activeSchoolYear' => $activeSy,
             'gradeLevels' => $gradeLevels,
+            'strands' => $strands,
             'sections' => $sections,
             'filters' => $filters,
             'recentImports' => $this->recentImportStatuses(),
@@ -72,12 +85,14 @@ class StudentController extends Controller
             'school_year_id' => $schoolYearId,
             'search' => trim($request->string('search')->toString()),
             'grade_level' => $request->string('grade_level')->toString(),
+            'strand' => $request->string('strand')->toString(),
             'section' => $request->string('section')->toString(),
         ];
 
         $rows = $this->filteredQuery($filters)
             ->with('schoolYear:id,name')
             ->orderBy('grade_level')
+            ->orderBy('strand')
             ->orderBy('section')
             ->orderBy('last_name')
             ->get();
@@ -94,15 +109,30 @@ class StudentController extends Controller
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['School Year', 'Student Number', 'Last Name', 'First Name', 'Middle Name', 'Grade Level', 'Section', 'Status']);
+            fputcsv($out, [
+                'School Year',
+                'Student Number',
+                'LRN',
+                'Last Name',
+                'First Name',
+                'Middle Name',
+                'Suffix',
+                'Grade Level',
+                'Strand',
+                'Section',
+                'Status',
+            ]);
             foreach ($rows as $s) {
                 fputcsv($out, array_map(fn ($v) => $this->safeCsvCell($v), [
                     $s->schoolYear?->name ?? '',
                     $s->student_number,
+                    $s->lrn ?? '',
                     $s->last_name,
                     $s->first_name,
                     $s->middle_name ?? '',
+                    $s->suffix ?? '',
                     $s->grade_level,
+                    $s->strand ?? '',
                     $s->section,
                     $s->is_active ? 'Active' : 'Inactive',
                 ]));
@@ -123,10 +153,13 @@ class StudentController extends Controller
         $student = Student::create([
             'school_year_id' => $syId,
             'student_number' => strtoupper(trim($data['student_number'])),
+            'lrn' => ! empty($data['lrn']) ? trim($data['lrn']) : null,
             'first_name' => trim($data['first_name']),
             'last_name' => trim($data['last_name']),
             'middle_name' => ! empty($data['middle_name']) ? trim($data['middle_name']) : null,
+            'suffix' => ! empty($data['suffix']) ? trim($data['suffix']) : null,
             'grade_level' => trim($data['grade_level']),
+            'strand' => ! empty($data['strand']) ? trim($data['strand']) : null,
             'section' => trim($data['section']),
             'is_active' => (bool) ($data['is_active'] ?? true),
         ]);
@@ -142,10 +175,13 @@ class StudentController extends Controller
 
         $student->update([
             'student_number' => strtoupper(trim($data['student_number'])),
+            'lrn' => ! empty($data['lrn']) ? trim($data['lrn']) : null,
             'first_name' => trim($data['first_name']),
             'last_name' => trim($data['last_name']),
             'middle_name' => ! empty($data['middle_name']) ? trim($data['middle_name']) : null,
+            'suffix' => ! empty($data['suffix']) ? trim($data['suffix']) : null,
             'grade_level' => trim($data['grade_level']),
+            'strand' => ! empty($data['strand']) ? trim($data['strand']) : null,
             'section' => trim($data['section']),
             'is_active' => (bool) ($data['is_active'] ?? $student->is_active),
         ]);
@@ -219,9 +255,9 @@ class StudentController extends Controller
     {
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['student_number', 'first_name', 'last_name', 'middle_name', 'grade_level', 'section']);
-            fputcsv($out, ['2026-0001', 'Juan', 'Dela Cruz', 'Santos', 'Grade 11', 'STEM-A']);
-            fputcsv($out, ['2026-0002', 'Maria', 'Reyes', '', 'Grade 11', 'STEM-A']);
+            fputcsv($out, ['student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section']);
+            fputcsv($out, ['2026-0001', '136472180001', 'Juan', 'Santos', 'Dela Cruz', 'Jr.', 'Grade 11', 'STEM', 'St. Matthew']);
+            fputcsv($out, ['2026-0002', '136472180002', 'Maria', '', 'Reyes', '', 'Grade 11', 'ABM', 'St. Luke']);
             fclose($out);
         }, 'stocksync_students_template.csv', ['Content-Type' => 'text/csv']);
     }
@@ -245,11 +281,16 @@ class StudentController extends Controller
                 $like = '%'.addcslashes($filters['search'], '%_\\').'%';
                 $q->where(function ($sub) use ($like) {
                     $sub->where('student_number', 'like', $like)
+                        ->orWhere('lrn', 'like', $like)
                         ->orWhere('first_name', 'like', $like)
-                        ->orWhere('last_name', 'like', $like);
+                        ->orWhere('middle_name', 'like', $like)
+                        ->orWhere('last_name', 'like', $like)
+                        ->orWhere('suffix', 'like', $like)
+                        ->orWhere('strand', 'like', $like);
                 });
             })
             ->when(($filters['grade_level'] ?? '') !== '', fn ($q) => $q->where('grade_level', $filters['grade_level']))
+            ->when(($filters['strand'] ?? '') !== '', fn ($q) => $q->where('strand', $filters['strand']))
             ->when(($filters['section'] ?? '') !== '', fn ($q) => $q->where('section', $filters['section']));
     }
 

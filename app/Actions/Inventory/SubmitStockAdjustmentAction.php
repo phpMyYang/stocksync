@@ -10,6 +10,7 @@ use App\Models\StockAdjustment;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Inventory\StockLedgerService;
+use App\Services\Realtime\RealtimeBroadcaster;
 
 class SubmitStockAdjustmentAction
 {
@@ -46,6 +47,17 @@ class SubmitStockAdjustmentAction
             ['reason' => $data['reason']],
             $requester
         );
+
+        if ($requester->isStaff()) {
+            $signedDelta = $delta > 0 ? "+{$delta}" : (string) $delta;
+            RealtimeBroadcaster::notifyHead(
+                type: 'inventory.adjustment_requested',
+                title: 'Stock Adjustment Request',
+                message: "{$requester->name} submitted a {$type->value} adjustment ({$signedDelta}) for {$product->name} [{$adjustment->reference_number}].",
+                severity: 'warning',
+                meta: ['reference_number' => $adjustment->reference_number, 'adjustment_id' => $adjustment->id]
+            );
+        }
 
         return $adjustment;
     }

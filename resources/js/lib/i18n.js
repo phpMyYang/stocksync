@@ -1,6 +1,7 @@
 import { PUBLIC_AUTH_TRANSLATIONS } from './locales/publicAuth';
 import { STAFF_POS_TRANSLATIONS } from './locales/staffPos';
 import { STAFF_OPS_TRANSLATIONS } from './locales/staffOps';
+import { STAFF_FREE_TRANSLATIONS } from './locales/staffFree';
 import { HEAD_CORE_TRANSLATIONS } from './locales/headCore';
 import { HEAD_INVENTORY_TRANSLATIONS } from './locales/headInventory';
 import { HEAD_OPS_TRANSLATIONS } from './locales/headOps';
@@ -25,6 +26,7 @@ export const TRANSLATIONS = {
         ...PUBLIC_AUTH_TRANSLATIONS.en,
         ...STAFF_POS_TRANSLATIONS.en,
         ...STAFF_OPS_TRANSLATIONS.en,
+        ...STAFF_FREE_TRANSLATIONS.en,
         ...HEAD_CORE_TRANSLATIONS.en,
         ...HEAD_INVENTORY_TRANSLATIONS.en,
         ...HEAD_OPS_TRANSLATIONS.en,
@@ -155,6 +157,7 @@ export const TRANSLATIONS = {
         ...PUBLIC_AUTH_TRANSLATIONS.fil,
         ...STAFF_POS_TRANSLATIONS.fil,
         ...STAFF_OPS_TRANSLATIONS.fil,
+        ...STAFF_FREE_TRANSLATIONS.fil,
         ...HEAD_CORE_TRANSLATIONS.fil,
         ...HEAD_INVENTORY_TRANSLATIONS.fil,
         ...HEAD_OPS_TRANSLATIONS.fil,

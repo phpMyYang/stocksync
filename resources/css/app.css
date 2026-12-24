@@ -572,3 +572,58 @@ body::-webkit-scrollbar-track {
         opacity: 0.2 !important;
     }
 }
+
+/* Executive Print & Save-to-PDF Layer */
+@media print {
+    html,
+    html.dark,
+    body,
+    html.dark body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        color-scheme: light !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .ss-print-report {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        width: 100% !important;
+    }
+
+    .ss-print-report table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    .ss-print-report thead {
+        display: table-header-group !important;
+    }
+
+    .ss-print-report tfoot {
+        display: table-footer-group !important;
+    }
+
+    .ss-print-report tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .ss-print-avoid-break {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+}
+
+/* Hide Sileo toasts in print previews and printed receipts/slips/reports */
+@media print {
+    [data-sileo-viewport],
+    [data-sileo-toast],
+    [data-sileo-canvas],
+    section[aria-label*="Notification"] {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+    }
+}

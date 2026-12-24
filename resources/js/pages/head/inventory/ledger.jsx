@@ -292,7 +292,7 @@ export default function StockLedgerIndex({
                 />
                 <div className="ss-card-body">
                     <div className="ss-table-wrap">
-                        <table className="ss-table min-w-[820px]">
+                        <table className="ss-table min-w-[960px]">
                             <thead>
                                 <tr>
                                     <th className="ss-th-num">#</th>
@@ -308,26 +308,26 @@ export default function StockLedgerIndex({
                                 {rows.map((m, idx) => (
                                     <tr key={m.id} className="align-top">
                                         <td className="ss-td-num">{rowOffset + idx + 1}</td>
-                                        <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
+                                        <td className="py-2.5 pr-3 ss-td-wide whitespace-nowrap break-normal text-slate-500">
                                             {String(m.created_at).replace('T', ' ').slice(0, 19)}
                                         </td>
-                                        <td className="py-2.5 px-3">
-                                            <div className="font-semibold text-slate-900">
+                                        <td className="py-2.5 px-3 ss-td-wide whitespace-nowrap break-normal">
+                                            <div className="font-semibold text-slate-900 whitespace-nowrap">
                                                 {m.product?.name}
                                             </div>
-                                            <div className="font-mono text-[11px] text-slate-400">
+                                            <div className="font-mono text-[11px] text-slate-400 whitespace-nowrap">
                                                 {m.product?.sku}
                                             </div>
                                         </td>
-                                        <td className="py-2.5 px-3">
-                                            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold uppercase">
+                                        <td className="py-2.5 px-3 ss-td-wide whitespace-nowrap break-normal">
+                                            <span className="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold uppercase whitespace-nowrap">
                                                 {String(m.movement_type).replaceAll('_', ' ')}
                                             </span>
-                                            <div className="font-mono text-[11px] text-slate-500 mt-0.5">
+                                            <div className="font-mono text-[11px] text-slate-500 mt-0.5 whitespace-nowrap">
                                                 {m.reference_number || '-'}
                                             </div>
                                         </td>
-                                        <td className="py-2.5 px-3 text-right font-mono font-bold">
+                                        <td className="py-2.5 px-3 text-right font-mono font-bold ss-td-wide whitespace-nowrap break-normal">
                                             <span
                                                 className={
                                                     m.quantity_change > 0
@@ -340,7 +340,7 @@ export default function StockLedgerIndex({
                                                     : m.quantity_change}
                                             </span>
                                         </td>
-                                        <td className="py-2.5 px-3 text-right font-mono text-slate-600">
+                                        <td className="py-2.5 px-3 text-right font-mono text-slate-600 ss-td-wide whitespace-nowrap break-normal">
                                             {m.balance_before} → <strong>{m.balance_after}</strong>
                                         </td>
                                         <td className="py-2.5 pl-3 text-slate-600">

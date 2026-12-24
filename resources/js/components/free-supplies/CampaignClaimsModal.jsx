@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Loader2, Search, Users, X } from 'lucide-react';
 import { ClientPagination } from '../ui/Pagination';
 import useClientPagination from '../../hooks/use-client-pagination';
+import { triggerInlineSync } from '../../hooks/use-navigation-loading';
 import EmptyState from '../ui/EmptyState';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function CampaignClaimsModal({ campaign, onClose }) {
-    const { locale } = usePreferences();
+    const { t, locale } = usePreferences();
     const [loading, setLoading] = useState(false);
     const [rows, setRows] = useState([]);
     const [search, setSearch] = useState('');
@@ -38,12 +39,23 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
         };
     }, [campaign?.id]);
 
+    const handleSearchChange = (value) => {
+        setSearch(value);
+        triggerInlineSync('Syncing inventory data...', 320);
+    };
+
+    const handleStatusChange = (nextStatus) => {
+        if (nextStatus === statusFilter) return;
+        setStatusFilter(nextStatus);
+        triggerInlineSync('Syncing inventory data...', 320);
+    };
+
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
         return rows.filter((r) => {
             if (statusFilter !== 'all' && r.status !== statusFilter) return false;
             if (!q) return true;
-            return `${r.student_number} ${r.full_name} ${r.grade_level} ${r.section}`
+            return `${r.student_number} ${r.lrn || ''} ${r.full_name} ${r.grade_level} ${r.strand || ''} ${r.section}`
                 .toLowerCase()
                 .includes(q);
         });
@@ -64,7 +76,7 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
                 if (e.target === e.currentTarget) onClose?.();
             }}
         >
-            <div className="w-full max-w-4xl max-h-[88vh] flex flex-col rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-white dark:bg-[#0f1a15] shadow-2xl overflow-hidden">
+            <div className="w-full max-w-5xl max-h-[88vh] flex flex-col rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-white dark:bg-[#0f1a15] shadow-2xl overflow-hidden">
                 <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-emerald-900/50">
                     <div>
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -94,11 +106,11 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
                         <input
                             type="text"
                             value={search}
-                            onChange={(e) => setSearch(e.target.value)}
+                            onChange={(e) => handleSearchChange(e.target.value)}
                             placeholder={
                                 locale === 'fil'
-                                    ? 'Hanapin ang LRN, pangalan, o seksyon...'
-                                    : 'Search LRN, student name, grade, or section...'
+                                    ? 'Hanapin ang Student #, LRN, pangalan, strand, o seksyon...'
+                                    : 'Search Student #, LRN, name, strand, or section...'
                             }
                             className="ss-input-sm w-full pl-8"
                         />
@@ -108,7 +120,7 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
                             <button
                                 key={st}
                                 type="button"
-                                onClick={() => setStatusFilter(st)}
+                                onClick={() => handleStatusChange(st)}
                                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold capitalize cursor-pointer ${
                                     statusFilter === st
                                         ? 'bg-emerald-600 text-white'
@@ -145,12 +157,13 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
                         />
                     ) : (
                         <div className="ss-table-wrap">
-                            <table className="ss-table min-w-[640px]">
+                            <table className="ss-table min-w-[780px]">
                                 <thead>
                                     <tr>
-                                        <th>LRN / ID</th>
-                                        <th>Student</th>
-                                        <th>Grade & Section</th>
+                                        <th>Student Number</th>
+                                        <th>LRN</th>
+                                        <th>{t('head.stu.col_fullname')}</th>
+                                        <th>Grade &amp; Section</th>
                                         <th>Status</th>
                                         <th>Claim # / Released</th>
                                     </tr>
@@ -158,18 +171,28 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
                                 <tbody>
                                     {pagination.paginatedItems.map((r) => (
                                         <tr key={r.student_id}>
-                                            <td className="font-mono text-xs font-semibold">
+                                            <td className="font-mono text-xs font-semibold text-slate-900 ss-td-wide whitespace-nowrap break-normal">
                                                 {r.student_number}
+                                            </td>
+                                            <td className="font-mono text-xs text-slate-600 ss-td-wide whitespace-nowrap break-normal">
+                                                {r.lrn || <span className="text-slate-400">—</span>}
                                             </td>
                                             <td className="font-medium text-slate-900">
                                                 {r.full_name}
                                             </td>
-                                            <td className="text-xs text-slate-600">
-                                                {r.grade_level} — {r.section}
+                                            <td className="text-xs text-slate-600 ss-td-wide whitespace-nowrap break-normal">
+                                                <span>
+                                                    {r.grade_level} — {r.section}
+                                                </span>
+                                                {r.strand && (
+                                                    <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200/80 text-[10px] font-semibold text-blue-800">
+                                                        {r.strand}
+                                                    </span>
+                                                )}
                                             </td>
-                                            <td>
+                                            <td className="ss-td-wide whitespace-nowrap break-normal">
                                                 <span
-                                                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase ${
+                                                    className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase whitespace-nowrap ${
                                                         r.status === 'claimed'
                                                             ? 'bg-emerald-100 text-emerald-800'
                                                             : r.status === 'partial'
@@ -180,7 +203,7 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
                                                     {r.status}
                                                 </span>
                                             </td>
-                                            <td className="text-xs text-slate-500">
+                                            <td className="text-xs text-slate-500 ss-td-wide whitespace-nowrap break-normal">
                                                 {r.claim_number ? (
                                                     <div>
                                                         <span className="font-mono font-semibold text-slate-700">

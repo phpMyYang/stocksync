@@ -14,6 +14,7 @@ use App\Services\AuditLogger;
 use App\Services\FreeSupplies\FreeSupplyProgressService;
 use App\Services\Inventory\StockLedgerService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ReleaseStudentKitAction
@@ -28,9 +29,11 @@ class ReleaseStudentKitAction
         string $studentId,
         array $releaseItems,
         ?string $remarks,
-        User $staff
+        User $staff,
+        ?string $receivedByName = null,
+        ?string $signatureData = null
     ): StudentClaim {
-        return DB::transaction(function () use ($campaignId, $studentId, $releaseItems, $remarks, $staff) {
+        return DB::transaction(function () use ($campaignId, $studentId, $releaseItems, $remarks, $staff, $receivedByName, $signatureData) {
             /** @var Student $student */
             $student = Student::query()->whereKey($studentId)->lockForUpdate()->firstOrFail();
 
@@ -43,18 +46,6 @@ class ReleaseStudentKitAction
             if (! $campaign->is_active) {
                 throw ValidationException::withMessages([
                     'campaign_id' => 'This free supplies campaign is currently inactive.',
-                ]);
-            }
-
-            if ($campaign->starts_at && now()->startOfDay()->lt($campaign->starts_at->copy()->startOfDay())) {
-                throw ValidationException::withMessages([
-                    'campaign_id' => "This campaign has not started yet (starts {$campaign->starts_at->format('Y-m-d')}).",
-                ]);
-            }
-
-            if ($campaign->ends_at && now()->startOfDay()->gt($campaign->ends_at->copy()->startOfDay())) {
-                throw ValidationException::withMessages([
-                    'campaign_id' => "This campaign has already ended (ended {$campaign->ends_at->format('Y-m-d')}).",
                 ]);
             }
 
@@ -96,6 +87,24 @@ class ReleaseStudentKitAction
                 ]);
             }
 
+            // Build deterministic map of requested release quantities
+            $requestedQtyMap = [];
+            foreach ($releaseItems as $row) {
+                $qty = (int) ($row['quantity'] ?? 0);
+                if ($qty > 0) {
+                    $pid = $row['product_id'];
+                    $requestedQtyMap[$pid] = ($requestedQtyMap[$pid] ?? 0) + $qty;
+                }
+            }
+
+            if (empty($requestedQtyMap)) {
+                throw ValidationException::withMessages([
+                    'items' => 'Select at least one item with a release quantity greater than 0.',
+                ]);
+            }
+
+            $receiverName = trim((string) ($receivedByName ?: $student->full_name));
+
             if (! $claim) {
                 $claim = StudentClaim::create([
                     'reference_number' => $this->ledger->generateReference('CLM'),
@@ -105,6 +114,7 @@ class ReleaseStudentKitAction
                     'status' => ClaimStatus::PARTIAL,
                     'released_by' => $staff->id,
                     'claimed_at' => now(),
+                    'received_by_name' => $receiverName,
                     'remarks' => $remarks,
                 ]);
 
@@ -120,20 +130,9 @@ class ReleaseStudentKitAction
                 $claim->load('items');
             }
 
-            // Build deterministic map of requested release quantities
-            $requestedQtyMap = [];
-            foreach ($releaseItems as $row) {
-                $qty = (int) ($row['quantity'] ?? 0);
-                if ($qty > 0) {
-                    $pid = $row['product_id'];
-                    $requestedQtyMap[$pid] = ($requestedQtyMap[$pid] ?? 0) + $qty;
-                }
-            }
-
-            if (empty($requestedQtyMap)) {
-                throw ValidationException::withMessages([
-                    'items' => 'Select at least one item with a release quantity greater than 0.',
-                ]);
+            $signaturePath = $claim->signature_path;
+            if ($signatureData !== null && trim($signatureData) !== '') {
+                $signaturePath = $this->storeSignature($signatureData, $claim->reference_number);
             }
 
             ksort($requestedQtyMap);
@@ -196,7 +195,7 @@ class ReleaseStudentKitAction
                     actor: $staff,
                     referenceNumber: $claim->reference_number,
                     reference: $claim,
-                    remarks: "Free kit release ({$campaign->name}) to {$student->student_number} - {$student->full_name}"
+                    remarks: "Free kit release ({$campaign->name}) to {$student->student_number} - {$student->full_name} (Received by: {$receiverName})"
                 );
             }
 
@@ -207,6 +206,8 @@ class ReleaseStudentKitAction
                 'status' => $allFulfilled ? ClaimStatus::CLAIMED : ClaimStatus::PARTIAL,
                 'released_by' => $staff->id,
                 'claimed_at' => now(),
+                'received_by_name' => $receiverName,
+                'signature_path' => $signaturePath,
                 'remarks' => $remarks ?: $claim->remarks,
             ]);
 
@@ -215,16 +216,42 @@ class ReleaseStudentKitAction
                 $allFulfilled ? 'kit_claimed_full' : 'kit_claimed_partial',
                 'Released '.($allFulfilled ? 'full' : 'partial')." kit ({$campaign->name}) to {$student->student_number} ({$student->full_name}) [{$claim->reference_number}].",
                 $claim,
-                ['released_items' => $requestedQtyMap, 'status' => $claim->status->value],
+                [
+                    'released_items' => $requestedQtyMap,
+                    'status' => $claim->status->value,
+                    'received_by_name' => $receiverName,
+                    'has_signature' => (bool) $signaturePath,
+                ],
                 $staff
             );
 
             return $claim->fresh([
                 'campaign:id,name',
-                'student:id,student_number,first_name,middle_name,last_name,grade_level,section',
+                'student:id,student_number,lrn,first_name,middle_name,last_name,suffix,grade_level,strand,section',
                 'releaser:id,name',
                 'items.product:id,name,sku,unit_of_measure',
             ]);
         });
+    }
+
+    private function storeSignature(string $dataUri, string $refNumber): string
+    {
+        if (! preg_match('/^data:image\/png;base64,/', $dataUri)) {
+            throw ValidationException::withMessages([
+                'signature_data' => 'Please provide a valid drawn signature.',
+            ]);
+        }
+
+        $decoded = base64_decode(substr($dataUri, strpos($dataUri, ',') + 1), true);
+        if ($decoded === false || strlen($decoded) < 100) {
+            throw ValidationException::withMessages([
+                'signature_data' => 'Signature image appears empty or invalid.',
+            ]);
+        }
+
+        $filename = 'signatures/claims/'.strtolower($refNumber).'_'.time().'.png';
+        Storage::disk('public')->put($filename, $decoded);
+
+        return $filename;
     }
 }

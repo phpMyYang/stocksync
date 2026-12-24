@@ -23,7 +23,7 @@ class RecordStockInAction
             type: StockMovementType::STOCK_IN,
             quantityChange: abs((int) $data['quantity']),
             actor: $actor,
-            supplierId: $data['supplier_id'] ?: null,
+            supplierId: ! empty($data['supplier_id']) ? $data['supplier_id'] : null,
             unitCost: isset($data['unit_cost']) && $data['unit_cost'] !== '' ? (float) $data['unit_cost'] : null,
             referenceNumber: $reference,
             remarks: $data['remarks'] ?? null

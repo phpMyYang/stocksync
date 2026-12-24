@@ -19,6 +19,7 @@ import {
     SlidersHorizontal,
 } from 'lucide-react';
 import EmptyState from '../ui/EmptyState';
+import { canStaffAccessHref } from '../../lib/staffRouteAccess';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 const ICON_MAP = {
@@ -76,7 +77,6 @@ export default function NotificationsBell() {
     const { auth } = usePage().props;
     const { t } = usePreferences();
     const userId = auth?.user?.id;
-    const userRole = auth?.user?.role;
 
     const [open, setOpen] = useState(false);
     const [tab, setTab] = useState('all');
@@ -118,7 +118,7 @@ export default function NotificationsBell() {
     );
 
     const fetchNotifications = useCallback(
-        async ({ silent = true } = {}) => {
+        async ({ silent = true, notifyFresh = true } = {}) => {
             if (!userId) return;
             if (!silent) setLoading(true);
             try {
@@ -131,7 +131,7 @@ export default function NotificationsBell() {
                 });
                 if (!res.ok) return;
                 const data = await res.json();
-                applyFeed(data, { notifyFresh: true });
+                applyFeed(data, { notifyFresh });
             } catch {
                 // Keep existing state on transient network failure
             } finally {
@@ -158,25 +158,21 @@ export default function NotificationsBell() {
             fetchNotifications({ silent: true });
         });
 
-        let echoCleanup = null;
-        try {
-            if (window.Echo && userRole) {
-                const channelName = `stocksync.${userRole}`;
-                const channel = window.Echo.private(channelName);
-                channel.listenToAll(() => fetchNotifications({ silent: true }));
-                echoCleanup = () => window.Echo.leave(channelName);
-            }
-        } catch {
-            // Fall back to smart polling
-        }
+        const onRealtimeSync = (e) => {
+            fetchNotifications({
+                silent: true,
+                notifyFresh: !e.detail?.suppressToast,
+            });
+        };
+        window.addEventListener('stocksync:notifications-sync', onRealtimeSync);
 
         return () => {
             clearInterval(interval);
             window.removeEventListener('focus', onFocus);
+            window.removeEventListener('stocksync:notifications-sync', onRealtimeSync);
             removeFinishListener?.();
-            echoCleanup?.();
         };
-    }, [userId, userRole, fetchNotifications]);
+    }, [userId, fetchNotifications]);
 
     useEffect(() => {
         if (!open) return undefined;
@@ -232,9 +228,15 @@ export default function NotificationsBell() {
             await markSingleRead(item);
         }
         setOpen(false);
-        if (item.href) {
-            router.visit(item.href);
+        if (!item.href) return;
+        if (!canStaffAccessHref(userRole, userPerms, item.href)) {
+            sileo.warning({
+                title: t('notif.staff.module_locked_title'),
+                description: t('notif.staff.module_locked_desc'),
+            });
+            return;
         }
+        router.visit(item.href);
     };
 
     const handleMarkAllRead = async () => {

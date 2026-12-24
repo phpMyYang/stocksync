@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useForm } from '@inertiajs/react';
 import { CheckCircle2, KeyRound, PenTool, User, X } from 'lucide-react';
 import SignaturePad from './SignaturePad';
@@ -15,7 +16,23 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
         signature_data: '',
     });
 
+    useEffect(() => {
+        if (!requisition) return;
+        form.setData({
+            received_by_name: requisition.requester_name || '',
+            verification_method: 'pin',
+            access_pin: '',
+            signature_data: '',
+        });
+        form.clearErrors();
+    }, [requisition?.id]);
+
     if (!requisition) return null;
+
+    const handleClose = () => {
+        form.clearErrors();
+        onClose();
+    };
 
     const submit = async (e) => {
         e.preventDefault();
@@ -42,6 +59,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
             preserveScroll: true,
             onSuccess: () => {
                 form.reset();
+                form.clearErrors();
                 onClose();
             },
         });
@@ -64,22 +82,35 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                     </p>
                     {(requisition.items || [])
                         .filter((i) => Number(i.approved_qty) > 0)
-                        .map((i) => (
-                            <div key={i.id} className="flex justify-between gap-2">
-                                <span>{i.product?.name}</span>
-                                <span className="font-mono font-bold shrink-0">
-                                    {i.approved_qty} {i.product?.unit_of_measure}{' '}
-                                    {t('staff.req.modal_onhand', {
-                                        count: i.product?.stock_quantity,
-                                    })}
-                                </span>
-                            </div>
-                        ))}
+                        .map((i) => {
+                            const isShort =
+                                Number(i.product?.stock_quantity ?? 0) < Number(i.approved_qty);
+                            return (
+                                <div key={i.id} className="flex justify-between gap-2">
+                                    <span>{i.product?.name}</span>
+                                    <span
+                                        className={`font-mono font-bold shrink-0 ${
+                                            isShort ? 'text-rose-600' : ''
+                                        }`}
+                                    >
+                                        {i.approved_qty} {i.product?.unit_of_measure}{' '}
+                                        {t('staff.req.modal_onhand', {
+                                            count: i.product?.stock_quantity,
+                                        })}
+                                    </span>
+                                </div>
+                            );
+                        })}
                 </div>
 
                 {form.errors.items && (
                     <div className="mb-3 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700">
                         {form.errors.items}
+                    </div>
+                )}
+                {form.errors.status && (
+                    <div className="mb-3 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700">
+                        {form.errors.status}
                     </div>
                 )}
 
@@ -164,7 +195,10 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                         </div>
                     ) : (
                         <div>
-                            <SignaturePad onChange={(uri) => form.setData('signature_data', uri)} />
+                            <SignaturePad
+                                key={requisition.id}
+                                onChange={(uri) => form.setData('signature_data', uri)}
+                            />
                             {form.errors.signature_data && (
                                 <p className="text-xs text-rose-600 mt-1">
                                     {form.errors.signature_data}
@@ -176,7 +210,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                     <div className="flex justify-end gap-2 pt-2">
                         <button
                             type="button"
-                            onClick={onClose}
+                            onClick={handleClose}
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >
                             <X className="h-3.5 w-3.5" />

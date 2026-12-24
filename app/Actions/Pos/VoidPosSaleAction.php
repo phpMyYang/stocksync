@@ -4,6 +4,7 @@ namespace App\Actions\Pos;
 
 use App\Enums\AdjustmentStatus;
 use App\Enums\PosSaleStatus;
+use App\Enums\PosShiftStatus;
 use App\Enums\StockMovementType;
 use App\Enums\UserRole;
 use App\Models\PosSale;
@@ -78,6 +79,14 @@ class VoidPosSaleAction
                 ]);
             }
 
+            /** @var PosShift|null $shift */
+            $shift = PosShift::query()->whereKey($sale->pos_shift_id)->lockForUpdate()->first();
+            if ($shift && $shift->status === PosShiftStatus::VERIFIED) {
+                throw ValidationException::withMessages([
+                    'sale' => "Receipt {$sale->receipt_number} belongs to verified shift {$shift->shift_number} and can no longer be voided.",
+                ]);
+            }
+
             $sale->update([
                 'status' => PosSaleStatus::VOIDED,
                 'voided_at' => now(),
@@ -113,8 +122,6 @@ class VoidPosSaleAction
                 );
             }
 
-            // Recalculate shift expected cash (and variance if already closed)
-            $shift = PosShift::query()->whereKey($sale->pos_shift_id)->lockForUpdate()->first();
             if ($shift) {
                 $completedSum = (float) PosSale::query()
                     ->where('pos_shift_id', $shift->id)

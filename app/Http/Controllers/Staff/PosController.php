@@ -20,6 +20,7 @@ use App\Models\Product;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\Realtime\RealtimeBroadcaster;
 use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -170,6 +171,14 @@ class PosController extends Controller
             "Submitted POS void approval request for receipt {$sale->receipt_number}.",
             $voidReq,
             ['reason' => $data['reason']]
+        );
+
+        RealtimeBroadcaster::notifyHead(
+            type: 'pos.void_requested',
+            title: 'POS Void Request',
+            message: "{$request->user()->name} requested a void for {$sale->receipt_number} (₱".number_format((float) $sale->total_amount, 2).').',
+            severity: 'warning',
+            meta: ['receipt_number' => $sale->receipt_number]
         );
 
         return back()->with('info', "Void request for {$sale->receipt_number} sent to Head for approval.");

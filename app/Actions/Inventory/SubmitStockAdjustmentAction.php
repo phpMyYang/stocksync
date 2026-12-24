@@ -10,6 +10,7 @@ use App\Models\StockAdjustment;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Inventory\StockLedgerService;
+use App\Services\Realtime\RealtimeBroadcaster;
 
 class SubmitStockAdjustmentAction
 {
@@ -45,6 +46,14 @@ class SubmitStockAdjustmentAction
             $adjustment,
             ['reason' => $data['reason']],
             $requester
+        );
+
+        RealtimeBroadcaster::notifyHead(
+            type: 'inventory.adjustment_requested',
+            title: 'Pending Stock Adjustment',
+            message: "{$requester->name} submitted {$adjustment->reference_number} for {$product->name} (".($delta > 0 ? "+{$delta}" : (string) $delta).').',
+            severity: 'warning',
+            meta: ['reference_number' => $adjustment->reference_number]
         );
 
         return $adjustment;

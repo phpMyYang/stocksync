@@ -67,6 +67,11 @@ export function useRealtimeEvents(user) {
             roleChannel = 'head.operations';
             echo.private(roleChannel).listen('.operation.alert', (event) => {
                 showToast(event.severity, event.title, event.message);
+                window.dispatchEvent(
+                    new CustomEvent('stocksync:notifications-sync', {
+                        detail: { suppressToast: true },
+                    })
+                );
                 router.reload({ preserveScroll: true, preserveState: true });
             });
         } else if (user.role === 'staff') {
@@ -86,6 +91,11 @@ export function useRealtimeEvents(user) {
                 }
 
                 showToast(event.severity, event.title, event.message);
+                window.dispatchEvent(
+                    new CustomEvent('stocksync:notifications-sync', {
+                        detail: { suppressToast: true },
+                    })
+                );
                 router.reload({ preserveScroll: true, preserveState: true });
             });
         }

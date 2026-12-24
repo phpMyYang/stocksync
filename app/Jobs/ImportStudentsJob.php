@@ -2,9 +2,12 @@
 
 namespace App\Jobs;
 
+use App\Enums\UserRole;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\NotificationCenterService;
+use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\File;
@@ -270,5 +273,50 @@ class ImportStudentsJob implements ShouldQueue
         ];
 
         File::put($statusFile, json_encode($payload, JSON_PRETTY_PRINT));
+
+        if ($status === 'completed') {
+            $inserted = (int) ($extra['inserted'] ?? 0);
+            $failed = (int) ($extra['failed'] ?? 0);
+
+            NotificationCenterService::notifyRole(UserRole::HEAD, [
+                'category' => 'free_supplies',
+                'tone' => $failed > 0 ? 'amber' : 'emerald',
+                'icon' => 'audit',
+                'title_key' => 'notif.head.csv_done_title',
+                'title_params' => ['batch' => $this->batchId],
+                'body_key' => 'notif.head.csv_done_body',
+                'body_params' => ['inserted' => $inserted, 'failed' => $failed],
+                'href' => '/head/students',
+            ]);
+
+            RealtimeBroadcaster::notifyHead(
+                type: 'students.import_completed',
+                title: 'Student CSV Import Finished',
+                message: "Batch {$this->batchId} finished: {$inserted} added, {$failed} skipped.",
+                severity: $failed > 0 ? 'warning' : 'success',
+                meta: ['batch_id' => $this->batchId]
+            );
+        } elseif ($status === 'failed') {
+            $errorText = Str::limit((string) ($extra['error'] ?? 'Unknown error'), 140);
+
+            NotificationCenterService::notifyRole(UserRole::HEAD, [
+                'category' => 'free_supplies',
+                'tone' => 'rose',
+                'icon' => 'alert',
+                'title_key' => 'notif.head.csv_failed_title',
+                'title_params' => ['batch' => $this->batchId],
+                'body_key' => 'notif.head.csv_failed_body',
+                'body_params' => ['error' => $errorText],
+                'href' => '/head/students',
+            ]);
+
+            RealtimeBroadcaster::notifyHead(
+                type: 'students.import_failed',
+                title: 'Student CSV Import Failed',
+                message: "Batch {$this->batchId} failed: {$errorText}",
+                severity: 'error',
+                meta: ['batch_id' => $this->batchId]
+            );
+        }
     }
 }

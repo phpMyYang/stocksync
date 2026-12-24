@@ -66,6 +66,15 @@ export const NOTIFICATION_TRANSLATIONS = {
         'notif.head.shift_body': '{name} declared {amount} in cash drawer',
         'notif.head.adj_title': 'Pending Stock Adjustment: {ref}',
         'notif.head.adj_body': '{product} ({delta})',
+        'notif.head.void_override_title': 'POS Voided via Override PIN: {receipt}',
+        'notif.head.void_override_body': '{name} voided ({amount}) using {approver} Override PIN',
+        'notif.head.dept_locked_title': 'Department PIN Locked: {dept} ({code})',
+        'notif.head.dept_locked_body':
+            'Locked for {minutes}m after repeated invalid Portal PIN attempts',
+        'notif.head.csv_done_title': 'Student CSV Import Finished ({batch})',
+        'notif.head.csv_done_body': '{inserted} added · {failed} skipped/failed',
+        'notif.head.csv_failed_title': 'Student CSV Import Failed ({batch})',
+        'notif.head.csv_failed_body': '{error}',
 
         // Stock Alerts (Head & Staff)
         'notif.stock.out_title': 'Out of Stock: {name}',
@@ -172,6 +181,16 @@ export const NOTIFICATION_TRANSLATIONS = {
         'notif.head.shift_body': 'Nagdeklara si {name} ng {amount} sa drawer',
         'notif.head.adj_title': 'Nakabinbing Stock Adjustment: {ref}',
         'notif.head.adj_body': '{product} ({delta})',
+        'notif.head.void_override_title': 'Na-void via Override PIN: {receipt}',
+        'notif.head.void_override_body':
+            'Ni-void ni {name} ({amount}) gamit ang Override PIN ni {approver}',
+        'notif.head.dept_locked_title': 'Na-lock ang Portal PIN: {dept} ({code})',
+        'notif.head.dept_locked_body':
+            'Naka-lock ng {minutes}m matapos ang sunod-sunod na maling PIN',
+        'notif.head.csv_done_title': 'Tapos na ang Student CSV Import ({batch})',
+        'notif.head.csv_done_body': '{inserted} naidagdag · {failed} nalaktawan/nabigo',
+        'notif.head.csv_failed_title': 'Nabigo ang Student CSV Import ({batch})',
+        'notif.head.csv_failed_body': '{error}',
 
         // Stock Alerts (Head & Staff)
         'notif.stock.out_title': 'Ubos na ang Stock: {name}',

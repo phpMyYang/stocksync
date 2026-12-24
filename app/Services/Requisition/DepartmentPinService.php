@@ -2,8 +2,11 @@
 
 namespace App\Services\Requisition;
 
+use App\Enums\UserRole;
 use App\Models\Department;
 use App\Models\SystemSetting;
+use App\Services\NotificationCenterService;
+use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -80,6 +83,28 @@ class DepartmentPinService
                     'failed_pin_attempts' => 0,
                     'pin_locked_until' => now()->addMinutes($policy['lockout_minutes']),
                 ]);
+
+                NotificationCenterService::notifyRole(UserRole::HEAD, [
+                    'category' => 'requisition',
+                    'tone' => 'rose',
+                    'icon' => 'shield',
+                    'title_key' => 'notif.head.dept_locked_title',
+                    'title_params' => [
+                        'dept' => $department->name,
+                        'code' => $department->code,
+                    ],
+                    'body_key' => 'notif.head.dept_locked_body',
+                    'body_params' => ['minutes' => $policy['lockout_minutes']],
+                    'href' => '/head/departments',
+                ]);
+
+                RealtimeBroadcaster::notifyHead(
+                    type: 'department.pin_locked',
+                    title: 'Department Portal PIN Locked',
+                    message: "{$department->name} ({$department->code}) was locked for {$policy['lockout_minutes']} minutes after repeated failed PIN attempts.",
+                    severity: 'warning',
+                    meta: ['department_code' => $department->code]
+                );
 
                 throw ValidationException::withMessages([
                     $errorField => "Too many invalid PIN attempts. Locked for {$policy['lockout_minutes']} minutes.",

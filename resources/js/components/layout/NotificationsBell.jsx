@@ -76,7 +76,6 @@ export default function NotificationsBell() {
     const { auth } = usePage().props;
     const { t } = usePreferences();
     const userId = auth?.user?.id;
-    const userRole = auth?.user?.role;
 
     const [open, setOpen] = useState(false);
     const [tab, setTab] = useState('all');
@@ -118,7 +117,7 @@ export default function NotificationsBell() {
     );
 
     const fetchNotifications = useCallback(
-        async ({ silent = true } = {}) => {
+        async ({ silent = true, notifyFresh = true } = {}) => {
             if (!userId) return;
             if (!silent) setLoading(true);
             try {
@@ -131,7 +130,7 @@ export default function NotificationsBell() {
                 });
                 if (!res.ok) return;
                 const data = await res.json();
-                applyFeed(data, { notifyFresh: true });
+                applyFeed(data, { notifyFresh });
             } catch {
                 // Keep existing state on transient network failure
             } finally {
@@ -158,25 +157,21 @@ export default function NotificationsBell() {
             fetchNotifications({ silent: true });
         });
 
-        let echoCleanup = null;
-        try {
-            if (window.Echo && userRole) {
-                const channelName = `stocksync.${userRole}`;
-                const channel = window.Echo.private(channelName);
-                channel.listenToAll(() => fetchNotifications({ silent: true }));
-                echoCleanup = () => window.Echo.leave(channelName);
-            }
-        } catch {
-            // Fall back to smart polling
-        }
+        const onRealtimeSync = (e) => {
+            fetchNotifications({
+                silent: true,
+                notifyFresh: !e.detail?.suppressToast,
+            });
+        };
+        window.addEventListener('stocksync:notifications-sync', onRealtimeSync);
 
         return () => {
             clearInterval(interval);
             window.removeEventListener('focus', onFocus);
+            window.removeEventListener('stocksync:notifications-sync', onRealtimeSync);
             removeFinishListener?.();
-            echoCleanup?.();
         };
-    }, [userId, userRole, fetchNotifications]);
+    }, [userId, fetchNotifications]);
 
     useEffect(() => {
         if (!open) return undefined;

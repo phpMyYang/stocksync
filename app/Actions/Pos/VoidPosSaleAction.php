@@ -12,6 +12,7 @@ use App\Models\PosVoidRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Inventory\StockLedgerService;
+use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -54,7 +55,17 @@ class VoidPosSaleAction
 
         RateLimiter::clear($throttleKey);
 
-        return $this->performVoid($saleId, $reason, $requester, $head);
+        $voided = $this->performVoid($saleId, $reason, $requester, $head);
+
+        RealtimeBroadcaster::notifyHead(
+            type: 'pos.void_override',
+            title: 'POS Voided via Override PIN',
+            message: "{$requester->name} voided {$voided->receipt_number} using {$head->name}'s Override PIN (₱".number_format((float) $voided->total_amount, 2).').',
+            severity: 'warning',
+            meta: ['receipt_number' => $voided->receipt_number]
+        );
+
+        return $voided;
     }
 
     public function performVoid(

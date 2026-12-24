@@ -9,6 +9,7 @@ use App\Models\Requisition;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\Inventory\StockLedgerService;
+use App\Services\Realtime\RealtimeBroadcaster;
 use App\Services\Requisition\DepartmentPinService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -23,7 +24,7 @@ class ReleaseRequisitionAction
 
     public function execute(string $requisitionId, array $data, User $staff): Requisition
     {
-        return DB::transaction(function () use ($requisitionId, $data, $staff) {
+        $released = DB::transaction(function () use ($requisitionId, $data, $staff) {
             /** @var Requisition $requisition */
             $requisition = Requisition::query()
                 ->with(['department', 'items'])
@@ -119,6 +120,16 @@ class ReleaseRequisitionAction
 
             return $requisition->fresh(['department:id,name,code', 'items.product:id,name,sku,unit_of_measure', 'releaser:id,name', 'reviewer:id,name']);
         });
+
+        RealtimeBroadcaster::notifyHead(
+            type: 'requisition.released',
+            title: 'Requisition Released',
+            message: "{$staff->name} released {$released->reference_number} to {$released->department?->name} (Received by {$released->received_by_name}).",
+            severity: 'success',
+            meta: ['reference_number' => $released->reference_number]
+        );
+
+        return $released;
     }
 
     private function storeSignature(string $dataUri, string $refNumber): string

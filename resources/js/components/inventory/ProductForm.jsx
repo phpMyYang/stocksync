@@ -125,18 +125,6 @@ export default function ProductForm({
                 }
                 subtitle={t('head.prod.form_sub')}
                 tone={isEdit ? 'amber' : 'emerald'}
-                action={
-                    (isEdit || onCancel) && (
-                        <button
-                            type="button"
-                            onClick={onCancel || onDone}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:underline cursor-pointer"
-                        >
-                            <X className="h-3.5 w-3.5" />
-                            {isEdit ? t('head.prod.cancel_edit') : t('head.prod.close_form')}
-                        </button>
-                    )
-                }
             />
 
             <div className="ss-card-body space-y-4">
@@ -389,22 +377,36 @@ export default function ProductForm({
                         {t('head.prod.active_toggle')}
                     </label>
 
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
-                    >
-                        {isEdit ? (
-                            <Save className="h-3.5 w-3.5" />
-                        ) : (
-                            <Plus className="h-3.5 w-3.5" />
+                    <div className="flex flex-wrap items-center gap-2">
+                        {(isEdit || onCancel) && (
+                            <button
+                                type="button"
+                                disabled={processing}
+                                onClick={onCancel || onDone}
+                                className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                            >
+                                <X className="h-3.5 w-3.5" />
+                                {isEdit ? t('head.prod.cancel_edit') : t('head.prod.close_form')}
+                            </button>
                         )}
-                        {processing
-                            ? t('staff.stock.saving')
-                            : isEdit
-                              ? t('head.prod.save_btn')
-                              : t('head.prod.add_btn')}
-                    </button>
+
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                            {isEdit ? (
+                                <Save className="h-3.5 w-3.5" />
+                            ) : (
+                                <Plus className="h-3.5 w-3.5" />
+                            )}
+                            {processing
+                                ? t('staff.stock.saving')
+                                : isEdit
+                                  ? t('head.prod.save_btn')
+                                  : t('head.prod.add_btn')}
+                        </button>
+                    </div>
                 </div>
             </div>
         </form>

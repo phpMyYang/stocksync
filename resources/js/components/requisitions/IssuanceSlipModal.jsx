@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Printer, X } from 'lucide-react';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
+import { formatDateTime } from '../../lib/format';
 
 const STORAGE_KEY = 'stocksync_receipt_width';
 const PX_TO_MM = 25.4 / 96;
@@ -265,9 +266,7 @@ export default function IssuanceSlipModal({ slip, branding = {}, onClose }) {
                                     {t('staff.req.slip_released_at')}:
                                 </span>
                                 <span className="font-mono text-right">
-                                    {String(slip.released_at || '')
-                                        .replace('T', ' ')
-                                        .slice(0, 19)}
+                                    {formatDateTime(slip.released_at, { seconds: true })}
                                 </span>
                             </div>
                         </div>

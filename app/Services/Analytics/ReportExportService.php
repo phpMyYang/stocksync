@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Requisition;
 use App\Models\StockMovement;
 use App\Services\FreeSupplies\FreeSupplyProgressService;
+use App\Support\PhDate;
 
 class ReportExportService
 {
@@ -63,7 +64,7 @@ class ReportExportService
             ],
             'columns' => ['Date', 'Receipt #', 'Shift #', 'Cashier', 'Customer', 'Status', 'Total (₱)'],
             'rows' => $sales->map(fn (PosSale $s) => [
-                $s->created_at?->format('Y-m-d H:i'),
+                PhDate::dateTime($s->created_at),
                 $s->receipt_number,
                 $s->shift?->shift_number ?? '-',
                 $s->cashier?->name ?? '-',
@@ -138,7 +139,7 @@ class ReportExportService
             ],
             'columns' => ['Date', 'Ref #', 'SKU', 'Product', 'Type', 'Change', 'Before', 'After', 'Actor'],
             'rows' => $movements->map(fn (StockMovement $m) => [
-                $m->created_at?->format('Y-m-d H:i'),
+                PhDate::dateTime($m->created_at),
                 $m->reference_number ?? '-',
                 $m->product?->sku ?? '-',
                 $m->product?->name ?? '-',
@@ -170,7 +171,7 @@ class ReportExportService
             ],
             'columns' => ['Date', 'Ref #', 'Department', 'Requester', 'Status', 'Req Qty', 'Appr Qty', 'Rel Qty', 'Received By'],
             'rows' => $reqs->map(fn (Requisition $r) => [
-                $r->created_at?->format('Y-m-d H:i'),
+                PhDate::dateTime($r->created_at),
                 $r->reference_number,
                 "{$r->department?->code} - {$r->department?->name}",
                 $r->requester_name,

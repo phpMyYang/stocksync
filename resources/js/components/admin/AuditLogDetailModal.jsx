@@ -1,5 +1,6 @@
 import { FileSpreadsheet, X } from 'lucide-react';
 import { usePreferences } from '../../contexts/PreferencesContext';
+import { formatDateTime } from '../../lib/format';
 
 export default function AuditLogDetailModal({ log, onClose }) {
     const { t } = usePreferences();
@@ -49,7 +50,7 @@ export default function AuditLogDetailModal({ log, onClose }) {
                                 {t('admin.audit.col_timestamp')}
                             </dt>
                             <dd className="mt-1 font-mono text-slate-900">
-                                {String(log.created_at).replace('T', ' ').slice(0, 19)}
+                                {formatDateTime(log.created_at, { seconds: true })}
                             </dd>
                         </div>
                         <div className="rounded-xl bg-slate-50 p-3">

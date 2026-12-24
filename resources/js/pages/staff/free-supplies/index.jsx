@@ -13,6 +13,7 @@ import { ClientPagination, ServerPagination } from '../../../components/ui/Pagin
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import { usePreferences } from '../../../contexts/PreferencesContext';
+import { formatDateTime } from '../../../lib/format';
 
 function formatStudentName(student) {
     if (!student) return '-';
@@ -436,9 +437,7 @@ export default function StaffFreeSuppliesIndex({
                                                 </div>
                                                 {clm.claimed_at && (
                                                     <div className="font-mono text-[11px] text-slate-400">
-                                                        {String(clm.claimed_at)
-                                                            .replace('T', ' ')
-                                                            .slice(0, 16)}
+                                                        {formatDateTime(clm.claimed_at)}
                                                     </div>
                                                 )}
                                             </td>

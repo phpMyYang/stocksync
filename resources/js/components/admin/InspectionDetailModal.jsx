@@ -1,5 +1,5 @@
 import { Eye, X } from 'lucide-react';
-import { formatCurrency } from '../../lib/format';
+import { formatCurrency, formatDate } from '../../lib/format';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function InspectionDetailModal({ tab, record, onClose }) {
@@ -61,10 +61,7 @@ export default function InspectionDetailModal({ tab, record, onClose }) {
             ['School Year', record.school_year?.name || '-'],
             ['Target Grade', record.target_grade_level || t('head.free.all_grades')],
             ['Target Section', record.target_section || 'All'],
-            [
-                'Schedule',
-                `${String(record.starts_at || '').slice(0, 10)} → ${String(record.ends_at || '').slice(0, 10)}`,
-            ],
+            ['Schedule', `${formatDate(record.starts_at)} → ${formatDate(record.ends_at)}`],
             ['Status', record.is_active ? t('head.cat.active') : t('head.cat.inactive')],
             ['Total Claims', String(record.claims_count ?? 0)],
             ['Created By', record.creator?.name || '-'],

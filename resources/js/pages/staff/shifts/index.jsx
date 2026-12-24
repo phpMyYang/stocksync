@@ -23,6 +23,7 @@ import {
     formatCompactCurrency,
     formatCompactNumber,
     formatCurrency,
+    formatDateTime,
     formatNumber,
 } from '../../../lib/format';
 import { usePreferences } from '../../../contexts/PreferencesContext';
@@ -194,17 +195,10 @@ export default function StaffShiftsIndex({
                                                 {sh.shift_number}
                                             </td>
                                             <td className="py-2.5 px-3 text-slate-500">
-                                                <div>
-                                                    {String(sh.opened_at)
-                                                        .replace('T', ' ')
-                                                        .slice(0, 16)}
-                                                </div>
+                                                <div>{formatDateTime(sh.opened_at)}</div>
                                                 {sh.closed_at && (
                                                     <div className="text-[11px]">
-                                                        →{' '}
-                                                        {String(sh.closed_at)
-                                                            .replace('T', ' ')
-                                                            .slice(0, 16)}
+                                                        → {formatDateTime(sh.closed_at)}
                                                     </div>
                                                 )}
                                             </td>
@@ -371,9 +365,7 @@ export default function StaffShiftsIndex({
                                                 {s.receipt_number}
                                             </td>
                                             <td className="py-2.5 px-3 text-slate-500">
-                                                {String(s.created_at)
-                                                    .replace('T', ' ')
-                                                    .slice(0, 19)}
+                                                {formatDateTime(s.created_at, { seconds: true })}
                                             </td>
                                             <td className="py-2.5 px-3 font-mono text-slate-600">
                                                 {s.shift?.shift_number || '-'}

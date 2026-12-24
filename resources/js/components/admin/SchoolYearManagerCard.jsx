@@ -22,6 +22,7 @@ import { CardHeader } from '../ui/Card';
 import EmptyState from '../ui/EmptyState';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
+import { formatDate } from '../../lib/format';
 
 export default function SchoolYearManagerCard({ schoolYears = [] }) {
     const { t } = usePreferences();
@@ -256,8 +257,8 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                                 {sy.name}
                                             </span>
                                             <span className="text-slate-500">
-                                                {String(sy.starts_at).slice(0, 10)} →{' '}
-                                                {String(sy.ends_at).slice(0, 10)}
+                                                {formatDate(sy.starts_at)} →{' '}
+                                                {formatDate(sy.ends_at)}
                                             </span>
                                             {sy.is_active && (
                                                 <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">

@@ -1,4 +1,5 @@
 import { usePreferences } from '../../contexts/PreferencesContext';
+import { formatDateTime } from '../../lib/format';
 
 export default function PrintableIssuanceSlip({ slip, branding = {}, methodLabel = '' }) {
     const { t } = usePreferences();
@@ -16,9 +17,7 @@ export default function PrintableIssuanceSlip({ slip, branding = {}, methodLabel
         branding.school_email || '',
     ].filter(Boolean);
 
-    const releasedAt = String(slip.released_at || '')
-        .replace('T', ' ')
-        .slice(0, 19);
+    const releasedAt = formatDateTime(slip.released_at, { seconds: true });
 
     return (
         <div className="hidden print:block ss-print-report bg-white text-slate-900">

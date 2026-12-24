@@ -9,6 +9,7 @@ use App\Services\AuditLogger;
 use App\Services\Requisition\DepartmentPinService;
 use App\Services\Requisition\DepartmentQuotaService;
 use App\Support\PerPage;
+use App\Support\PhDate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -38,10 +39,10 @@ class DepartmentController extends Controller
                 'contact_person' => $d->contact_person,
                 'monthly_quota' => $d->monthly_quota,
                 'quota_summary' => $quotaService->formatSummary($quota, $used),
-                'pin_expires_at' => $d->pin_expires_at?->format('Y-m-d'),
+                'pin_expires_at' => PhDate::date($d->pin_expires_at),
                 'is_pin_expired' => $d->pin_expires_at?->isPast() ?? false,
                 'is_locked' => $d->pin_locked_until?->isFuture() ?? false,
-                'pin_locked_until' => $d->pin_locked_until?->format('Y-m-d H:i'),
+                'pin_locked_until' => PhDate::dateTime($d->pin_locked_until),
                 'failed_pin_attempts' => $d->failed_pin_attempts,
                 'is_active' => $d->is_active,
                 'requisitions_count' => $d->requisitions_count,
@@ -76,7 +77,7 @@ class DepartmentController extends Controller
             ->with('revealed_department_pin', [
                 'department' => "{$department->name} ({$department->code})",
                 'pin' => $plainPin,
-                'expires_at' => $department->pin_expires_at->format('Y-m-d'),
+                'expires_at' => PhDate::date($department->pin_expires_at),
             ])
             ->with('success', "Department '{$department->name}' created with a new 6-digit PIN.");
     }
@@ -111,7 +112,7 @@ class DepartmentController extends Controller
             ->with('revealed_department_pin', [
                 'department' => "{$department->name} ({$department->code})",
                 'pin' => $plainPin,
-                'expires_at' => $department->fresh()->pin_expires_at->format('Y-m-d'),
+                'expires_at' => PhDate::date($department->fresh()->pin_expires_at),
             ])
             ->with('success', "Access PIN rotated for {$department->name}. Share it securely with the department representative.");
     }

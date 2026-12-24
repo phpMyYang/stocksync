@@ -4,6 +4,7 @@ import { CardHeader } from '../ui/Card';
 import ActionButtons from '../ui/ActionButtons';
 import EmptyState from '../ui/EmptyState';
 import { usePreferences } from '../../contexts/PreferencesContext';
+import { formatDateTime } from '../../lib/format';
 
 export default function AuditArchivesCard({ summary }) {
     const { t } = usePreferences();
@@ -100,7 +101,7 @@ export default function AuditArchivesCard({ summary }) {
                                                 {item.size_human}
                                             </td>
                                             <td className="whitespace-nowrap text-slate-500">
-                                                {item.created_at}
+                                                {formatDateTime(item.created_at, { seconds: true })}
                                             </td>
                                             <td className="whitespace-nowrap">
                                                 <span

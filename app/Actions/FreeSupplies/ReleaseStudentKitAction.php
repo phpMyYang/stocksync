@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\FreeSupplies\FreeSupplyProgressService;
 use App\Services\Inventory\StockLedgerService;
+use App\Support\PhDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -52,12 +53,12 @@ class ReleaseStudentKitAction
             $scheduleStatus = $campaign->scheduleStatus();
             if ($scheduleStatus === 'upcoming') {
                 throw ValidationException::withMessages([
-                    'campaign_id' => 'This campaign is not open yet. Distribution starts on '.$campaign->starts_at?->format('Y-m-d').'.',
+                    'campaign_id' => 'This campaign is not open yet. Distribution starts on '.PhDate::date($campaign->starts_at).'.',
                 ]);
             }
             if ($scheduleStatus === 'ended') {
                 throw ValidationException::withMessages([
-                    'campaign_id' => 'This campaign distribution window ended on '.$campaign->ends_at?->format('Y-m-d').'.',
+                    'campaign_id' => 'This campaign distribution window ended on '.PhDate::date($campaign->ends_at).'.',
                 ]);
             }
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import { Archive, Lock, ShieldAlert, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
-import { formatNumber } from '../../lib/format';
+import { formatDate, formatNumber } from '../../lib/format';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function ArchivePruneAuditModal({ open, onClose, summary }) {
@@ -35,7 +35,7 @@ export default function ArchivePruneAuditModal({ open, onClose, summary }) {
 
     const expiredCount = Number(summary?.expired_count || 0);
     const retentionDays = Number(summary?.retention_days || 365);
-    const cutoffDate = summary?.cutoff_date || '—';
+    const cutoffDate = formatDate(summary?.cutoff_date, { fallback: '—' });
     const canSubmit =
         !processing &&
         expiredCount > 0 &&

@@ -23,6 +23,7 @@ import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
+import { formatDateTime } from '../../../lib/format';
 
 export default function BackupsIndex({ backups = [] }) {
     const { t } = usePreferences();
@@ -365,7 +366,7 @@ export default function BackupsIndex({ backups = [] }) {
                                             {b.size_kb} KB
                                         </td>
                                         <td className="py-3 px-3 whitespace-nowrap text-slate-500">
-                                            {b.created_at}
+                                            {formatDateTime(b.created_at, { seconds: true })}
                                         </td>
                                         <td className="py-3 px-3 whitespace-nowrap">
                                             <span

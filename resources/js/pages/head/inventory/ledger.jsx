@@ -21,6 +21,7 @@ import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
+import { formatDateTime } from '../../../lib/format';
 
 export default function StockLedgerIndex({
     movements,
@@ -309,7 +310,7 @@ export default function StockLedgerIndex({
                                     <tr key={m.id} className="align-top">
                                         <td className="ss-td-num">{rowOffset + idx + 1}</td>
                                         <td className="py-2.5 pr-3 ss-td-wide whitespace-nowrap break-normal text-slate-500">
-                                            {String(m.created_at).replace('T', ' ').slice(0, 19)}
+                                            {formatDateTime(m.created_at, { seconds: true })}
                                         </td>
                                         <td className="py-2.5 px-3 ss-td-wide whitespace-nowrap break-normal">
                                             <div className="font-semibold text-slate-900 whitespace-nowrap">

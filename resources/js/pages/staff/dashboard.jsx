@@ -21,6 +21,7 @@ import {
     formatCompactNumber,
     formatCurrency,
     formatNumber,
+    formatShortDateTime,
 } from '../../lib/format';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
@@ -236,7 +237,7 @@ export default function StaffDashboard({ summary = {} }) {
                                             </span>
                                         </span>
                                         <span className="font-mono text-[11px] text-slate-400 shrink-0">
-                                            {String(log.created_at).replace('T', ' ').slice(5, 16)}
+                                            {formatShortDateTime(log.created_at)}
                                         </span>
                                     </li>
                                 ))}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Printer, X } from 'lucide-react';
 import { useConfirm } from '../ui/ConfirmationModal';
-import { formatCurrency } from '../../lib/format';
+import { formatCurrency, formatDateTime } from '../../lib/format';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 const STORAGE_KEY = 'stocksync_receipt_width';
@@ -215,7 +215,7 @@ export default function ReceiptModal({
                                     {t('pos.receipt.date')}
                                 </span>
                                 <span className="font-mono text-right">
-                                    {String(sale.created_at).replace('T', ' ').slice(0, 19)}
+                                    {formatDateTime(sale.created_at, { seconds: true })}
                                 </span>
                             </div>
                             {sale.customer_name && (

@@ -7,6 +7,7 @@ use App\Models\SchoolYear;
 use App\Models\SystemSetting;
 use App\Services\Analytics\ReportExportService;
 use App\Services\AuditLogger;
+use App\Support\PhDate;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -58,7 +59,7 @@ class ReportController extends Controller
                 'school_telephone' => $settings['school_telephone'] ?? '',
                 'school_email' => $settings['school_email'] ?? '',
             ],
-            'generatedAt' => now()->format('Y-m-d H:i:s'),
+            'generatedAt' => PhDate::nowDateTime(),
         ]);
     }
 

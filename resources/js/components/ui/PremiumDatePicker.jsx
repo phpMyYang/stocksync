@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
+import { getPhTodayIso, PH_TZ_LABEL } from '../../lib/format';
 
 const MONTHS = [
     'January',
@@ -37,8 +38,7 @@ function formatReadableDate(iso) {
 }
 
 function getTodayIso() {
-    const now = new Date();
-    return toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
+    return getPhTodayIso();
 }
 
 export default function PremiumDatePicker({
@@ -368,14 +368,23 @@ export function PremiumTimePicker({
     disabled = false,
     className = '',
 }) {
-    const [hours, minutes] = (value || '').split(':');
+    const [rawH, rawM] = (value || '').split(':');
+    const hasValue = rawH !== '' && rawH !== undefined;
+    const h24 = hasValue ? Number(rawH) : null;
+    const period = h24 === null ? 'AM' : h24 >= 12 ? 'PM' : 'AM';
+    const hour12 = h24 === null ? '' : String(h24 % 12 === 0 ? 12 : h24 % 12).padStart(2, '0');
+    const minutes = rawM || '';
 
-    const update = (nextH, nextM) => {
-        if (!nextH && !nextM) {
+    const update = (nextH12, nextM, nextPeriod) => {
+        if (!nextH12 && !nextM) {
             onChange?.('');
             return;
         }
-        onChange?.(`${nextH || '08'}:${nextM || '00'}`);
+        const hNum = Number(nextH12 || '08');
+        const p = nextPeriod || period || 'AM';
+        let converted = hNum % 12;
+        if (p === 'PM') converted += 12;
+        onChange?.(`${String(converted).padStart(2, '0')}:${nextM || '00'}`);
     };
 
     return (
@@ -386,26 +395,28 @@ export function PremiumTimePicker({
             <select
                 required={required}
                 disabled={disabled}
-                value={hours || ''}
-                onChange={(e) => update(e.target.value, minutes || '00')}
+                value={hour12}
+                onChange={(e) => update(e.target.value, minutes || '00', period)}
                 aria-label="Hour"
                 className="bg-transparent text-sm font-medium text-slate-800 focus:outline-none cursor-pointer"
             >
                 <option value="" disabled>
                     HH
                 </option>
-                {Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')).map((hh) => (
-                    <option key={hh} value={hh}>
-                        {hh}
-                    </option>
-                ))}
+                {Array.from({ length: 12 }, (_, idx) => String(idx + 1).padStart(2, '0')).map(
+                    (hh) => (
+                        <option key={hh} value={hh}>
+                            {hh}
+                        </option>
+                    )
+                )}
             </select>
             <span className="text-slate-400 font-bold">:</span>
             <select
                 required={required}
                 disabled={disabled}
-                value={minutes || ''}
-                onChange={(e) => update(hours || '08', e.target.value)}
+                value={minutes}
+                onChange={(e) => update(hour12 || '08', e.target.value, period)}
                 aria-label="Minute"
                 className="bg-transparent text-sm font-medium text-slate-800 focus:outline-none cursor-pointer"
             >
@@ -420,6 +431,17 @@ export function PremiumTimePicker({
                     )
                 )}
             </select>
+            <select
+                disabled={disabled}
+                value={period}
+                onChange={(e) => update(hour12 || '08', minutes || '00', e.target.value)}
+                aria-label="AM or PM"
+                className="bg-transparent text-xs font-bold text-emerald-700 focus:outline-none cursor-pointer"
+            >
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+            </select>
+            <span className="text-[11px] font-semibold text-slate-400">{PH_TZ_LABEL}</span>
             {!value && <span className="text-xs text-slate-400 ml-auto">{placeholder}</span>}
         </div>
     );

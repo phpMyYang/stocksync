@@ -26,6 +26,8 @@ import {
     formatCompactNumber,
     formatCurrency,
     formatNumber,
+    formatShortDateTime,
+    formatTime,
 } from '../../lib/format';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
@@ -328,7 +330,7 @@ export default function HeadDashboard({ analytics = {} }) {
                                     <div className="font-mono text-[11px] text-slate-400">
                                         {t('head.dash.shift_opened', {
                                             shift: sh.shift_number,
-                                            time: String(sh.opened_at).slice(11, 16),
+                                            time: formatTime(sh.opened_at),
                                         })}
                                     </div>
                                 </li>
@@ -385,9 +387,7 @@ export default function HeadDashboard({ analytics = {} }) {
                                                 </span>
                                             </span>
                                             <span className="font-mono text-[11px] text-slate-400 shrink-0">
-                                                {String(log.created_at)
-                                                    .replace('T', ' ')
-                                                    .slice(5, 16)}
+                                                {formatShortDateTime(log.created_at)}
                                             </span>
                                         </li>
                                     ))}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import { AlertTriangle, Check, FileText, PackageCheck, StickyNote, X } from 'lucide-react';
-import { formatCurrency } from '../../lib/format';
+import { formatCurrency, formatDateTime } from '../../lib/format';
 import { TableCheckbox } from '../ui/TableUtils';
 import FieldLabel from '../ui/FieldLabel';
 import { useConfirm } from '../ui/ConfirmationModal';
@@ -156,7 +156,7 @@ export default function RequisitionReviewCard({ req, monthlyUsed = 0, onViewSlip
                         {getStatusLabel(req.status)}
                     </span>
                     <p className="text-[11px] text-slate-400 mt-1">
-                        {String(req.created_at).replace('T', ' ').slice(0, 16)}
+                        {formatDateTime(req.created_at)}
                     </p>
                 </div>
             </div>
@@ -358,9 +358,7 @@ export default function RequisitionReviewCard({ req, monthlyUsed = 0, onViewSlip
                         releaser: req.releaser?.name || '-',
                         receiver: req.received_by_name || '-',
                         method: getMethodLabel(req.pickup_verified_via),
-                        date: String(req.released_at || '')
-                            .replace('T', ' ')
-                            .slice(0, 16),
+                        date: formatDateTime(req.released_at),
                     })}
                 </p>
             )}

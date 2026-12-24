@@ -14,6 +14,7 @@ use App\Models\StudentClaim;
 use App\Services\AuditLogger;
 use App\Services\FreeSupplies\FreeSupplyProgressService;
 use App\Support\PerPage;
+use App\Support\PhDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -243,7 +244,7 @@ class FreeSupplyCampaignController extends Controller
                 'section' => $s->section,
                 'status' => $claim?->status?->value ?? 'unclaimed',
                 'claim_number' => $claim?->reference_number,
-                'claimed_at' => $claim?->claimed_at?->format('Y-m-d H:i'),
+                'claimed_at' => PhDate::dateTime($claim?->claimed_at),
                 'released_by' => $claim?->releaser?->name,
             ];
         })->values()->all();

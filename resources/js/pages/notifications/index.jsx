@@ -28,7 +28,7 @@ import FieldLabel from '../../components/ui/FieldLabel';
 import PremiumSelect from '../../components/ui/PremiumSelect';
 import { CardHeader, KpiCard } from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
-import { formatCompactNumber, formatNumber } from '../../lib/format';
+import { formatCompactNumber, formatDateTime, formatNumber } from '../../lib/format';
 import { canStaffAccessHref } from '../../lib/staffRouteAccess';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
@@ -283,9 +283,7 @@ export default function NotificationsIndex({
                                             {t(item.body_key, item.body_params || {})}
                                         </p>
                                         <p className="text-[11px] font-mono text-slate-400 mt-1">
-                                            {String(item.timestamp || '')
-                                                .replace('T', ' ')
-                                                .slice(0, 19)}
+                                            {formatDateTime(item.timestamp, { seconds: true })}
                                         </p>
                                     </div>
                                 </div>

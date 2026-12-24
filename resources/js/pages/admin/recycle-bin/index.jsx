@@ -16,6 +16,7 @@ import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../../contexts/PreferencesContext';
+import { formatDate, formatDateTime } from '../../../lib/format';
 
 export default function RecycleBinIndex({
     items = [],
@@ -315,10 +316,10 @@ export default function RecycleBinIndex({
                                                 {item.display_name}
                                             </td>
                                             <td className="py-3 px-3 text-slate-500">
-                                                {item.deleted_at}
+                                                {formatDateTime(item.deleted_at, { seconds: true })}
                                             </td>
                                             <td className="py-3 px-3 text-slate-500">
-                                                {item.purge_at}
+                                                {formatDate(item.purge_at)}
                                             </td>
                                             <td className="py-3 ss-sticky-action-td">
                                                 <ActionButtons

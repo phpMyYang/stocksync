@@ -12,6 +12,7 @@ use App\Models\StudentClaim;
 use App\Models\SystemSetting;
 use App\Services\FreeSupplies\FreeSupplyProgressService;
 use App\Support\PerPage;
+use App\Support\PhDate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -143,7 +144,7 @@ class FreeSupplyController extends Controller
                     'description' => $campaign->description,
                     'claim_status' => $claim?->status?->value ?? 'unclaimed',
                     'claim_reference' => $claim?->reference_number,
-                    'claimed_at' => $claim?->claimed_at?->format('Y-m-d H:i'),
+                    'claimed_at' => PhDate::dateTime($claim?->claimed_at),
                     'items' => $campaign->items->map(function ($ci) use ($claimItemsByProduct) {
                         $claimedQty = (int) ($claimItemsByProduct->get($ci->product_id)?->claimed_qty ?? 0);
                         $requiredQty = (int) $ci->quantity_per_student;
@@ -171,8 +172,8 @@ class FreeSupplyController extends Controller
                     'id' => $campaign->id,
                     'name' => $campaign->name,
                     'schedule_status' => $window,
-                    'starts_at' => $campaign->starts_at?->format('Y-m-d'),
-                    'ends_at' => $campaign->ends_at?->format('Y-m-d'),
+                    'starts_at' => PhDate::date($campaign->starts_at),
+                    'ends_at' => PhDate::date($campaign->ends_at),
                 ];
             }
         }

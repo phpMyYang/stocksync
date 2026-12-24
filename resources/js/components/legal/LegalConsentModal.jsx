@@ -6,6 +6,7 @@ import {
     LEGAL_POLICY_VERSION,
     OPEN_LEGAL_MODAL_EVENT,
 } from './legalContent';
+import { formatDateTime } from '../../lib/format';
 
 const TABS = [
     { id: 'terms', label: 'Terms & Conditions', icon: FileText },
@@ -89,13 +90,7 @@ export default function LegalConsentModal({ schoolName = 'StockSync Academy' }) 
 
     if (!isOpen) return null;
 
-    const acceptedDateLabel = consent?.acceptedAt
-        ? new Date(consent.acceptedAt).toLocaleDateString(undefined, {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric',
-          })
-        : null;
+    const acceptedDateLabel = consent?.acceptedAt ? formatDateTime(consent.acceptedAt) : null;
 
     return (
         <div

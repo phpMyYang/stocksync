@@ -1,7 +1,7 @@
 import { Eye, Receipt, RotateCcw } from 'lucide-react';
 import ActionButtons from '../ui/ActionButtons';
 import EmptyState from '../ui/EmptyState';
-import { formatCurrency } from '../../lib/format';
+import { formatCurrency, formatDateTime } from '../../lib/format';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function HeadPosSalesTable({
@@ -43,7 +43,7 @@ export default function HeadPosSalesTable({
                                 )}
                             </td>
                             <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap">
-                                {String(sale.created_at).replace('T', ' ').slice(0, 19)}
+                                {formatDateTime(sale.created_at)}
                             </td>
                             <td className="py-2.5 px-3">
                                 <div>{sale.cashier?.name}</div>

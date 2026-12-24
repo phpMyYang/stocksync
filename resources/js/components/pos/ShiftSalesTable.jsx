@@ -4,7 +4,7 @@ import { getRowOffset } from '../ui/TableUtils';
 import ActionButtons from '../ui/ActionButtons';
 import { CardHeader } from '../ui/Card';
 import EmptyState from '../ui/EmptyState';
-import { formatCurrency } from '../../lib/format';
+import { formatCurrency, formatTime } from '../../lib/format';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, onSelectVoid }) {
@@ -53,7 +53,7 @@ export default function ShiftSalesTable({ shiftSales = null, onSelectReceipt, on
                                             {s.receipt_number}
                                         </td>
                                         <td className="py-2.5 px-3 text-slate-500">
-                                            {String(s.created_at).slice(11, 19)}
+                                            {formatTime(s.created_at, { seconds: true })}
                                         </td>
                                         <td className="py-2.5 px-3">
                                             <span

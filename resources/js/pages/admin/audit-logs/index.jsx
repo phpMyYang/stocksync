@@ -27,7 +27,7 @@ import AuditLogDetailModal from '../../../components/admin/AuditLogDetailModal';
 import ArchivePruneAuditModal from '../../../components/admin/ArchivePruneAuditModal';
 import AuditArchivesCard from '../../../components/admin/AuditArchivesCard';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
-import { formatNumber } from '../../../lib/format';
+import { formatDateTime, formatNumber } from '../../../lib/format';
 import { usePreferences } from '../../../contexts/PreferencesContext';
 
 export default function AuditLogsIndex({
@@ -287,7 +287,7 @@ export default function AuditLogsIndex({
                                     <tr key={log.id} className="align-top">
                                         <td className="ss-td-num">{rowOffset + idx + 1}</td>
                                         <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
-                                            {String(log.created_at).replace('T', ' ').slice(0, 19)}
+                                            {formatDateTime(log.created_at, { seconds: true })}
                                         </td>
                                         <td className="py-2.5 px-3 whitespace-nowrap">
                                             <div className="font-semibold text-slate-900">

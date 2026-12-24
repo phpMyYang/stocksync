@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\Requisition;
 use App\Models\SystemSetting;
 use App\Services\Requisition\DepartmentPinService;
+use App\Support\PhDate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -61,9 +62,9 @@ class DepartmentPortalController extends Controller
                 'purpose' => $tracked->purpose,
                 'status' => $tracked->status->value,
                 'review_remarks' => $tracked->review_remarks,
-                'created_at' => $tracked->created_at?->format('Y-m-d H:i'),
-                'reviewed_at' => $tracked->reviewed_at?->format('Y-m-d H:i'),
-                'released_at' => $tracked->released_at?->format('Y-m-d H:i'),
+                'created_at' => PhDate::dateTime($tracked->created_at),
+                'reviewed_at' => PhDate::dateTime($tracked->reviewed_at),
+                'released_at' => PhDate::dateTime($tracked->released_at),
                 'received_by_name' => $tracked->received_by_name,
                 'items' => $tracked->items->map(fn ($i) => [
                     'id' => $i->id,

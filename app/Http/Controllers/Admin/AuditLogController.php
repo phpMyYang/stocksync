@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\AuditArchiveService;
 use App\Services\AuditLogger;
 use App\Support\PerPage;
+use App\Support\PhDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -83,7 +84,7 @@ class AuditLogController extends Controller
             $query->limit(10000)->chunk(500, function ($chunk) use ($out) {
                 foreach ($chunk as $log) {
                     fputcsv($out, [
-                        (string) $log->created_at,
+                        PhDate::dateTime($log->created_at, withSeconds: true),
                         $this->csvSafe($log->user?->name ?? 'System'),
                         $this->csvSafe($log->user?->email ?? '-'),
                         $this->csvSafe($log->user?->role?->value ?? 'system'),

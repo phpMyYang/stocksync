@@ -16,6 +16,7 @@ import EmptyState from '../ui/EmptyState';
 import ActionButtons from '../ui/ActionButtons';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
+import { formatDateTime } from '../../lib/format';
 
 export default function FailedJobsCard({ jobs = [], totalFailed = 0 }) {
     const { locale, t } = usePreferences();
@@ -148,7 +149,9 @@ export default function FailedJobsCard({ jobs = [], totalFailed = 0 }) {
                                                         {job.queue}
                                                     </span>
                                                     <span className="font-mono text-[11px] text-slate-500">
-                                                        {job.failed_at}
+                                                        {formatDateTime(job.failed_at, {
+                                                            seconds: true,
+                                                        })}
                                                     </span>
                                                 </div>
                                                 <p className="mt-1 font-mono text-xs text-rose-800 break-all">

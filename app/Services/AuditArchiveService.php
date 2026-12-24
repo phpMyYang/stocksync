@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Support\PhDate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -112,7 +113,7 @@ class AuditArchiveService
                 'filename' => $filename,
                 'size_bytes' => $sizeBytes,
                 'size_human' => $this->formatBytes($sizeBytes),
-                'created_at' => Carbon::createFromTimestamp((int) filemtime($filePath))->format('Y-m-d H:i:s'),
+                'created_at' => Carbon::createFromTimestamp((int) filemtime($filePath), PhDate::TIMEZONE)->toIso8601String(),
                 'sha256' => $actualHash,
                 'integrity' => $integrity,
             ];
@@ -239,7 +240,7 @@ class AuditArchiveService
                 $archivedIds[] = $row->id;
                 fputcsv($handle, [
                     $this->safeCsvCell($row->id),
-                    $this->safeCsvCell($row->created_at),
+                    $this->safeCsvCell(PhDate::dateTime($row->created_at, withSeconds: true)),
                     $this->safeCsvCell($row->user_id),
                     $this->safeCsvCell($row->actor_name ?: 'System'),
                     $this->safeCsvCell($row->actor_email ?: ''),

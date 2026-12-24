@@ -14,6 +14,21 @@ class UpdateCoreAccountRequest extends FormRequest
         return $this->user()?->can('manageCoreAccounts', User::class) ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $role = trim((string) $this->input('role', ''));
+        $contact = trim((string) $this->input('contact_number', ''));
+        $pin = trim((string) $this->input('override_pin', ''));
+
+        $this->merge([
+            'name' => trim((string) $this->input('name', '')),
+            'email' => strtolower(trim((string) $this->input('email', ''))),
+            'contact_number' => $contact !== '' ? $contact : null,
+            'role' => $role,
+            'override_pin' => $role === UserRole::HEAD->value && $pin !== '' ? $pin : null,
+        ]);
+    }
+
     public function rules(): array
     {
         $accountId = $this->route('account')?->id;

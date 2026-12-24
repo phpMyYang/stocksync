@@ -13,6 +13,17 @@ class StoreStaffRequest extends FormRequest
         return $this->user()?->can('manageStaff', User::class) ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $contact = trim((string) $this->input('contact_number', ''));
+
+        $this->merge([
+            'name' => trim((string) $this->input('name', '')),
+            'email' => strtolower(trim((string) $this->input('email', ''))),
+            'contact_number' => $contact !== '' ? $contact : null,
+        ]);
+    }
+
     public function rules(): array
     {
         return [

@@ -61,6 +61,9 @@ export default function StaffMemberRow({ member, rowNumber }) {
         resetForm.data.password === resetForm.data.password_confirmation;
 
     const statusText = member.is_active ? t('head.cat.active') : t('head.cat.inactive');
+    const permsDirty = STAFF_PERMISSION_FIELDS.some(
+        (f) => Boolean(perms[f.key]) !== Boolean(member.permissions?.[f.key])
+    );
 
     const togglePerm = (key) => {
         setPerms((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -82,6 +85,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
     };
 
     const savePermissions = async () => {
+        if (!permsDirty) return;
         const enabled = STAFF_PERMISSION_FIELDS.filter((f) => perms[f.key]).map((f) =>
             t(f.labelKey)
         );
@@ -257,7 +261,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
                                         : t('head.staff.save_short'),
                                     icon: Save,
                                     tone: 'solidEmerald',
-                                    disabled: savingPerms,
+                                    disabled: savingPerms || !permsDirty,
                                     onClick: savePermissions,
                                 },
                                 {

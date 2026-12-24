@@ -238,7 +238,7 @@ export default function StaffPosIndex({
 
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
                             <div className="lg:col-span-2 space-y-4">
-                                <div className="ss-card p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div className="ss-card p-4 space-y-3.5">
                                     <div>
                                         <FieldLabel icon={ScanBarcode}>
                                             {t('pos.scanner_label')}
@@ -249,41 +249,43 @@ export default function StaffPosIndex({
                                                 value={scanCode}
                                                 onChange={(e) => setScanCode(e.target.value)}
                                                 placeholder={t('pos.scanner_placeholder')}
-                                                className="ss-input flex-1 border-emerald-300 bg-emerald-50/40 font-mono"
+                                                className="ss-input flex-1 min-w-0 border-emerald-300 bg-emerald-50/40 font-mono"
                                             />
                                             <button
                                                 type="submit"
-                                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
+                                                className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 px-4"
                                             >
                                                 <Plus className="h-3.5 w-3.5" />
                                                 {t('pos.add_btn')}
                                             </button>
                                         </form>
                                     </div>
-                                    <div>
-                                        <FieldLabel icon={Search}>
-                                            {t('pos.search_label')}
-                                        </FieldLabel>
-                                        <input
-                                            type="text"
-                                            value={search}
-                                            onChange={(e) => setSearch(e.target.value)}
-                                            placeholder={t('pos.search_placeholder')}
-                                            className="ss-input"
-                                        />
-                                    </div>
-                                    <div>
-                                        <FieldLabel icon={Layers}>
-                                            {t('pos.category_label')}
-                                        </FieldLabel>
-                                        <PremiumSelect
-                                            searchable
-                                            value={categoryId}
-                                            onChange={setCategoryId}
-                                            options={categoryOptions}
-                                            placeholder={t('pos.category_all')}
-                                            searchPlaceholder={t('pos.category_search')}
-                                        />
+                                    <div className="pt-3 border-t border-emerald-100 flex flex-col sm:flex-row sm:items-end gap-3">
+                                        <div className="flex-1 min-w-0">
+                                            <FieldLabel icon={Search}>
+                                                {t('pos.search_label')}
+                                            </FieldLabel>
+                                            <input
+                                                type="text"
+                                                value={search}
+                                                onChange={(e) => setSearch(e.target.value)}
+                                                placeholder={t('pos.search_placeholder')}
+                                                className="ss-input"
+                                            />
+                                        </div>
+                                        <div className="w-full sm:w-56 shrink-0">
+                                            <FieldLabel icon={Layers}>
+                                                {t('pos.category_label')}
+                                            </FieldLabel>
+                                            <PremiumSelect
+                                                searchable
+                                                value={categoryId}
+                                                onChange={setCategoryId}
+                                                options={categoryOptions}
+                                                placeholder={t('pos.category_all')}
+                                                searchPlaceholder={t('pos.category_search')}
+                                            />
+                                        </div>
                                     </div>
                                 </div>
 

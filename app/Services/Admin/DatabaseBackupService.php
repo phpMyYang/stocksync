@@ -106,6 +106,8 @@ class DatabaseBackupService
             }
         }
 
+        $this->assertSafeSqlContent($raw);
+
         $filename = 'uploaded_backup_'.now()->format('Ymd_His').'_'.substr(bin2hex(random_bytes(3)), 0, 6).'.sql';
         $fullPath = $this->backupDirectory().DIRECTORY_SEPARATOR.$filename;
 
@@ -156,20 +158,29 @@ class DatabaseBackupService
         // Always create an automatic pre-restore safety snapshot before overwriting live DB
         $safetySnapshot = $this->createBackup('pre_restore');
 
+        $sqlContent = File::get($fullPath);
+        $this->assertSafeSqlContent($sqlContent);
+
         $conn = $this->dbConfig();
         $clientBin = $this->resolveBinary(['mariadb', 'mysql']);
 
+        $command = [$clientBin];
+        if ($this->supportsSandboxFlag($clientBin)) {
+            $command[] = '--sandbox';
+        }
+        $command = [
+            ...$command,
+            '--skip-ssl',
+            '-h', (string) $conn['host'],
+            '-P', (string) $conn['port'],
+            '-u', (string) $conn['username'],
+            (string) $conn['database'],
+        ];
+
         $result = Process::env(['MYSQL_PWD' => (string) $conn['password']])
             ->timeout(180)
-            ->input(File::get($fullPath))
-            ->run([
-                $clientBin,
-                '--skip-ssl',
-                '-h', (string) $conn['host'],
-                '-P', (string) $conn['port'],
-                '-u', (string) $conn['username'],
-                (string) $conn['database'],
-            ]);
+            ->input($sqlContent)
+            ->run($command);
 
         if (! $result->successful()) {
             Log::error('Database restore process failed.', ['stderr' => trim($result->errorOutput())]);
@@ -218,5 +229,25 @@ class DatabaseBackupService
 
         Log::error('Required database client binary not found.', ['candidates' => $candidates]);
         throw new RuntimeException('Required database backup utility is not available on the server.');
+    }
+
+    private function assertSafeSqlContent(string $sql): void
+    {
+        // Reject interactive/batch shell escapes (\!, system) and local file inclusion (source, \.)
+        if (preg_match('/^\s*(\\\!|\\\\\.|system\s+|source\s+)/im', $sql) === 1) {
+            throw new RuntimeException('SQL backup contains disallowed client shell or file-include directives.');
+        }
+
+        // Reject server-side file write/read primitives
+        if (preg_match('/\b(INTO\s+(OUTFILE|DUMPFILE)|LOAD_FILE\s*\(|LOAD\s+DATA\s+LOCAL)\b/i', $sql) === 1) {
+            throw new RuntimeException('SQL backup contains disallowed server file access statements.');
+        }
+    }
+
+    private function supportsSandboxFlag(string $clientBin): bool
+    {
+        $help = Process::timeout(10)->run([$clientBin, '--help']);
+
+        return $help->successful() && str_contains($help->output(), '--sandbox');
     }
 }

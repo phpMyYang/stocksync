@@ -3,6 +3,8 @@ import { Archive, Check, Copy, Download, ShieldAlert, ShieldCheck } from 'lucide
 import { CardHeader } from '../ui/Card';
 import ActionButtons from '../ui/ActionButtons';
 import EmptyState from '../ui/EmptyState';
+import { ClientPagination } from '../ui/Pagination';
+import useClientPagination from '../../hooks/use-client-pagination';
 import { usePreferences } from '../../contexts/PreferencesContext';
 import { formatDateTime } from '../../lib/format';
 
@@ -10,6 +12,10 @@ export default function AuditArchivesCard({ summary }) {
     const { t } = usePreferences();
     const [copiedHash, setCopiedHash] = useState(null);
     const archives = summary?.archives || [];
+    const archivesPagination = useClientPagination(archives, 10);
+    const rowOffset =
+        (Number(archivesPagination.currentPage ?? archivesPagination.page ?? 1) - 1) *
+        Number(archivesPagination.perPage ?? 10);
 
     const copySha256 = async (hash) => {
         try {
@@ -65,11 +71,11 @@ export default function AuditArchivesCard({ summary }) {
                                 </tr>
                             </thead>
                             <tbody>
-                                {archives.map((item, idx) => {
+                                {archivesPagination.paginatedItems.map((item, idx) => {
                                     const verified = item.integrity === 'verified';
                                     return (
                                         <tr key={item.filename}>
-                                            <td className="ss-td-num">{idx + 1}</td>
+                                            <td className="ss-td-num">{rowOffset + idx + 1}</td>
                                             <td>
                                                 <div className="font-mono text-xs font-semibold text-slate-900">
                                                     {item.filename}
@@ -143,6 +149,11 @@ export default function AuditArchivesCard({ summary }) {
                                 })}
                             </tbody>
                         </table>
+                        <ClientPagination
+                            pagination={archivesPagination}
+                            perPageOptions={[5, 10, 25]}
+                            compact
+                        />
                     </div>
                 )}
             </div>

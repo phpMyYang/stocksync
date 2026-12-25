@@ -10,7 +10,14 @@ import {
     resolveProcessCopy,
 } from '../../hooks/use-navigation-loading';
 
-const WORKSPACE_PREFIXES = ['/admin', '/head', '/staff', '/settings'];
+const WORKSPACE_PREFIXES = [
+    '/admin',
+    '/head',
+    '/staff',
+    '/settings',
+    '/notifications',
+    '/help-center',
+];
 
 function isWorkspacePath(pathname) {
     return WORKSPACE_PREFIXES.some(
@@ -42,7 +49,7 @@ export default function GlobalLoadingManager({ schoolName = 'StockSync Academy' 
     const failsafeTimerRef = useRef(null);
 
     useEffect(() => {
-        const bootTimer = setTimeout(() => setBooting(false), 480);
+        const bootTimer = setTimeout(() => setBooting(false), 220);
         return () => clearTimeout(bootTimer);
     }, []);
 
@@ -128,7 +135,7 @@ export default function GlobalLoadingManager({ schoolName = 'StockSync Academy' 
             const kind = activeKindRef.current;
             if (!kind) return;
 
-            const minDuration = kind === 'process' ? 450 : kind === 'navigate' ? 350 : 220;
+            const minDuration = kind === 'process' ? 240 : kind === 'navigate' ? 160 : 140;
             const elapsed = Date.now() - startedAtRef.current;
             const remaining = Math.max(0, minDuration - elapsed);
 

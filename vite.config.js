@@ -28,11 +28,28 @@ export default defineConfig({
     build: {
         rollupOptions: {
             output: {
-                manualChunks: {
-                    'react-vendor': ['react', 'react-dom'],
-                    'inertia-vendor': ['@inertiajs/react'],
-                    'ui-vendor': ['lucide-react', 'sileo'],
-                    'realtime-vendor': ['laravel-echo', 'pusher-js'],
+                manualChunks(id) {
+                    if (id.includes('node_modules')) {
+                        if (
+                            id.includes('/react/') ||
+                            id.includes('/react-dom/') ||
+                            id.includes('/scheduler/')
+                        ) {
+                            return 'react-vendor';
+                        }
+                        if (id.includes('@inertiajs/')) {
+                            return 'inertia-vendor';
+                        }
+                        if (id.includes('lucide-react') || id.includes('sileo')) {
+                            return 'ui-vendor';
+                        }
+                        if (id.includes('laravel-echo') || id.includes('pusher-js')) {
+                            return 'realtime-vendor';
+                        }
+                    }
+                    if (id.includes('/resources/js/lib/locales/') && !id.includes('helpCenter')) {
+                        return 'locales-vendor';
+                    }
                 },
             },
         },

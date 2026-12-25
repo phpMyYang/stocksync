@@ -292,6 +292,8 @@ export default function ProductsIndex({
                                                         <img
                                                             src={`/storage/${p.image_path}`}
                                                             alt={p.name}
+                                                            loading="lazy"
+                                                            decoding="async"
                                                             className="h-9 w-9 rounded-lg object-cover border border-slate-200 shrink-0"
                                                         />
                                                     ) : (

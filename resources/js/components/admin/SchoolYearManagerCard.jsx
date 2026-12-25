@@ -16,6 +16,7 @@ import {
 import { ClientPagination } from '../ui/Pagination';
 import useClientPagination from '../../hooks/use-client-pagination';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import PremiumDatePicker from '../ui/PremiumDatePicker';
 import ActionButtons from '../ui/ActionButtons';
 import { CardHeader } from '../ui/Card';
@@ -188,9 +189,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                 onChange={(e) => syForm.setData('name', e.target.value)}
                                 className="ss-input"
                             />
-                            {syForm.errors.name && (
-                                <p className="text-xs text-rose-600 mt-1">{syForm.errors.name}</p>
-                            )}
+                            <FieldError message={syForm.errors.name} />
                         </div>
                         <div>
                             <FieldLabel icon={CalendarDays} required>
@@ -203,6 +202,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                 max={shiftIsoDate(syForm.data.ends_at, -1)}
                                 placeholder={t('head.reports.date_from_placeholder')}
                             />
+                            <FieldError message={syForm.errors.starts_at} />
                         </div>
                         <div>
                             <FieldLabel icon={CalendarCheck} required>
@@ -215,11 +215,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                 min={shiftIsoDate(syForm.data.starts_at, 1)}
                                 placeholder={t('head.reports.date_to_placeholder')}
                             />
-                            {syForm.errors.ends_at && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {syForm.errors.ends_at}
-                                </p>
-                            )}
+                            <FieldError message={syForm.errors.ends_at} />
                         </div>
                     </div>
 
@@ -341,7 +337,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                             onSubmit={(e) => submitEdit(e, sy)}
                                             className="pt-3 border-t border-slate-100 space-y-2"
                                         >
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-start">
                                                 <div>
                                                     <FieldLabel
                                                         icon={Calendar}
@@ -362,6 +358,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                                         }
                                                         className="ss-input"
                                                     />
+                                                    <FieldError message={editForm.errors.name} />
                                                 </div>
 
                                                 <div>
@@ -382,6 +379,9 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                                             editForm.data.ends_at,
                                                             -1
                                                         )}
+                                                    />
+                                                    <FieldError
+                                                        message={editForm.errors.starts_at}
                                                     />
                                                 </div>
 
@@ -404,9 +404,10 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                                             1
                                                         )}
                                                     />
+                                                    <FieldError message={editForm.errors.ends_at} />
                                                 </div>
 
-                                                <div>
+                                                <div className="sm:pt-5">
                                                     <button
                                                         type="submit"
                                                         disabled={editForm.processing}
@@ -419,22 +420,6 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                                     </button>
                                                 </div>
                                             </div>
-
-                                            {(editForm.errors.name ||
-                                                editForm.errors.starts_at ||
-                                                editForm.errors.ends_at) && (
-                                                <div className="space-y-0.5 text-xs text-rose-600">
-                                                    {editForm.errors.name && (
-                                                        <p>{editForm.errors.name}</p>
-                                                    )}
-                                                    {editForm.errors.starts_at && (
-                                                        <p>{editForm.errors.starts_at}</p>
-                                                    )}
-                                                    {editForm.errors.ends_at && (
-                                                        <p>{editForm.errors.ends_at}</p>
-                                                    )}
-                                                </div>
-                                            )}
                                         </form>
                                     )}
                                 </div>

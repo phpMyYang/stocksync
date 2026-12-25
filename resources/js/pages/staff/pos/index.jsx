@@ -31,7 +31,8 @@ export default function StaffPosIndex({
     search: initialSearch = '',
     categoryId: initialCategoryId = '',
 }) {
-    const user = usePage().props.auth?.user;
+    const { auth, errors: pageErrors = {} } = usePage().props;
+    const user = auth?.user;
     const { t } = usePreferences();
     const [search, setSearch] = useState(initialSearch);
     const [categoryId, setCategoryId] = useState(initialCategoryId);
@@ -402,6 +403,7 @@ export default function StaffPosIndex({
                                 onUpdateQty={updateQty}
                                 onClearCart={clearCart}
                                 onSubmitCheckout={submitCheckout}
+                                errors={pageErrors}
                             />
                         </div>
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     Calendar,
     CalendarCheck,
@@ -18,6 +18,7 @@ import {
 import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import FieldError from '../../../components/ui/FieldError';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
 import { CardHeader } from '../../../components/ui/Card';
@@ -34,6 +35,7 @@ export default function FreeSupplyCampaignsIndex({
     activeSchoolYear = null,
 }) {
     const { t } = usePreferences();
+    const pageErrors = usePage().props.errors || {};
     const campaignRows = Array.isArray(campaigns) ? campaigns : campaigns?.data || [];
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
@@ -233,6 +235,7 @@ export default function FreeSupplyCampaignsIndex({
                                 placeholder={t('head.free.name_placeholder')}
                                 className="ss-input"
                             />
+                            <FieldError message={pageErrors.name} />
                         </div>
                         <div>
                             <FieldLabel icon={GraduationCap} value={targetGrade} maxLength={50}>
@@ -251,6 +254,7 @@ export default function FreeSupplyCampaignsIndex({
                                     <option key={g} value={g} />
                                 ))}
                             </datalist>
+                            <FieldError message={pageErrors.target_grade_level} />
                         </div>
                         <div>
                             <FieldLabel icon={Users} value={targetSection} maxLength={80}>
@@ -264,6 +268,7 @@ export default function FreeSupplyCampaignsIndex({
                                 placeholder={t('head.free.target_section_placeholder')}
                                 className="ss-input"
                             />
+                            <FieldError message={pageErrors.target_section} />
                         </div>
                         <div className="lg:col-span-2">
                             <FieldLabel icon={FileText} value={description} maxLength={500}>
@@ -277,6 +282,7 @@ export default function FreeSupplyCampaignsIndex({
                                 placeholder={t('head.free.desc_placeholder')}
                                 className="ss-input"
                             />
+                            <FieldError message={pageErrors.description} />
                         </div>
                         <div>
                             <FieldLabel icon={Calendar}>{t('head.free.starts_at')}</FieldLabel>
@@ -286,6 +292,7 @@ export default function FreeSupplyCampaignsIndex({
                                 max={endsAt || ''}
                                 placeholder={t('head.reports.date_from_placeholder')}
                             />
+                            <FieldError message={pageErrors.starts_at} />
                         </div>
                         <div>
                             <FieldLabel icon={CalendarCheck}>{t('head.free.ends_at')}</FieldLabel>
@@ -295,6 +302,7 @@ export default function FreeSupplyCampaignsIndex({
                                 min={startsAt || ''}
                                 placeholder={t('head.reports.date_to_placeholder')}
                             />
+                            <FieldError message={pageErrors.ends_at} />
                         </div>
                     </div>
 
@@ -367,10 +375,12 @@ export default function FreeSupplyCampaignsIndex({
                         </div>
                     )}
 
+                    <FieldError message={pageErrors.items} />
+
                     <div className="flex flex-wrap items-center gap-2">
                         <button
                             type="submit"
-                            disabled={submitting || kitItems.length === 0 || !name.trim()}
+                            disabled={submitting || kitItems.length === 0}
                             className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white"
                         >
                             {editingCampaignId ? (

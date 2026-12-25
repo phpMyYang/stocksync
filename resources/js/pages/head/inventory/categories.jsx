@@ -151,9 +151,7 @@ export default function CategoriesIndex({ categories = null, filters = {} }) {
                                 className="ss-input"
                                 placeholder={t('head.cat.name_placeholder')}
                             />
-                            {errors.name && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
-                            )}
+                            <FieldError message={errors.name} />
                         </div>
 
                         <div>

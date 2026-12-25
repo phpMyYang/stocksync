@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import { Archive, Lock, ShieldAlert, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import { formatDate, formatNumber } from '../../lib/format';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
@@ -139,9 +140,7 @@ export default function ArchivePruneAuditModal({ open, onClose, summary }) {
                             onChange={(e) => setData('confirmation', e.target.value)}
                             className="ss-input font-mono uppercase tracking-wider"
                         />
-                        {errors.confirmation && (
-                            <p className="text-xs text-rose-600 mt-1">{errors.confirmation}</p>
-                        )}
+                        <FieldError message={errors.confirmation} />
                     </div>
 
                     <div>
@@ -157,9 +156,7 @@ export default function ArchivePruneAuditModal({ open, onClose, summary }) {
                             onChange={(e) => setData('password', e.target.value)}
                             className="ss-input"
                         />
-                        {errors.password && (
-                            <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
-                        )}
+                        <FieldError message={errors.password} />
                     </div>
 
                     <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">

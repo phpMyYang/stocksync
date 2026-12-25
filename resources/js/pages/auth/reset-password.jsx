@@ -3,6 +3,7 @@ import { Head, useForm } from '@inertiajs/react';
 import { CheckCircle2, KeyRound, Lock, Mail } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
+import FieldError from '../../components/ui/FieldError';
 import PasswordStrengthIndicator, {
     evaluatePasswordStrength,
 } from '../../components/auth/PasswordStrengthIndicator';
@@ -46,7 +47,7 @@ export default function ResetPassword({ token, email }) {
                         placeholder="you@school.edu.ph"
                         className="ss-input"
                     />
-                    {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email}</p>}
+                    <FieldError message={errors.email} />
                 </div>
 
                 <div>
@@ -64,9 +65,7 @@ export default function ResetPassword({ token, email }) {
                         className="ss-input"
                         placeholder={t('auth.reset.new_placeholder')}
                     />
-                    {errors.password && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.password}</p>
-                    )}
+                    <FieldError message={errors.password} />
                 </div>
 
                 <div>
@@ -84,6 +83,7 @@ export default function ResetPassword({ token, email }) {
                         className="ss-input"
                         placeholder={t('auth.reset.confirm_placeholder')}
                     />
+                    <FieldError message={errors.password_confirmation} />
                 </div>
 
                 <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-600 cursor-pointer select-none">

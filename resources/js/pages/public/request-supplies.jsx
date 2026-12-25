@@ -18,6 +18,7 @@ import PortalStatusTracker from '../../components/public/PortalStatusTracker';
 import LegalFooterLinks from '../../components/legal/LegalFooterLinks';
 import TurnstileWidget from '../../components/TurnstileWidget';
 import FieldLabel from '../../components/ui/FieldLabel';
+import FieldError from '../../components/ui/FieldError';
 import PremiumSelect from '../../components/ui/PremiumSelect';
 import EmptyState from '../../components/ui/EmptyState';
 import { CardHeader } from '../../components/ui/Card';
@@ -248,11 +249,7 @@ export default function DepartmentPortal({
                                     placeholder={t('portal.dept_placeholder')}
                                     searchPlaceholder={t('portal.dept_search')}
                                 />
-                                {form.errors.department_id && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {form.errors.department_id}
-                                    </p>
-                                )}
+                                <FieldError message={form.errors.department_id} />
                             </div>
 
                             <div>
@@ -276,11 +273,7 @@ export default function DepartmentPortal({
                                     placeholder="••••••"
                                     className="ss-input font-mono tracking-widest"
                                 />
-                                {form.errors.access_pin && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {form.errors.access_pin}
-                                    </p>
-                                )}
+                                <FieldError message={form.errors.access_pin} />
                             </div>
 
                             <div>
@@ -302,11 +295,7 @@ export default function DepartmentPortal({
                                     placeholder={t('portal.name_placeholder')}
                                     className="ss-input"
                                 />
-                                {form.errors.requester_name && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {form.errors.requester_name}
-                                    </p>
-                                )}
+                                <FieldError message={form.errors.requester_name} />
                             </div>
 
                             <div>
@@ -325,6 +314,7 @@ export default function DepartmentPortal({
                                     placeholder={t('portal.purpose_placeholder')}
                                     className="ss-textarea"
                                 />
+                                <FieldError message={form.errors.purpose} />
                             </div>
 
                             <div className="pt-2 border-t border-slate-100">
@@ -371,11 +361,7 @@ export default function DepartmentPortal({
                                         />
                                     )}
                                 </div>
-                                {form.errors.items && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {form.errors.items}
-                                    </p>
-                                )}
+                                <FieldError message={form.errors.items} />
                             </div>
 
                             {turnstileEnabled && (
@@ -385,11 +371,7 @@ export default function DepartmentPortal({
                                             form.setData('cf_turnstile_response', token)
                                         }
                                     />
-                                    {form.errors.cf_turnstile_response && (
-                                        <p className="text-xs text-rose-600">
-                                            {form.errors.cf_turnstile_response}
-                                        </p>
-                                    )}
+                                    <FieldError message={form.errors.cf_turnstile_response} />
                                 </>
                             )}
 

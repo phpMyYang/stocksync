@@ -173,6 +173,7 @@ export default function PremiumDatePicker({
                 type="text"
                 tabIndex={-1}
                 aria-hidden="true"
+                disabled={disabled}
                 required={required}
                 value={value || ''}
                 onChange={() => {}}

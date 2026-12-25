@@ -1,6 +1,7 @@
 import { router, useForm } from '@inertiajs/react';
 import { Download, FileSpreadsheet, RefreshCw, Upload } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
@@ -117,7 +118,7 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
                         />
                         <button
                             type="submit"
-                            disabled={form.processing || !form.data.csv_file}
+                            disabled={form.processing}
                             className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                         >
                             <Upload className="h-3.5 w-3.5" />
@@ -126,10 +127,8 @@ export default function StudentCsvImportCard({ schoolYearId, recentImports = [] 
                                 : t('head.stu.csv_submit_btn')}
                         </button>
                     </div>
+                    <FieldError message={form.errors.csv_file} />
                 </form>
-                {form.errors.csv_file && (
-                    <p className="text-xs text-rose-600">{form.errors.csv_file}</p>
-                )}
 
                 {recentImports.length > 0 && (
                     <div className="pt-3 border-t border-slate-100 space-y-2">

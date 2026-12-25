@@ -117,6 +117,7 @@ export default function StockAdjustmentForm({ products = [], typeOptions = [] })
                             options={typeOptions}
                             placeholder={t('head.adj.type_placeholder')}
                         />
+                        <FieldError message={form.errors.adjustment_type} />
                     </div>
                     {isAuditVariance && (
                         <div className="lg:col-span-2">
@@ -131,6 +132,7 @@ export default function StockAdjustmentForm({ products = [], typeOptions = [] })
                                 options={directionOptions}
                                 placeholder={t('head.adj.direction_placeholder')}
                             />
+                            <FieldError message={form.errors.direction} />
                         </div>
                     )}
                     <div className="lg:col-span-2">
@@ -151,7 +153,7 @@ export default function StockAdjustmentForm({ products = [], typeOptions = [] })
                     </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-start gap-3">
                     <div className="flex-1 min-w-[240px]">
                         <FieldLabel
                             icon={MessageSquareWarning}
@@ -171,19 +173,17 @@ export default function StockAdjustmentForm({ products = [], typeOptions = [] })
                             placeholder={t('head.adj.reason_placeholder')}
                             className="ss-input"
                         />
+                        <FieldError message={form.errors.reason} />
                     </div>
                     <button
                         type="submit"
                         disabled={form.processing || products.length === 0}
-                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
+                        className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 sm:mt-5"
                     >
                         <Send className="h-3.5 w-3.5" />
                         {t('head.adj.submit_btn')}
                     </button>
                 </div>
-                {form.errors.reason && (
-                    <p className="text-xs text-rose-600">{form.errors.reason}</p>
-                )}
             </div>
         </form>
     );

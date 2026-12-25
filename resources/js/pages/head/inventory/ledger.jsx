@@ -168,6 +168,7 @@ export default function StockLedgerIndex({
                                 placeholder={t('staff.stock.supplier_placeholder')}
                                 searchPlaceholder={t('staff.stock.supplier_search')}
                             />
+                            <FieldError message={stockInForm.errors.supplier_id} />
                         </div>
                         <div className="lg:col-span-2">
                             <FieldLabel icon={Hash} required>

@@ -109,11 +109,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                 onChange={(e) => configForm.setData('school_name', e.target.value)}
                                 className="ss-input"
                             />
-                            {configForm.errors.school_name && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {configForm.errors.school_name}
-                                </p>
-                            )}
+                            <FieldError message={configForm.errors.school_name} />
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -376,6 +372,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                 />
                                 {t('admin.set.turnstile_toggle')}
                             </label>
+                            <FieldError message={configForm.errors.portal_turnstile_enabled} />
 
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 <div>

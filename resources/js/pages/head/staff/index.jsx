@@ -16,6 +16,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import FieldError from '../../../components/ui/FieldError';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -134,9 +135,7 @@ export default function StaffIndex({ staffMembers = null, filters = {} }) {
                                 className="ss-input"
                                 placeholder="Juan Dela Cruz"
                             />
-                            {errors.name && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
-                            )}
+                            <FieldError message={errors.name} />
                         </div>
                         <div>
                             <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
@@ -151,9 +150,7 @@ export default function StaffIndex({ staffMembers = null, filters = {} }) {
                                 className="ss-input"
                                 placeholder="juan@stocksync.local"
                             />
-                            {errors.email && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
-                            )}
+                            <FieldError message={errors.email} />
                         </div>
                         <div>
                             <FieldLabel icon={Phone} value={data.contact_number} maxLength={30}>
@@ -168,11 +165,7 @@ export default function StaffIndex({ staffMembers = null, filters = {} }) {
                                 className="ss-input"
                                 placeholder={t('admin.acc.contact_placeholder')}
                             />
-                            {errors.contact_number && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {errors.contact_number}
-                                </p>
-                            )}
+                            <FieldError message={errors.contact_number} />
                         </div>
                         <div>
                             <FieldLabel icon={Lock} required>
@@ -187,9 +180,7 @@ export default function StaffIndex({ staffMembers = null, filters = {} }) {
                                 onChange={(e) => setData('password', e.target.value)}
                                 className="ss-input"
                             />
-                            {errors.password && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
-                            )}
+                            <FieldError message={errors.password} />
                         </div>
                         <div>
                             <FieldLabel icon={ShieldCheck} required>
@@ -204,6 +195,7 @@ export default function StaffIndex({ staffMembers = null, filters = {} }) {
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
                                 className="ss-input"
                             />
+                            <FieldError message={errors.password_confirmation} />
                         </div>
                     </div>
 

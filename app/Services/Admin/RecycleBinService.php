@@ -13,7 +13,6 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
-use InvalidArgumentException;
 
 class RecycleBinService
 {
@@ -112,7 +111,7 @@ class RecycleBinService
     public function findTrashed(string $type, string $id): Model
     {
         if (! isset(self::MODELS[$type])) {
-            throw new InvalidArgumentException('Unsupported recycle bin resource type.');
+            abort(404, 'Unsupported recycle bin resource type.');
         }
 
         $class = self::MODELS[$type]['class'];

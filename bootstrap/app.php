@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
+use App\Models\SystemSetting;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -14,6 +15,9 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -52,6 +56,70 @@ return Application::configure(basePath: dirname(__DIR__))
         $isJsonRequest = static fn (Request $request): bool => $request->is('api/*')
             || ($request->expectsJson() && ! $request->header('X-Inertia'));
 
+        $buildErrorProps = static function (Request $request, int $status, string $message, ?string $errorId = null): array {
+            $schoolName = 'StockSync Academy';
+            $schoolLogo = null;
+            $supportContact = null;
+
+            try {
+                if (Schema::hasTable('system_settings')) {
+                    $keys = ['school_name', 'school_logo'];
+                    if (in_array($status, [403, 500, 503], true)) {
+                        $keys = [...$keys, 'school_email', 'school_mobile', 'school_telephone'];
+                    }
+
+                    $settings = SystemSetting::query()
+                        ->whereIn('key', $keys)
+                        ->pluck('value', 'key');
+
+                    $schoolName = $settings->get('school_name') ?: $schoolName;
+                    $schoolLogo = $settings->get('school_logo') ?: null;
+
+                    if (in_array($status, [403, 500, 503], true)) {
+                        $contact = array_filter([
+                            'email' => trim((string) ($settings->get('school_email') ?? '')),
+                            'mobile' => trim((string) ($settings->get('school_mobile') ?? '')),
+                            'telephone' => trim((string) ($settings->get('school_telephone') ?? '')),
+                        ]);
+                        $supportContact = $contact !== [] ? $contact : null;
+                    }
+                }
+            } catch (Throwable) {
+                // Keep safe defaults when DB is unavailable during an error.
+            }
+
+            $user = null;
+            try {
+                $user = $request->user();
+            } catch (Throwable) {
+                $user = null;
+            }
+
+            $roleDashboard = match ($user?->role?->value) {
+                'admin' => '/admin/dashboard',
+                'head' => '/head/dashboard',
+                'staff' => '/staff/dashboard',
+                default => null,
+            };
+
+            $rawPath = '/'.ltrim($request->path(), '/');
+            $requestedPath = mb_strlen($rawPath) > 120
+                ? mb_substr($rawPath, 0, 117).'...'
+                : $rawPath;
+
+            return [
+                'status' => $status,
+                'message' => $message,
+                'isMaintenance' => $status === 503,
+                'requestedPath' => $requestedPath,
+                'errorId' => $errorId,
+                'roleDashboard' => $roleDashboard,
+                'schoolName' => $schoolName,
+                'schoolLogo' => $schoolLogo,
+                'supportContact' => $supportContact,
+            ];
+        };
+
         $sanitizeHttpMessage = static function (HttpExceptionInterface $e, int $status): string {
             if ($status >= 500 && $status !== 503) {
                 return 'Something went wrong on our end.';
@@ -84,7 +152,7 @@ return Application::configure(basePath: dirname(__DIR__))
             };
         };
 
-        $renderServerError = static function (Throwable $e, Request $request) use ($isJsonRequest) {
+        $renderServerError = static function (Throwable $e, Request $request) use ($isJsonRequest, $buildErrorProps) {
             if (
                 $e instanceof ValidationException
                 || $e instanceof AuthenticationException
@@ -96,19 +164,31 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             $exposeDebugMessage = app()->isLocal() && (bool) config('app.debug');
+            $errorId = 'ERR-'.now('Asia/Manila')->format('Ymd-His').'-'.strtoupper(Str::random(4));
+
+            try {
+                Log::warning("StockSync error reference [{$errorId}]", [
+                    'path' => $request->path(),
+                    'method' => $request->method(),
+                    'exception' => $e::class,
+                ]);
+            } catch (Throwable) {
+                // Avoid secondary failure if logger is unavailable.
+            }
 
             if ($isJsonRequest($request)) {
                 return response()->json([
                     'message' => $exposeDebugMessage ? $e->getMessage() : 'Internal server error.',
                     'status' => 500,
+                    'error_id' => $errorId,
                 ], 500);
             }
 
             if (! app()->environment(['local', 'testing'])) {
-                return Inertia::render('ErrorPage', [
-                    'status' => 500,
-                    'message' => 'Something went wrong on our end.',
-                ])->toResponse($request)->setStatusCode(500);
+                return Inertia::render(
+                    'ErrorPage',
+                    $buildErrorProps($request, 500, 'Something went wrong on our end.', $errorId)
+                )->toResponse($request)->setStatusCode(500);
             }
 
             return null;
@@ -125,7 +205,7 @@ return Application::configure(basePath: dirname(__DIR__))
             return null;
         });
 
-        $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($isJsonRequest, $sanitizeHttpMessage) {
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($isJsonRequest, $sanitizeHttpMessage, $buildErrorProps) {
             $status = $e->getStatusCode();
             $headers = $e->getHeaders();
             $safeMessage = $sanitizeHttpMessage($e, $status);
@@ -145,10 +225,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 ! app()->environment(['local', 'testing'])
                 || in_array($status, [403, 404, 405, 413, 429, 503], true)
             ) {
-                $response = Inertia::render('ErrorPage', [
-                    'status' => $status,
-                    'message' => $safeMessage,
-                ])->toResponse($request)->setStatusCode($status);
+                $errorId = $status >= 500 && $status !== 503
+                    ? 'ERR-'.now('Asia/Manila')->format('Ymd-His').'-'.strtoupper(Str::random(4))
+                    : null;
+
+                $response = Inertia::render(
+                    'ErrorPage',
+                    $buildErrorProps($request, $status, $safeMessage, $errorId)
+                )->toResponse($request)->setStatusCode($status);
 
                 foreach ($headers as $name => $value) {
                     $response->headers->set($name, $value);

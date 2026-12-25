@@ -58,6 +58,13 @@ class DashboardController extends Controller
             );
         }
 
+        $effectiveMessage = isset($validated['message']) && trim((string) $validated['message']) !== ''
+            ? trim((string) $validated['message'])
+            : (SystemSetting::where('key', 'maintenance_mode_message')->value('value')
+                ?: 'StockSync is currently under scheduled maintenance. Please try again later.');
+
+        RealtimeBroadcaster::broadcastMaintenanceStatus((bool) $validated['enabled'], $effectiveMessage);
+
         $kicked = 0;
         if ($validated['enabled'] && ! empty($validated['force_logout_non_admins'])) {
             $kicked = $this->terminateNonAdminSessions();

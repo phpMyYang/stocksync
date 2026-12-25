@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,6 +59,15 @@ class VerifyEmailController extends Controller
         }
 
         event(new Verified($verifiedUser));
+
+        AuditLogger::log(
+            'auth',
+            'email_verified',
+            "Verified email address for {$verifiedUser->name} ({$verifiedUser->email}).",
+            $verifiedUser,
+            ['role' => $verifiedUser->role?->value, 'is_active' => (bool) $verifiedUser->is_active],
+            $verifiedUser
+        );
 
         if (! $verifiedUser->is_active) {
             if (Auth::check()) {

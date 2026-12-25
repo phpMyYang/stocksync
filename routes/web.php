@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\InspectionController;
 use App\Http\Controllers\Admin\RecycleBinController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\GlobalSearchController;
+use App\Http\Controllers\Head\ActivityLogController as HeadActivityLogController;
 use App\Http\Controllers\Head\CategoryController;
 use App\Http\Controllers\Head\DashboardController as HeadDashboardController;
 use App\Http\Controllers\Head\DepartmentController;
@@ -125,6 +126,9 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         Route::put('/staff/{staff}/reset-password', [StaffController::class, 'resetPassword'])
             ->name('staff.reset-password');
         Route::delete('/staff/{staff}', [StaffController::class, 'destroy'])->name('staff.destroy');
+
+        Route::get('/activity-logs', [HeadActivityLogController::class, 'index'])->name('activity-logs.index');
+        Route::get('/activity-logs/export-csv', [HeadActivityLogController::class, 'exportCsv'])->name('activity-logs.export-csv');
 
         Route::prefix('inventory')->name('inventory.')->group(function () {
             Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');

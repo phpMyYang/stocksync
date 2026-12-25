@@ -148,7 +148,8 @@ export default function AppLayout({
             { label: t('nav.head.requisitions'), href: '/head/requisitions', icon: ClipboardList },
             { label: t('nav.head.students'), href: '/head/students', icon: GraduationCap },
             { label: t('nav.head.free_supplies'), href: '/head/free-supplies', icon: Gift },
-            { label: t('nav.head.staff'), href: '/head/staff', icon: Users }
+            { label: t('nav.head.staff'), href: '/head/staff', icon: Users },
+            { label: t('nav.head.activity_logs'), href: '/head/activity-logs', icon: Activity }
         );
     } else {
         navItems.push(

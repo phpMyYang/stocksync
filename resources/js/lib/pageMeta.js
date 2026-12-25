@@ -242,6 +242,16 @@ const PAGE_META_RULES = [
         description_fil:
             'Gumawa ng staff account at itakda ang mga module na maaari nilang gamitin sa real time.',
     },
+    {
+        match: '/head/activity-logs',
+        icon: Activity,
+        tone: 'emerald',
+        title_fil: 'Mga Tala ng Operasyon at Aktibidad',
+        description:
+            'Inspect searchable operational logs across Head, Counter Staff, and Department Portal workflows.',
+        description_fil:
+            'Suriin ang mga tala ng operasyon ng Head, Counter Staff, at Department Portal na may search at filter.',
+    },
 
     // Staff Workspace
     {

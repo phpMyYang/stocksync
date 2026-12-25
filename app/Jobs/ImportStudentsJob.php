@@ -299,6 +299,20 @@ class ImportStudentsJob implements ShouldQueue
         } elseif ($status === 'failed') {
             $errorText = Str::limit((string) ($extra['error'] ?? 'Unknown error'), 140);
 
+            try {
+                $actor = User::find($this->uploadedById);
+                AuditLogger::log(
+                    'students',
+                    'csv_import_failed',
+                    "Queued student CSV import failed (Batch {$this->batchId}): {$errorText}",
+                    null,
+                    ['batch_id' => $this->batchId, 'error' => $errorText],
+                    $actor
+                );
+            } catch (Throwable) {
+                // Avoid masking the original import failure if audit logging cannot write
+            }
+
             NotificationCenterService::notifyRole(UserRole::HEAD, [
                 'category' => 'free_supplies',
                 'tone' => 'rose',

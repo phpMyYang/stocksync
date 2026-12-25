@@ -16,7 +16,9 @@ class AuditLogger
         array $properties = [],
         ?User $actor = null
     ): ActivityLog {
-        $user = $actor ?? request()->user();
+        $req = app()->bound('request') ? request() : null;
+        $user = $actor ?? $req?->user();
+        $isCliExecution = app()->runningInConsole() && ! app()->runningUnitTests();
 
         return ActivityLog::create([
             'user_id' => $user?->id,
@@ -26,8 +28,8 @@ class AuditLogger
             'auditable_id' => $auditable?->getKey(),
             'description' => $description,
             'properties' => empty($properties) ? null : $properties,
-            'ip_address' => request()->ip(),
-            'user_agent' => request()->userAgent(),
+            'ip_address' => $isCliExecution ? null : $req?->ip(),
+            'user_agent' => $isCliExecution ? 'console/queue' : $req?->userAgent(),
         ]);
     }
 }

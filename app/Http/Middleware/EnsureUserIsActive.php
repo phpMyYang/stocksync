@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\AuditLogger;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +19,24 @@ class EnsureUserIsActive
             && $user->trashed();
 
         if ($user && (! $user->is_active || $isTrashed)) {
-            if ($request->is('api/*') || $request->expectsJson()) {
+            $reason = $isTrashed ? 'archived' : 'inactive';
+            $channel = ($request->is('api/*') || $request->expectsJson()) ? 'api' : 'web';
+            $roleLabel = $user->role?->value ?? (string) $user->role;
+
+            AuditLogger::log(
+                'auth',
+                'session_revoked_inactive',
+                "Terminated active {$channel} session for {$reason} {$roleLabel} account {$user->name} ({$user->email}).",
+                $user,
+                [
+                    'reason' => $reason,
+                    'channel' => $channel,
+                    'path' => '/'.ltrim($request->path(), '/'),
+                ],
+                $user
+            );
+
+            if ($channel === 'api') {
                 return response()->json([
                     'message' => 'Your account is inactive or unauthorized.',
                     'status' => 403,

@@ -2,25 +2,11 @@ import { useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import { sileo } from 'sileo';
 import { echo } from '../lib/echo';
-
-const STAFF_ROUTE_PERMISSIONS = [
-    { prefix: '/staff/pos', keys: ['can_access_pos'] },
-    { prefix: '/staff/stock-in', keys: ['can_stock_in'] },
-    {
-        prefix: '/staff/requisitions',
-        keys: ['can_release_dept_requisitions', 'can_encode_dept_requisitions'],
-    },
-    { prefix: '/staff/free-supplies', keys: ['can_release_free_supplies'] },
-];
+import { canStaffAccessHref } from '../lib/staffRouteAccess';
 
 function isCurrentStaffRouteRevoked(permissions) {
     if (!permissions || typeof window === 'undefined') return false;
-    const pathname = window.location.pathname;
-    const matched = STAFF_ROUTE_PERMISSIONS.find(
-        (rule) => pathname === rule.prefix || pathname.startsWith(`${rule.prefix}/`)
-    );
-    if (!matched) return false;
-    return !matched.keys.some((key) => Boolean(permissions[key]));
+    return !canStaffAccessHref('staff', permissions, window.location.pathname);
 }
 
 function showToast(severity, title, description) {

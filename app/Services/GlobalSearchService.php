@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ProductType;
+use App\Enums\RequisitionStatus;
 use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\Category;
@@ -461,9 +462,24 @@ class GlobalSearchService
             }
         }
 
-        if ($perms?->can_release_dept_requisitions || $perms?->can_encode_dept_requisitions) {
+        $canReleaseReq = (bool) ($perms?->can_release_dept_requisitions ?? false);
+        $canEncodeReq = (bool) ($perms?->can_encode_dept_requisitions ?? false);
+
+        if ($canReleaseReq || $canEncodeReq) {
             $reqs = Requisition::query()
                 ->with('department:id,name')
+                ->where(function ($scope) use ($canReleaseReq, $canEncodeReq, $user) {
+                    if ($canReleaseReq) {
+                        $scope->orWhereIn('status', [
+                            RequisitionStatus::APPROVED,
+                            RequisitionStatus::PARTIALLY_APPROVED,
+                            RequisitionStatus::READY_FOR_PICKUP,
+                        ])->orWhere('released_by', $user->id);
+                    }
+                    if ($canEncodeReq) {
+                        $scope->orWhere('encoded_by', $user->id);
+                    }
+                })
                 ->where(function ($q) use ($like) {
                     $q->where('reference_number', 'like', $like)
                         ->orWhere('requester_name', 'like', $like);
@@ -481,7 +497,7 @@ class GlobalSearchService
                         'title' => $r->reference_number,
                         'subtitle' => trim(($r->department?->name ?? 'Department')." · {$r->requester_name}"),
                         'badge' => str_replace('_', ' ', (string) $r->status?->value),
-                        'href' => '/staff/requisitions',
+                        'href' => '/staff/requisitions?search='.urlencode($r->reference_number),
                         'icon' => 'requisition',
                     ])->all(),
                 ];
@@ -507,7 +523,7 @@ class GlobalSearchService
                     'title' => $s->receipt_number,
                     'subtitle' => $s->customer_name ?: 'Walk-in student',
                     'badge' => '₱'.number_format((float) $s->total_amount, 2),
-                    'href' => '/staff/shifts',
+                    'href' => '/staff/shifts?sale_search='.urlencode($s->receipt_number),
                     'icon' => 'receipt',
                 ])->all(),
             ];

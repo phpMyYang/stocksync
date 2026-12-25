@@ -137,11 +137,13 @@ class ActivityLogController extends Controller
         return ActivityLog::query()
             ->whereNotIn('module', self::ADMIN_ONLY_MODULES)
             ->where(function ($q) {
-                $q->whereNull('user_id')
-                    ->orWhereHas('user', fn ($u) => $u->withTrashed()->whereIn('role', [
-                        UserRole::HEAD->value,
-                        UserRole::STAFF->value,
-                    ]));
+                $q->where(function ($portal) {
+                    $portal->whereNull('user_id')
+                        ->whereIn('module', ['requisitions', 'departments']);
+                })->orWhereHas('user', fn ($u) => $u->withTrashed()->whereIn('role', [
+                    UserRole::HEAD->value,
+                    UserRole::STAFF->value,
+                ]));
             });
     }
 
@@ -161,7 +163,7 @@ class ActivityLogController extends Controller
             ->when($filters['module'] !== '', fn ($q) => $q->where('module', $filters['module']))
             ->when($filters['role'] !== '', function ($q) use ($filters) {
                 if ($filters['role'] === 'portal') {
-                    $q->whereNull('user_id');
+                    $q->whereNull('user_id')->whereIn('module', ['requisitions', 'departments']);
                 } elseif (in_array($filters['role'], [UserRole::HEAD->value, UserRole::STAFF->value], true)) {
                     $q->whereHas('user', fn ($u) => $u->withTrashed()->where('role', $filters['role']));
                 } else {

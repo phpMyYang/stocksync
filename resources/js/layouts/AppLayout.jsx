@@ -151,7 +151,7 @@ export default function AppLayout({
             { label: t('nav.head.staff'), href: '/head/staff', icon: Users },
             { label: t('nav.head.activity_logs'), href: '/head/activity-logs', icon: Activity }
         );
-    } else {
+    } else if (role === 'staff') {
         navItems.push(
             { label: t('nav.staff.dashboard'), href: '/staff/dashboard', icon: LayoutDashboard },
             { label: t('nav.staff.shifts'), href: '/staff/shifts', icon: Clock }

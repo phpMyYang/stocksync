@@ -323,80 +323,90 @@ export default function StaffRequisitionsIndex({
 
                 {canEncode && <StaffEncodedRequisitionsCard myEncoded={myEncoded} />}
 
-                <div className="ss-card overflow-hidden">
-                    <CardHeader
-                        icon={FileCheck2}
-                        title={t('staff.req.released_title')}
-                        subtitle={t('staff.req.released_sub')}
-                        tone="blue"
-                    />
-                    <div className="ss-card-body">
-                        <div className="ss-table-wrap">
-                            <table className="ss-table min-w-[680px]">
-                                <thead>
-                                    <tr>
-                                        <th className="ss-th-num">#</th>
-                                        <th>{t('staff.req.col_ref')}</th>
-                                        <th>{t('staff.req.col_dept')}</th>
-                                        <th>{t('staff.req.col_received_by')}</th>
-                                        <th>{t('staff.req.col_verified_via')}</th>
-                                        <th className="ss-sticky-action-th">
-                                            {t('staff.req.col_slip')}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {releasedRows.map((req, idx) => (
-                                        <tr key={req.id}>
-                                            <td className="ss-td-num">
-                                                {releasedOffset + idx + 1}
-                                            </td>
-                                            <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
-                                                {req.reference_number}
-                                            </td>
-                                            <td className="py-2.5 px-3">{req.department?.name}</td>
-                                            <td className="py-2.5 px-3">{req.received_by_name}</td>
-                                            <td className="py-2.5 px-3 uppercase font-semibold text-emerald-700 ss-td-nowrap">
-                                                {getMethodLabel(req.pickup_verified_via)}
-                                            </td>
-                                            <td className="py-2.5 ss-sticky-action-td">
-                                                <ActionButtons
-                                                    actions={[
-                                                        {
-                                                            key: 'print',
-                                                            label: t('staff.req.print_slip_btn'),
-                                                            icon: Printer,
-                                                            tone: 'default',
-                                                            onClick: () => setSlipTarget(req),
-                                                        },
-                                                    ]}
-                                                />
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {releasedRows.length === 0 && (
+                {(canRelease || releasedRows.length > 0) && (
+                    <div className="ss-card overflow-hidden">
+                        <CardHeader
+                            icon={FileCheck2}
+                            title={t('staff.req.released_title')}
+                            subtitle={t('staff.req.released_sub')}
+                            tone="blue"
+                        />
+                        <div className="ss-card-body">
+                            <div className="ss-table-wrap">
+                                <table className="ss-table min-w-[680px]">
+                                    <thead>
                                         <tr>
-                                            <td colSpan={6} className="ss-td-empty">
-                                                <EmptyState
-                                                    icon={FileCheck2}
-                                                    tone="blue"
-                                                    title={t('staff.req.released_empty_title')}
-                                                    description={t('staff.req.released_empty_desc')}
-                                                />
-                                            </td>
+                                            <th className="ss-th-num">#</th>
+                                            <th>{t('staff.req.col_ref')}</th>
+                                            <th>{t('staff.req.col_dept')}</th>
+                                            <th>{t('staff.req.col_received_by')}</th>
+                                            <th>{t('staff.req.col_verified_via')}</th>
+                                            <th className="ss-sticky-action-th">
+                                                {t('staff.req.col_slip')}
+                                            </th>
                                         </tr>
-                                    )}
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        {releasedRows.map((req, idx) => (
+                                            <tr key={req.id}>
+                                                <td className="ss-td-num">
+                                                    {releasedOffset + idx + 1}
+                                                </td>
+                                                <td className="py-2.5 pr-3 font-mono font-semibold text-slate-900">
+                                                    {req.reference_number}
+                                                </td>
+                                                <td className="py-2.5 px-3">
+                                                    {req.department?.name}
+                                                </td>
+                                                <td className="py-2.5 px-3">
+                                                    {req.received_by_name}
+                                                </td>
+                                                <td className="py-2.5 px-3 uppercase font-semibold text-emerald-700 ss-td-nowrap">
+                                                    {getMethodLabel(req.pickup_verified_via)}
+                                                </td>
+                                                <td className="py-2.5 ss-sticky-action-td">
+                                                    <ActionButtons
+                                                        actions={[
+                                                            {
+                                                                key: 'print',
+                                                                label: t(
+                                                                    'staff.req.print_slip_btn'
+                                                                ),
+                                                                icon: Printer,
+                                                                tone: 'default',
+                                                                onClick: () => setSlipTarget(req),
+                                                            },
+                                                        ]}
+                                                    />
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        {releasedRows.length === 0 && (
+                                            <tr>
+                                                <td colSpan={6} className="ss-td-empty">
+                                                    <EmptyState
+                                                        icon={FileCheck2}
+                                                        tone="blue"
+                                                        title={t('staff.req.released_empty_title')}
+                                                        description={t(
+                                                            'staff.req.released_empty_desc'
+                                                        )}
+                                                    />
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
+                        <ServerPagination
+                            paginator={myReleased}
+                            pageName="released_page"
+                            perPageParam="released_per_page"
+                            itemLabel={t('staff.req.item_slips')}
+                        />
                     </div>
-                    <ServerPagination
-                        paginator={myReleased}
-                        pageName="released_page"
-                        perPageParam="released_per_page"
-                        itemLabel={t('staff.req.item_slips')}
-                    />
-                </div>
+                )}
             </div>
 
             <ReleaseRequisitionModal

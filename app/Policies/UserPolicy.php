@@ -23,4 +23,11 @@ class UserPolicy
     {
         return $actor->role === UserRole::ADMIN && $actor->is_active;
     }
+
+    public function updateCoreAccount(User $actor, User $target): bool
+    {
+        return $actor->role === UserRole::ADMIN
+            && $actor->is_active
+            && in_array($target->role, [UserRole::ADMIN, UserRole::HEAD], true);
+    }
 }

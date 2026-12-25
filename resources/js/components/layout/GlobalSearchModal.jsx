@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
+import { sileo } from 'sileo';
 import {
     Building2,
     ClipboardList,
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react';
 import EmptyState from '../ui/EmptyState';
 import { usePreferences } from '../../contexts/PreferencesContext';
+import { canRoleAccessHref } from '../../lib/staffRouteAccess';
 
 const RECENT_KEY = 'stocksync_recent_searches';
 
@@ -68,27 +70,35 @@ const ACCOUNT_SHORTCUTS = [
     },
 ];
 
-function loadRecent() {
-    if (typeof window === 'undefined') return [];
+function recentStorageKey(userId) {
+    return userId ? `${RECENT_KEY}_${userId}` : RECENT_KEY;
+}
+
+function loadRecent(userId) {
+    if (typeof window === 'undefined' || !userId) return [];
     try {
-        const parsed = JSON.parse(window.localStorage.getItem(RECENT_KEY) || '[]');
+        const parsed = JSON.parse(window.localStorage.getItem(recentStorageKey(userId)) || '[]');
         return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
     } catch {
         return [];
     }
 }
 
-function saveRecent(entry) {
-    if (typeof window === 'undefined') return;
-    const prev = loadRecent().filter((item) => item.href !== entry.href);
+function saveRecent(userId, entry) {
+    if (typeof window === 'undefined' || !userId) return;
+    const prev = loadRecent(userId).filter((item) => item.href !== entry.href);
     const next = [
         { title: entry.title, subtitle: entry.subtitle || '', href: entry.href },
         ...prev,
     ].slice(0, 5);
-    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    window.localStorage.setItem(recentStorageKey(userId), JSON.stringify(next));
 }
 
 export default function GlobalSearchModal({ open = false, onClose, navItems = [] }) {
+    const { auth } = usePage().props;
+    const userId = auth?.user?.id;
+    const userRole = auth?.user?.role;
+    const userPerms = auth?.permissions || {};
     const { t } = usePreferences();
     const [query, setQuery] = useState('');
     const [remoteGroups, setRemoteGroups] = useState([]);
@@ -101,7 +111,10 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
 
     useEffect(() => {
         if (open) {
-            setRecentItems(loadRecent());
+            const allowedRecent = loadRecent(userId).filter((item) =>
+                canRoleAccessHref(userRole, userPerms, item.href)
+            );
+            setRecentItems(allowedRecent);
             setActiveIndex(0);
             setTimeout(() => inputRef.current?.focus(), 20);
         } else {
@@ -240,7 +253,14 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
 
     const selectItem = (item) => {
         if (!item?.href) return;
-        saveRecent(item);
+        if (!canRoleAccessHref(userRole, userPerms, item.href)) {
+            sileo.warning({
+                title: t('notif.staff.module_locked_title'),
+                description: t('notif.staff.module_locked_desc'),
+            });
+            return;
+        }
+        saveRecent(userId, item);
         onClose?.();
         router.visit(item.href);
     };

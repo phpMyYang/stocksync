@@ -36,6 +36,7 @@ import SidebarUserMenu from '../components/layout/SidebarUserMenu';
 import { useRealtimeEvents } from '../hooks/use-realtime-events';
 import { useNavigationLoading } from '../hooks/use-navigation-loading';
 import { WorkspacePageSkeleton } from '../components/ui/Skeleton';
+import ErrorBoundary from '../components/ui/ErrorBoundary';
 import { resolvePageMeta } from '../lib/pageMeta';
 import { usePreferences } from '../contexts/PreferencesContext';
 
@@ -317,7 +318,15 @@ export default function AppLayout({
                                     )}
                                 </div>
                             </div>
-                            {children}
+                            <ErrorBoundary
+                                variant="module"
+                                resetKey={url}
+                                locale={locale}
+                                moduleName={resolvedTitle}
+                                dashboardHref={dashboardHref}
+                            >
+                                {children}
+                            </ErrorBoundary>
                         </>
                     )}
                 </main>

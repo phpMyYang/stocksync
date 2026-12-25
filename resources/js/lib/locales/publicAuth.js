@@ -17,6 +17,53 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'error.default_msg': 'Please try again or return to the dashboard.',
         'error.go_back': 'Go Back',
         'error.back_home': 'Back to Home',
+        'error.badge_404': 'Route Not Found',
+        'error.badge_503': 'Maintenance Mode Active',
+        'error.badge_500': 'Module / System Interruption',
+        'error.badge_403': 'Restricted Area',
+        'error.badge_429': 'Rate Limit Protection',
+        'error.badge_default': 'System Notice',
+        'error.title_503': 'System Under Maintenance',
+        'error.subtitle_404':
+            'The page, report, or inventory record you tried to open may have moved, been archived, or does not exist.',
+        'error.subtitle_503':
+            'We are currently performing scheduled maintenance to keep your inventory, POS, and requisition records accurate and secure.',
+        'error.subtitle_500':
+            'Something went wrong while opening this page or module. Your saved records are safe — try reloading or returning to your workspace.',
+        'error.subtitle_403':
+            'Your current account role or module permission matrix does not grant access to this section.',
+        'error.subtitle_429':
+            'Too many requests were received in a short time. Please pause briefly and try again.',
+        'error.requested_path': 'Requested Address',
+        'error.admin_notice': 'Administrator Notice',
+        'error.safe_data_title': 'Your Records Are Safe',
+        'error.safe_data_desc':
+            'All saved inventory, POS sales, and requisitions remain protected.',
+        'error.auto_resume_title': 'Automatic Resumption',
+        'error.auto_resume_desc': 'Refresh this page once the maintenance window concludes.',
+        'error.check_status': 'Check Status',
+        'error.checking_status': 'Checking...',
+        'error.admin_sign_in': 'Administrator Sign In',
+        'error.open_workspace': 'My Workspace',
+        'error.dept_portal': 'Department Portal',
+        'error.quick_links': 'Where would you like to go?',
+        'error.try_again': 'Reload Page',
+        'error.retry_module': 'Retry Module',
+        'error.reference_code': 'Reference Code',
+        'error.copy_code': 'Copy',
+        'error.copied_code': 'Copied',
+        'error.need_help': 'Need urgent assistance?',
+        'error.module_crash_badge': 'Module Render Error',
+        'error.module_crash_title': 'Unable to display this module',
+        'error.module_crash_desc':
+            'An unexpected error occurred while rendering this page. Your saved data is unaffected — retry the module or select another section from the sidebar.',
+        'error.app_crash_title': 'Something went wrong',
+        'error.realtime_maint_on_title': 'Maintenance Mode Activated',
+        'error.realtime_maint_on_desc': 'Switching to the maintenance screen...',
+        'error.realtime_maint_off_title': 'System is Back Online',
+        'error.realtime_maint_off_desc': 'Maintenance is complete. Returning to StockSync...',
+        'error.app_crash_desc':
+            'An unexpected interface error interrupted this view. Your saved records are safe — reload the page or return to home.',
 
         // Landing Hero & CTA
         'landing.head_title': 'School Inventory, POS & Supply Releasing',
@@ -329,6 +376,58 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'error.default_msg': 'Subukang muli o bumalik sa dashboard.',
         'error.go_back': 'Bumalik',
         'error.back_home': 'Bumalik sa Home',
+        'error.badge_404': 'Hindi Nahanap ang Link',
+        'error.badge_503': 'Naka-ON ang Maintenance Mode',
+        'error.badge_500': 'Abala sa Module / System',
+        'error.badge_403': 'Limitadong Access',
+        'error.badge_429': 'Proteksyon sa Rate Limit',
+        'error.badge_default': 'Abiso ng System',
+        'error.title_503': 'Nasa Maintenance Mode ang System',
+        'error.subtitle_404':
+            'Maaaring nalipat, na-archive, o hindi umiiral ang pahina, report, o inventory record na sinusubukan mong buksan.',
+        'error.subtitle_503':
+            'Kasalukuyan kaming nagsasagawa ng nakaiskedyul na maintenance upang mapanatiling maayos at ligtas ang mga record ng inventory, POS, at requisition.',
+        'error.subtitle_500':
+            'May nangyaring problema habang binubuksan ang module o pahinang ito. Ligtas ang iyong mga naka-save na record — subukang i-reload o bumalik sa workspace.',
+        'error.subtitle_403':
+            'Walang pahintulot ang kasalukuyang role o module permission ng iyong account para buksan ang seksyong ito.',
+        'error.subtitle_429':
+            'Masyadong maraming request ang natanggap sa maikling oras. Maghintay muna ng ilang segundo at subukan muli.',
+        'error.requested_path': 'Binuksang Address',
+        'error.admin_notice': 'Abiso mula sa Administrator',
+        'error.safe_data_title': 'Ligtas ang Mga Record',
+        'error.safe_data_desc':
+            'Nananatiling protektado ang lahat ng inventory, benta sa POS, at requisition.',
+        'error.auto_resume_title': 'Awtomatikong Pagbalik',
+        'error.auto_resume_desc':
+            'I-refresh lang ang pahinang ito kapag natapos na ang maintenance.',
+        'error.check_status': 'I-check ang Status',
+        'error.checking_status': 'Sinusuri...',
+        'error.admin_sign_in': 'Sign In ng Administrator',
+        'error.open_workspace': 'Aking Workspace',
+        'error.dept_portal': 'Portal ng Departamento',
+        'error.quick_links': 'Saan mo gustong pumunta?',
+        'error.try_again': 'I-reload ang Pahina',
+        'error.retry_module': 'Subukan Muli ang Module',
+        'error.reference_code': 'Reference Code',
+        'error.copy_code': 'Kopyahin',
+        'error.copied_code': 'Nakopya',
+        'error.need_help': 'Kailangan ng agarang tulong?',
+        'error.module_crash_badge': 'Error sa Pag-load ng Module',
+        'error.module_crash_title': 'Hindi maipakita ang module na ito',
+        'error.module_crash_desc':
+            'May hindi inaasahang error habang nire-render ang pahinang ito. Ligtas ang iyong data — subukan muli ang module o pumili ng ibang menu sa sidebar.',
+        'error.realtime_maint_on_title': 'Naka-ON na ang Maintenance Mode',
+        'error.realtime_maint_on_desc': 'Lilipat na sa maintenance screen...',
+        'error.realtime_maint_off_title': 'Online na Muli ang System',
+        'error.realtime_maint_off_desc': 'Tapos na ang maintenance. Babalik na sa StockSync...',
+        'error.app_crash_title': 'May nangyaring problema',
+        'error.realtime_maint_on_title': 'Maintenance Mode Activated',
+        'error.realtime_maint_on_desc': 'Switching to the maintenance screen...',
+        'error.realtime_maint_off_title': 'System is Back Online',
+        'error.realtime_maint_off_desc': 'Maintenance is complete. Returning to StockSync...',
+        'error.app_crash_desc':
+            'Nagkaroon ng hindi inaasahang interface error. Ligtas ang iyong mga naka-save na record — i-reload ang pahina o bumalik sa home.',
 
         // Landing Hero & CTA
         'landing.head_title': 'Imbentaryo ng Paaralan, POS at Paglabas ng Supply',

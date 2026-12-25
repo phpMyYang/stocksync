@@ -51,6 +51,21 @@ export const HEAD_CORE_TRANSLATIONS = {
         'head.dash.activity_empty_title': 'No staff activity yet',
         'head.dash.activity_empty_desc':
             'Recent cashier checkouts, stock-ins, and kit releases will stream here.',
+        'head.dash.activity_view_all': 'View Full Logs',
+        'head.dash.activity_search_placeholder': 'Filter by staff, module, or action...',
+        'head.dash.activity_all_modules': 'All Modules',
+        'head.dash.activity_no_match': 'No activity logs match your quick filter.',
+        'head.activity.table_title': 'Operational Activity Trail',
+        'head.activity.table_sub':
+            'Read-only log of Head, Counter Staff, and Department Portal actions',
+        'head.activity.search_placeholder': 'Search description, action, module, or staff...',
+        'head.activity.portal_role': 'Public Portal',
+        'head.activity.empty_title': 'No operational activity recorded yet',
+        'head.activity.empty_desc':
+            'Head approvals, cashier shifts, stock movements, and portal submissions will appear here.',
+        'head.activity.confirm_export_title': 'Export Operational Activity Logs?',
+        'head.activity.confirm_export_msg':
+            'Download the currently filtered Head, Staff, and Portal activity records as a CSV file?',
 
         // Sales Trend Chart
         'head.chart.title': '7-Day POS Sales Trend',
@@ -247,6 +262,21 @@ export const HEAD_CORE_TRANSLATIONS = {
         'head.dash.activity_empty_title': 'Wala pang aktibidad ng staff',
         'head.dash.activity_empty_desc':
             'Lalabas dito nang live ang mga benta sa POS, stock-in, at paglabas ng kit.',
+        'head.dash.activity_view_all': 'Tingnan Lahat ng Tala',
+        'head.dash.activity_search_placeholder': 'Salain ayon sa staff, module, o aksyon...',
+        'head.dash.activity_all_modules': 'Lahat ng Module',
+        'head.dash.activity_no_match': 'Walang tumugmang tala ng aktibidad sa iyong filter.',
+        'head.activity.table_title': 'Talaan ng Aktibidad sa Operasyon',
+        'head.activity.table_sub':
+            'Read-only na tala ng mga aksyon ng Head, Staff, at Department Portal',
+        'head.activity.search_placeholder': 'Maghanap ng deskripsyon, aksyon, module, o kawani...',
+        'head.activity.portal_role': 'Public Portal',
+        'head.activity.empty_title': 'Wala pang naitalang aktibidad sa operasyon',
+        'head.activity.empty_desc':
+            'Lalabas dito ang mga pag-apruba ng Head, shift sa POS, galaw ng stock, at request sa portal.',
+        'head.activity.confirm_export_title': 'I-export ang Mga Tala ng Operasyon?',
+        'head.activity.confirm_export_msg':
+            'I-download ang kasalukuyang sinalang tala ng Head, Staff, at Portal bilang CSV file?',
 
         // Sales Trend Chart
         'head.chart.title': '7-Araw na Trend ng Benta sa POS',

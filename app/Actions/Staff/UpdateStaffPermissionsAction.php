@@ -2,9 +2,9 @@
 
 namespace App\Actions\Staff;
 
-use App\Models\ActivityLog;
 use App\Models\StaffModulePermission;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Support\Facades\DB;
 
@@ -42,17 +42,14 @@ class UpdateStaffPermissionsAction
                 ]);
             }
 
-            ActivityLog::create([
-                'user_id' => $head->id,
-                'module' => 'staff_management',
-                'action' => 'updated_permissions',
-                'auditable_type' => User::class,
-                'auditable_id' => $staff->id,
-                'description' => "Updated module permissions for {$staff->name}.",
-                'properties' => $normalized,
-                'ip_address' => request()->ip(),
-                'user_agent' => request()->userAgent(),
-            ]);
+            AuditLogger::log(
+                'staff_management',
+                'updated_permissions',
+                "Updated module permissions for {$staff->name}.",
+                $staff,
+                $normalized,
+                $head
+            );
 
             return $record;
         });

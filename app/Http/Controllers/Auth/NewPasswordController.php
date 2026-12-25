@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\AuditLogger;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,6 +45,15 @@ class NewPasswordController extends Controller
                 ])->save();
 
                 event(new PasswordReset($user));
+
+                AuditLogger::log(
+                    'auth',
+                    'password_reset_completed',
+                    "Completed password reset via email link for {$user->name} ({$user->email}).",
+                    $user,
+                    ['role' => $user->role?->value],
+                    $user
+                );
             }
         );
 

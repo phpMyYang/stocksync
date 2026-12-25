@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\Admin\RecycleBinService;
+use App\Services\AuditLogger;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
@@ -21,6 +22,16 @@ class PurgeRecycleBinCommand extends Command
         $msg = "Purged {$purged} expired soft-deleted ".Str::plural('record', $purged).'.';
         if ($skipped > 0) {
             $msg .= " Skipped {$skipped} ".Str::plural('record', $skipped).' referenced by historical transactions.';
+        }
+
+        if ($purged > 0 || $skipped > 0) {
+            AuditLogger::log(
+                'recycle_bin',
+                'scheduled_purge_expired',
+                "Scheduled retention purge completed: {$msg}",
+                null,
+                ['purged' => $purged, 'skipped' => $skipped]
+            );
         }
 
         $this->info($msg);

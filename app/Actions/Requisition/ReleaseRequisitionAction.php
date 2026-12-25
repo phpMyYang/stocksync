@@ -24,7 +24,31 @@ class ReleaseRequisitionAction
 
     public function execute(string $requisitionId, array $data, User $staff): Requisition
     {
-        $released = DB::transaction(function () use ($requisitionId, $data, $staff) {
+        $releasable = [
+            RequisitionStatus::APPROVED,
+            RequisitionStatus::PARTIALLY_APPROVED,
+            RequisitionStatus::READY_FOR_PICKUP,
+        ];
+
+        $method = $data['verification_method'];
+
+        // Verify Department PIN outside DB::transaction so failed attempt counts & security audit logs persist
+        if ($method === 'pin') {
+            $preCheck = Requisition::query()
+                ->with('department')
+                ->whereKey($requisitionId)
+                ->firstOrFail();
+
+            if (! in_array($preCheck->status, $releasable, true)) {
+                throw ValidationException::withMessages([
+                    'status' => "Requisition {$preCheck->reference_number} is not eligible for release.",
+                ]);
+            }
+
+            $this->pinService->verifyOrFail($preCheck->department, (string) $data['access_pin'], 'access_pin');
+        }
+
+        $released = DB::transaction(function () use ($requisitionId, $data, $staff, $releasable, $method) {
             /** @var Requisition $requisition */
             $requisition = Requisition::query()
                 ->with(['department', 'items'])
@@ -32,24 +56,14 @@ class ReleaseRequisitionAction
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $releasable = [
-                RequisitionStatus::APPROVED,
-                RequisitionStatus::PARTIALLY_APPROVED,
-                RequisitionStatus::READY_FOR_PICKUP,
-            ];
-
             if (! in_array($requisition->status, $releasable, true)) {
                 throw ValidationException::withMessages([
                     'status' => "Requisition {$requisition->reference_number} is not eligible for release.",
                 ]);
             }
 
-            $method = $data['verification_method'];
             $signaturePath = null;
-
-            if ($method === 'pin') {
-                $this->pinService->verifyOrFail($requisition->department, (string) $data['access_pin'], 'access_pin');
-            } else {
+            if ($method !== 'pin') {
                 $signaturePath = $this->storeSignature((string) $data['signature_data'], $requisition->reference_number);
             }
 

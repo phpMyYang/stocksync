@@ -33,6 +33,20 @@ class VoidPosSaleAction
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
+
+            AuditLogger::log(
+                'pos',
+                'override_pin_locked',
+                "POS Head Override PIN locked for {$requester->name} ({$seconds}s cooldown).",
+                null,
+                [
+                    'sale_id' => $saleId,
+                    'head_id' => $headId,
+                    'retry_after_seconds' => $seconds,
+                ],
+                $requester
+            );
+
             throw ValidationException::withMessages([
                 'override_pin' => "Too many failed Head Override PIN attempts. Try again in {$seconds} seconds.",
             ]);
@@ -47,6 +61,20 @@ class VoidPosSaleAction
 
         if (! $head || ! $head->override_pin || ! Hash::check($overridePin, $head->override_pin)) {
             RateLimiter::hit($throttleKey, 300);
+            $attempts = RateLimiter::attempts($throttleKey);
+
+            AuditLogger::log(
+                'pos',
+                'override_pin_failed',
+                "Failed POS Head Override PIN attempt ({$attempts}/5) by {$requester->name}.",
+                null,
+                [
+                    'sale_id' => $saleId,
+                    'head_id' => $headId,
+                    'attempt' => $attempts,
+                ],
+                $requester
+            );
 
             throw ValidationException::withMessages([
                 'override_pin' => 'Invalid Head Override PIN.',
@@ -136,12 +164,21 @@ class VoidPosSaleAction
                 $shift->update($updates);
             }
 
+            $mode = $existingRequest ? 'void_request' : 'override_pin';
+            $modeLabel = $mode === 'override_pin' ? 'Head Override PIN' : 'Void Approval Request';
+
             AuditLogger::log(
                 'pos',
                 'sale_voided',
-                "Voided POS receipt {$sale->receipt_number} (₱".number_format((float) $sale->total_amount, 2)."). Reason: {$reason}",
+                "Voided POS receipt {$sale->receipt_number} (₱".number_format((float) $sale->total_amount, 2).") via {$modeLabel}. Reason: {$reason}",
                 $sale,
-                ['approved_by' => $approver->name, 'requested_by' => $requester->name],
+                [
+                    'mode' => $mode,
+                    'approved_by' => $approver->name,
+                    'approved_by_id' => $approver->id,
+                    'requested_by' => $requester->name,
+                    'requested_by_id' => $requester->id,
+                ],
                 $approver
             );
 

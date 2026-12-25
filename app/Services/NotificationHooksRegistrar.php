@@ -541,6 +541,7 @@ class NotificationHooksRegistrar
                 'security',
                 'system',
                 'system_maintenance',
+                'audit_logs',
             ];
             $isAdminEvent = in_array($module, $adminModules, true)
                 || str_contains($action, 'backup')
@@ -559,6 +560,7 @@ class NotificationHooksRegistrar
                 str_contains($module, 'account') => '/admin/accounts',
                 str_contains($module, 'recycle') || str_contains($action, 'purge') => '/admin/recycle-bin',
                 str_contains($module, 'setting') || str_contains($module, 'school_year') => '/admin/settings',
+                str_contains($module, 'audit') => '/admin/audit-logs',
                 default => '/admin/audit-logs?search='.urlencode((string) $log->action),
             };
 

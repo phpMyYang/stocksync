@@ -8,6 +8,7 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use App\Services\AuditArchiveService;
 use App\Services\AuditLogger;
+use App\Support\CsvSanitizer;
 use App\Support\PerPage;
 use App\Support\PhDate;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,8 +70,8 @@ class AuditLogController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [
+            CsvSanitizer::writeBom($out);
+            CsvSanitizer::putRow($out, [
                 'Timestamp',
                 'Actor Name',
                 'Actor Email',
@@ -86,18 +87,18 @@ class AuditLogController extends Controller
 
             $query->limit(10000)->chunk(500, function ($chunk) use ($out) {
                 foreach ($chunk as $log) {
-                    fputcsv($out, [
+                    CsvSanitizer::putRow($out, [
                         PhDate::dateTime($log->created_at, withSeconds: true),
-                        $this->csvSafe($log->user?->name ?? 'System'),
-                        $this->csvSafe($log->user?->email ?? '-'),
-                        $this->csvSafe($log->user?->role?->value ?? 'system'),
-                        $this->csvSafe((string) $log->module),
-                        $this->csvSafe((string) $log->action),
-                        $this->csvSafe((string) $log->description),
-                        $this->csvSafe((string) ($log->ip_address ?? '-')),
-                        $this->csvSafe((string) ($log->auditable_type ?? '-')),
-                        $this->csvSafe((string) ($log->auditable_id ?? '-')),
-                        $this->csvSafe($log->properties ? json_encode($log->properties) : ''),
+                        $log->user?->name ?? 'System',
+                        $log->user?->email ?? '-',
+                        $log->user?->role?->value ?? 'system',
+                        (string) $log->module,
+                        (string) $log->action,
+                        (string) $log->description,
+                        (string) ($log->ip_address ?? '-'),
+                        (string) ($log->auditable_type ?? '-'),
+                        (string) ($log->auditable_id ?? '-'),
+                        $log->properties ? json_encode($log->properties) : '',
                     ]);
                 }
             });
@@ -144,11 +145,6 @@ class AuditLogController extends Controller
             ->when($filters['actor'] !== '', fn ($q) => $q->where('user_id', $filters['actor']))
             ->when($filters['date_from'] !== '', fn ($q) => $q->whereDate('created_at', '>=', $filters['date_from']))
             ->when($filters['date_to'] !== '', fn ($q) => $q->whereDate('created_at', '<=', $filters['date_to']));
-    }
-
-    private function csvSafe(string $value): string
-    {
-        return preg_match('/^[=+\-@]/', $value) === 1 ? "'".$value : $value;
     }
 
     public function archiveAndPrune(Request $request, AuditArchiveService $archiveService): RedirectResponse

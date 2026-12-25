@@ -43,7 +43,7 @@ export default function ProfileSettings({ user }) {
     }, [data.name, currentUser?.name]);
 
     const resolvedAvatarSrc =
-        avatarPreviewUrl || (currentUser?.avatar ? `/storage/${currentUser.avatar}` : null);
+        avatarPreviewUrl || (currentUser?.avatar ? `/media/avatar?v=${encodeURIComponent(currentUser.avatar)}` : null);
 
     const submit = async (e) => {
         e.preventDefault();

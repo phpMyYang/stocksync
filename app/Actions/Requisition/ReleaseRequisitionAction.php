@@ -13,6 +13,7 @@ use App\Services\Realtime\RealtimeBroadcaster;
 use App\Services\Requisition\DepartmentPinService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ReleaseRequisitionAction
@@ -62,9 +63,10 @@ class ReleaseRequisitionAction
                 ]);
             }
 
-            $signaturePath = null;
+            // Validate signature payload up-front before mutating stock, but only write to disk after all checks pass
+            $decodedSignature = null;
             if ($method !== 'pin') {
-                $signaturePath = $this->storeSignature((string) $data['signature_data'], $requisition->reference_number);
+                $decodedSignature = $this->decodeAndValidateSignature((string) $data['signature_data']);
             }
 
             $releasableItems = $requisition->items
@@ -97,6 +99,11 @@ class ReleaseRequisitionAction
                         'items' => "Insufficient stock to release {$name}. Approved: {$qty}, On-hand: {$avail}.",
                     ]);
                 }
+            }
+
+            $signaturePath = null;
+            if ($decodedSignature !== null) {
+                $signaturePath = $this->persistPrivateSignature($decodedSignature, $requisition->reference_number);
             }
 
             foreach ($releasableItems as $item) {
@@ -146,7 +153,7 @@ class ReleaseRequisitionAction
         return $released;
     }
 
-    private function storeSignature(string $dataUri, string $refNumber): string
+    private function decodeAndValidateSignature(string $dataUri): string
     {
         if (! preg_match('/^data:image\/png;base64,/', $dataUri)) {
             throw ValidationException::withMessages([
@@ -155,7 +162,7 @@ class ReleaseRequisitionAction
         }
 
         $decoded = base64_decode(substr($dataUri, strpos($dataUri, ',') + 1), true);
-        if ($decoded === false || strlen($decoded) < 100) {
+        if ($decoded === false || strlen($decoded) < 68) {
             throw ValidationException::withMessages([
                 'signature_data' => 'Signature image appears empty or invalid.',
             ]);
@@ -167,8 +174,21 @@ class ReleaseRequisitionAction
             ]);
         }
 
-        $filename = 'signatures/'.strtolower($refNumber).'_'.time().'.png';
-        Storage::disk('public')->put($filename, $decoded);
+        $info = @getimagesizefromstring($decoded);
+        if (! str_starts_with($decoded, "\x89PNG\r\n\x1a\n") || $info === false || ($info[2] ?? null) !== IMAGETYPE_PNG) {
+            throw ValidationException::withMessages([
+                'signature_data' => 'Signature payload must be a valid PNG image.',
+            ]);
+        }
+
+        return $decoded;
+    }
+
+    private function persistPrivateSignature(string $decodedPng, string $refNumber): string
+    {
+        $safeRef = preg_replace('/[^a-z0-9_-]/', '', strtolower($refNumber)) ?: 'req';
+        $filename = 'signatures/requisitions/'.$safeRef.'_'.Str::random(16).'.png';
+        Storage::disk('local')->put($filename, $decodedPng);
 
         return $filename;
     }

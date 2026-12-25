@@ -46,10 +46,12 @@ class ProfileController extends Controller
         }
 
         if ($request->hasFile('avatar')) {
-            if ($user->avatar) {
-                Storage::disk('public')->delete($user->avatar);
+            $currentAvatar = ($user->getAttributes()['avatar'] ?? null) ?: null;
+            if ($currentAvatar) {
+                Storage::disk('local')->delete($currentAvatar);
+                Storage::disk('public')->delete($currentAvatar);
             }
-            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            $data['avatar'] = $request->file('avatar')->store('avatars', 'local');
             $changedFields[] = 'avatar';
         }
 

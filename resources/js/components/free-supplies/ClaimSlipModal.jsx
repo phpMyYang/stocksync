@@ -369,7 +369,7 @@ export default function ClaimSlipModal({ slip, branding = {}, onClose }) {
                             <div className="max-w-[200px] mx-auto">
                                 {slip.signature_path && (
                                     <img
-                                        src={`/storage/${slip.signature_path}`}
+                                        src={`/media/claims/${slip.id}/signature?v=${encodeURIComponent(slip.signature_path)}`}
                                         alt={t('staff.free.slip_sig_student')}
                                         onLoad={measureSlipHeight}
                                         style={{ backgroundColor: '#ffffff' }}

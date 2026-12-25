@@ -143,7 +143,7 @@ export default function ProductForm({
                             className="ss-input"
                             placeholder={t('head.prod.name_placeholder')}
                         />
-                        {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
+                        <FieldError message={errors.name} />
                     </div>
 
                     <div>
@@ -159,7 +159,7 @@ export default function ProductForm({
                             className="ss-input font-mono uppercase"
                             placeholder="NB-100"
                         />
-                        {errors.sku && <p className="text-xs text-rose-600 mt-1">{errors.sku}</p>}
+                        <FieldError message={errors.sku} />
                     </div>
 
                     <div>
@@ -174,9 +174,7 @@ export default function ProductForm({
                             placeholder={t('head.prod.barcode_placeholder')}
                             className="ss-input font-mono"
                         />
-                        {errors.barcode && (
-                            <p className="text-xs text-rose-600 mt-1">{errors.barcode}</p>
-                        )}
+                        <FieldError message={errors.barcode} />
                     </div>
 
                     <div>
@@ -192,9 +190,7 @@ export default function ProductForm({
                             placeholder={t('head.prod.category_placeholder')}
                             searchPlaceholder={t('head.prod.cat_search')}
                         />
-                        {errors.category_id && (
-                            <p className="text-xs text-rose-600 mt-1">{errors.category_id}</p>
-                        )}
+                        <FieldError message={errors.category_id} />
                     </div>
 
                     <div>
@@ -357,9 +353,7 @@ export default function ProductForm({
                                 {t('head.prod.image_marked_remove')}
                             </p>
                         )}
-                        {errors.image && (
-                            <p className="text-xs text-rose-600 mt-1">{errors.image}</p>
-                        )}
+                        <FieldError message={errors.image} />
                     </div>
                 </div>
 

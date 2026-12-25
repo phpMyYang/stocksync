@@ -6,7 +6,7 @@ const LOGICAL_WIDTH = 420;
 const LOGICAL_HEIGHT = 140;
 const SCALE = 2;
 
-export default function SignaturePad({ onChange }) {
+export default function SignaturePad({ onChange, required = false }) {
     const { t } = usePreferences();
     const canvasRef = useRef(null);
     const ctxRef = useRef(null);
@@ -124,9 +124,25 @@ export default function SignaturePad({ onChange }) {
     };
 
     return (
-        <div className="space-y-1.5">
+        <div className="relative space-y-1.5">
+            <input
+                type="text"
+                tabIndex={-1}
+                aria-hidden="true"
+                required={required}
+                value={hasInk ? 'signed' : ''}
+                onChange={() => {}}
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-px w-full opacity-0"
+            />
             <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-700">{t('sig.title')}</span>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-700">
+                    {t('sig.title')}
+                    {required && (
+                        <span className="text-rose-500 font-bold leading-none" aria-hidden="true">
+                            *
+                        </span>
+                    )}
+                </span>
                 <button
                     type="button"
                     onClick={clear}

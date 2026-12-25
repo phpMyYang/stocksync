@@ -62,15 +62,9 @@ export function OpenShiftCard() {
                         onChange={(e) => form.setData('opening_cash', e.target.value)}
                         className="ss-input text-base font-mono font-bold"
                     />
-                    {form.errors.opening_cash && (
-                        <p className="text-xs text-rose-600 mt-1">{form.errors.opening_cash}</p>
-                    )}
-                    {form.errors.shift && (
-                        <p className="text-xs text-rose-600 mt-1">{form.errors.shift}</p>
-                    )}
-                    {form.errors.school_year && (
-                        <p className="text-xs text-rose-600 mt-1">{form.errors.school_year}</p>
-                    )}
+                    <FieldError message={form.errors.opening_cash} />
+                    <FieldError message={form.errors.shift} />
+                    <FieldError message={form.errors.school_year} />
                 </div>
 
                 <div>

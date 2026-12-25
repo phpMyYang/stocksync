@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { KeyRound, Lock, Save, ShieldCheck } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
@@ -64,11 +65,7 @@ export default function HeadOverridePinForm({ hasOverridePin = false }) {
                             onChange={(e) => pinForm.setData('current_password', e.target.value)}
                             className="ss-input"
                         />
-                        {pinForm.errors.current_password && (
-                            <p className="text-[11px] text-rose-600 mt-1">
-                                {pinForm.errors.current_password}
-                            </p>
-                        )}
+                        <FieldError message={pinForm.errors.current_password} />
                     </div>
                     <div>
                         <FieldLabel
@@ -91,11 +88,7 @@ export default function HeadOverridePinForm({ hasOverridePin = false }) {
                             onChange={(e) => pinForm.setData('override_pin', e.target.value)}
                             className="ss-input font-mono tracking-widest"
                         />
-                        {pinForm.errors.override_pin && (
-                            <p className="text-[11px] text-rose-600 mt-1">
-                                {pinForm.errors.override_pin}
-                            </p>
-                        )}
+                        <FieldError message={pinForm.errors.override_pin} />
                     </div>
                     <div>
                         <FieldLabel
@@ -120,6 +113,7 @@ export default function HeadOverridePinForm({ hasOverridePin = false }) {
                             }
                             className="ss-input font-mono tracking-widest"
                         />
+                        <FieldError message={pinForm.errors.override_pin_confirmation} />
                     </div>
                     <div>
                         <button

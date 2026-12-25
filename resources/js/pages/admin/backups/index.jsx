@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { router, useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
     Check,
@@ -18,6 +18,7 @@ import { ClientPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import useClientPagination from '../../../hooks/use-client-pagination';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import FieldError from '../../../components/ui/FieldError';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -27,6 +28,7 @@ import { formatDateTime } from '../../../lib/format';
 
 export default function BackupsIndex({ backups = [] }) {
     const { t } = usePreferences();
+    const pageErrors = usePage().props.errors || {};
     const [creating, setCreating] = useState(false);
     const [showUpload, setShowUpload] = useState(false);
     const [restoreTarget, setRestoreTarget] = useState(null);
@@ -220,16 +222,12 @@ export default function BackupsIndex({ backups = [] }) {
                             <p className="text-[11px] text-slate-500 mt-1">
                                 {t('admin.bak.upload_hint')}
                             </p>
-                            {uploadForm.errors.backup_file && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {uploadForm.errors.backup_file}
-                                </p>
-                            )}
+                            <FieldError message={uploadForm.errors.backup_file} />
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                             <button
                                 type="submit"
-                                disabled={uploadForm.processing || !uploadForm.data.backup_file}
+                                disabled={uploadForm.processing}
                                 className="ss-btn bg-blue-600 hover:bg-blue-700 text-white"
                             >
                                 <Upload className="h-3.5 w-3.5" />
@@ -283,6 +281,7 @@ export default function BackupsIndex({ backups = [] }) {
                                 placeholder={t('admin.bak.type_restore_placeholder')}
                                 className="ss-input border-amber-400 font-mono uppercase"
                             />
+                            <FieldError message={pageErrors.confirm_text} />
                         </div>
                         <button
                             type="submit"

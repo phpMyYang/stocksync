@@ -18,6 +18,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import FieldError from '../../../components/ui/FieldError';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -151,9 +152,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                 onChange={(e) => setData('name', e.target.value)}
                                 className="ss-input"
                             />
-                            {errors.name && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
-                            )}
+                            <FieldError message={errors.name} />
                         </div>
                         <div>
                             <FieldLabel icon={Mail} required value={data.email} maxLength={255}>
@@ -168,9 +167,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                 onChange={(e) => setData('email', e.target.value)}
                                 className="ss-input"
                             />
-                            {errors.email && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
-                            )}
+                            <FieldError message={errors.email} />
                         </div>
                         <div>
                             <FieldLabel icon={Phone} value={data.contact_number} maxLength={30}>
@@ -185,11 +182,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                 onChange={(e) => setData('contact_number', e.target.value)}
                                 className="ss-input"
                             />
-                            {errors.contact_number && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {errors.contact_number}
-                                </p>
-                            )}
+                            <FieldError message={errors.contact_number} />
                         </div>
                         <div>
                             <FieldLabel icon={Shield} required>
@@ -209,9 +202,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                 options={roleOptions}
                                 placeholder={t('admin.acc.role_placeholder')}
                             />
-                            {errors.role && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.role}</p>
-                            )}
+                            <FieldError message={errors.role} />
                         </div>
                         <div>
                             <FieldLabel icon={Lock} required>
@@ -226,9 +217,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                 onChange={(e) => setData('password', e.target.value)}
                                 className="ss-input"
                             />
-                            {errors.password && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
-                            )}
+                            <FieldError message={errors.password} />
                         </div>
                         <div>
                             <FieldLabel icon={ShieldCheck} required>
@@ -243,6 +232,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
                                 className="ss-input"
                             />
+                            <FieldError message={errors.password_confirmation} />
                         </div>
                         {data.role === 'head' && (
                             <div>
@@ -260,11 +250,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                     className="ss-input font-mono tracking-widest"
                                     placeholder="••••••"
                                 />
-                                {errors.override_pin && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {errors.override_pin}
-                                    </p>
-                                )}
+                                <FieldError message={errors.override_pin} />
                             </div>
                         )}
                     </div>

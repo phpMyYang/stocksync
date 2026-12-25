@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     Building2,
     ClipboardPlus,
@@ -12,6 +12,7 @@ import {
     User,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import PremiumSelect from '../ui/PremiumSelect';
 import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
@@ -19,6 +20,7 @@ import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function WalkInRequisitionForm({ departments = [], officeSupplies = [] }) {
     const { t } = usePreferences();
+    const pageErrors = usePage().props.errors || {};
     const [departmentId, setDepartmentId] = useState('');
     const [requesterName, setRequesterName] = useState('');
     const [purpose, setPurpose] = useState('');
@@ -150,6 +152,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                             placeholder={t('staff.req.dept_placeholder')}
                             searchPlaceholder={t('staff.req.dept_search')}
                         />
+                        <FieldError message={pageErrors.department_id} />
                     </div>
                     <div>
                         <FieldLabel icon={User} required value={requesterName} maxLength={150}>
@@ -165,6 +168,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                             placeholder={t('staff.req.requester_placeholder')}
                             className="ss-input"
                         />
+                        <FieldError message={pageErrors.requester_name} />
                     </div>
                     <div>
                         <FieldLabel icon={FileText} value={purpose} maxLength={500}>
@@ -178,6 +182,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                             placeholder={t('staff.req.purpose_placeholder')}
                             className="ss-input"
                         />
+                        <FieldError message={pageErrors.purpose} />
                     </div>
                 </div>
 
@@ -245,6 +250,8 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                         ))}
                     </div>
                 )}
+
+                <FieldError message={pageErrors.items} />
 
                 <button
                     type="submit"

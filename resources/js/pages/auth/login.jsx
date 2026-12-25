@@ -4,6 +4,7 @@ import { ArrowLeft, Lock, LogIn, Mail } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
 import TurnstileWidget from '../../components/TurnstileWidget';
 import FieldLabel from '../../components/ui/FieldLabel';
+import FieldError from '../../components/ui/FieldError';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function Login({ canResetPassword = true, status = null }) {
@@ -50,7 +51,7 @@ export default function Login({ canResetPassword = true, status = null }) {
                         className="ss-input"
                         placeholder="name@stocksync.local"
                     />
-                    {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email}</p>}
+                    <FieldError message={errors.email} />
                 </div>
 
                 <div>
@@ -83,9 +84,7 @@ export default function Login({ canResetPassword = true, status = null }) {
                         className="ss-input"
                         placeholder="••••••••••••"
                     />
-                    {errors.password && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.password}</p>
-                    )}
+                    <FieldError message={errors.password} />
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -114,9 +113,7 @@ export default function Login({ canResetPassword = true, status = null }) {
                     resetKey={captchaReset}
                     onVerify={(token) => setData('cf_turnstile_response', token)}
                 />
-                {errors.cf_turnstile_response && (
-                    <p className="text-xs text-rose-600">{errors.cf_turnstile_response}</p>
-                )}
+                <FieldError message={errors.cf_turnstile_response} />
 
                 <button
                     type="submit"

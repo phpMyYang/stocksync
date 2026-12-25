@@ -333,6 +333,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                     {t('admin.acc.role_label')}
                                 </FieldLabel>
                                 <PremiumSelect
+                                    required
                                     disabled={isSelf}
                                     searchable={false}
                                     value={editForm.data.role}
@@ -411,11 +412,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                         }
                                         className="ss-input-sm w-full"
                                     />
-                                    {resetForm.errors.password && (
-                                        <p className="text-xs text-rose-600 mt-1">
-                                            {resetForm.errors.password}
-                                        </p>
-                                    )}
+                                    <FieldError message={resetForm.errors.password} />
                                 </div>
                                 <div>
                                     <FieldLabel icon={ShieldCheck} required size="xs">
@@ -434,6 +431,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                         }
                                         className="ss-input-sm w-full"
                                     />
+                                    <FieldError message={resetForm.errors.password_confirmation} />
                                 </div>
                                 <div>
                                     <button

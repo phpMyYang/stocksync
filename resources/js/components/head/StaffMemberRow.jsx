@@ -16,6 +16,7 @@ import {
     X,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import ActionButtons from '../ui/ActionButtons';
 import PasswordStrengthIndicator, {
     evaluatePasswordStrength,
@@ -328,11 +329,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
                                     onChange={(e) => editForm.setData('name', e.target.value)}
                                     className="ss-input-sm w-full"
                                 />
-                                {editForm.errors.name && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {editForm.errors.name}
-                                    </p>
-                                )}
+                                <FieldError message={editForm.errors.name} />
                             </div>
 
                             <div>
@@ -347,11 +344,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
                                     onChange={(e) => editForm.setData('email', e.target.value)}
                                     className="ss-input-sm w-full"
                                 />
-                                {editForm.errors.email && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {editForm.errors.email}
-                                    </p>
-                                )}
+                                <FieldError message={editForm.errors.email} />
                             </div>
 
                             <div>
@@ -374,11 +367,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
                                     }
                                     className="ss-input-sm w-full"
                                 />
-                                {editForm.errors.contact_number && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {editForm.errors.contact_number}
-                                    </p>
-                                )}
+                                <FieldError message={editForm.errors.contact_number} />
                             </div>
 
                             <div>
@@ -417,11 +406,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
                                         }
                                         className="ss-input-sm w-full"
                                     />
-                                    {resetForm.errors.password && (
-                                        <p className="text-xs text-rose-600 mt-1">
-                                            {resetForm.errors.password}
-                                        </p>
-                                    )}
+                                    <FieldError message={resetForm.errors.password} />
                                 </div>
                                 <div>
                                     <FieldLabel icon={ShieldCheck} required size="xs">
@@ -440,6 +425,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
                                         }
                                         className="ss-input-sm w-full"
                                     />
+                                    <FieldError message={resetForm.errors.password_confirmation} />
                                 </div>
                                 <div>
                                     <button

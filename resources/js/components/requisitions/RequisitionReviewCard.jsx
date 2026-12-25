@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { AlertTriangle, Check, FileText, PackageCheck, StickyNote, X } from 'lucide-react';
 import { formatCurrency, formatDateTime } from '../../lib/format';
 import { TableCheckbox } from '../ui/TableUtils';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
@@ -19,6 +20,9 @@ export default function RequisitionReviewCard({ req, monthlyUsed = 0, onViewSlip
     const [remarks, setRemarks] = useState(req.review_remarks || '');
     const [markReady, setMarkReady] = useState(true);
     const [submitting, setSubmitting] = useState(false);
+    const [hasSubmitted, setHasSubmitted] = useState(false);
+    const pageErrors = usePage().props.errors || {};
+    const cardErrors = hasSubmitted ? pageErrors : {};
     const confirm = useConfirm();
 
     const getStatusLabel = (st) => {
@@ -67,6 +71,7 @@ export default function RequisitionReviewCard({ req, monthlyUsed = 0, onViewSlip
             ],
         });
         if (!ok) return;
+        setHasSubmitted(true);
         setSubmitting(true);
         router.post(
             `/head/requisitions/${req.id}/review`,
@@ -304,6 +309,7 @@ export default function RequisitionReviewCard({ req, monthlyUsed = 0, onViewSlip
                                 placeholder={t('head.req.remarks_placeholder')}
                                 className="ss-input"
                             />
+                            <FieldError message={cardErrors.review_remarks || cardErrors.items} />
                         </div>
                         <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer pb-2.5 shrink-0">
                             <input

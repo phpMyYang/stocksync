@@ -3,6 +3,7 @@ import { useForm, usePage } from '@inertiajs/react';
 import { Image, Mail, Phone, Save, User, UserCircle } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
+import FieldError from '../../components/ui/FieldError';
 import { CardHeader } from '../../components/ui/Card';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
@@ -43,7 +44,8 @@ export default function ProfileSettings({ user }) {
     }, [data.name, currentUser?.name]);
 
     const resolvedAvatarSrc =
-        avatarPreviewUrl || (currentUser?.avatar ? `/media/avatar?v=${encodeURIComponent(currentUser.avatar)}` : null);
+        avatarPreviewUrl ||
+        (currentUser?.avatar ? `/media/avatar?v=${encodeURIComponent(currentUser.avatar)}` : null);
 
     const submit = async (e) => {
         e.preventDefault();
@@ -110,9 +112,7 @@ export default function ProfileSettings({ user }) {
                                     className="ss-file flex-1 min-w-0"
                                 />
                             </div>
-                            {errors.avatar && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.avatar}</p>
-                            )}
+                            <FieldError message={errors.avatar} />
                         </div>
 
                         <div>
@@ -134,9 +134,7 @@ export default function ProfileSettings({ user }) {
                                 placeholder={t('settings.profile.name_placeholder')}
                                 className="ss-input"
                             />
-                            {errors.name && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
-                            )}
+                            <FieldError message={errors.name} />
                         </div>
 
                         <div>
@@ -158,9 +156,7 @@ export default function ProfileSettings({ user }) {
                                 placeholder="you@school.edu.ph"
                                 className="ss-input"
                             />
-                            {errors.email && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
-                            )}
+                            <FieldError message={errors.email} />
                         </div>
 
                         <div>
@@ -181,11 +177,7 @@ export default function ProfileSettings({ user }) {
                                 placeholder={t('admin.acc.contact_placeholder')}
                                 className="ss-input"
                             />
-                            {errors.contact_number && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {errors.contact_number}
-                                </p>
-                            )}
+                            <FieldError message={errors.contact_number} />
                         </div>
                     </div>
 

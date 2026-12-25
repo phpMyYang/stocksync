@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useForm } from '@inertiajs/react';
 import { Ban, KeyRound, MessageSquareWarning, Send, UserCheck, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import PremiumSelect from '../ui/PremiumSelect';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { formatCurrency } from '../../lib/format';
@@ -139,11 +140,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                     placeholder={t('pos.void.head_placeholder')}
                                     searchPlaceholder={t('pos.void.head_search')}
                                 />
-                                {form.errors.head_id && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {form.errors.head_id}
-                                    </p>
-                                )}
+                                <FieldError message={form.errors.head_id} />
                             </div>
                             <div>
                                 <FieldLabel
@@ -166,11 +163,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                     placeholder="••••••"
                                     className="ss-input font-mono tracking-widest"
                                 />
-                                {form.errors.override_pin && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {form.errors.override_pin}
-                                    </p>
-                                )}
+                                <FieldError message={form.errors.override_pin} />
                             </div>
                         </>
                     )}
@@ -194,9 +187,7 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                             placeholder={t('pos.void.reason_placeholder')}
                             className="ss-textarea"
                         />
-                        {form.errors.reason && (
-                            <p className="text-xs text-rose-600 mt-1">{form.errors.reason}</p>
-                        )}
+                        <FieldError message={form.errors.reason} />
                     </div>
 
                     <div className="flex justify-end gap-2 pt-2">

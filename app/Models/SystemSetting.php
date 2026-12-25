@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 
 class SystemSetting extends Model
 {
@@ -18,6 +19,13 @@ class SystemSetting extends Model
         'type',
         'updated_by',
     ];
+
+    protected static function booted(): void
+    {
+        $flush = static fn () => Cache::forget('stocksync:branding');
+        static::saved($flush);
+        static::deleted($flush);
+    }
 
     public function updater(): BelongsTo
     {

@@ -1,6 +1,8 @@
 import { Archive, Gift, Pause, Pencil, Play, Users } from 'lucide-react';
 import ActionButtons from '../ui/ActionButtons';
 import { CardHeader } from '../ui/Card';
+import { ClientPagination } from '../ui/Pagination';
+import useClientPagination from '../../hooks/use-client-pagination';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function CampaignProgressCard({
@@ -12,6 +14,10 @@ export default function CampaignProgressCard({
 }) {
     const { t } = usePreferences();
     const prog = campaign.progress || {};
+    const gradeRows = prog.by_grade_section || [];
+    const gradePagination = useClientPagination(gradeRows, 8);
+    const gradeOffset =
+        (Number(gradePagination.page || 1) - 1) * Number(gradePagination.perPage || 8);
     const targetGrade = `${campaign.target_grade_level || t('head.free.all_grades')}${
         campaign.target_section ? ` (${campaign.target_section})` : ''
     }`;
@@ -113,7 +119,7 @@ export default function CampaignProgressCard({
                     </div>
                 </div>
 
-                {(prog.by_grade_section || []).length > 0 && (
+                {gradeRows.length > 0 && (
                     <div className="ss-table-wrap">
                         <table className="ss-table min-w-[540px]">
                             <thead>
@@ -131,9 +137,9 @@ export default function CampaignProgressCard({
                                 </tr>
                             </thead>
                             <tbody>
-                                {prog.by_grade_section.map((row, idx) => (
-                                    <tr key={idx}>
-                                        <td className="ss-td-num">{idx + 1}</td>
+                                {gradePagination.paginatedItems.map((row, idx) => (
+                                    <tr key={`${row.grade_level}-${row.section}-${idx}`}>
+                                        <td className="ss-td-num">{gradeOffset + idx + 1}</td>
                                         <td className="font-medium text-slate-800">
                                             {row.grade_level} — {row.section}
                                         </td>
@@ -153,6 +159,13 @@ export default function CampaignProgressCard({
                                 ))}
                             </tbody>
                         </table>
+                        {gradeRows.length > 5 && (
+                            <ClientPagination
+                                pagination={gradePagination}
+                                perPageOptions={[5, 8, 15, 25]}
+                                compact
+                            />
+                        )}
                     </div>
                 )}
             </div>

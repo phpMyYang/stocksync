@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { usePreferences } from '../../contexts/PreferencesContext';
@@ -6,6 +7,7 @@ import PreferencesControls from '../layout/PreferencesControls';
 export default function PortalNavbar({ schoolName: propSchoolName }) {
     const { schoolName: sharedSchoolName, schoolLogo = null, auth } = usePage().props;
     const { t } = usePreferences();
+    const [logoFailed, setLogoFailed] = useState(false);
     const schoolName = propSchoolName || sharedSchoolName || 'StockSync Academy';
     const role = auth?.user?.role;
 
@@ -22,10 +24,12 @@ export default function PortalNavbar({ schoolName: propSchoolName }) {
         <header className="sticky top-0 z-30 border-b border-emerald-100/90 bg-white/95 backdrop-blur-md">
             <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2.5">
                 <Link href="/" className="flex items-center gap-2.5 min-w-0">
-                    {schoolLogo ? (
+                    {schoolLogo && !logoFailed ? (
                         <img
                             src={`/storage/${schoolLogo}`}
                             alt={schoolName}
+                            decoding="async"
+                            onError={() => setLogoFailed(true)}
                             className="h-8 w-8 rounded-lg object-cover border border-emerald-200 shrink-0"
                         />
                     ) : (

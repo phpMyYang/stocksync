@@ -303,6 +303,8 @@ export default function StaffPosIndex({
                                                     <img
                                                         src={`/storage/${p.image_path}`}
                                                         alt={p.name}
+                                                        loading="lazy"
+                                                        decoding="async"
                                                         className="h-10 w-10 rounded-lg object-cover border border-emerald-100 shrink-0"
                                                     />
                                                 ) : (

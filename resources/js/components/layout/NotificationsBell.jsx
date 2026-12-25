@@ -119,9 +119,16 @@ export default function NotificationsBell() {
         [t]
     );
 
+    const lastFetchAtRef = useRef(0);
+
     const fetchNotifications = useCallback(
-        async ({ silent = true, notifyFresh = true } = {}) => {
+        async ({ silent = true, notifyFresh = true, force = false } = {}) => {
             if (!userId) return;
+            const now = Date.now();
+            if (!force && silent && now - lastFetchAtRef.current < 5000) {
+                return;
+            }
+            lastFetchAtRef.current = now;
             if (!silent) setLoading(true);
             try {
                 const res = await fetch('/api/notifications', {
@@ -149,11 +156,11 @@ export default function NotificationsBell() {
 
     useEffect(() => {
         if (!userId) return undefined;
-        fetchNotifications({ silent: false });
+        fetchNotifications({ silent: false, force: true });
 
         const interval = setInterval(() => {
             if (document.visibilityState === 'visible') {
-                fetchNotifications({ silent: true });
+                fetchNotifications({ silent: true, force: true });
             }
         }, 30_000);
 
@@ -168,6 +175,7 @@ export default function NotificationsBell() {
             fetchNotifications({
                 silent: true,
                 notifyFresh: !e.detail?.suppressToast,
+                force: true,
             });
         };
         window.addEventListener('stocksync:notifications-sync', onRealtimeSync);

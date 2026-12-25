@@ -1,3 +1,4 @@
+import { PUBLIC_LANDING_TRANSLATIONS } from './locales/publicLanding';
 import { PUBLIC_AUTH_TRANSLATIONS } from './locales/publicAuth';
 import { STAFF_POS_TRANSLATIONS } from './locales/staffPos';
 import { STAFF_OPS_TRANSLATIONS } from './locales/staffOps';
@@ -7,6 +8,7 @@ import { HEAD_INVENTORY_TRANSLATIONS } from './locales/headInventory';
 import { HEAD_OPS_TRANSLATIONS } from './locales/headOps';
 import { HEAD_PEOPLE_TRANSLATIONS } from './locales/headPeople';
 import { ADMIN_CORE_TRANSLATIONS } from './locales/adminCore';
+import { ADMIN_SETTINGS_TRANSLATIONS } from './locales/adminSettings';
 import { ADMIN_OPS_TRANSLATIONS } from './locales/adminOps';
 import { NOTIFICATION_TRANSLATIONS } from './locales/notifications';
 
@@ -23,6 +25,7 @@ export const THEME_OPTIONS = [
 
 export const TRANSLATIONS = {
     en: {
+        ...PUBLIC_LANDING_TRANSLATIONS.en,
         ...PUBLIC_AUTH_TRANSLATIONS.en,
         ...STAFF_POS_TRANSLATIONS.en,
         ...STAFF_OPS_TRANSLATIONS.en,
@@ -32,6 +35,7 @@ export const TRANSLATIONS = {
         ...HEAD_OPS_TRANSLATIONS.en,
         ...HEAD_PEOPLE_TRANSLATIONS.en,
         ...ADMIN_CORE_TRANSLATIONS.en,
+        ...ADMIN_SETTINGS_TRANSLATIONS.en,
         ...ADMIN_OPS_TRANSLATIONS.en,
         ...NOTIFICATION_TRANSLATIONS.en,
 
@@ -158,6 +162,7 @@ export const TRANSLATIONS = {
         'footer.powered_by': 'Powered by StockSync.',
     },
     fil: {
+        ...PUBLIC_LANDING_TRANSLATIONS.fil,
         ...PUBLIC_AUTH_TRANSLATIONS.fil,
         ...STAFF_POS_TRANSLATIONS.fil,
         ...STAFF_OPS_TRANSLATIONS.fil,
@@ -167,6 +172,7 @@ export const TRANSLATIONS = {
         ...HEAD_OPS_TRANSLATIONS.fil,
         ...HEAD_PEOPLE_TRANSLATIONS.fil,
         ...ADMIN_CORE_TRANSLATIONS.fil,
+        ...ADMIN_SETTINGS_TRANSLATIONS.fil,
         ...ADMIN_OPS_TRANSLATIONS.fil,
         ...NOTIFICATION_TRANSLATIONS.fil,
 

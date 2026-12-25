@@ -27,6 +27,8 @@ class CoreAccountController extends Controller
 {
     public function index(Request $request): Response
     {
+        $this->authorize('manageCoreAccounts', User::class);
+
         $filters = [
             'search' => trim($request->string('search')->toString()),
             'role' => $request->string('role')->toString(),
@@ -99,7 +101,7 @@ class CoreAccountController extends Controller
 
     public function update(UpdateCoreAccountRequest $request, User $account): RedirectResponse
     {
-        abort_unless(in_array($account->role, [UserRole::ADMIN, UserRole::HEAD], true), 403);
+        $this->authorize('updateCoreAccount', $account);
 
         $data = $request->validated();
         $oldRole = $account->role->value;
@@ -189,7 +191,7 @@ class CoreAccountController extends Controller
 
     public function toggleStatus(Request $request, User $account): RedirectResponse
     {
-        abort_unless(in_array($account->role, [UserRole::ADMIN, UserRole::HEAD], true), 403);
+        $this->authorize('updateCoreAccount', $account);
 
         if ($account->id === $request->user()->id) {
             return back()->with('error', 'You cannot deactivate your own active Admin account.');
@@ -218,7 +220,7 @@ class CoreAccountController extends Controller
 
     public function resetPassword(Request $request, User $account): RedirectResponse
     {
-        abort_unless(in_array($account->role, [UserRole::ADMIN, UserRole::HEAD], true), 403);
+        $this->authorize('updateCoreAccount', $account);
 
         $validated = $request->validate([
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
@@ -275,7 +277,7 @@ class CoreAccountController extends Controller
 
     public function destroy(Request $request, User $account): RedirectResponse
     {
-        abort_unless(in_array($account->role, [UserRole::ADMIN, UserRole::HEAD], true), 403);
+        $this->authorize('updateCoreAccount', $account);
 
         if ($account->id === $request->user()->id) {
             return back()->with('error', 'You cannot move your own account to the Recycle Bin.');

@@ -103,8 +103,11 @@ class FreeSupplyController extends Controller
 
         // Auto-select exact Student Number or LRN barcode scan match
         $student = null;
-        if ($selectedStudentId !== '') {
-            $student = Student::query()->find($selectedStudentId);
+        if ($selectedStudentId !== '' && $activeSy) {
+            $student = Student::query()
+                ->where('school_year_id', $activeSy->id)
+                ->where('is_active', true)
+                ->find($selectedStudentId);
         } elseif ($search !== '' && $matchedStudents->count() === 1) {
             $student = $matchedStudents->first();
         } elseif ($search !== '') {

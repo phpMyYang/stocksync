@@ -17,3 +17,24 @@ export function canStaffAccessHref(role, permissions, href) {
     if (!matched) return true;
     return matched.keys.some((key) => Boolean(permissions?.[key]));
 }
+
+export function canRoleAccessHref(role, permissions, href) {
+    if (!role || !href) return false;
+    const pathname = String(href).split('?')[0];
+
+    if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+        return role === 'admin';
+    }
+    if (pathname === '/head' || pathname.startsWith('/head/')) {
+        return role === 'head';
+    }
+    if (pathname === '/staff' || pathname.startsWith('/staff/')) {
+        return role === 'staff' && canStaffAccessHref(role, permissions, pathname);
+    }
+
+    return (
+        pathname === '/notifications' ||
+        pathname === '/help-center' ||
+        pathname.startsWith('/settings/')
+    );
+}

@@ -7,6 +7,7 @@ use App\Models\SchoolYear;
 use App\Models\SystemSetting;
 use App\Services\Analytics\ReportExportService;
 use App\Services\AuditLogger;
+use App\Support\CsvSanitizer;
 use App\Support\PhDate;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -80,24 +81,12 @@ class ReportController extends Controller
 
         return response()->streamDownload(function () use ($report) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, array_map(fn ($c) => $this->safeCsvCell($c), $report['columns']));
+            CsvSanitizer::writeBom($out);
+            CsvSanitizer::putRow($out, $report['columns']);
             foreach ($report['rows'] as $row) {
-                fputcsv($out, array_map(fn ($cell) => $this->safeCsvCell($cell), $row));
+                CsvSanitizer::putRow($out, $row);
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
-    }
-
-    private function safeCsvCell(mixed $value): string
-    {
-        $str = (string) ($value ?? '');
-        if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str) === 1) {
-            // Allow plain negative numbers (e.g. -5, -12.50) while neutralizing formula payloads
-            if (! preg_match('/^-\d+(\.\d+)?$/', $str)) {
-                return "'".$str;
-            }
-        }
-
-        return $str;
     }
 }

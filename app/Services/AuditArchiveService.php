@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Support\CsvSanitizer;
 use App\Support\PhDate;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -218,7 +219,8 @@ class AuditArchiveService
         }
 
         try {
-            fputcsv($handle, [
+            CsvSanitizer::writeBom($handle);
+            CsvSanitizer::putRow($handle, [
                 'ID',
                 'Timestamp',
                 'User ID',
@@ -238,21 +240,21 @@ class AuditArchiveService
             $archivedIds = [];
             foreach ($rows as $row) {
                 $archivedIds[] = $row->id;
-                fputcsv($handle, [
-                    $this->safeCsvCell($row->id),
-                    $this->safeCsvCell(PhDate::dateTime($row->created_at, withSeconds: true)),
-                    $this->safeCsvCell($row->user_id),
-                    $this->safeCsvCell($row->actor_name ?: 'System'),
-                    $this->safeCsvCell($row->actor_email ?: ''),
-                    $this->safeCsvCell($row->actor_role ?: 'system'),
-                    $this->safeCsvCell($row->module),
-                    $this->safeCsvCell($row->action),
-                    $this->safeCsvCell($row->auditable_type),
-                    $this->safeCsvCell($row->auditable_id),
-                    $this->safeCsvCell($row->description),
-                    $this->safeCsvCell($row->ip_address),
-                    $this->safeCsvCell($row->user_agent),
-                    $this->safeCsvCell($row->extra_payload ?? ''),
+                CsvSanitizer::putRow($handle, [
+                    $row->id,
+                    PhDate::dateTime($row->created_at, withSeconds: true),
+                    $row->user_id,
+                    $row->actor_name ?: 'System',
+                    $row->actor_email ?: '',
+                    $row->actor_role ?: 'system',
+                    $row->module,
+                    $row->action,
+                    $row->auditable_type,
+                    $row->auditable_id,
+                    $row->description,
+                    $row->ip_address,
+                    $row->user_agent,
+                    $row->extra_payload ?? '',
                 ]);
             }
         } finally {
@@ -302,16 +304,6 @@ class AuditArchiveService
             'retention_days' => $days,
             'cutoff_at' => $cutoff->toDateTimeString(),
         ];
-    }
-
-    private function safeCsvCell(mixed $value): string
-    {
-        $str = (string) ($value ?? '');
-        if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str) === 1) {
-            return "'".$str;
-        }
-
-        return $str;
     }
 
     private function formatBytes(int $bytes): string

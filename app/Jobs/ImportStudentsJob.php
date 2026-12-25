@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\NotificationCenterService;
 use App\Services\Realtime\RealtimeBroadcaster;
+use App\Support\CsvSanitizer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\File;
@@ -240,9 +241,10 @@ class ImportStudentsJob implements ShouldQueue
             if (! empty($failedRows)) {
                 $errorReportFile = "errors_{$this->batchId}.csv";
                 $errHandle = fopen($reportDir.DIRECTORY_SEPARATOR.$errorReportFile, 'w');
-                fputcsv($errHandle, ['row_number', 'student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section', 'errors']);
+                CsvSanitizer::writeBom($errHandle);
+                CsvSanitizer::putRow($errHandle, ['row_number', 'student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section', 'errors']);
                 foreach ($failedRows as $failedRow) {
-                    fputcsv($errHandle, $failedRow);
+                    CsvSanitizer::putRow($errHandle, $failedRow);
                 }
                 fclose($errHandle);
             }

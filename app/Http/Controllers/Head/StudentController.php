@@ -8,6 +8,7 @@ use App\Jobs\ImportStudentsJob;
 use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Services\AuditLogger;
+use App\Support\CsvSanitizer;
 use App\Support\PerPage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -109,7 +110,8 @@ class StudentController extends Controller
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, [
+            CsvSanitizer::writeBom($out);
+            CsvSanitizer::putRow($out, [
                 'School Year',
                 'Student Number',
                 'LRN',
@@ -123,7 +125,7 @@ class StudentController extends Controller
                 'Status',
             ]);
             foreach ($rows as $s) {
-                fputcsv($out, array_map(fn ($v) => $this->safeCsvCell($v), [
+                CsvSanitizer::putRow($out, [
                     $s->schoolYear?->name ?? '',
                     $s->student_number,
                     $s->lrn ?? '',
@@ -135,7 +137,7 @@ class StudentController extends Controller
                     $s->strand ?? '',
                     $s->section,
                     $s->is_active ? 'Active' : 'Inactive',
-                ]));
+                ]);
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
@@ -263,11 +265,12 @@ class StudentController extends Controller
     {
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section']);
-            fputcsv($out, ['2026-0001', '136472180001', 'Juan', 'Santos', 'Dela Cruz', 'Jr.', 'Grade 11', 'STEM', 'St. Matthew']);
-            fputcsv($out, ['2026-0002', '136472180002', 'Maria', '', 'Reyes', '', 'Grade 11', 'ABM', 'St. Luke']);
+            CsvSanitizer::writeBom($out);
+            CsvSanitizer::putRow($out, ['student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section']);
+            CsvSanitizer::putRow($out, ['2026-0001', '136472180001', 'Juan', 'Santos', 'Dela Cruz', 'Jr.', 'Grade 11', 'STEM', 'St. Matthew']);
+            CsvSanitizer::putRow($out, ['2026-0002', '136472180002', 'Maria', '', 'Reyes', '', 'Grade 11', 'ABM', 'St. Luke']);
             fclose($out);
-        }, 'stocksync_students_template.csv', ['Content-Type' => 'text/csv']);
+        }, 'stocksync_students_template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function downloadErrorReport(string $filename): BinaryFileResponse
@@ -278,7 +281,9 @@ class StudentController extends Controller
         $path = storage_path('app/imports/reports/'.$clean);
         abort_unless(File::exists($path), 404);
 
-        return response()->download($path);
+        return response()->download($path, $clean, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     private function filteredQuery(array $filters): Builder
@@ -300,16 +305,6 @@ class StudentController extends Controller
             ->when(($filters['grade_level'] ?? '') !== '', fn ($q) => $q->where('grade_level', $filters['grade_level']))
             ->when(($filters['strand'] ?? '') !== '', fn ($q) => $q->where('strand', $filters['strand']))
             ->when(($filters['section'] ?? '') !== '', fn ($q) => $q->where('section', $filters['section']));
-    }
-
-    private function safeCsvCell(mixed $value): string
-    {
-        $str = (string) ($value ?? '');
-        if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str) === 1) {
-            return "'".$str;
-        }
-
-        return $str;
     }
 
     private function recentImportStatuses(): array

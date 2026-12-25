@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\CsvSanitizer;
 use App\Support\PerPage;
 use App\Support\PhDate;
 use Illuminate\Database\Eloquent\Builder;
@@ -85,8 +86,8 @@ class ActivityLogController extends Controller
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [
+            CsvSanitizer::writeBom($out);
+            CsvSanitizer::putRow($out, [
                 'Timestamp',
                 'Actor Name',
                 'Actor Email',
@@ -100,16 +101,16 @@ class ActivityLogController extends Controller
 
             $query->limit(10000)->chunk(500, function ($chunk) use ($out) {
                 foreach ($chunk as $log) {
-                    fputcsv($out, [
+                    CsvSanitizer::putRow($out, [
                         PhDate::dateTime($log->created_at, withSeconds: true),
-                        $this->csvSafe($log->user?->name ?? 'Public Portal'),
-                        $this->csvSafe($log->user?->email ?? '-'),
-                        $this->csvSafe($log->user?->role?->value ?? 'portal'),
-                        $this->csvSafe((string) $log->module),
-                        $this->csvSafe((string) $log->action),
-                        $this->csvSafe((string) $log->description),
-                        $this->csvSafe((string) ($log->ip_address ?? '-')),
-                        $this->csvSafe($log->properties ? json_encode($log->properties) : ''),
+                        $log->user?->name ?? 'Public Portal',
+                        $log->user?->email ?? '-',
+                        $log->user?->role?->value ?? 'portal',
+                        (string) $log->module,
+                        (string) $log->action,
+                        (string) $log->description,
+                        (string) ($log->ip_address ?? '-'),
+                        $log->properties ? json_encode($log->properties) : '',
                     ]);
                 }
             });
@@ -174,10 +175,5 @@ class ActivityLogController extends Controller
             ->when($filters['actor'] !== '', fn ($q) => $q->where('user_id', $filters['actor']))
             ->when($filters['date_from'] !== '', fn ($q) => $q->whereDate('created_at', '>=', $filters['date_from']))
             ->when($filters['date_to'] !== '', fn ($q) => $q->whereDate('created_at', '<=', $filters['date_to']));
-    }
-
-    private function csvSafe(string $value): string
-    {
-        return preg_match('/^[=+\-@]/', $value) === 1 ? "'".$value : $value;
     }
 }

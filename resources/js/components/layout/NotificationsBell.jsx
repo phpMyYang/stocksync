@@ -77,6 +77,8 @@ export default function NotificationsBell() {
     const { auth } = usePage().props;
     const { t } = usePreferences();
     const userId = auth?.user?.id;
+    const userRole = auth?.user?.role;
+    const userPerms = auth?.permissions || {};
 
     const [open, setOpen] = useState(false);
     const [tab, setTab] = useState('all');
@@ -129,6 +131,10 @@ export default function NotificationsBell() {
                     },
                     credentials: 'same-origin',
                 });
+                if (res.status === 401) {
+                    window.location.replace('/login');
+                    return;
+                }
                 if (!res.ok) return;
                 const data = await res.json();
                 applyFeed(data, { notifyFresh });
@@ -254,6 +260,8 @@ export default function NotificationsBell() {
             } else {
                 fetchNotifications({ silent: true });
             }
+        } catch {
+            fetchNotifications({ silent: true });
         } finally {
             setMarkingAll(false);
         }

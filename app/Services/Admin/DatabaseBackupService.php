@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use RuntimeException;
 
@@ -71,7 +72,8 @@ class DatabaseBackupService
             ]);
 
         if (! $result->successful()) {
-            throw new RuntimeException('Database backup failed: '.trim($result->errorOutput()));
+            Log::error('Database backup process failed.', ['stderr' => trim($result->errorOutput())]);
+            throw new RuntimeException('Database backup failed. Please check the server logs for details.');
         }
 
         File::put($fullPath, $result->output());
@@ -170,7 +172,8 @@ class DatabaseBackupService
             ]);
 
         if (! $result->successful()) {
-            throw new RuntimeException('Database restore failed: '.trim($result->errorOutput()));
+            Log::error('Database restore process failed.', ['stderr' => trim($result->errorOutput())]);
+            throw new RuntimeException('Database restore failed. Please check the server logs for details.');
         }
 
         return $safetySnapshot['filename'];
@@ -186,12 +189,12 @@ class DatabaseBackupService
     {
         $clean = basename($filename);
         if (! str_ends_with($clean, '.sql') || $clean !== $filename) {
-            throw new RuntimeException('Invalid backup filename.');
+            abort(404, 'Backup file not found.');
         }
 
         $fullPath = $this->backupDirectory().DIRECTORY_SEPARATOR.$clean;
         if (! File::exists($fullPath)) {
-            throw new RuntimeException('Backup file not found.');
+            abort(404, 'Backup file not found.');
         }
 
         return $fullPath;
@@ -213,6 +216,7 @@ class DatabaseBackupService
             }
         }
 
-        throw new RuntimeException('Required database client binary not found: '.implode(', ', $candidates));
+        Log::error('Required database client binary not found.', ['candidates' => $candidates]);
+        throw new RuntimeException('Required database backup utility is not available on the server.');
     }
 }

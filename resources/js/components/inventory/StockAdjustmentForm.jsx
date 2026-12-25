@@ -10,6 +10,7 @@ import {
     SlidersHorizontal,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import PremiumSelect from '../ui/PremiumSelect';
 import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
@@ -102,6 +103,7 @@ export default function StockAdjustmentForm({ products = [], typeOptions = [] })
                             placeholder={t('staff.stock.product_placeholder')}
                             searchPlaceholder={t('staff.stock.product_search')}
                         />
+                        <FieldError message={form.errors.product_id} />
                     </div>
                     <div className={isAuditVariance ? 'lg:col-span-3' : 'lg:col-span-4'}>
                         <FieldLabel icon={AlertTriangle} required>
@@ -138,12 +140,14 @@ export default function StockAdjustmentForm({ products = [], typeOptions = [] })
                         <input
                             type="number"
                             min="1"
+                            max="100000"
                             required
                             placeholder="1"
                             value={form.data.quantity}
                             onChange={(e) => form.setData('quantity', e.target.value)}
                             className="ss-input font-mono"
                         />
+                        <FieldError message={form.errors.quantity} />
                     </div>
                 </div>
 

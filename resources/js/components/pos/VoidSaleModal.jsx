@@ -157,7 +157,9 @@ export default function VoidSaleModal({ sale, heads = [], onClose }) {
                                 <input
                                     type="password"
                                     inputMode="numeric"
+                                    minLength={6}
                                     maxLength={6}
+                                    pattern="[0-9]{6}"
                                     required
                                     value={form.data.override_pin}
                                     onChange={(e) => form.setData('override_pin', e.target.value)}

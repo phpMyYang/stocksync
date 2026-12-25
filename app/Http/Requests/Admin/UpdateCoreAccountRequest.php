@@ -43,9 +43,16 @@ class UpdateCoreAccountRequest extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($accountId),
             ],
-            'contact_number' => ['nullable', 'string', 'max:30'],
+            'contact_number' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
             'role' => ['required', Rule::in([UserRole::ADMIN->value, UserRole::HEAD->value])],
             'override_pin' => ['nullable', 'digits:6'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'contact_number.regex' => 'Contact number may only contain digits, spaces, +, -, and parentheses.',
         ];
     }
 }

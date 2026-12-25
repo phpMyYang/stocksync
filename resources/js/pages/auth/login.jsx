@@ -44,6 +44,7 @@ export default function Login({ canResetPassword = true, status = null }) {
                         type="email"
                         autoComplete="username"
                         required
+                        maxLength={255}
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
                         className="ss-input"
@@ -76,6 +77,7 @@ export default function Login({ canResetPassword = true, status = null }) {
                         type={showPassword ? 'text' : 'password'}
                         autoComplete="current-password"
                         required
+                        maxLength={255}
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
                         className="ss-input"

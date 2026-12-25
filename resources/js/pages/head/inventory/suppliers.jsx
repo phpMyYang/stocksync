@@ -20,6 +20,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import FieldError from '../../../components/ui/FieldError';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader } from '../../../components/ui/Card';
@@ -186,6 +187,7 @@ export default function SuppliersIndex({ suppliers = null, filters = {} }) {
                                     onChange={(e) => setData('contact_person', e.target.value)}
                                     className="ss-input"
                                 />
+                                <FieldError message={errors.contact_person} />
                             </div>
 
                             <div>
@@ -200,6 +202,7 @@ export default function SuppliersIndex({ suppliers = null, filters = {} }) {
                                     onChange={(e) => setData('email', e.target.value)}
                                     className="ss-input"
                                 />
+                                <FieldError message={errors.email} />
                             </div>
 
                             <div>
@@ -209,11 +212,13 @@ export default function SuppliersIndex({ suppliers = null, filters = {} }) {
                                 <input
                                     type="text"
                                     maxLength={40}
+                                    pattern="[0-9+\-\s()]+"
                                     placeholder="+63 917 000 0000"
                                     value={data.phone}
                                     onChange={(e) => setData('phone', e.target.value)}
                                     className="ss-input"
                                 />
+                                <FieldError message={errors.phone} />
                             </div>
                         </div>
 
@@ -229,6 +234,7 @@ export default function SuppliersIndex({ suppliers = null, filters = {} }) {
                                 onChange={(e) => setData('address', e.target.value)}
                                 className="ss-textarea"
                             />
+                            <FieldError message={errors.address} />
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

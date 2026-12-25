@@ -20,6 +20,7 @@ import {
     X,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import PremiumSelect from '../ui/PremiumSelect';
 import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
@@ -208,6 +209,7 @@ export default function ProductForm({
                             options={typeOptions}
                             placeholder={t('head.prod.class_placeholder')}
                         />
+                        <FieldError message={errors.product_type} />
                     </div>
 
                     <div>
@@ -228,6 +230,7 @@ export default function ProductForm({
                             className="ss-input"
                             placeholder={t('head.prod.uom_placeholder')}
                         />
+                        <FieldError message={errors.unit_of_measure} />
                     </div>
 
                     <div>
@@ -237,12 +240,14 @@ export default function ProductForm({
                         <input
                             type="number"
                             min={0}
+                            max={1000000}
                             required
                             placeholder="10"
                             value={data.min_stock_level}
                             onChange={(e) => setData('min_stock_level', e.target.value)}
                             className="ss-input font-mono"
                         />
+                        <FieldError message={errors.min_stock_level} />
                     </div>
 
                     <div>
@@ -253,12 +258,14 @@ export default function ProductForm({
                             type="number"
                             step="0.01"
                             min={0}
+                            max={99999999.99}
                             required
                             placeholder="0.00"
                             value={data.cost_price}
                             onChange={(e) => setData('cost_price', e.target.value)}
                             className="ss-input font-mono"
                         />
+                        <FieldError message={errors.cost_price} />
                     </div>
 
                     <div>
@@ -269,12 +276,14 @@ export default function ProductForm({
                             type="number"
                             step="0.01"
                             min={0}
+                            max={99999999.99}
                             required
                             placeholder="0.00"
                             value={data.selling_price}
                             onChange={(e) => setData('selling_price', e.target.value)}
                             className="ss-input font-mono"
                         />
+                        <FieldError message={errors.selling_price} />
                     </div>
 
                     {!isEdit && (
@@ -285,11 +294,13 @@ export default function ProductForm({
                             <input
                                 type="number"
                                 min={0}
+                                max={1000000}
                                 placeholder="0"
                                 value={data.initial_stock}
                                 onChange={(e) => setData('initial_stock', e.target.value)}
                                 className="ss-input font-mono"
                             />
+                            <FieldError message={errors.initial_stock} />
                         </div>
                     )}
 
@@ -305,7 +316,7 @@ export default function ProductForm({
                             )}
                             <input
                                 type="file"
-                                accept="image/*"
+                                accept="image/jpeg,image/png,image/webp"
                                 onChange={(e) => {
                                     const file = e.target.files?.[0] || null;
                                     setData('image', file);
@@ -364,6 +375,7 @@ export default function ProductForm({
                         placeholder={t('head.prod.desc_placeholder')}
                         className="ss-input"
                     />
+                    <FieldError message={errors.description} />
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

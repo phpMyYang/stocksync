@@ -132,6 +132,7 @@ export default function ArchivePruneAuditModal({ open, onClose, summary }) {
                         <input
                             type="text"
                             required
+                            maxLength={7}
                             autoComplete="off"
                             placeholder="ARCHIVE"
                             value={data.confirmation}

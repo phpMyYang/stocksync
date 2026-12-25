@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { AlertTriangle, Banknote, Lock, PlayCircle, StickyNote, X } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { formatCurrency } from '../../lib/format';
@@ -54,6 +55,7 @@ export function OpenShiftCard() {
                         type="number"
                         step="0.01"
                         min="0"
+                        max="1000000"
                         required
                         placeholder="0.00"
                         value={form.data.opening_cash}
@@ -83,6 +85,7 @@ export function OpenShiftCard() {
                         placeholder={t('pos.open.notes_placeholder')}
                         className="ss-input"
                     />
+                    <FieldError message={form.errors.notes} />
                 </div>
 
                 <button
@@ -185,6 +188,7 @@ export function CloseShiftModal({ shift, pendingVoidsCount = 0, onClose }) {
                             type="number"
                             step="0.01"
                             min="0"
+                            max="10000000"
                             required
                             disabled={hasPendingVoids}
                             value={form.data.declared_cash}
@@ -192,6 +196,7 @@ export function CloseShiftModal({ shift, pendingVoidsCount = 0, onClose }) {
                             className="ss-input text-base font-mono font-bold disabled:opacity-60"
                             placeholder="0.00"
                         />
+                        <FieldError message={form.errors.declared_cash} />
                         {form.data.declared_cash !== '' && (
                             <p
                                 className={`text-xs ss-money font-semibold mt-1 ${
@@ -220,6 +225,7 @@ export function CloseShiftModal({ shift, pendingVoidsCount = 0, onClose }) {
                             placeholder={t('pos.close.notes_placeholder')}
                             className="ss-textarea disabled:opacity-60"
                         />
+                        <FieldError message={form.errors.notes} />
                     </div>
 
                     <div className="flex justify-end gap-2 pt-2">

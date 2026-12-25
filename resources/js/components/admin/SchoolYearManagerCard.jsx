@@ -24,6 +24,14 @@ import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
 import { formatDate } from '../../lib/format';
 
+const shiftIsoDate = (iso, days) => {
+    if (!iso) return '';
+    const d = new Date(`${iso}T00:00:00Z`);
+    if (Number.isNaN(d.getTime())) return '';
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+};
+
 export default function SchoolYearManagerCard({ schoolYears = [] }) {
     const { t } = usePreferences();
     const confirm = useConfirm();
@@ -192,7 +200,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                 required
                                 value={syForm.data.starts_at}
                                 onChange={(val) => syForm.setData('starts_at', val)}
-                                max={syForm.data.ends_at || ''}
+                                max={shiftIsoDate(syForm.data.ends_at, -1)}
                                 placeholder={t('head.reports.date_from_placeholder')}
                             />
                         </div>
@@ -204,7 +212,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                 required
                                 value={syForm.data.ends_at}
                                 onChange={(val) => syForm.setData('ends_at', val)}
-                                min={syForm.data.starts_at || ''}
+                                min={shiftIsoDate(syForm.data.starts_at, 1)}
                                 placeholder={t('head.reports.date_to_placeholder')}
                             />
                             {syForm.errors.ends_at && (
@@ -370,7 +378,10 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                                         onChange={(val) =>
                                                             editForm.setData('starts_at', val)
                                                         }
-                                                        max={editForm.data.ends_at || ''}
+                                                        max={shiftIsoDate(
+                                                            editForm.data.ends_at,
+                                                            -1
+                                                        )}
                                                     />
                                                 </div>
 
@@ -388,7 +399,10 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                                         onChange={(val) =>
                                                             editForm.setData('ends_at', val)
                                                         }
-                                                        min={editForm.data.starts_at || ''}
+                                                        min={shiftIsoDate(
+                                                            editForm.data.starts_at,
+                                                            1
+                                                        )}
                                                     />
                                                 </div>
 

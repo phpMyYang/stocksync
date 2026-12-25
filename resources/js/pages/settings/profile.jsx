@@ -105,7 +105,7 @@ export default function ProfileSettings({ user }) {
                                 )}
                                 <input
                                     type="file"
-                                    accept="image/*"
+                                    accept="image/jpeg,image/png,image/webp"
                                     onChange={(e) => setData('avatar', e.target.files?.[0] || null)}
                                     className="ss-file flex-1 min-w-0"
                                 />
@@ -175,6 +175,7 @@ export default function ProfileSettings({ user }) {
                             <input
                                 type="text"
                                 maxLength={30}
+                                pattern="[0-9+\-\s()]+"
                                 value={data.contact_number}
                                 onChange={(e) => setData('contact_number', e.target.value)}
                                 placeholder={t('admin.acc.contact_placeholder')}

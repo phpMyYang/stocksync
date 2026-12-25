@@ -16,6 +16,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import FieldError from '../../../components/ui/FieldError';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader } from '../../../components/ui/Card';
@@ -167,6 +168,7 @@ export default function CategoriesIndex({ categories = null, filters = {} }) {
                                 placeholder={t('head.cat.desc_placeholder')}
                                 className="ss-textarea"
                             />
+                            <FieldError message={errors.description} />
                         </div>
 
                         <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">

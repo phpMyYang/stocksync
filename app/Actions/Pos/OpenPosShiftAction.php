@@ -30,7 +30,7 @@ class OpenPosShiftAction
                 ]);
             }
 
-            $schoolYear = SchoolYear::query()->where('is_active', true)->first();
+            $schoolYear = SchoolYear::active();
             if (! $schoolYear) {
                 throw ValidationException::withMessages([
                     'school_year' => 'No active School Year configured. Contact your Admin.',

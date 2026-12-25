@@ -32,7 +32,6 @@ final class PhDate
                 return null;
             }
 
-            // If string already has explicit TZ offset/Z, parse then convert to Asia/Manila
             if (preg_match('/(Z|[+-]\d{2}:?\d{2})$/i', $raw)) {
                 return Carbon::parse($raw)->setTimezone(self::TIMEZONE);
             }
@@ -77,5 +76,45 @@ final class PhDate
     public static function nowDateTime(bool $withSeconds = true, bool $withTz = false): string
     {
         return self::dateTime(now(self::TIMEZONE), $withSeconds, $withTz) ?? '';
+    }
+
+    /**
+     * SARGable [startOfDay, endOfDay] window for today (index-friendly replacement for whereDate).
+     *
+     * @return array{0: Carbon, 1: Carbon}
+     */
+    public static function todayRange(): array
+    {
+        $now = now();
+
+        return [$now->copy()->startOfDay(), $now->copy()->endOfDay()];
+    }
+
+    public static function dayStart(?string $date): ?Carbon
+    {
+        $trimmed = trim((string) $date);
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $trimmed)) {
+            return null;
+        }
+
+        try {
+            return Carbon::createFromFormat('Y-m-d', $trimmed)?->startOfDay();
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    public static function dayEnd(?string $date): ?Carbon
+    {
+        $trimmed = trim((string) $date);
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $trimmed)) {
+            return null;
+        }
+
+        try {
+            return Carbon::createFromFormat('Y-m-d', $trimmed)?->endOfDay();
+        } catch (Throwable) {
+            return null;
+        }
     }
 }

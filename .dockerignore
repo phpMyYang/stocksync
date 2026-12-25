@@ -4,11 +4,16 @@ node_modules
 vendor
 public/build
 public/hot
+.env
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
-.env
+storage/framework/testing
+storage/framework/testing/*
+storage/framework/lsp-*.php
 storage/app/private
 storage/app/backups
 storage/app/public
+storage/app/audit-archives
+storage/app/imports

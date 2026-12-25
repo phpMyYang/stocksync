@@ -21,6 +21,7 @@ use App\Models\StockAdjustment;
 use App\Models\StudentClaim;
 use App\Models\User;
 use App\Services\FreeSupplies\FreeSupplyProgressService;
+use App\Support\PhDate;
 
 class AnalyticsService
 {
@@ -28,11 +29,11 @@ class AnalyticsService
 
     public function headDashboard(): array
     {
-        $activeSy = SchoolYear::query()->where('is_active', true)->first(['id', 'name']);
+        $activeSy = SchoolYear::active();
 
         $todaySales = (float) PosSale::query()
             ->where('status', PosSaleStatus::COMPLETED)
-            ->whereDate('created_at', today())
+            ->whereBetween('created_at', PhDate::todayRange())
             ->sum('total_amount');
 
         $monthSales = (float) PosSale::query()
@@ -171,7 +172,7 @@ class AnalyticsService
             ? (float) PosSale::query()
                 ->where('cashier_id', $staff->id)
                 ->where('status', PosSaleStatus::COMPLETED)
-                ->whereDate('created_at', today())
+                ->whereBetween('created_at', PhDate::todayRange())
                 ->sum('total_amount')
             : 0.0;
 
@@ -179,7 +180,7 @@ class AnalyticsService
             ? PosSale::query()
                 ->where('cashier_id', $staff->id)
                 ->where('status', PosSaleStatus::COMPLETED)
-                ->whereDate('created_at', today())
+                ->whereBetween('created_at', PhDate::todayRange())
                 ->count()
             : 0;
 
@@ -192,7 +193,7 @@ class AnalyticsService
             : 0;
 
         $myClaimsToday = ($perms?->can_release_free_supplies)
-            ? StudentClaim::where('released_by', $staff->id)->whereDate('claimed_at', today())->count()
+            ? StudentClaim::where('released_by', $staff->id)->whereBetween('claimed_at', PhDate::todayRange())->count()
             : 0;
 
         $lowStockCount = ($perms?->can_stock_in)

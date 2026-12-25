@@ -24,7 +24,7 @@ class StudentController extends Controller
 {
     public function index(Request $request): Response
     {
-        $activeSy = SchoolYear::query()->where('is_active', true)->first();
+        $activeSy = SchoolYear::active();
         $schoolYearId = $request->string('school_year_id')->toString() ?: $activeSy?->id;
         $filters = [
             'school_year_id' => $schoolYearId,
@@ -80,7 +80,7 @@ class StudentController extends Controller
 
     public function exportCsv(Request $request): StreamedResponse
     {
-        $activeSy = SchoolYear::query()->where('is_active', true)->first();
+        $activeSy = SchoolYear::active();
         $schoolYearId = $request->string('school_year_id')->toString() ?: $activeSy?->id;
         $filters = [
             'school_year_id' => $schoolYearId,
@@ -90,25 +90,25 @@ class StudentController extends Controller
             'section' => $request->string('section')->toString(),
         ];
 
-        $rows = $this->filteredQuery($filters)
+        $query = $this->filteredQuery($filters)
             ->with('schoolYear:id,name')
             ->orderBy('grade_level')
             ->orderBy('strand')
             ->orderBy('section')
-            ->orderBy('last_name')
-            ->get();
+            ->orderBy('last_name');
 
+        $count = (clone $query)->count();
         $filename = 'stocksync_students_roster_'.now()->format('Ymd_His').'.csv';
 
         AuditLogger::log(
             'students',
             'exported_students_csv',
-            "Exported {$rows->count()} student roster record(s) to CSV.",
+            "Exported {$count} student roster record(s) to CSV.",
             null,
-            ['count' => $rows->count(), 'filters' => $filters]
+            ['count' => $count, 'filters' => $filters]
         );
 
-        return response()->streamDownload(function () use ($rows) {
+        return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
             CsvSanitizer::writeBom($out);
             CsvSanitizer::putRow($out, [
@@ -124,21 +124,23 @@ class StudentController extends Controller
                 'Section',
                 'Status',
             ]);
-            foreach ($rows as $s) {
-                CsvSanitizer::putRow($out, [
-                    $s->schoolYear?->name ?? '',
-                    $s->student_number,
-                    $s->lrn ?? '',
-                    $s->last_name,
-                    $s->first_name,
-                    $s->middle_name ?? '',
-                    $s->suffix ?? '',
-                    $s->grade_level,
-                    $s->strand ?? '',
-                    $s->section,
-                    $s->is_active ? 'Active' : 'Inactive',
-                ]);
-            }
+            $query->chunk(500, function ($chunk) use ($out) {
+                foreach ($chunk as $s) {
+                    CsvSanitizer::putRow($out, [
+                        $s->schoolYear?->name ?? '',
+                        $s->student_number,
+                        $s->lrn ?? '',
+                        $s->last_name,
+                        $s->first_name,
+                        $s->middle_name ?? '',
+                        $s->suffix ?? '',
+                        $s->grade_level,
+                        $s->strand ?? '',
+                        $s->section,
+                        $s->is_active ? 'Active' : 'Inactive',
+                    ]);
+                }
+            });
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
@@ -146,7 +148,7 @@ class StudentController extends Controller
     public function store(StoreStudentRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $syId = $data['school_year_id'] ?: SchoolYear::where('is_active', true)->value('id');
+        $syId = $data['school_year_id'] ?: SchoolYear::activeId();
 
         if (! $syId) {
             return back()->with('error', 'No active School Year found.');
@@ -226,7 +228,7 @@ class StudentController extends Controller
             'school_year_id' => ['nullable', 'uuid', 'exists:school_years,id'],
         ]);
 
-        $syId = $validated['school_year_id'] ?? SchoolYear::where('is_active', true)->value('id');
+        $syId = $validated['school_year_id'] ?? SchoolYear::activeId();
         if (! $syId) {
             return back()->with('error', 'No active School Year configured.');
         }

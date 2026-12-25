@@ -6,7 +6,7 @@ use App\Enums\UserRole;
 use App\Models\User;
 use App\Models\WorkspaceNotification;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -20,9 +20,6 @@ class NotificationCenterService
     public static function notifyRole(UserRole $role, array $payload): void
     {
         try {
-            if (! Schema::hasTable('workspace_notifications')) {
-                return;
-            }
             $userIds = User::query()
                 ->where('role', $role)
                 ->where('is_active', true)
@@ -59,9 +56,6 @@ class NotificationCenterService
     public static function notifyStaffWithPermission(string $permissionColumn, array $payload): array
     {
         try {
-            if (! Schema::hasTable('workspace_notifications')) {
-                return [];
-            }
             $userIds = self::staffIdsWithPermission($permissionColumn);
             self::notifyUsers($userIds, $payload);
 
@@ -75,7 +69,7 @@ class NotificationCenterService
     public static function notifyUsers(array $userIds, array $payload): void
     {
         try {
-            if (empty($userIds) || ! Schema::hasTable('workspace_notifications')) {
+            if (empty($userIds)) {
                 return;
             }
             $now = now();
@@ -105,7 +99,16 @@ class NotificationCenterService
 
     public function feedFor(User $user, int $limit = 10): array
     {
-        if (! Schema::hasTable('workspace_notifications')) {
+        try {
+            $baseQuery = WorkspaceNotification::query()->where('user_id', $user->id);
+            $totalCount = (clone $baseQuery)->count();
+            $unreadCount = (clone $baseQuery)->whereNull('read_at')->count();
+
+            $latest = (clone $baseQuery)
+                ->orderByDesc('created_at')
+                ->limit($limit)
+                ->get();
+        } catch (QueryException) {
             return [
                 'unread_count' => 0,
                 'total_count' => 0,
@@ -113,15 +116,6 @@ class NotificationCenterService
                 'synced_at' => now()->toIso8601String(),
             ];
         }
-
-        $baseQuery = WorkspaceNotification::query()->where('user_id', $user->id);
-        $totalCount = (clone $baseQuery)->count();
-        $unreadCount = (clone $baseQuery)->whereNull('read_at')->count();
-
-        $latest = (clone $baseQuery)
-            ->orderByDesc('created_at')
-            ->limit($limit)
-            ->get();
 
         return [
             'unread_count' => $unreadCount,

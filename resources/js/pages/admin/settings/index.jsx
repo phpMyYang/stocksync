@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import AppLayout from '../../../layouts/AppLayout';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import FieldError from '../../../components/ui/FieldError';
 import { CardHeader } from '../../../components/ui/Card';
 import SchoolYearManagerCard from '../../../components/admin/SchoolYearManagerCard';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
@@ -134,6 +135,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                     }
                                     className="ss-input"
                                 />
+                                <FieldError message={configForm.errors.receipt_header} />
                             </div>
                             <div>
                                 <FieldLabel
@@ -153,6 +155,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                     }
                                     className="ss-input"
                                 />
+                                <FieldError message={configForm.errors.receipt_footer} />
                             </div>
                         </div>
 
@@ -188,12 +191,13 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                             )}
                             <input
                                 type="file"
-                                accept="image/*"
+                                accept="image/jpeg,image/png,image/webp"
                                 onChange={(e) =>
                                     configForm.setData('school_logo', e.target.files?.[0] || null)
                                 }
                                 className="ss-file"
                             />
+                            <FieldError message={configForm.errors.school_logo} />
                         </div>
 
                         <div className="pt-3 border-t border-slate-100 space-y-3.5">
@@ -218,6 +222,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                     placeholder="Supply Office, Main Campus, Rodriguez, Rizal"
                                     className="ss-input"
                                 />
+                                <FieldError message={configForm.errors.school_address} />
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
@@ -232,6 +237,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                     <input
                                         type="text"
                                         maxLength={50}
+                                        pattern="[0-9+\-\s()]+"
                                         value={configForm.data.school_mobile}
                                         onChange={(e) =>
                                             configForm.setData('school_mobile', e.target.value)
@@ -239,6 +245,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         placeholder="+63 917 000 0000"
                                         className="ss-input"
                                     />
+                                    <FieldError message={configForm.errors.school_mobile} />
                                 </div>
                                 <div>
                                     <FieldLabel
@@ -252,6 +259,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                     <input
                                         type="text"
                                         maxLength={50}
+                                        pattern="[0-9+\-\s()]+"
                                         value={configForm.data.school_telephone}
                                         onChange={(e) =>
                                             configForm.setData('school_telephone', e.target.value)
@@ -259,6 +267,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         placeholder="(02) 8123-4567"
                                         className="ss-input"
                                     />
+                                    <FieldError message={configForm.errors.school_telephone} />
                                 </div>
                                 <div>
                                     <FieldLabel
@@ -279,6 +288,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         placeholder="supplies@school.edu.ph"
                                         className="ss-input"
                                     />
+                                    <FieldError message={configForm.errors.school_email} />
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -301,6 +311,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         placeholder="https://facebook.com/..."
                                         className="ss-input"
                                     />
+                                    <FieldError message={configForm.errors.social_facebook} />
                                 </div>
                                 <div>
                                     <FieldLabel
@@ -321,6 +332,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         placeholder="https://instagram.com/..."
                                         className="ss-input"
                                     />
+                                    <FieldError message={configForm.errors.social_instagram} />
                                 </div>
                                 <div>
                                     <FieldLabel
@@ -341,6 +353,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         placeholder="https://wa.me/639..."
                                         className="ss-input"
                                     />
+                                    <FieldError message={configForm.errors.social_whatsapp} />
                                 </div>
                             </div>
                         </div>
@@ -384,6 +397,9 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         }
                                         className="ss-input font-mono"
                                     />
+                                    <FieldError
+                                        message={configForm.errors.portal_max_pin_attempts}
+                                    />
                                 </div>
                                 <div>
                                     <FieldLabel icon={Clock} required size="xs">
@@ -403,6 +419,9 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                             )
                                         }
                                         className="ss-input font-mono"
+                                    />
+                                    <FieldError
+                                        message={configForm.errors.portal_lockout_minutes}
                                     />
                                 </div>
                                 <div>
@@ -424,6 +443,9 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                         }
                                         className="ss-input font-mono"
                                     />
+                                    <FieldError
+                                        message={configForm.errors.portal_pin_expiry_days}
+                                    />
                                 </div>
                                 <div>
                                     <FieldLabel icon={Trash2} required size="xs">
@@ -443,6 +465,9 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                                             )
                                         }
                                         className="ss-input font-mono"
+                                    />
+                                    <FieldError
+                                        message={configForm.errors.recycle_bin_retention_days}
                                     />
                                 </div>
                             </div>

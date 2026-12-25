@@ -162,6 +162,7 @@ export default function StaffIndex({ staffMembers = null, filters = {} }) {
                             <input
                                 type="text"
                                 maxLength={30}
+                                pattern="[0-9+\-\s()]+"
                                 value={data.contact_number}
                                 onChange={(e) => setData('contact_number', e.target.value)}
                                 className="ss-input"
@@ -180,6 +181,7 @@ export default function StaffIndex({ staffMembers = null, filters = {} }) {
                             <input
                                 type={showPasswords ? 'text' : 'password'}
                                 required
+                                maxLength={255}
                                 placeholder={t('head.staff.pw_placeholder')}
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
@@ -196,6 +198,7 @@ export default function StaffIndex({ staffMembers = null, filters = {} }) {
                             <input
                                 type={showPasswords ? 'text' : 'password'}
                                 required
+                                maxLength={255}
                                 placeholder={t('head.staff.pw_confirm_placeholder')}
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}

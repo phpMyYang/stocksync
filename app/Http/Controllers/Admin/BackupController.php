@@ -43,7 +43,9 @@ class BackupController extends Controller
     public function upload(Request $request, DatabaseBackupService $service): RedirectResponse
     {
         $request->validate([
-            'backup_file' => ['required', 'file', 'max:51200'],
+            'backup_file' => ['required', 'file', 'extensions:sql', 'max:51200'],
+        ], [
+            'backup_file.extensions' => 'Only plain .sql backup files are allowed.',
         ]);
 
         try {
@@ -71,7 +73,7 @@ class BackupController extends Controller
     public function restore(Request $request, string $filename, DatabaseBackupService $service): RedirectResponse
     {
         $request->validate([
-            'confirm_text' => ['required', 'in:RESTORE'],
+            'confirm_text' => ['required', 'string', 'in:RESTORE'],
         ]);
 
         try {

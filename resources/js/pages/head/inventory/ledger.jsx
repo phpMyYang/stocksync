@@ -16,6 +16,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import FieldError from '../../../components/ui/FieldError';
 import PremiumSelect from '../../../components/ui/PremiumSelect';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -154,6 +155,7 @@ export default function StockLedgerIndex({
                                 placeholder={t('staff.stock.product_placeholder')}
                                 searchPlaceholder={t('staff.stock.product_search')}
                             />
+                            <FieldError message={stockInForm.errors.product_id} />
                         </div>
                         <div className="lg:col-span-3">
                             <FieldLabel icon={Truck}>{t('staff.stock.supplier_label')}</FieldLabel>
@@ -174,12 +176,14 @@ export default function StockLedgerIndex({
                             <input
                                 type="number"
                                 min="1"
+                                max="100000"
                                 required
                                 placeholder={t('staff.stock.qty_placeholder')}
                                 value={stockInForm.data.quantity}
                                 onChange={(e) => stockInForm.setData('quantity', e.target.value)}
                                 className="ss-input font-mono"
                             />
+                            <FieldError message={stockInForm.errors.quantity} />
                         </div>
                         <div className="lg:col-span-2">
                             <FieldLabel icon={Banknote}>{t('head.led.unit_cost')}</FieldLabel>
@@ -187,11 +191,13 @@ export default function StockLedgerIndex({
                                 type="number"
                                 step="0.01"
                                 min="0"
+                                max="99999999.99"
                                 value={stockInForm.data.unit_cost}
                                 onChange={(e) => stockInForm.setData('unit_cost', e.target.value)}
                                 placeholder="0.00"
                                 className="ss-input font-mono"
                             />
+                            <FieldError message={stockInForm.errors.unit_cost} />
                         </div>
                     </div>
 
@@ -214,6 +220,7 @@ export default function StockLedgerIndex({
                                 placeholder={t('staff.stock.ref_placeholder')}
                                 className="ss-input font-mono"
                             />
+                            <FieldError message={stockInForm.errors.reference_number} />
                         </div>
                         <div className="sm:col-span-6">
                             <FieldLabel
@@ -231,6 +238,7 @@ export default function StockLedgerIndex({
                                 placeholder={t('staff.stock.remarks_placeholder')}
                                 className="ss-input"
                             />
+                            <FieldError message={stockInForm.errors.remarks} />
                         </div>
                         <div className="sm:col-span-3">
                             <button

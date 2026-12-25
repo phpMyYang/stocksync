@@ -40,6 +40,7 @@ export default function ResetPassword({ token, email }) {
                         id="email"
                         type="email"
                         required
+                        maxLength={255}
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
                         placeholder="you@school.edu.ph"
@@ -57,6 +58,7 @@ export default function ResetPassword({ token, email }) {
                         type={showPassword ? 'text' : 'password'}
                         autoComplete="new-password"
                         required
+                        maxLength={255}
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
                         className="ss-input"
@@ -76,6 +78,7 @@ export default function ResetPassword({ token, email }) {
                         type={showPassword ? 'text' : 'password'}
                         autoComplete="new-password"
                         required
+                        maxLength={255}
                         value={data.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
                         className="ss-input"

@@ -125,33 +125,44 @@ class ImportStudentsJob implements ShouldQueue
                 $errors = [];
                 if ($studentNumber === '') {
                     $errors[] = 'Missing student_number';
-                } elseif (strlen($studentNumber) > 50) {
+                } elseif (mb_strlen($studentNumber) > 50) {
                     $errors[] = 'student_number exceeds 50 chars';
                 }
                 if ($lrn === '') {
                     $errors[] = 'Missing lrn';
-                } elseif (strlen($lrn) > 20) {
-                    $errors[] = 'lrn exceeds 20 chars';
+                } elseif (! preg_match('/^[0-9]{1,20}$/', $lrn)) {
+                    $errors[] = 'lrn must be digits only (max 20 digits)';
                 }
                 if ($firstName === '') {
                     $errors[] = 'Missing first_name';
+                } elseif (mb_strlen($firstName) > 100) {
+                    $errors[] = 'first_name exceeds 100 chars';
+                }
+                if ($middleName !== '' && mb_strlen($middleName) > 100) {
+                    $errors[] = 'middle_name exceeds 100 chars';
                 }
                 if ($lastName === '') {
                     $errors[] = 'Missing last_name';
+                } elseif (mb_strlen($lastName) > 100) {
+                    $errors[] = 'last_name exceeds 100 chars';
                 }
-                if ($suffix !== '' && strlen($suffix) > 20) {
+                if ($suffix !== '' && mb_strlen($suffix) > 20) {
                     $errors[] = 'suffix exceeds 20 chars';
                 }
                 if ($gradeLevel === '') {
                     $errors[] = 'Missing grade_level';
+                } elseif (mb_strlen($gradeLevel) > 50) {
+                    $errors[] = 'grade_level exceeds 50 chars';
                 }
                 if ($strand === '') {
                     $errors[] = 'Missing strand';
-                } elseif (strlen($strand) > 60) {
+                } elseif (mb_strlen($strand) > 60) {
                     $errors[] = 'strand exceeds 60 chars';
                 }
                 if ($section === '') {
                     $errors[] = 'Missing section';
+                } elseif (mb_strlen($section) > 80) {
+                    $errors[] = 'section exceeds 80 chars';
                 }
 
                 if ($studentNumber !== '') {

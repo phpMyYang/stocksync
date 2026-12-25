@@ -17,6 +17,7 @@ import {
     X,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import PremiumSelect from '../ui/PremiumSelect';
 import ActionButtons from '../ui/ActionButtons';
 import PasswordStrengthIndicator, {
@@ -216,9 +217,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                             actions={[
                                 {
                                     key: 'edit',
-                                    label: editing
-                                        ? t('common.cancel')
-                                        : t('admin.acc.edit_acc'),
+                                    label: editing ? t('common.cancel') : t('admin.acc.edit_acc'),
                                     icon: editing ? X : Pencil,
                                     tone: 'blue',
                                     onClick: () => {
@@ -231,9 +230,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                 },
                                 {
                                     key: 'reset',
-                                    label: resetting
-                                        ? t('common.cancel')
-                                        : t('admin.acc.reset_pw'),
+                                    label: resetting ? t('common.cancel') : t('admin.acc.reset_pw'),
                                     icon: resetting ? X : KeyRound,
                                     tone: 'default',
                                     onClick: () => {
@@ -290,11 +287,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                     onChange={(e) => editForm.setData('name', e.target.value)}
                                     className="ss-input-sm w-full"
                                 />
-                                {editForm.errors.name && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {editForm.errors.name}
-                                    </p>
-                                )}
+                                <FieldError message={editForm.errors.name} />
                             </div>
 
                             <div>
@@ -309,11 +302,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                     onChange={(e) => editForm.setData('email', e.target.value)}
                                     className="ss-input-sm w-full"
                                 />
-                                {editForm.errors.email && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {editForm.errors.email}
-                                    </p>
-                                )}
+                                <FieldError message={editForm.errors.email} />
                             </div>
 
                             <div>
@@ -328,6 +317,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                 <input
                                     type="text"
                                     maxLength={30}
+                                    pattern="[0-9+\-\s()]+"
                                     placeholder={t('admin.acc.contact_placeholder')}
                                     value={editForm.data.contact_number}
                                     onChange={(e) =>
@@ -335,11 +325,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                     }
                                     className="ss-input-sm w-full"
                                 />
-                                {editForm.errors.contact_number && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {editForm.errors.contact_number}
-                                    </p>
-                                )}
+                                <FieldError message={editForm.errors.contact_number} />
                             </div>
 
                             <div>
@@ -360,11 +346,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                     options={roleOptions}
                                     placeholder={t('admin.acc.role_placeholder')}
                                 />
-                                {editForm.errors.role && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {editForm.errors.role}
-                                    </p>
-                                )}
+                                <FieldError message={editForm.errors.role} />
                             </div>
 
                             <div>
@@ -379,7 +361,9 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                 <input
                                     type="password"
                                     inputMode="numeric"
+                                    minLength={6}
                                     maxLength={6}
+                                    pattern="[0-9]{6}"
                                     disabled={editForm.data.role !== 'head'}
                                     value={editForm.data.override_pin}
                                     onChange={(e) =>
@@ -388,11 +372,7 @@ export default function CoreAccountRow({ account, isSelf, rowNumber }) {
                                     className="ss-input-sm w-full font-mono tracking-widest"
                                     placeholder="••••••"
                                 />
-                                {editForm.errors.override_pin && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {editForm.errors.override_pin}
-                                    </p>
-                                )}
+                                <FieldError message={editForm.errors.override_pin} />
                             </div>
 
                             <div>

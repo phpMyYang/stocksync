@@ -267,7 +267,9 @@ export default function DepartmentPortal({
                                 <input
                                     type="password"
                                     inputMode="numeric"
+                                    minLength={6}
                                     maxLength={6}
+                                    pattern="[0-9]{6}"
                                     required
                                     value={form.data.access_pin}
                                     onChange={(e) => form.setData('access_pin', e.target.value)}
@@ -293,6 +295,7 @@ export default function DepartmentPortal({
                                 <input
                                     type="text"
                                     required
+                                    minLength={2}
                                     maxLength={150}
                                     value={form.data.requester_name}
                                     onChange={(e) => form.setData('requester_name', e.target.value)}

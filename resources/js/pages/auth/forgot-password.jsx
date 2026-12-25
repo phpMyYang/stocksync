@@ -40,6 +40,7 @@ export default function ForgotPassword({ status = null }) {
                         id="email"
                         type="email"
                         required
+                        maxLength={255}
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
                         className="ss-input"

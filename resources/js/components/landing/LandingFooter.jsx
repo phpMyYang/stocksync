@@ -46,7 +46,7 @@ export default function LandingFooter({ branding = {}, contact = {}, dashboardUr
         { label: 'Facebook', href: contact.facebook, icon: FacebookIcon },
         { label: 'Instagram', href: contact.instagram, icon: InstagramIcon },
         { label: 'WhatsApp', href: contact.whatsapp, icon: WhatsAppIcon },
-    ].filter((s) => Boolean(s.href));
+    ].filter((s) => typeof s.href === 'string' && /^https?:\/\//i.test(s.href.trim()));
 
     return (
         <footer className="border-t border-emerald-100 bg-white text-slate-600">

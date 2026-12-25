@@ -7,7 +7,6 @@ use App\Models\SchoolYear;
 use App\Models\SystemSetting;
 use App\Services\Analytics\ReportExportService;
 use App\Services\AuditLogger;
-use App\Support\CsvSanitizer;
 use App\Support\PhDate;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -21,7 +20,7 @@ class ReportController extends Controller
         $type = $request->string('type', 'pos')->toString();
         $dateFrom = $request->string('date_from', now()->startOfMonth()->format('Y-m-d'))->toString();
         $dateTo = $request->string('date_to', now()->format('Y-m-d'))->toString();
-        $activeSy = SchoolYear::query()->where('is_active', true)->first();
+        $activeSy = SchoolYear::active();
         $schoolYearId = $request->string('school_year_id', $activeSy?->id ?? '')->toString();
 
         $allowed = ['pos', 'inventory', 'ledger', 'requisitions', 'free_supplies'];
@@ -74,18 +73,14 @@ class ReportController extends Controller
         $allowed = ['pos', 'inventory', 'ledger', 'requisitions', 'free_supplies'];
         $safeType = in_array($type, $allowed, true) ? $type : 'pos';
 
-        $report = $service->build($safeType, $dateFrom, $dateTo, $schoolYearId ?: null, true);
+        $title = $service->titleFor($safeType);
         $filename = "stocksync_{$safeType}_report_".now()->format('Ymd_His').'.csv';
 
-        AuditLogger::log('reports', 'exported_csv', "Exported {$report['title']} ({$dateFrom} to {$dateTo}).");
+        AuditLogger::log('reports', 'exported_csv', "Exported {$title} ({$dateFrom} to {$dateTo}).");
 
-        return response()->streamDownload(function () use ($report) {
+        return response()->streamDownload(function () use ($service, $safeType, $dateFrom, $dateTo, $schoolYearId) {
             $out = fopen('php://output', 'w');
-            CsvSanitizer::writeBom($out);
-            CsvSanitizer::putRow($out, $report['columns']);
-            foreach ($report['rows'] as $row) {
-                CsvSanitizer::putRow($out, $row);
-            }
+            $service->streamCsv($safeType, $dateFrom, $dateTo, $schoolYearId ?: null, $out);
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }

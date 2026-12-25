@@ -6,7 +6,6 @@ use App\Enums\UserRole;
 use App\Models\SystemSetting;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckMaintenanceMode
@@ -32,17 +31,9 @@ class CheckMaintenanceMode
             return $next($request);
         }
 
-        if (! Schema::hasTable('system_settings')) {
-            return $next($request);
-        }
-
-        $enabled = SystemSetting::where('key', 'maintenance_mode_enabled')->value('value') === '1';
-
-        if ($enabled) {
-            $message = SystemSetting::where('key', 'maintenance_mode_message')->value('value')
-                ?: 'StockSync is currently under scheduled maintenance. Please try again later.';
-
-            abort(503, $message);
+        $state = SystemSetting::maintenanceState();
+        if ($state['enabled']) {
+            abort(503, $state['message']);
         }
 
         return $next($request);

@@ -76,7 +76,7 @@ class StockLedgerService
                 ];
             }
 
-            $activeSchoolYearId = SchoolYear::query()->where('is_active', true)->value('id');
+            $activeSchoolYearId = SchoolYear::activeId();
             $performer = $actor ?? request()->user();
 
             return StockMovement::create([

@@ -43,7 +43,7 @@ class SystemHealthService
                 'failed_jobs' => Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->count() : 0,
             ],
             'failed_job_entries' => $this->failedJobEntries(),
-            'active_school_year' => SchoolYear::where('is_active', true)->first(['id', 'name', 'starts_at', 'ends_at']),
+            'active_school_year' => SchoolYear::active(),
             'recent_audit_count' => ActivityLog::where('created_at', '>=', now()->subDay())->count(),
             'recent_errors' => $this->recentLogErrors(),
         ];

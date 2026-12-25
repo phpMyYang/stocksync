@@ -22,8 +22,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         bcmath \
         pcntl \
         intl \
+    && git config --system --add safe.directory /var/www/html \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+
+ENV PHP_OPCACHE_VALIDATE_TIMESTAMPS=1
+COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/99-stocksync-opcache.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

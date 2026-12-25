@@ -8,6 +8,7 @@ use App\Models\PosSale;
 use App\Models\PosShift;
 use App\Models\SystemSetting;
 use App\Support\PerPage;
+use App\Support\PhDate;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -65,13 +66,13 @@ class ShiftLogController extends Controller
         $todaySales = (float) PosSale::query()
             ->where('cashier_id', $userId)
             ->where('status', PosSaleStatus::COMPLETED)
-            ->whereDate('created_at', today())
+            ->whereBetween('created_at', PhDate::todayRange())
             ->sum('total_amount');
 
         $todayCount = PosSale::query()
             ->where('cashier_id', $userId)
             ->where('status', PosSaleStatus::COMPLETED)
-            ->whereDate('created_at', today())
+            ->whereBetween('created_at', PhDate::todayRange())
             ->count();
 
         $settings = SystemSetting::query()

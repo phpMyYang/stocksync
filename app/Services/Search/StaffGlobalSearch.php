@@ -77,7 +77,7 @@ class StaffGlobalSearch
         }
 
         if ($perms?->can_release_free_supplies) {
-            $activeSyId = SchoolYear::query()->where('is_active', true)->value('id');
+            $activeSyId = SchoolYear::activeId();
             $students = Student::query()
                 ->when($activeSyId, fn ($q) => $q->where('school_year_id', $activeSyId))
                 ->where('is_active', true)

@@ -122,6 +122,7 @@ class SettingsController extends Controller
             $activate = (bool) ($validated['set_active'] ?? false);
             if ($activate) {
                 SchoolYear::where('is_active', true)->update(['is_active' => false]);
+                SchoolYear::flushActiveCache();
             }
 
             $sy = SchoolYear::create([
@@ -160,6 +161,7 @@ class SettingsController extends Controller
 
         DB::transaction(function () use ($schoolYear) {
             SchoolYear::where('is_active', true)->update(['is_active' => false]);
+            SchoolYear::flushActiveCache();
             $schoolYear->update(['is_active' => true]);
 
             AuditLogger::log('school_years', 'activated_school_year', "Activated School Year {$schoolYear->name}.", $schoolYear);

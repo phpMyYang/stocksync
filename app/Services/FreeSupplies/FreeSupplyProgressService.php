@@ -5,8 +5,8 @@ namespace App\Services\FreeSupplies;
 use App\Enums\ClaimStatus;
 use App\Models\FreeSupplyCampaign;
 use App\Models\Student;
-use App\Models\StudentClaim;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class FreeSupplyProgressService
 {
@@ -44,10 +44,36 @@ class FreeSupplyProgressService
 
     public function campaignSummary(FreeSupplyCampaign $campaign): array
     {
-        $eligibleIds = $this->eligibleStudentsQuery($campaign)->pluck('id');
-        $totalEligible = $eligibleIds->count();
+        $rows = DB::table('students')
+            ->leftJoin('student_claims', function ($join) use ($campaign) {
+                $join->on('student_claims.student_id', '=', 'students.id')
+                    ->where('student_claims.campaign_id', '=', $campaign->id)
+                    ->whereNull('student_claims.deleted_at');
+            })
+            ->where('students.school_year_id', $campaign->school_year_id)
+            ->where('students.is_active', true)
+            ->whereNull('students.deleted_at')
+            ->when(
+                $campaign->target_grade_level,
+                fn ($q, string $grade) => $q->where('students.grade_level', $grade)
+            )
+            ->when(
+                $campaign->target_section,
+                fn ($q, string $section) => $q->where('students.section', $section)
+            )
+            ->groupBy('students.grade_level', 'students.section')
+            ->orderBy('students.grade_level')
+            ->orderBy('students.section')
+            ->selectRaw(
+                'students.grade_level, students.section, '.
+                'COUNT(*) as eligible, '.
+                'SUM(CASE WHEN student_claims.status = ? THEN 1 ELSE 0 END) as claimed, '.
+                'SUM(CASE WHEN student_claims.status = ? THEN 1 ELSE 0 END) as partial',
+                [ClaimStatus::CLAIMED->value, ClaimStatus::PARTIAL->value]
+            )
+            ->get();
 
-        if ($totalEligible === 0) {
+        if ($rows->isEmpty()) {
             return [
                 'total_eligible' => 0,
                 'claimed' => 0,
@@ -58,46 +84,29 @@ class FreeSupplyProgressService
             ];
         }
 
-        $claims = StudentClaim::query()
-            ->where('campaign_id', $campaign->id)
-            ->whereIn('student_id', $eligibleIds)
-            ->get(['student_id', 'status'])
-            ->keyBy('student_id');
-
-        $students = $this->eligibleStudentsQuery($campaign)
-            ->orderBy('grade_level')
-            ->orderBy('section')
-            ->get(['id', 'grade_level', 'section']);
-
+        $totalEligible = 0;
         $claimedCount = 0;
         $partialCount = 0;
         $breakdown = [];
 
-        foreach ($students as $student) {
-            $key = "{$student->grade_level} — {$student->section}";
-            if (! isset($breakdown[$key])) {
-                $breakdown[$key] = [
-                    'grade_level' => $student->grade_level,
-                    'section' => $student->section,
-                    'eligible' => 0,
-                    'claimed' => 0,
-                    'partial' => 0,
-                    'unclaimed' => 0,
-                ];
-            }
+        foreach ($rows as $row) {
+            $eligible = (int) $row->eligible;
+            $claimed = (int) $row->claimed;
+            $partial = (int) $row->partial;
+            $unclaimed = max(0, $eligible - $claimed - $partial);
 
-            $breakdown[$key]['eligible']++;
-            $status = $claims->get($student->id)?->status;
+            $totalEligible += $eligible;
+            $claimedCount += $claimed;
+            $partialCount += $partial;
 
-            if ($status === ClaimStatus::CLAIMED) {
-                $claimedCount++;
-                $breakdown[$key]['claimed']++;
-            } elseif ($status === ClaimStatus::PARTIAL) {
-                $partialCount++;
-                $breakdown[$key]['partial']++;
-            } else {
-                $breakdown[$key]['unclaimed']++;
-            }
+            $breakdown[] = [
+                'grade_level' => (string) $row->grade_level,
+                'section' => (string) $row->section,
+                'eligible' => $eligible,
+                'claimed' => $claimed,
+                'partial' => $partial,
+                'unclaimed' => $unclaimed,
+            ];
         }
 
         $unclaimedCount = max(0, $totalEligible - $claimedCount - $partialCount);
@@ -108,7 +117,7 @@ class FreeSupplyProgressService
             'partial' => $partialCount,
             'unclaimed' => $unclaimedCount,
             'completion_rate' => round(($claimedCount / $totalEligible) * 100, 1),
-            'by_grade_section' => array_values($breakdown),
+            'by_grade_section' => $breakdown,
         ];
     }
 }

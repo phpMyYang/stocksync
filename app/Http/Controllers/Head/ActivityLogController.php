@@ -173,7 +173,7 @@ class ActivityLogController extends Controller
                 }
             })
             ->when($filters['actor'] !== '', fn ($q) => $q->where('user_id', $filters['actor']))
-            ->when($filters['date_from'] !== '', fn ($q) => $q->whereDate('created_at', '>=', $filters['date_from']))
-            ->when($filters['date_to'] !== '', fn ($q) => $q->whereDate('created_at', '<=', $filters['date_to']));
+            ->when(PhDate::dayStart($filters['date_from']), fn ($q, $from) => $q->where('created_at', '>=', $from))
+            ->when(PhDate::dayEnd($filters['date_to']), fn ($q, $to) => $q->where('created_at', '<=', $to));
     }
 }

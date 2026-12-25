@@ -36,7 +36,7 @@ class StoreStudentRequest extends FormRequest
     public function rules(): array
     {
         $studentId = $this->route('student')?->id;
-        $schoolYearId = $this->input('school_year_id') ?: SchoolYear::where('is_active', true)->value('id');
+        $schoolYearId = $this->input('school_year_id') ?: SchoolYear::activeId();
 
         return [
             'school_year_id' => ['nullable', 'uuid', 'exists:school_years,id'],

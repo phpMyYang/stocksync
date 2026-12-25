@@ -143,8 +143,8 @@ class AuditLogController extends Controller
                 }
             })
             ->when($filters['actor'] !== '', fn ($q) => $q->where('user_id', $filters['actor']))
-            ->when($filters['date_from'] !== '', fn ($q) => $q->whereDate('created_at', '>=', $filters['date_from']))
-            ->when($filters['date_to'] !== '', fn ($q) => $q->whereDate('created_at', '<=', $filters['date_to']));
+            ->when(PhDate::dayStart($filters['date_from']), fn ($q, $from) => $q->where('created_at', '>=', $from))
+            ->when(PhDate::dayEnd($filters['date_to']), fn ($q, $to) => $q->where('created_at', '<=', $to));
     }
 
     public function archiveAndPrune(Request $request, AuditArchiveService $archiveService): RedirectResponse
@@ -158,17 +158,7 @@ class AuditLogController extends Controller
         ]);
 
         try {
-            try {
-                $result = $archiveService->archiveAndPrune($request->user());
-            } catch (RuntimeException $e) {
-                Log::error('Audit archive & prune failed: '.$e->getMessage(), ['exception' => $e]);
-
-                return back()->with('error', $e->getMessage());
-            } catch (Throwable $e) {
-                Log::error('Unexpected audit archive & prune failure: '.$e->getMessage(), ['exception' => $e]);
-
-                return back()->with('error', 'Unable to archive audit logs right now. Please check the system logs.');
-            }
+            $result = $archiveService->archiveAndPrune($request->user());
         } catch (RuntimeException $e) {
             Log::error('Audit archive & prune failed: '.$e->getMessage(), ['exception' => $e]);
 

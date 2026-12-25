@@ -31,7 +31,7 @@ class SubmitStockAdjustmentAction
         $adjustment = StockAdjustment::create([
             'reference_number' => $this->ledger->generateReference('ADJ'),
             'product_id' => $product->id,
-            'school_year_id' => SchoolYear::query()->where('is_active', true)->value('id'),
+            'school_year_id' => SchoolYear::activeId(),
             'requested_by' => $requester->id,
             'adjustment_type' => $type,
             'quantity_delta' => $delta,

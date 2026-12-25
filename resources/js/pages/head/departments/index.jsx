@@ -19,6 +19,7 @@ import AppLayout from '../../../layouts/AppLayout';
 import { ServerPagination } from '../../../components/ui/Pagination';
 import { getRowOffset } from '../../../components/ui/TableUtils';
 import FieldLabel from '../../../components/ui/FieldLabel';
+import FieldError from '../../../components/ui/FieldError';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -222,11 +223,13 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                     type="number"
                                     step="0.01"
                                     min="0"
+                                    max="10000000"
                                     value={form.data.monthly_quota}
                                     onChange={(e) => form.setData('monthly_quota', e.target.value)}
                                     placeholder={t('head.dept.quota_placeholder')}
                                     className="ss-input font-mono"
                                 />
+                                <FieldError message={form.errors.monthly_quota} />
                             </div>
 
                             <div className="sm:col-span-2">
@@ -245,6 +248,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                     onChange={(e) => form.setData('contact_person', e.target.value)}
                                     className="ss-input"
                                 />
+                                <FieldError message={form.errors.contact_person} />
                             </div>
 
                             {!editingId && (
@@ -259,7 +263,9 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                     <input
                                         type="text"
                                         inputMode="numeric"
+                                        minLength={6}
                                         maxLength={6}
+                                        pattern="[0-9]{6}"
                                         value={form.data.custom_pin}
                                         onChange={(e) => form.setData('custom_pin', e.target.value)}
                                         placeholder={t('head.dept.custom_pin_placeholder')}

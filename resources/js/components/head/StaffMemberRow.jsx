@@ -266,9 +266,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
                                 },
                                 {
                                     key: 'edit',
-                                    label: editing
-                                        ? t('common.cancel')
-                                        : t('head.staff.edit_btn'),
+                                    label: editing ? t('common.cancel') : t('head.staff.edit_btn'),
                                     icon: editing ? X : Pencil,
                                     tone: 'blue',
                                     onClick: toggleEdit,
@@ -280,9 +278,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
                             actions={[
                                 {
                                     key: 'reset',
-                                    label: resetting
-                                        ? t('common.cancel')
-                                        : t('admin.acc.reset_pw'),
+                                    label: resetting ? t('common.cancel') : t('admin.acc.reset_pw'),
                                     icon: resetting ? X : KeyRound,
                                     tone: 'default',
                                     onClick: () => {
@@ -370,6 +366,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
                                 <input
                                     type="text"
                                     maxLength={30}
+                                    pattern="[0-9+\-\s()]+"
                                     placeholder={t('admin.acc.contact_placeholder')}
                                     value={editForm.data.contact_number}
                                     onChange={(e) =>

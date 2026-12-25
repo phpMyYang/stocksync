@@ -82,7 +82,9 @@ export default function HeadOverridePinForm({ hasOverridePin = false }) {
                         <input
                             type="password"
                             inputMode="numeric"
+                            minLength={6}
                             maxLength={6}
+                            pattern="[0-9]{6}"
                             required
                             placeholder="••••••"
                             value={pinForm.data.override_pin}
@@ -107,7 +109,9 @@ export default function HeadOverridePinForm({ hasOverridePin = false }) {
                         <input
                             type="password"
                             inputMode="numeric"
+                            minLength={6}
                             maxLength={6}
+                            pattern="[0-9]{6}"
                             required
                             placeholder="••••••"
                             value={pinForm.data.override_pin_confirmation}

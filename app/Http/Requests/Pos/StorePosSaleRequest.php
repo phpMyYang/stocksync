@@ -20,7 +20,7 @@ class StorePosSaleRequest extends FormRequest
     {
         return [
             'customer_name' => ['nullable', 'string', 'max:150'],
-            'amount_tendered' => ['required', 'numeric', 'min:0'],
+            'amount_tendered' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'uuid', 'exists:products,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:1000'],

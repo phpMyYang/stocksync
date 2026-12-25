@@ -12,6 +12,7 @@ import {
     X,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
@@ -145,6 +146,7 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                             inputMode="numeric"
                             required
                             maxLength={20}
+                            pattern="[0-9]{1,20}"
                             value={form.data.lrn}
                             onChange={(e) => form.setData('lrn', e.target.value)}
                             placeholder="136472180001"
@@ -176,6 +178,7 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                             onChange={(e) => form.setData('first_name', e.target.value)}
                             className="ss-input"
                         />
+                        <FieldError message={form.errors.first_name} />
                     </div>
 
                     <div>
@@ -190,6 +193,7 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                             onChange={(e) => form.setData('middle_name', e.target.value)}
                             className="ss-input"
                         />
+                        <FieldError message={form.errors.middle_name} />
                     </div>
 
                     <div>
@@ -210,6 +214,7 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                             onChange={(e) => form.setData('last_name', e.target.value)}
                             className="ss-input"
                         />
+                        <FieldError message={form.errors.last_name} />
                     </div>
 
                     <div>
@@ -256,6 +261,7 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                             placeholder="Grade 11"
                             className="ss-input"
                         />
+                        <FieldError message={form.errors.grade_level} />
                     </div>
 
                     <div>
@@ -300,6 +306,7 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                             placeholder="St. Matthew"
                             className="ss-input"
                         />
+                        <FieldError message={form.errors.section} />
                     </div>
                 </div>
 

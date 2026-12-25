@@ -296,6 +296,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                     <input
                                         type="text"
                                         required
+                                        minLength={2}
                                         maxLength={150}
                                         value={receivedByName}
                                         onChange={(e) => setReceivedByName(e.target.value)}

@@ -158,6 +158,7 @@ export default function WalkInRequisitionForm({ departments = [], officeSupplies
                         <input
                             type="text"
                             required
+                            minLength={2}
                             maxLength={150}
                             value={requesterName}
                             onChange={(e) => setRequesterName(e.target.value)}

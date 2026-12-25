@@ -26,8 +26,12 @@ class PasswordResetLinkController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'email' => Str::lower(trim((string) $request->input('email', ''))),
+        ]);
+
         $request->validate([
-            'email' => ['required', 'email'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
             'cf_turnstile_response' => [new Turnstile],
         ]);
 

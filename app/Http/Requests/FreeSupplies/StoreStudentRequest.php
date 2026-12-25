@@ -16,14 +16,20 @@ class StoreStudentRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $lrn = trim((string) $this->input('lrn', ''));
+        $middle = trim((string) $this->input('middle_name', ''));
         $suffix = trim((string) $this->input('suffix', ''));
         $strand = trim((string) $this->input('strand', ''));
 
         $this->merge([
             'student_number' => strtoupper(trim((string) $this->input('student_number', ''))),
             'lrn' => $lrn !== '' ? $lrn : null,
+            'first_name' => trim((string) $this->input('first_name', '')),
+            'last_name' => trim((string) $this->input('last_name', '')),
+            'middle_name' => $middle !== '' ? $middle : null,
             'suffix' => $suffix !== '' ? $suffix : null,
+            'grade_level' => trim((string) $this->input('grade_level', '')),
             'strand' => $strand !== '' ? $strand : null,
+            'section' => trim((string) $this->input('section', '')),
         ]);
     }
 
@@ -46,6 +52,7 @@ class StoreStudentRequest extends FormRequest
                 'required',
                 'string',
                 'max:20',
+                'regex:/^[0-9]{1,20}$/',
                 Rule::unique('students', 'lrn')
                     ->where(fn ($q) => $q->where('school_year_id', $schoolYearId))
                     ->ignore($studentId),
@@ -58,6 +65,13 @@ class StoreStudentRequest extends FormRequest
             'strand' => ['required', 'string', 'max:60'],
             'section' => ['required', 'string', 'max:80'],
             'is_active' => ['boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'lrn.regex' => 'LRN must contain digits only (up to 20 digits).',
         ];
     }
 }

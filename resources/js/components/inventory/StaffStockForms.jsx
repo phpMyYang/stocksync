@@ -14,6 +14,7 @@ import {
     Truck,
 } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import PremiumSelect from '../ui/PremiumSelect';
 import { CardHeader } from '../ui/Card';
 import { useConfirm } from '../ui/ConfirmationModal';
@@ -173,6 +174,7 @@ export default function StaffStockForms({
                                 placeholder={t('staff.stock.product_placeholder')}
                                 searchPlaceholder={t('staff.stock.product_search')}
                             />
+                            <FieldError message={receiveForm.errors.product_id} />
                         </div>
                         <div>
                             <FieldLabel icon={Truck}>{t('staff.stock.supplier_label')}</FieldLabel>
@@ -194,6 +196,7 @@ export default function StaffStockForms({
                                 <input
                                     type="number"
                                     min="1"
+                                    max="100000"
                                     required
                                     placeholder={t('staff.stock.qty_placeholder')}
                                     value={receiveForm.data.quantity}
@@ -202,6 +205,7 @@ export default function StaffStockForms({
                                     }
                                     className="ss-input font-mono"
                                 />
+                                <FieldError message={receiveForm.errors.quantity} />
                             </div>
                             <div>
                                 <FieldLabel icon={Banknote}>{t('head.led.unit_cost')}</FieldLabel>
@@ -209,6 +213,7 @@ export default function StaffStockForms({
                                     type="number"
                                     step="0.01"
                                     min="0"
+                                    max="99999999.99"
                                     placeholder={
                                         selectedReceiveProduct?.cost_price
                                             ? String(selectedReceiveProduct.cost_price)
@@ -246,6 +251,7 @@ export default function StaffStockForms({
                                     placeholder={t('staff.stock.ref_placeholder')}
                                     className="ss-input font-mono"
                                 />
+                                <FieldError message={receiveForm.errors.reference_number} />
                             </div>
                             <div>
                                 <FieldLabel
@@ -263,6 +269,7 @@ export default function StaffStockForms({
                                     onChange={(e) => receiveForm.setData('remarks', e.target.value)}
                                     className="ss-input"
                                 />
+                                <FieldError message={receiveForm.errors.remarks} />
                             </div>
                         </div>
                     </div>
@@ -304,6 +311,7 @@ export default function StaffStockForms({
                                 placeholder={t('staff.stock.product_placeholder')}
                                 searchPlaceholder={t('staff.stock.product_search')}
                             />
+                            <FieldError message={adjForm.errors.product_id} />
                         </div>
 
                         {isAuditVariance ? (
@@ -350,6 +358,7 @@ export default function StaffStockForms({
                                         <input
                                             type="number"
                                             min="1"
+                                            max="100000"
                                             required
                                             placeholder="1"
                                             value={adjForm.data.quantity}
@@ -358,6 +367,7 @@ export default function StaffStockForms({
                                             }
                                             className="ss-input font-mono"
                                         />
+                                        <FieldError message={adjForm.errors.quantity} />
                                     </div>
                                 </div>
                             </>
@@ -392,6 +402,7 @@ export default function StaffStockForms({
                                     <input
                                         type="number"
                                         min="1"
+                                        max="100000"
                                         required
                                         placeholder="1"
                                         value={adjForm.data.quantity}
@@ -400,6 +411,7 @@ export default function StaffStockForms({
                                         }
                                         className="ss-input font-mono"
                                     />
+                                    <FieldError message={adjForm.errors.quantity} />
                                 </div>
                             </div>
                         )}

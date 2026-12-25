@@ -179,6 +179,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                             <input
                                 type="text"
                                 maxLength={30}
+                                pattern="[0-9+\-\s()]+"
                                 placeholder={t('admin.acc.contact_placeholder')}
                                 value={data.contact_number}
                                 onChange={(e) => setData('contact_number', e.target.value)}
@@ -219,6 +220,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                             <input
                                 type={showPasswords ? 'text' : 'password'}
                                 required
+                                maxLength={255}
                                 placeholder={t('head.staff.pw_placeholder')}
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
@@ -235,6 +237,7 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                             <input
                                 type={showPasswords ? 'text' : 'password'}
                                 required
+                                maxLength={255}
                                 placeholder={t('head.staff.pw_confirm_placeholder')}
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
@@ -249,7 +252,9 @@ export default function CoreAccountsIndex({ accounts = null, filters = {} }) {
                                 <input
                                     type={showPasswords ? 'text' : 'password'}
                                     inputMode="numeric"
+                                    minLength={6}
                                     maxLength={6}
+                                    pattern="[0-9]{6}"
                                     value={data.override_pin}
                                     onChange={(e) => setData('override_pin', e.target.value)}
                                     className="ss-input font-mono tracking-widest"

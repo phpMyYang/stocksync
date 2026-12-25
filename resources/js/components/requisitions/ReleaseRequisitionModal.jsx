@@ -140,6 +140,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                         <input
                             type="text"
                             required
+                            minLength={2}
                             maxLength={150}
                             placeholder={t('staff.req.modal_receiver_placeholder')}
                             value={form.data.received_by_name}
@@ -193,7 +194,9 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                             <input
                                 type="password"
                                 inputMode="numeric"
+                                minLength={6}
                                 maxLength={6}
+                                pattern="[0-9]{6}"
                                 required
                                 value={form.data.access_pin}
                                 onChange={(e) => form.setData('access_pin', e.target.value)}

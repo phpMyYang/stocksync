@@ -35,10 +35,17 @@ class StoreCoreAccountRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'contact_number' => ['nullable', 'string', 'max:30'],
+            'contact_number' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
             'role' => ['required', Rule::in([UserRole::ADMIN->value, UserRole::HEAD->value])],
-            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
+            'password' => ['required', 'string', 'max:255', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
             'override_pin' => ['nullable', 'digits:6'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'contact_number.regex' => 'Contact number may only contain digits, spaces, +, -, and parentheses.',
         ];
     }
 }

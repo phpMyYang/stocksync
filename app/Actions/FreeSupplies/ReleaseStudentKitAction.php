@@ -250,6 +250,12 @@ class ReleaseStudentKitAction
             ]);
         }
 
+        if (strlen($decoded) > 2 * 1024 * 1024) {
+            throw ValidationException::withMessages([
+                'signature_data' => 'Signature image exceeds the maximum allowed size of 2 MB.',
+            ]);
+        }
+
         $filename = 'signatures/claims/'.strtolower($refNumber).'_'.time().'.png';
         Storage::disk('public')->put($filename, $decoded);
 

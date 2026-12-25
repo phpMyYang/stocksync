@@ -26,7 +26,7 @@ class StoreStockInRequest extends FormRequest
             'product_id' => ['required', 'uuid', 'exists:products,id'],
             'supplier_id' => ['nullable', 'uuid', 'exists:suppliers,id'],
             'quantity' => ['required', 'integer', 'min:1', 'max:100000'],
-            'unit_cost' => ['nullable', 'numeric', 'min:0'],
+            'unit_cost' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'reference_number' => ['nullable', 'string', 'max:100'],
             'remarks' => ['nullable', 'string', 'max:500'],
         ];

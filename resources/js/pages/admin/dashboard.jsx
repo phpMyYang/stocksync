@@ -40,7 +40,13 @@ export default function AdminDashboard({ health }) {
     const failedJobEntries = health?.failed_job_entries || [];
     const errorsPagination = useClientPagination(errors, 5, String(errors.length));
 
-    const { data, setData, post, processing } = useForm({
+    const {
+        data,
+        setData,
+        post,
+        processing,
+        errors: formErrors,
+    } = useForm({
         enabled: !!env.maintenance_mode,
         message: env.maintenance_message || '',
         force_logout_non_admins: false,
@@ -258,6 +264,9 @@ export default function AdminDashboard({ health }) {
                                 className="ss-textarea"
                                 placeholder={t('admin.dash.maint_notice_placeholder')}
                             />
+                            {formErrors.message && (
+                                <p className="text-xs text-rose-600 mt-1">{formErrors.message}</p>
+                            )}
                         </div>
 
                         <button

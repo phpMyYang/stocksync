@@ -327,22 +327,49 @@ class AuditLogsCoverageTest extends TestCase
             'action' => 'scheduled_purge_expired',
         ]);
 
-        // 4. Student CSV import queues job and logs csv_import_queued
-        $csv = UploadedFile::fake()->createWithContent(
-            'roster.csv',
-            "student_number,lrn,first_name,middle_name,last_name,suffix,grade_level,strand,section\n2026-8801,136472188801,Test,,Student,,Grade 11,STEM,A\n"
-        );
-        $this->actingAs($head)
-            ->post('/head/students/import', ['csv_file' => $csv, 'school_year_id' => $sy->id])
-            ->assertRedirect()
-            ->assertSessionHas('info');
+        // 4. Student CSV import queues job and logs csv_import_queued (cleaning up test artifacts)
+        $reportDir = storage_path('app/imports/reports');
+        $beforeStatuses = File::isDirectory($reportDir)
+            ? collect(File::files($reportDir))->map(fn ($f) => $f->getFilename())->all()
+            : [];
+        $dispatchedBatchId = null;
 
-        Queue::assertPushed(ImportStudentsJob::class);
-        $this->assertDatabaseHas('activity_logs', [
-            'user_id' => $head->id,
-            'module' => 'students',
-            'action' => 'csv_import_queued',
-        ]);
+        try {
+            $csv = UploadedFile::fake()->createWithContent(
+                'roster.csv',
+                "student_number,lrn,first_name,middle_name,last_name,suffix,grade_level,strand,section\n2026-8801,136472188801,Test,,Student,,Grade 11,STEM,A\n"
+            );
+            $this->actingAs($head)
+                ->post('/head/students/import', ['csv_file' => $csv, 'school_year_id' => $sy->id])
+                ->assertRedirect()
+                ->assertSessionHas('info');
+
+            Queue::assertPushed(ImportStudentsJob::class, function (ImportStudentsJob $job) use (&$dispatchedBatchId) {
+                $dispatchedBatchId = $job->batchId;
+
+                return true;
+            });
+
+            $this->assertDatabaseHas('activity_logs', [
+                'user_id' => $head->id,
+                'module' => 'students',
+                'action' => 'csv_import_queued',
+            ]);
+        } finally {
+            if ($dispatchedBatchId) {
+                Storage::disk('local')->delete("imports/students_{$dispatchedBatchId}.csv");
+                $statusFile = $reportDir.DIRECTORY_SEPARATOR."status_{$dispatchedBatchId}.json";
+                if (File::exists($statusFile)) {
+                    File::delete($statusFile);
+                }
+            } elseif (File::isDirectory($reportDir)) {
+                foreach (File::files($reportDir) as $f) {
+                    if (! in_array($f->getFilename(), $beforeStatuses, true)) {
+                        File::delete($f->getPathname());
+                    }
+                }
+            }
+        }
     }
 
     public function test_head_activity_logs_page_and_csv_enforce_strict_role_isolation(): void

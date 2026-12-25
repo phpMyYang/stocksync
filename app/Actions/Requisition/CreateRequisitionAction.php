@@ -23,7 +23,7 @@ class CreateRequisitionAction
     public function execute(Department $department, array $data, ?User $encoder = null): Requisition
     {
         $requisition = DB::transaction(function () use ($department, $data, $encoder) {
-            $schoolYear = SchoolYear::query()->where('is_active', true)->first();
+            $schoolYear = SchoolYear::active();
             if (! $schoolYear) {
                 throw ValidationException::withMessages([
                     'department_id' => 'No active School Year is configured. Please contact the system administrator.',

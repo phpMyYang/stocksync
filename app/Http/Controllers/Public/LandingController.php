@@ -41,9 +41,7 @@ class LandingController extends Controller
                 ->pluck('value', 'key')
             : collect();
 
-        $activeSchoolYear = Schema::hasTable('school_years')
-            ? SchoolYear::query()->where('is_active', true)->value('name')
-            : null;
+        $activeSchoolYear = SchoolYear::active()?->name;
 
         $clean = static fn (string $key): ?string => ($val = trim((string) $settings->get($key, ''))) !== '' ? $val : null;
 

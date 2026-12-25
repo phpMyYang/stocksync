@@ -159,15 +159,17 @@ class RecycleBinService
 
         foreach (self::MODELS as $meta) {
             $class = $meta['class'];
-            $expired = $class::onlyTrashed()->where('deleted_at', '<=', $cutoff)->get();
-
-            foreach ($expired as $record) {
-                if ($this->safeForceDelete($record)) {
-                    $purged++;
-                } else {
-                    $skipped++;
-                }
-            }
+            $class::onlyTrashed()
+                ->where('deleted_at', '<=', $cutoff)
+                ->chunkById(200, function ($expired) use (&$purged, &$skipped): void {
+                    foreach ($expired as $record) {
+                        if ($this->safeForceDelete($record)) {
+                            $purged++;
+                        } else {
+                            $skipped++;
+                        }
+                    }
+                });
         }
 
         return [

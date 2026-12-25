@@ -27,7 +27,7 @@ class FreeSupplyCampaignController extends Controller
 {
     public function index(Request $request, FreeSupplyProgressService $progress): Response
     {
-        $activeSy = SchoolYear::query()->where('is_active', true)->first();
+        $activeSy = SchoolYear::active();
 
         $campaigns = FreeSupplyCampaign::query()
             ->with(['schoolYear:id,name', 'items.product:id,name,sku,unit_of_measure,stock_quantity'])
@@ -83,7 +83,7 @@ class FreeSupplyCampaignController extends Controller
     public function store(StoreCampaignRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $activeSy = SchoolYear::query()->where('is_active', true)->first();
+        $activeSy = SchoolYear::active();
 
         if (! $activeSy) {
             return back()->with('error', 'No active School Year configured.');

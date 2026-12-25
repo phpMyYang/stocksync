@@ -22,7 +22,7 @@ class FreeSupplyController extends Controller
 {
     public function index(Request $request, FreeSupplyProgressService $progress): Response
     {
-        $activeSy = SchoolYear::query()->where('is_active', true)->first();
+        $activeSy = SchoolYear::active();
         $rawSearch = preg_replace('/[\x00-\x1F\x7F]+/', '', $request->string('search')->toString()) ?? '';
         $search = trim(preg_replace('/^(?:lrn|student\s*(?:id|no\.?|number)?|id)\s*[:#\-]\s*/i', '', $rawSearch) ?? $rawSearch);
         $selectedStudentId = $request->string('student_id')->toString();

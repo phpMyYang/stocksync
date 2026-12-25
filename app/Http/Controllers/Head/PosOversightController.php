@@ -13,6 +13,7 @@ use App\Models\PosVoidRequest;
 use App\Models\SystemSetting;
 use App\Services\AuditLogger;
 use App\Support\PerPage;
+use App\Support\PhDate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -106,7 +107,7 @@ class PosOversightController extends Controller
                 'receipt_footer' => $brandingSettings['receipt_footer'] ?? '',
             ],
             'stats' => [
-                'today_revenue' => round((float) PosSale::where('status', PosSaleStatus::COMPLETED)->whereDate('created_at', today())->sum('total_amount'), 2),
+                'today_revenue' => round((float) PosSale::where('status', PosSaleStatus::COMPLETED)->whereBetween('created_at', PhDate::todayRange())->sum('total_amount'), 2),
                 'pending_voids' => PosVoidRequest::where('status', AdjustmentStatus::PENDING)->count(),
                 'unverified_shifts' => PosShift::where('status', 'closed')->count(),
             ],

@@ -189,14 +189,11 @@ class AuditArchiveService
             $selectColumns[] = "activity_logs.{$extraCol} as extra_payload";
         }
 
-        $rows = DB::table('activity_logs')
+        $expiredQuery = DB::table('activity_logs')
             ->leftJoin('users', 'users.id', '=', 'activity_logs.user_id')
-            ->where('activity_logs.created_at', '<', $cutoff)
-            ->orderBy('activity_logs.created_at')
-            ->orderBy('activity_logs.id')
-            ->get($selectColumns);
+            ->where('activity_logs.created_at', '<', $cutoff);
 
-        if ($rows->isEmpty()) {
+        if (! (clone $expiredQuery)->exists()) {
             return [
                 'archived_count' => 0,
                 'filename' => null,
@@ -238,25 +235,31 @@ class AuditArchiveService
             ]);
 
             $archivedIds = [];
-            foreach ($rows as $row) {
-                $archivedIds[] = $row->id;
-                CsvSanitizer::putRow($handle, [
-                    $row->id,
-                    PhDate::dateTime($row->created_at, withSeconds: true),
-                    $row->user_id,
-                    $row->actor_name ?: 'System',
-                    $row->actor_email ?: '',
-                    $row->actor_role ?: 'system',
-                    $row->module,
-                    $row->action,
-                    $row->auditable_type,
-                    $row->auditable_id,
-                    $row->description,
-                    $row->ip_address,
-                    $row->user_agent,
-                    $row->extra_payload ?? '',
-                ]);
-            }
+            $expiredQuery
+                ->select($selectColumns)
+                ->orderBy('activity_logs.created_at')
+                ->orderBy('activity_logs.id')
+                ->chunk(500, function ($chunk) use ($handle, &$archivedIds): void {
+                    foreach ($chunk as $row) {
+                        $archivedIds[] = $row->id;
+                        CsvSanitizer::putRow($handle, [
+                            $row->id,
+                            PhDate::dateTime($row->created_at, withSeconds: true),
+                            $row->user_id,
+                            $row->actor_name ?: 'System',
+                            $row->actor_email ?: '',
+                            $row->actor_role ?: 'system',
+                            $row->module,
+                            $row->action,
+                            $row->auditable_type,
+                            $row->auditable_id,
+                            $row->description,
+                            $row->ip_address,
+                            $row->user_agent,
+                            $row->extra_payload ?? '',
+                        ]);
+                    }
+                });
         } finally {
             fclose($handle);
         }

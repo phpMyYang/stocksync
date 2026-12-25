@@ -10,6 +10,7 @@ use App\Models\Department;
 use App\Models\Requisition;
 use App\Models\SystemSetting;
 use App\Support\PerPage;
+use App\Support\PhDate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -96,7 +97,7 @@ class RequisitionController extends Controller
                     RequisitionStatus::READY_FOR_PICKUP,
                 ])->count(),
                 'released_today' => Requisition::where('status', RequisitionStatus::RELEASED)
-                    ->whereDate('released_at', today())
+                    ->whereBetween('released_at', PhDate::todayRange())
                     ->count(),
             ],
         ]);

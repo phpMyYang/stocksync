@@ -5,8 +5,6 @@ namespace App\Http\Middleware;
 use App\Enums\UserRole;
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -36,29 +34,13 @@ class HandleInertiaRequests extends Middleware
             ];
         }
 
-        $branding = Cache::remember('stocksync:branding', now()->addMinutes(10), static function (): array {
-            if (! Schema::hasTable('system_settings')) {
-                return ['school_name' => 'StockSync Academy', 'school_logo' => null];
-            }
-
-            $settings = SystemSetting::query()
-                ->whereIn('key', ['school_name', 'school_logo'])
-                ->pluck('value', 'key');
-
-            return [
-                'school_name' => $settings->get('school_name') ?: 'StockSync Academy',
-                'school_logo' => $settings->get('school_logo') ?: null,
-            ];
-        });
-
-        $schoolName = $branding['school_name'];
-        $schoolLogo = $branding['school_logo'];
+        $branding = SystemSetting::branding();
 
         return [
             ...parent::share($request),
             'appName' => config('app.name', 'StockSync'),
-            'schoolName' => $schoolName,
-            'schoolLogo' => $schoolLogo,
+            'schoolName' => $branding['school_name'],
+            'schoolLogo' => $branding['school_logo'],
             'turnstileSiteKey' => config('services.turnstile.site_key'),
             'auth' => [
                 'user' => $user ? [

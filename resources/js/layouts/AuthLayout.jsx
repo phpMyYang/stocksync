@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
 import FlashToaster from '../components/FlashToaster';
@@ -8,6 +9,7 @@ import { usePreferences } from '../contexts/PreferencesContext';
 export default function AuthLayout({ title, subtitle, children }) {
     const { schoolName = 'StockSync Academy', schoolLogo = null } = usePage().props;
     const { t } = usePreferences();
+    const [logoFailed, setLogoFailed] = useState(false);
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-[#f4faf5] via-white to-emerald-50/70 dark:from-[#0b1410] dark:via-[#0f1b15] dark:to-[#0c1a14] text-slate-900 flex flex-col justify-between px-4 py-6 sm:py-8">
@@ -21,10 +23,12 @@ export default function AuthLayout({ title, subtitle, children }) {
                 <div className="w-full max-w-md rounded-2xl bg-white border border-emerald-100 shadow-lg shadow-emerald-950/5 overflow-hidden">
                     <div className="px-6 py-4 border-b border-emerald-100/80 bg-[#f4faf5]/60 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                            {schoolLogo ? (
+                            {schoolLogo && !logoFailed ? (
                                 <img
                                     src={`/storage/${schoolLogo}`}
                                     alt={schoolName}
+                                    decoding="async"
+                                    onError={() => setLogoFailed(true)}
                                     className="h-11 w-11 rounded-xl object-cover border border-emerald-200 shadow-2xs shrink-0"
                                 />
                             ) : (

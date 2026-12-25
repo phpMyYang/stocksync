@@ -31,6 +31,15 @@ export function useRealtimeEvents(user) {
 
         let roleChannel = null;
         let redirecting = false;
+        let reloadTimer = null;
+
+        const scheduleReload = () => {
+            if (reloadTimer) clearTimeout(reloadTimer);
+            reloadTimer = setTimeout(() => {
+                reloadTimer = null;
+                router.reload({ preserveScroll: true, preserveState: true });
+            }, 400);
+        };
         const sessionChannel = `user.session.${user.id}`;
 
         echo.private(sessionChannel).listen('.session.revoked', (event) => {
@@ -58,7 +67,7 @@ export function useRealtimeEvents(user) {
                         detail: { suppressToast: true },
                     })
                 );
-                router.reload({ preserveScroll: true, preserveState: true });
+                scheduleReload();
             });
         } else if (user.role === 'staff') {
             roleChannel = `staff.user.${user.id}`;
@@ -87,11 +96,12 @@ export function useRealtimeEvents(user) {
                         detail: { suppressToast: true },
                     })
                 );
-                router.reload({ preserveScroll: true, preserveState: true });
+                scheduleReload();
             });
         }
 
         return () => {
+            if (reloadTimer) clearTimeout(reloadTimer);
             try {
                 echo.leave(sessionChannel);
             } catch {

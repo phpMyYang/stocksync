@@ -17,11 +17,6 @@ class EnsureStaffHasPermission
             abort(403, 'Account inactive.');
         }
 
-        // Head has operational oversight; Admin is strictly blocked from live counter ops
-        if ($user->role === UserRole::HEAD) {
-            return $next($request);
-        }
-
         if ($user->role !== UserRole::STAFF) {
             abort(403, 'Unauthorized role for this operational module.');
         }

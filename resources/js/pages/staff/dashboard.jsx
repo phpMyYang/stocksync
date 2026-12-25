@@ -86,7 +86,7 @@ export default function StaffDashboard({ summary = {} }) {
             }
         );
     }
-    if (perms.can_release_dept_requisitions || perms.can_encode_dept_requisitions) {
+    if (perms.can_release_dept_requisitions) {
         kpiCards.push({
             key: 'pickups',
             icon: ClipboardList,

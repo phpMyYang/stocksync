@@ -8,6 +8,11 @@ use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
+    public function authorize(): bool
+    {
+        return (bool) ($this->user()?->is_active);
+    }
+
     protected function prepareForValidation(): void
     {
         $contact = trim((string) $this->input('contact_number', ''));

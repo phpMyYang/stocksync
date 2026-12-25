@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -34,14 +35,28 @@ class ProfileController extends Controller
         $user = $request->user();
         $data = $request->validated();
 
+        $changedFields = [];
+        if (($data['name'] ?? $user->name) !== $user->name) {
+            $changedFields[] = 'name';
+        }
+        $currentContact = ($user->getAttributes()['contact_number'] ?? null) ?: null;
+        $nextContact = ($data['contact_number'] ?? '') !== '' ? $data['contact_number'] : null;
+        if ($currentContact !== $nextContact) {
+            $changedFields[] = 'contact_number';
+        }
+
         if ($request->hasFile('avatar')) {
             if ($user->avatar) {
                 Storage::disk('public')->delete($user->avatar);
             }
             $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            $changedFields[] = 'avatar';
         }
 
         $emailChanged = isset($data['email']) && strcasecmp($data['email'], $user->email) !== 0;
+        if ($emailChanged) {
+            $changedFields[] = 'email';
+        }
 
         $user->fill($data);
         if ($emailChanged) {
@@ -50,6 +65,17 @@ class ProfileController extends Controller
             $user->email_verification_expires_at = null;
         }
         $user->save();
+
+        if (! empty($changedFields)) {
+            AuditLogger::log(
+                'profile',
+                'updated_profile',
+                'Updated account profile ('.implode(', ', $changedFields).').',
+                $user,
+                ['changed_fields' => $changedFields, 'email_changed' => $emailChanged],
+                $user
+            );
+        }
 
         if ($emailChanged) {
             try {
@@ -78,9 +104,19 @@ class ProfileController extends Controller
             'password' => ['required', Password::min(8)->mixedCase()->numbers()->symbols(), 'confirmed'],
         ]);
 
-        $request->user()->update([
+        $user = $request->user();
+        $user->update([
             'password' => Hash::make($validated['password']),
         ]);
+
+        AuditLogger::log(
+            'profile',
+            'changed_password',
+            "{$user->name} ({$user->role->value}) changed own account password.",
+            $user,
+            ['role' => $user->role->value],
+            $user
+        );
 
         return back()->with('success', 'Password updated successfully.');
     }

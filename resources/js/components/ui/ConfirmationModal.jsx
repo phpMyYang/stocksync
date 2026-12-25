@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Check, CheckCircle2, ShieldAlert, X } from 'lucide-react';
+import { usePreferences } from '../../contexts/PreferencesContext';
 
 const ConfirmContext = createContext(null);
 
@@ -40,12 +41,14 @@ export function ConfirmationModal({
     title = 'Confirm Action',
     message = 'Are you sure you want to proceed with this action?',
     confirmLabel = 'Confirm & Proceed',
-    cancelLabel = 'Cancel',
+    cancelLabel,
     tone = 'emerald',
     details = [],
     onConfirm,
     onCancel,
 }) {
+    const { t } = usePreferences();
+    const resolvedCancelLabel = cancelLabel || t('common.cancel');
     const confirmBtnRef = useRef(null);
 
     useEffect(() => {
@@ -114,7 +117,7 @@ export function ConfirmationModal({
                         <button
                             type="button"
                             onClick={onCancel}
-                            aria-label="Close confirmation dialog"
+                            aria-label={t('common.close')}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer shrink-0"
                         >
                             <X className="h-4 w-4" />
@@ -154,7 +157,7 @@ export function ConfirmationModal({
                         className="ss-btn border border-slate-200 bg-white hover:bg-slate-100 text-slate-700"
                     >
                         <X className="h-3.5 w-3.5" />
-                        {cancelLabel}
+                        {resolvedCancelLabel}
                     </button>
                     <button
                         ref={confirmBtnRef}
@@ -195,7 +198,7 @@ export function ConfirmDialogProvider({ children }) {
                 title: options.title || 'Confirm Action',
                 message: options.message || 'Are you sure you want to continue?',
                 confirmLabel: options.confirmLabel || 'Confirm & Proceed',
-                cancelLabel: options.cancelLabel || 'Cancel',
+                cancelLabel: options.cancelLabel || '',
                 tone: options.tone || 'emerald',
                 details: options.details || [],
             });

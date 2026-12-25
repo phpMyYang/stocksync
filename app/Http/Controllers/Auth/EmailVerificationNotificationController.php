@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,6 +45,15 @@ class EmailVerificationNotificationController extends Controller
 
             return $failed;
         }
+
+        AuditLogger::log(
+            'auth',
+            'verification_resent',
+            "Requested a new email verification link for {$userEmail}.",
+            $user,
+            ['email' => $userEmail, 'is_active' => ! $isInactive],
+            $user
+        );
 
         Auth::guard('web')->logout();
         $request->session()->invalidate();

@@ -63,6 +63,7 @@ export const COMMON_TRANSLATIONS = {
         'nav.head.students': 'Student Masterlist',
         'nav.head.free_supplies': 'Free Supply Kits',
         'nav.head.staff': 'Staff & Permissions',
+        'nav.head.activity_logs': 'Activity Logs',
 
         'nav.staff.dashboard': 'Staff Dashboard',
         'nav.staff.shifts': 'My Shift & Logs',
@@ -182,6 +183,7 @@ export const COMMON_TRANSLATIONS = {
         'nav.head.students': 'Masterlist ng Estudyante',
         'nav.head.free_supplies': 'Libreng Supply Kit',
         'nav.head.staff': 'Mga Kawani at Pahintulot',
+        'nav.head.activity_logs': 'Mga Tala ng Aktibidad',
 
         'nav.staff.dashboard': 'Dashboard ng Kawani',
         'nav.staff.shifts': 'Aking Shift at Tala',

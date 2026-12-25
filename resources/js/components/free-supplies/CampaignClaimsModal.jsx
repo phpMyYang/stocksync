@@ -93,7 +93,7 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        aria-label="Close modal"
+                        aria-label={t('common.close')}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
                     >
                         <X className="h-4 w-4" />
@@ -236,6 +236,17 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
                         compact
                     />
                 )}
+
+                <div className="px-5 py-3 border-t border-slate-100 dark:border-emerald-900/50 bg-slate-50/70 flex items-center justify-end shrink-0">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                    >
+                        <X className="h-3.5 w-3.5" />
+                        {t('common.close')}
+                    </button>
+                </div>
             </div>
         </div>
     );

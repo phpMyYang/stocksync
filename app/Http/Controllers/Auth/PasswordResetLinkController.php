@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Rules\Turnstile;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
@@ -39,6 +42,18 @@ class PasswordResetLinkController extends Controller
         }
 
         if ($status === Password::RESET_LINK_SENT) {
+            $email = Str::lower(trim($request->string('email')->toString()));
+            $target = User::query()->where('email', $email)->first();
+
+            AuditLogger::log(
+                'auth',
+                'password_reset_requested',
+                "Requested password reset link for {$email}.",
+                $target,
+                ['email' => $email],
+                $target
+            );
+
             return redirect()
                 ->route('login')
                 ->with('success', __($status));

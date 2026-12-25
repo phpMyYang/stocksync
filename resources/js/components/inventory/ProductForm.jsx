@@ -386,7 +386,7 @@ export default function ProductForm({
                                 className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                             >
                                 <X className="h-3.5 w-3.5" />
-                                {isEdit ? t('head.prod.cancel_edit') : t('head.prod.close_form')}
+                                {isEdit ? t('common.cancel') : t('common.close')}
                             </button>
                         )}
 

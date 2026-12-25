@@ -323,7 +323,7 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                                 className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                             >
                                 <X className="h-3.5 w-3.5" />
-                                {t('head.stu.cancel_edit')}
+                                {t('common.cancel')}
                             </button>
                         )}
                         <button

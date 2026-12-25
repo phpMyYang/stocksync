@@ -285,18 +285,19 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
                         <button
                             type="button"
                             onClick={() => setQuery('')}
-                            aria-label="Clear search query"
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer shrink-0"
+                            aria-label={t('table.clear')}
+                            className="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition cursor-pointer shrink-0"
                         >
-                            <X className="h-4 w-4" />
+                            {t('table.clear')}
                         </button>
                     )}
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-bold uppercase text-slate-500 hover:bg-slate-50 cursor-pointer shrink-0"
+                        aria-label={t('common.close')}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer shrink-0"
                     >
-                        Esc
+                        <X className="h-4 w-4" />
                     </button>
                 </div>
 

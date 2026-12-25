@@ -248,6 +248,14 @@ class StudentController extends Controller
 
         ImportStudentsJob::dispatch($batchId, $storedPath, $syId, $request->user()->id);
 
+        AuditLogger::log(
+            'students',
+            'csv_import_queued',
+            "Queued student CSV import (Batch {$batchId}).",
+            null,
+            ['batch_id' => $batchId, 'school_year_id' => $syId]
+        );
+
         return back()->with('info', "CSV import queued (Batch {$batchId}). Refresh in a few seconds to view results.");
     }
 

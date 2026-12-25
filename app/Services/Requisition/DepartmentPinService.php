@@ -5,6 +5,7 @@ namespace App\Services\Requisition;
 use App\Enums\UserRole;
 use App\Models\Department;
 use App\Models\SystemSetting;
+use App\Services\AuditLogger;
 use App\Services\NotificationCenterService;
 use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Support\Facades\Hash;
@@ -84,6 +85,18 @@ class DepartmentPinService
                     'pin_locked_until' => now()->addMinutes($policy['lockout_minutes']),
                 ]);
 
+                AuditLogger::log(
+                    'departments',
+                    'pin_locked',
+                    "Department PIN locked for {$department->name} ({$department->code}) for {$policy['lockout_minutes']} minutes after {$attempts} failed attempts.",
+                    $department,
+                    [
+                        'department_code' => $department->code,
+                        'attempts' => $attempts,
+                        'lockout_minutes' => $policy['lockout_minutes'],
+                    ]
+                );
+
                 NotificationCenterService::notifyRole(UserRole::HEAD, [
                     'category' => 'requisition',
                     'tone' => 'rose',
@@ -113,6 +126,18 @@ class DepartmentPinService
 
             $department->update(['failed_pin_attempts' => $attempts]);
             $remaining = $policy['max_attempts'] - $attempts;
+
+            AuditLogger::log(
+                'departments',
+                'pin_failed',
+                "Failed Department PIN attempt ({$attempts}/{$policy['max_attempts']}) for {$department->name} ({$department->code}).",
+                $department,
+                [
+                    'department_code' => $department->code,
+                    'attempt' => $attempts,
+                    'max_attempts' => $policy['max_attempts'],
+                ]
+            );
 
             throw ValidationException::withMessages([
                 $errorField => "Invalid Department PIN. {$remaining} ".Str::plural('attempt', $remaining).' remaining before lockout.',

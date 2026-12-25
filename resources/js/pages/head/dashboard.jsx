@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import {
     Activity,
@@ -11,7 +12,9 @@ import {
     Clock,
     Gift,
     ListChecks,
+    ArrowRight,
     Plus,
+    Search,
     ShoppingBag,
     Users,
 } from 'lucide-react';
@@ -40,7 +43,27 @@ export default function HeadDashboard({ analytics = {} }) {
     const campaigns = analytics.campaigns || [];
     const openShifts = analytics.open_shifts || [];
     const staffActivity = analytics.staff_activity || [];
-    const activityPagination = useClientPagination(staffActivity, 5, String(staffActivity.length));
+    const [activitySearch, setActivitySearch] = useState('');
+    const [activityModule, setActivityModule] = useState('');
+    const activityModules = useMemo(
+        () => [...new Set(staffActivity.map((log) => log.module).filter(Boolean))].sort(),
+        [staffActivity]
+    );
+    const filteredActivity = useMemo(() => {
+        const q = activitySearch.trim().toLowerCase();
+        return staffActivity.filter((log) => {
+            if (activityModule && log.module !== activityModule) return false;
+            if (!q) return true;
+            const hay =
+                `${log.user?.name || ''} ${log.module || ''} ${log.action || ''} ${log.description || ''}`.toLowerCase();
+            return hay.includes(q);
+        });
+    }, [staffActivity, activitySearch, activityModule]);
+    const activityPagination = useClientPagination(
+        filteredActivity,
+        5,
+        `${filteredActivity.length}|${activitySearch}|${activityModule}`
+    );
 
     return (
         <AppLayout title="Head Executive Dashboard">
@@ -357,6 +380,15 @@ export default function HeadDashboard({ analytics = {} }) {
                         subtitle={t('head.dash.activity_sub')}
                         tone="emerald"
                         compact
+                        action={
+                            <Link
+                                href="/head/activity-logs"
+                                className="ss-btn-sm border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+                            >
+                                <span>{t('head.dash.activity_view_all')}</span>
+                                <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                        }
                     />
                     <div className="ss-card-body">
                         {staffActivity.length === 0 ? (
@@ -369,37 +401,71 @@ export default function HeadDashboard({ analytics = {} }) {
                             />
                         ) : (
                             <>
-                                <ul className="divide-y divide-slate-100 text-xs">
-                                    {activityPagination.paginatedItems.map((log) => (
-                                        <li
-                                            key={log.id}
-                                            className="py-2 flex flex-wrap justify-between gap-2"
-                                        >
-                                            <span className="min-w-0 flex-1 break-words">
-                                                <strong className="text-slate-900">
-                                                    {log.user?.name}
-                                                </strong>{' '}
-                                                <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-[10px]">
-                                                    {log.module}
-                                                </span>{' '}
-                                                <span className="text-slate-600">
-                                                    {log.description}
-                                                </span>
-                                            </span>
-                                            <span className="font-mono text-[11px] text-slate-400 shrink-0">
-                                                {formatShortDateTime(log.created_at)}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                                <div className="mt-4 rounded-xl border border-emerald-100 dark:border-emerald-900/60 overflow-hidden">
-                                    <ClientPagination
-                                        pagination={activityPagination}
-                                        perPageOptions={[5, 10, 25, 50]}
-                                        itemLabel={t('head.dash.activity_item_label')}
-                                        compact
-                                    />
+                                <div className="flex flex-col sm:flex-row gap-2 mb-3">
+                                    <div className="relative flex-1">
+                                        <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                        <input
+                                            type="text"
+                                            value={activitySearch}
+                                            onChange={(e) => setActivitySearch(e.target.value)}
+                                            placeholder={t('head.dash.activity_search_placeholder')}
+                                            className="ss-input pl-8 py-1.5 text-xs"
+                                        />
+                                    </div>
+                                    <select
+                                        value={activityModule}
+                                        onChange={(e) => setActivityModule(e.target.value)}
+                                        className="ss-input sm:w-44 py-1.5 text-xs"
+                                    >
+                                        <option value="">
+                                            {t('head.dash.activity_all_modules')}
+                                        </option>
+                                        {activityModules.map((mod) => (
+                                            <option key={mod} value={mod}>
+                                                {mod}
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
+                                {filteredActivity.length === 0 ? (
+                                    <p className="py-6 text-center text-xs text-slate-500">
+                                        {t('head.dash.activity_no_match')}
+                                    </p>
+                                ) : (
+                                    <>
+                                        <ul className="divide-y divide-slate-100 text-xs">
+                                            {activityPagination.paginatedItems.map((log) => (
+                                                <li
+                                                    key={log.id}
+                                                    className="py-2 flex flex-wrap justify-between gap-2"
+                                                >
+                                                    <span className="min-w-0 flex-1 break-words">
+                                                        <strong className="text-slate-900">
+                                                            {log.user?.name}
+                                                        </strong>{' '}
+                                                        <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-[10px]">
+                                                            {log.module}
+                                                        </span>{' '}
+                                                        <span className="text-slate-600">
+                                                            {log.description}
+                                                        </span>
+                                                    </span>
+                                                    <span className="font-mono text-[11px] text-slate-400 shrink-0">
+                                                        {formatShortDateTime(log.created_at)}
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                        <div className="mt-4 rounded-xl border border-emerald-100 dark:border-emerald-900/60 overflow-hidden">
+                                            <ClientPagination
+                                                pagination={activityPagination}
+                                                perPageOptions={[5, 10, 25, 50]}
+                                                itemLabel={t('head.dash.activity_item_label')}
+                                                compact
+                                            />
+                                        </div>
+                                    </>
+                                )}
                             </>
                         )}
                     </div>

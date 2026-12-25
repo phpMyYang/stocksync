@@ -267,7 +267,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
                                 {
                                     key: 'edit',
                                     label: editing
-                                        ? t('head.staff.cancel_edit')
+                                        ? t('common.cancel')
                                         : t('head.staff.edit_btn'),
                                     icon: editing ? X : Pencil,
                                     tone: 'blue',
@@ -281,7 +281,7 @@ export default function StaffMemberRow({ member, rowNumber }) {
                                 {
                                     key: 'reset',
                                     label: resetting
-                                        ? t('head.staff.cancel_edit')
+                                        ? t('common.cancel')
                                         : t('admin.acc.reset_pw'),
                                     icon: resetting ? X : KeyRound,
                                     tone: 'default',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -15,18 +16,25 @@ class PasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
-        // 1. STANDARD VALIDATION (Para masalo ng Global Toast at @error tags)
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
-        // 2. UPDATE PASSWORD
-        $request->user()->update([
+        $user = $request->user();
+        $user->update([
             'password' => Hash::make($validated['password']),
         ]);
 
-        // 3. RETURN WITH GENERIC 'SUCCESS' KEY (Para basahin ng Toast)
-        return back()->with('success', 'Password updated successfully!');
+        AuditLogger::log(
+            'profile',
+            'changed_password',
+            "{$user->name} changed own account password.",
+            $user,
+            ['role' => $user->role?->value],
+            $user
+        );
+
+        return back()->with('success', 'Password updated successfully.');
     }
 }

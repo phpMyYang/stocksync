@@ -279,7 +279,7 @@ export default function SchoolYearManagerCard({ schoolYears = [] }) {
                                                     {
                                                         key: 'edit',
                                                         label: isEditing
-                                                            ? t('admin.sy.cancel_edit')
+                                                            ? t('common.cancel')
                                                             : t('admin.sy.edit_action'),
                                                         icon: isEditing ? X : Pencil,
                                                         tone: 'blue',

@@ -16,6 +16,7 @@ use App\Services\Inventory\StockLedgerService;
 use App\Support\PhDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ReleaseStudentKitAction
@@ -104,6 +105,12 @@ class ReleaseStudentKitAction
                 ]);
             }
 
+            // Validate signature payload before touching disk or mutating stock
+            $decodedSignature = null;
+            if ($signatureData !== null && trim($signatureData) !== '') {
+                $decodedSignature = $this->decodeAndValidateSignature($signatureData);
+            }
+
             $receiverName = trim((string) ($receivedByName ?: $student->full_name));
 
             if (! $claim) {
@@ -129,11 +136,6 @@ class ReleaseStudentKitAction
                 }
 
                 $claim->load('items');
-            }
-
-            $signaturePath = $claim->signature_path;
-            if ($signatureData !== null && trim($signatureData) !== '') {
-                $signaturePath = $this->storeSignature($signatureData, $claim->reference_number);
             }
 
             ksort($requestedQtyMap);
@@ -177,6 +179,17 @@ class ReleaseStudentKitAction
                     throw ValidationException::withMessages([
                         'items' => "Insufficient stock for {$pName}. Requested: {$qtyToRelease}, Available: {$avail}. Release partial kit instead.",
                     ]);
+                }
+            }
+
+            // Persist new signature only after all eligibility & stock checks succeed
+            $previousSignaturePath = $claim->signature_path;
+            $signaturePath = $previousSignaturePath;
+            if ($decodedSignature !== null) {
+                $signaturePath = $this->persistPrivateSignature($decodedSignature, $claim->reference_number);
+                if ($previousSignaturePath && $previousSignaturePath !== $signaturePath) {
+                    Storage::disk('local')->delete($previousSignaturePath);
+                    Storage::disk('public')->delete($previousSignaturePath);
                 }
             }
 
@@ -235,7 +248,7 @@ class ReleaseStudentKitAction
         });
     }
 
-    private function storeSignature(string $dataUri, string $refNumber): string
+    private function decodeAndValidateSignature(string $dataUri): string
     {
         if (! preg_match('/^data:image\/png;base64,/', $dataUri)) {
             throw ValidationException::withMessages([
@@ -244,7 +257,7 @@ class ReleaseStudentKitAction
         }
 
         $decoded = base64_decode(substr($dataUri, strpos($dataUri, ',') + 1), true);
-        if ($decoded === false || strlen($decoded) < 100) {
+        if ($decoded === false || strlen($decoded) < 68) {
             throw ValidationException::withMessages([
                 'signature_data' => 'Signature image appears empty or invalid.',
             ]);
@@ -256,8 +269,21 @@ class ReleaseStudentKitAction
             ]);
         }
 
-        $filename = 'signatures/claims/'.strtolower($refNumber).'_'.time().'.png';
-        Storage::disk('public')->put($filename, $decoded);
+        $info = @getimagesizefromstring($decoded);
+        if (! str_starts_with($decoded, "\x89PNG\r\n\x1a\n") || $info === false || ($info[2] ?? null) !== IMAGETYPE_PNG) {
+            throw ValidationException::withMessages([
+                'signature_data' => 'Signature payload must be a valid PNG image.',
+            ]);
+        }
+
+        return $decoded;
+    }
+
+    private function persistPrivateSignature(string $decodedPng, string $refNumber): string
+    {
+        $safeRef = preg_replace('/[^a-z0-9_-]/', '', strtolower($refNumber)) ?: 'clm';
+        $filename = 'signatures/claims/'.$safeRef.'_'.Str::random(16).'.png';
+        Storage::disk('local')->put($filename, $decodedPng);
 
         return $filename;
     }

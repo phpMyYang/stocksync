@@ -239,7 +239,7 @@ export default function PrintableIssuanceSlip({ slip, branding = {}, methodLabel
                             </p>
                             <div className="inline-block rounded border border-slate-300 bg-white px-2 py-1 overflow-hidden">
                                 <img
-                                    src={`/storage/${slip.signature_path}`}
+                                    src={`/media/requisitions/${slip.id}/signature?v=${encodeURIComponent(slip.signature_path)}`}
                                     alt="Receiver signature"
                                     className="h-16 w-auto object-contain bg-white [filter:brightness(1.12)_contrast(1.85)]"
                                 />

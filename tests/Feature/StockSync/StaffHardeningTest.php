@@ -683,6 +683,7 @@ class StaffHardeningTest extends TestCase
             );
 
         // 2c. HTTP release requires signature_data and saves PNG signature + receiver name on student_claims
+        Storage::fake('local');
         Storage::fake('public');
         $this->actingAs($staff)
             ->post('/staff/free-supplies/release', [
@@ -693,7 +694,7 @@ class StaffHardeningTest extends TestCase
             ])
             ->assertSessionHasErrors('signature_data');
 
-        $fakePng = 'data:image/png;base64,'.base64_encode(str_repeat('PNGDATA', 30));
+        $fakePng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
         $this->actingAs($staff)
             ->post('/staff/free-supplies/release', [
                 'campaign_id' => $openCampaign->id,
@@ -711,7 +712,8 @@ class StaffHardeningTest extends TestCase
             ->firstOrFail();
         $this->assertSame('Parent of Maria', $savedClaim->received_by_name);
         $this->assertNotNull($savedClaim->signature_path);
-        Storage::disk('public')->assertExists($savedClaim->signature_path);
+        Storage::disk('local')->assertExists($savedClaim->signature_path);
+        Storage::disk('public')->assertMissing($savedClaim->signature_path);
 
         // 3. Claim is now fully claimed (partial filter returns 0, claimed filter returns 1 with signature_path)
         $this->actingAs($staff)

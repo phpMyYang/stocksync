@@ -22,6 +22,7 @@ use App\Http\Controllers\Head\StockLedgerController;
 use App\Http\Controllers\Head\StudentController;
 use App\Http\Controllers\Head\SupplierController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PrivateMediaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\DepartmentPortalController;
 use App\Http\Controllers\Public\LandingController;
@@ -48,6 +49,12 @@ Route::prefix('request-supplies')->name('portal.requisitions.')->group(function 
 
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
     // Shared Account Settings
+    Route::get('/media/avatar', [PrivateMediaController::class, 'avatar'])->name('media.avatar');
+    Route::get('/media/requisitions/{requisition}/signature', [PrivateMediaController::class, 'requisitionSignature'])
+        ->name('media.requisitions.signature');
+    Route::get('/media/claims/{claim}/signature', [PrivateMediaController::class, 'claimSignature'])
+        ->name('media.claims.signature');
+
     Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile');
     Route::post('/settings/profile', [ProfileController::class, 'update'])
         ->middleware('throttle:profile-update')

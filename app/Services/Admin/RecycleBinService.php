@@ -13,6 +13,7 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Storage;
 
 class RecycleBinService
 {
@@ -121,8 +122,20 @@ class RecycleBinService
 
     public function safeForceDelete(Model $record): bool
     {
+        $productImage = $record instanceof Product ? $record->image_path : null;
+        $userAvatar = $record instanceof User ? ($record->getAttributes()['avatar'] ?? null) : null;
+
         try {
             $record->forceDelete();
+
+            if (is_string($productImage) && $productImage !== '') {
+                Storage::disk('public')->delete($productImage);
+            }
+
+            if (is_string($userAvatar) && $userAvatar !== '') {
+                Storage::disk('local')->delete($userAvatar);
+                Storage::disk('public')->delete($userAvatar);
+            }
 
             return true;
         } catch (QueryException) {

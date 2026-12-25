@@ -341,7 +341,7 @@ export default function IssuanceSlipModal({ slip, branding = {}, onClose }) {
                             <div className="pt-3 mt-2.5 border-t border-dashed border-slate-300 text-center text-[10px] text-slate-500">
                                 <div className="max-w-[200px] mx-auto">
                                     <img
-                                        src={`/storage/${slip.signature_path}`}
+                                        src={`/media/requisitions/${slip.id}/signature?v=${encodeURIComponent(slip.signature_path)}`}
                                         alt={t('staff.req.slip_signature')}
                                         onLoad={measureSlipHeight}
                                         style={{ backgroundColor: '#ffffff' }}

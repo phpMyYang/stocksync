@@ -3,6 +3,7 @@
 namespace Tests\Feature\StockSync;
 
 use App\Enums\UserRole;
+use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -222,5 +223,40 @@ class AuthFlowTest extends TestCase
             ->assertRedirect(route('login'))
             ->assertSessionHas('error');
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_reset_password_email_uses_custom_stocksync_layout_and_branding(): void
+    {
+        SystemSetting::updateOrCreate(
+            ['key' => 'school_name'],
+            ['value' => 'Maria Elena Academy', 'group' => 'branding', 'type' => 'string']
+        );
+
+        $user = User::factory()->create([
+            'name' => 'Juan Head',
+            'email' => 'juan.head@stocksync.local',
+            'role' => UserRole::HEAD,
+            'is_active' => true,
+        ]);
+
+        $mail = (new ResetPassword('sample-reset-token-123'))->toMail($user);
+
+        $this->assertSame('Reset Your Password — Maria Elena Academy | StockSync', $mail->subject);
+        $this->assertSame(['emails.reset-password', 'emails.reset-password-text'], $mail->view);
+        $this->assertStringContainsString('/reset-password/sample-reset-token-123', (string) $mail->actionUrl);
+
+        $html = view($mail->view[0], $mail->viewData)->render();
+        $text = view($mail->view[1], $mail->viewData)->render();
+
+        $this->assertStringContainsString('PASSWORD RESET', $html);
+        $this->assertStringContainsString('Reset your password', $html);
+        $this->assertStringContainsString('Maria Elena Academy', $html);
+        $this->assertStringContainsString('Operations Head', $html);
+        $this->assertStringContainsString('Juan Head', $html);
+        $this->assertStringContainsString('sample-reset-token-123', $html);
+
+        $this->assertStringContainsString('Reset Your Password', $text);
+        $this->assertStringContainsString('Maria Elena Academy', $text);
+        $this->assertStringContainsString('sample-reset-token-123', $text);
     }
 }

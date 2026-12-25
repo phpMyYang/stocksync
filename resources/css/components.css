@@ -1,0 +1,262 @@
+html {
+    scroll-behavior: smooth;
+}
+
+/* Premium System-Wide Scrollbar (Chrome, Edge, Brave, Safari) */
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+    background: #f4faf5;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: rgba(16, 185, 129, 0.34);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+    transition: background-color 0.2s ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(5, 150, 105, 0.68);
+}
+
+*::-webkit-scrollbar-thumb:active {
+    background-color: rgba(4, 120, 87, 0.88);
+}
+
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* Firefox Fallback (preserves Chromium ::-webkit-scrollbar styling) */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(16, 185, 129, 0.45) transparent;
+    }
+
+    html,
+    body {
+        scrollbar-color: rgba(16, 185, 129, 0.45) #f4faf5;
+    }
+}
+
+@layer components {
+    .ss-input {
+        @apply w-full h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed;
+    }
+
+    .ss-input-sm {
+        @apply h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-900 placeholder:text-slate-400 shadow-2xs transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-400;
+    }
+
+    .ss-textarea {
+        @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-400;
+    }
+
+    .ss-file {
+        @apply block w-full h-10 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-600 shadow-2xs transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 file:mr-3 file:h-7 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 file:cursor-pointer cursor-pointer;
+    }
+
+    .ss-btn {
+        @apply inline-flex items-center justify-center gap-1.5 h-10 rounded-xl px-4 text-xs font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .ss-btn-sm {
+        @apply inline-flex items-center justify-center gap-1.5 h-8 rounded-lg px-3 text-xs font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .ss-table-wrap {
+        @apply w-full max-w-full overflow-x-auto rounded-xl border border-emerald-100/90 bg-white shadow-2xs print:overflow-visible print:border-0 print:shadow-none;
+    }
+
+    .ss-table {
+        @apply w-full text-left border-separate border-spacing-0 text-xs;
+    }
+
+    .ss-table thead th {
+        @apply bg-[#f2faf5] px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900/75 border-b border-emerald-200/80 whitespace-nowrap;
+    }
+
+    .ss-table tbody td {
+        @apply px-3 py-3 text-slate-700 border-b border-slate-100 transition-colors;
+        max-width: 26rem;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .ss-table tbody td.ss-td-wide,
+    .ss-table tbody td.ss-td-empty,
+    .ss-table tbody td.ss-sticky-action-td {
+        max-width: none;
+    }
+
+    .ss-table tbody td.ss-td-num,
+    .ss-table tbody td.ss-td-check,
+    .ss-table tbody td.ss-sticky-action-td {
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+
+    .ss-table tbody td.ss-td-nowrap {
+        @apply whitespace-nowrap;
+        max-width: none;
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+
+    .ss-table tbody td.ss-td-nowrap > span,
+    .ss-table tbody td.ss-td-nowrap > div {
+        white-space: nowrap;
+    }
+
+    .ss-table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .ss-table tbody tr:nth-child(even) td {
+        background-color: #fafdfb;
+    }
+
+    .ss-table tbody tr:hover td {
+        background-color: #eefaf2;
+    }
+
+    .ss-table tbody tr.ss-row-selected td {
+        background-color: #e4f6ec;
+    }
+
+    .ss-th-num {
+        @apply w-11 text-center font-mono;
+    }
+
+    .ss-td-num {
+        @apply w-11 text-center font-mono text-[11px] font-semibold text-slate-400 tabular-nums select-none;
+    }
+
+    .ss-th-check,
+    .ss-td-check {
+        @apply w-11 text-center;
+    }
+
+    .ss-td-empty {
+        @apply py-8 text-center text-sm text-slate-500 bg-white;
+    }
+
+    .ss-checkbox {
+        @apply h-4 w-4 rounded border-slate-300 text-emerald-600 accent-emerald-600 focus:ring-2 focus:ring-emerald-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+    }
+
+    .ss-sticky-action-th {
+        @apply sticky right-0 z-20 bg-[#f2faf5] pl-3 pr-3 text-right whitespace-nowrap print:static print:shadow-none;
+        box-shadow:
+            inset 1px 0 0 rgba(167, 243, 208, 0.7),
+            -8px 0 12px -10px rgba(15, 23, 42, 0.14);
+    }
+
+    .ss-sticky-action-td {
+        @apply sticky right-0 z-10 bg-white pl-3 pr-3 text-right whitespace-nowrap print:static print:shadow-none;
+        box-shadow:
+            inset 1px 0 0 rgba(241, 245, 249, 1),
+            -8px 0 12px -10px rgba(15, 23, 42, 0.14);
+    }
+
+    .ss-table tbody tr:nth-child(even) .ss-sticky-action-td {
+        background-color: #fafdfb;
+    }
+
+    .ss-table tbody tr:hover .ss-sticky-action-td {
+        background-color: #eefaf2;
+    }
+
+    .ss-table tbody tr.ss-row-selected .ss-sticky-action-td {
+        background-color: #e4f6ec;
+    }
+
+    .ss-card {
+        @apply min-w-0 rounded-2xl bg-white border border-emerald-100/90 shadow-xs transition-shadow duration-200 hover:shadow-sm print:shadow-none print:border-0;
+    }
+
+    .ss-card-header {
+        @apply flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-emerald-100/80 bg-gradient-to-r from-[#f5fbf7] via-white to-white rounded-t-2xl;
+    }
+
+    .ss-card-body {
+        @apply p-5;
+    }
+
+    .ss-kpi-card {
+        @apply relative min-w-0 overflow-hidden rounded-2xl bg-white border p-5 shadow-xs transition-all duration-200 hover:shadow-md hover:-translate-y-0.5;
+    }
+
+    .ss-money {
+        @apply font-mono tabular-nums whitespace-nowrap;
+    }
+
+    .ss-cell-clamp {
+        @apply line-clamp-2 break-words;
+    }
+
+    .ss-cell-truncate {
+        @apply block max-w-[220px] truncate;
+    }
+}
+
+@keyframes stocksync-shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes stocksync-scan {
+    0%,
+    100% {
+        transform: translateY(-14px);
+        opacity: 0.35;
+    }
+    50% {
+        transform: translateY(14px);
+        opacity: 1;
+    }
+}
+
+@keyframes stocksync-progress-slide {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(260%);
+    }
+}
+
+.skeleton-shimmer {
+    background: linear-gradient(90deg, #e2f5e6 25%, #f4faf5 50%, #e2f5e6 75%);
+    background-size: 200% 100%;
+    animation: stocksync-shimmer 1.4s ease-in-out infinite;
+}
+
+.inventory-scan-line {
+    animation: stocksync-scan 1.3s ease-in-out infinite;
+}
+
+.inventory-progress-bar {
+    animation: stocksync-progress-slide 1.2s ease-in-out infinite;
+}

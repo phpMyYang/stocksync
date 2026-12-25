@@ -28,10 +28,11 @@ class ProductController extends Controller
         $products = Product::query()
             ->with('category:id,name')
             ->when($filters['search'] ?? null, function ($q, $search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('name', 'like', "%{$search}%")
-                        ->orWhere('sku', 'like', "%{$search}%")
-                        ->orWhere('barcode', 'like', "%{$search}%");
+                $like = '%'.addcslashes(trim((string) $search), '%_\\').'%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('sku', 'like', $like)
+                        ->orWhere('barcode', 'like', $like);
                 });
             })
             ->when($filters['category_id'] ?? null, fn ($q, $cat) => $q->where('category_id', $cat))
@@ -178,10 +179,11 @@ class ProductController extends Controller
             ->with('category:id,name')
             ->where('is_active', true)
             ->when($search !== '', function ($q) use ($search) {
-                $q->where(function ($sub) use ($search) {
-                    $sub->where('name', 'like', "%{$search}%")
-                        ->orWhere('sku', 'like', "%{$search}%")
-                        ->orWhere('barcode', 'like', "%{$search}%");
+                $like = '%'.addcslashes($search, '%_\\').'%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('sku', 'like', $like)
+                        ->orWhere('barcode', 'like', $like);
                 });
             })
             ->orderBy('name')

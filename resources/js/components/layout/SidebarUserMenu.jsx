@@ -20,6 +20,10 @@ function getInitials(name = '') {
 export default function SidebarUserMenu({ user, currentUrl = '', collapsed = false, onNavigate }) {
     const [open, setOpen] = useState(false);
     const [avatarFailed, setAvatarFailed] = useState(false);
+
+    useEffect(() => {
+        setAvatarFailed(false);
+    }, [user?.avatar]);
     const menuRef = useRef(null);
     const confirm = useConfirm();
     const { t } = usePreferences();
@@ -166,7 +170,7 @@ export default function SidebarUserMenu({ user, currentUrl = '', collapsed = fal
             >
                 {user.avatar && !avatarFailed ? (
                     <img
-                        src={`/storage/${user.avatar}`}
+                        src={`/media/avatar?v=${encodeURIComponent(user.avatar)}`}
                         alt={user.name}
                         onError={() => setAvatarFailed(true)}
                         className="h-9 w-9 rounded-full object-cover border border-emerald-200 bg-white shrink-0"

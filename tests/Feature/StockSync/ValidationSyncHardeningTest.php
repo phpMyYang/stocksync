@@ -321,7 +321,7 @@ class ValidationSyncHardeningTest extends TestCase
             'quantity_per_student' => 2,
         ]);
 
-        $validPng = 'data:image/png;base64,'.base64_encode(str_repeat('PNGDATA', 30));
+        $validPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
         $oversizedPng = 'data:image/png;base64,'.base64_encode(str_repeat('X', (2 * 1024 * 1024) + 512));
 
         // 1. Free kit release requires received_by_name (min 2 chars)

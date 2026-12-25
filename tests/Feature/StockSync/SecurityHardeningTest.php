@@ -12,6 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
@@ -168,5 +169,26 @@ class SecurityHardeningTest extends TestCase
                 ->has('products.data', 1)
                 ->where('products.data.0.sku', 'PEN-500')
             );
+    }
+
+    public function test_forgot_password_returns_identical_response_for_existing_and_missing_emails(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create([
+            'role' => UserRole::STAFF,
+            'is_active' => true,
+        ]);
+
+        $missingResponse = $this->post('/forgot-password', ['email' => 'nobody@stocksync.local']);
+        $existingResponse = $this->post('/forgot-password', ['email' => $user->email]);
+
+        $missingResponse->assertRedirect(route('login'));
+        $existingResponse->assertRedirect(route('login'));
+
+        $this->assertSame(
+            $missingResponse->getSession()->get('success'),
+            $existingResponse->getSession()->get('success')
+        );
     }
 }

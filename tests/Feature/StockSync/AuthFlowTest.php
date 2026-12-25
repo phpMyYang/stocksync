@@ -126,10 +126,13 @@ class AuthFlowTest extends TestCase
             'is_active' => true,
         ]);
 
+        // Non-existent emails must return the same generic success redirect (anti-email-enumeration)
         $this->from('/forgot-password')
             ->post('/forgot-password', ['email' => 'missing@stocksync.local'])
-            ->assertRedirect('/forgot-password')
-            ->assertSessionHas('error');
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('success');
+
+        Notification::assertNothingSent();
 
         $this->post('/forgot-password', ['email' => $user->email])
             ->assertRedirect(route('login'))

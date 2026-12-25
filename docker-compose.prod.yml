@@ -1,0 +1,88 @@
+x-php-prod: &php-prod
+    build:
+        context: .
+        dockerfile: Dockerfile
+    image: stocksync-php:latest
+    environment:
+        TZ: Asia/Manila
+        PHP_OPCACHE_VALIDATE_TIMESTAMPS: 0
+    restart: unless-stopped
+    working_dir: /var/www/html
+    security_opt:
+        - no-new-privileges:true
+    volumes:
+        - ./:/var/www/html
+    depends_on:
+        mariadb:
+            condition: service_healthy
+    networks:
+        - stocksync_prod_net
+
+services:
+    app:
+        <<: *php-prod
+        container_name: stocksync_app_prod
+
+    nginx:
+        image: nginx:alpine
+        container_name: stocksync_nginx_prod
+        environment:
+            TZ: Asia/Manila
+        restart: unless-stopped
+        security_opt:
+            - no-new-privileges:true
+        ports:
+            - '127.0.0.1:${APP_HTTP_PORT:-8000}:80'
+        volumes:
+            - ./:/var/www/html:ro
+            - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+        depends_on:
+            - app
+        networks:
+            - stocksync_prod_net
+
+    mariadb:
+        image: mariadb:11
+        container_name: stocksync_mariadb_prod
+        restart: unless-stopped
+        security_opt:
+            - no-new-privileges:true
+        environment:
+            TZ: Asia/Manila
+            MARIADB_DATABASE: ${DB_DATABASE:?DB_DATABASE must be set in production .env}
+            MARIADB_USER: ${DB_USERNAME:?DB_USERNAME must be set in production .env}
+            MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in production .env}
+            MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD must be set in production .env}
+        volumes:
+            - mariadb_prod_data:/var/lib/mysql
+        healthcheck:
+            test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        networks:
+            - stocksync_prod_net
+
+    queue-worker:
+        <<: *php-prod
+        container_name: stocksync_queue_prod
+        command: php artisan queue:work --sleep=3 --tries=3 --timeout=90 --max-jobs=500 --max-time=3600
+
+    reverb:
+        <<: *php-prod
+        container_name: stocksync_reverb_prod
+        command: php artisan reverb:start --host=0.0.0.0 --port=8080
+        ports:
+            - '127.0.0.1:${REVERB_BIND_PORT:-8080}:8080'
+
+    scheduler:
+        <<: *php-prod
+        container_name: stocksync_scheduler_prod
+        command: php artisan schedule:work
+
+volumes:
+    mariadb_prod_data:
+
+networks:
+    stocksync_prod_net:
+        driver: bridge

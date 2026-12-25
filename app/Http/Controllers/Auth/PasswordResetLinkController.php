@@ -57,15 +57,18 @@ class PasswordResetLinkController extends Controller
                 ['email' => $email],
                 $target
             );
+        }
 
+        // Return an identical response regardless of whether the email exists or was recently throttled
+        // to prevent account/email enumeration.
+        if (in_array($status, [Password::RESET_LINK_SENT, Password::INVALID_USER, Password::RESET_THROTTLED], true)) {
             return redirect()
                 ->route('login')
-                ->with('success', __($status));
+                ->with('success', 'If an account matches that email address, a password reset link has been sent.');
         }
 
         return back()
             ->withInput($request->only('email'))
-            ->withErrors(['email' => __($status)])
-            ->with('error', __($status));
+            ->with('error', 'Unable to process your password reset request right now. Please try again.');
     }
 }

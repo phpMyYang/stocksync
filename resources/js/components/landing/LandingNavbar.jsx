@@ -30,6 +30,7 @@ export default function LandingNavbar({
     onSelectSection,
 }) {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [logoFailed, setLogoFailed] = useState(false);
     const { t } = usePreferences();
 
     const handleNavClick = (sectionId) => {
@@ -45,10 +46,11 @@ export default function LandingNavbar({
                     onClick={() => handleNavClick('home')}
                     className="flex items-center gap-2 min-w-0"
                 >
-                    {branding.school_logo ? (
+                    {branding.school_logo && !logoFailed ? (
                         <img
                             src={`/storage/${branding.school_logo}`}
                             alt={branding.school_name}
+                            onError={() => setLogoFailed(true)}
                             className="h-8 w-8 rounded-lg object-cover border border-emerald-200 shrink-0"
                         />
                     ) : (

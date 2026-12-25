@@ -4,8 +4,10 @@ namespace Tests\Feature\StockSync;
 
 use App\Enums\UserRole;
 use App\Models\SchoolYear;
+use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ReportsAndAnalyticsTest extends TestCase
@@ -36,5 +38,39 @@ class ReportsAndAnalyticsTest extends TestCase
     {
         $this->get('/')->assertOk();
         $this->get('/request-supplies')->assertOk();
+    }
+
+    public function test_landing_page_omits_fake_contact_fallbacks_and_renders_configured_settings(): void
+    {
+        // When no contact settings are saved, landing page must return nulls instead of placeholder values
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('public/landing')
+                ->where('branding.school_name', 'StockSync Academy')
+                ->where('branding.receipt_header', null)
+                ->where('contact.address', null)
+                ->where('contact.mobile', null)
+                ->where('contact.telephone', null)
+                ->where('contact.email', null)
+                ->where('contact.facebook', null)
+                ->where('contact.instagram', null)
+                ->where('contact.whatsapp', null)
+            );
+
+        // When configured by Admin, landing page reflects exact school details
+        SystemSetting::updateOrCreate(['key' => 'school_name'], ['value' => 'Montalban National High School', 'group' => 'branding', 'type' => 'string']);
+        SystemSetting::updateOrCreate(['key' => 'school_email'], ['value' => 'supply@mnhs.edu.ph', 'group' => 'contact', 'type' => 'string']);
+        SystemSetting::updateOrCreate(['key' => 'school_mobile'], ['value' => '+63 917 888 1234', 'group' => 'contact', 'type' => 'string']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('public/landing')
+                ->where('branding.school_name', 'Montalban National High School')
+                ->where('contact.email', 'supply@mnhs.edu.ph')
+                ->where('contact.mobile', '+63 917 888 1234')
+                ->where('contact.telephone', null)
+            );
     }
 }

@@ -1,4 +1,4 @@
-export const LEGAL_POLICY_VERSION = '2.1';
+export const LEGAL_POLICY_VERSION = '2.2';
 export const LEGAL_CONSENT_STORAGE_KEY = `stocksync_legal_consent_v${LEGAL_POLICY_VERSION}`;
 export const OPEN_LEGAL_MODAL_EVENT = 'stocksync:open-legal-modal';
 
@@ -36,7 +36,7 @@ export function getLegalDocuments(schoolName = 'StockSync Academy') {
             sections: [
                 {
                     heading: '1. Information We Collect',
-                    body: 'StockSync processes only operational data necessary for school supply management: staff/admin account details (name, email, role), student masterlist records (Student ID/LRN, full name, grade level, section) for free supply kit eligibility, department requester names and digital pickup signatures, and security metadata (IP address and browser agent) for audit logs.',
+                    body: 'StockSync processes only operational data necessary for school supply management: staff/admin account details (name, email, contact number, role, and profile avatar), student masterlist records (Student Number, LRN, full name, grade level, section, and strand) for free supply kit eligibility, department requester names and digital pickup/claim signatures for both department requisitions and student kits, and security metadata (IP address and browser agent) for audit logs.',
                 },
                 {
                     heading: '2. Purpose & Strict Limitation',
@@ -44,7 +44,7 @@ export function getLegalDocuments(schoolName = 'StockSync Academy') {
                 },
                 {
                     heading: '3. Data Protection & Security Controls',
-                    body: 'Passwords and PINs are protected using strong cryptographic hashing (Argon2id / bcrypt). Access is isolated via strict Role-Based Access Control (RBAC), dynamic Staff Permission Matrices, and SHA-256 verified database backups.',
+                    body: 'Passwords and PINs are protected using strong cryptographic hashing (Argon2id / bcrypt). Access is isolated via strict Role-Based Access Control (RBAC), dynamic Staff Permission Matrices, private authenticated storage for digital signatures and avatars, and SHA-256 verified database backups.',
                 },
                 {
                     heading: '4. Retention & Data Subject Rights',

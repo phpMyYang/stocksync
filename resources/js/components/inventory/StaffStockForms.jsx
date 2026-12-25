@@ -187,6 +187,7 @@ export default function StaffStockForms({
                                 placeholder={t('staff.stock.supplier_placeholder')}
                                 searchPlaceholder={t('staff.stock.supplier_search')}
                             />
+                            <FieldError message={receiveForm.errors.supplier_id} />
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
@@ -225,11 +226,7 @@ export default function StaffStockForms({
                                     }
                                     className="ss-input font-mono"
                                 />
-                                {receiveForm.errors.unit_cost && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {receiveForm.errors.unit_cost}
-                                    </p>
-                                )}
+                                <FieldError message={receiveForm.errors.unit_cost} />
                             </div>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -337,6 +334,7 @@ export default function StaffStockForms({
                                         options={adjustmentTypeOptions}
                                         placeholder={t('staff.stock.issue_placeholder')}
                                     />
+                                    <FieldError message={adjForm.errors.adjustment_type} />
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                     <div>
@@ -350,6 +348,7 @@ export default function StaffStockForms({
                                             onChange={(val) => adjForm.setData('direction', val)}
                                             options={directionOptions}
                                         />
+                                        <FieldError message={adjForm.errors.direction} />
                                     </div>
                                     <div>
                                         <FieldLabel icon={Hash} required>
@@ -394,6 +393,7 @@ export default function StaffStockForms({
                                         options={adjustmentTypeOptions}
                                         placeholder={t('staff.stock.issue_placeholder')}
                                     />
+                                    <FieldError message={adjForm.errors.adjustment_type} />
                                 </div>
                                 <div>
                                     <FieldLabel icon={Hash} required>
@@ -435,11 +435,7 @@ export default function StaffStockForms({
                                 placeholder={t('staff.stock.reason_placeholder')}
                                 className="ss-textarea resize-none"
                             />
-                            {adjForm.errors.reason && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {adjForm.errors.reason}
-                                </p>
-                            )}
+                            <FieldError message={adjForm.errors.reason} />
                         </div>
                     </div>
 

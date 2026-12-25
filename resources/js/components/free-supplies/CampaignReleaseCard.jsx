@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { Gift, PackageCheck, RotateCcw, StickyNote, User } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import { TableCheckbox } from '../ui/TableUtils';
 import { CardHeader } from '../ui/Card';
 import SignaturePad from '../requisitions/SignaturePad';
@@ -19,6 +20,8 @@ function getStudentDisplayName(student) {
 export default function CampaignReleaseCard({ campaign, student }) {
     const { t } = usePreferences();
     const pageErrors = usePage().props.errors || {};
+    const [hasSubmitted, setHasSubmitted] = useState(false);
+    const cardErrors = hasSubmitted ? pageErrors : {};
 
     const buildInitialQuantities = () => {
         const map = {};
@@ -107,6 +110,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
         });
         if (!ok) return;
 
+        setHasSubmitted(true);
         setSubmitting(true);
         router.post(
             '/staff/free-supplies/release',
@@ -124,6 +128,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
             {
                 preserveScroll: true,
                 onSuccess: () => {
+                    setHasSubmitted(false);
                     setSignatureData('');
                     setSigKey((k) => k + 1);
                     setRemarks('');
@@ -281,6 +286,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                 </tbody>
                             </table>
                         </div>
+                        <FieldError message={cardErrors.items} />
 
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
                             <div className="space-y-3">
@@ -303,11 +309,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                         placeholder={t('staff.free.receiver_placeholder')}
                                         className="ss-input"
                                     />
-                                    {pageErrors.received_by_name && (
-                                        <p className="text-xs text-rose-600 mt-1">
-                                            {pageErrors.received_by_name}
-                                        </p>
-                                    )}
+                                    <FieldError message={cardErrors.received_by_name} />
                                 </div>
 
                                 <div>
@@ -322,20 +324,18 @@ export default function CampaignReleaseCard({ campaign, student }) {
                                         placeholder={t('staff.free.remarks_placeholder')}
                                         className="ss-input"
                                     />
+                                    <FieldError message={cardErrors.remarks} />
                                 </div>
                             </div>
 
                             <div>
                                 <SignaturePad
+                                    required
                                     key={`${campaign.id}-${student.id}-${sigKey}`}
                                     onChange={setSignatureData}
                                 />
-                                {pageErrors.signature_data && (
-                                    <p className="text-xs text-rose-600 mt-1">
-                                        {pageErrors.signature_data}
-                                    </p>
-                                )}
-                                {!signatureData && !pageErrors.signature_data && (
+                                <FieldError message={cardErrors.signature_data} />
+                                {!signatureData && !cardErrors.signature_data && (
                                     <p className="text-[11px] text-amber-600 mt-1">
                                         {t('staff.free.signature_required_hint')}
                                     </p>
@@ -354,7 +354,7 @@ export default function CampaignReleaseCard({ campaign, student }) {
                             </button>
                             <button
                                 type="submit"
-                                disabled={submitting || totalToRelease <= 0 || !signatureData}
+                                disabled={submitting || totalToRelease <= 0}
                                 className="ss-btn bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50"
                             >
                                 <PackageCheck className="h-3.5 w-3.5" />

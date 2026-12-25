@@ -130,11 +130,7 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                             placeholder="2026-0001"
                             className="ss-input font-mono uppercase"
                         />
-                        {form.errors.student_number && (
-                            <p className="text-xs text-rose-600 mt-1">
-                                {form.errors.student_number}
-                            </p>
-                        )}
+                        <FieldError message={form.errors.student_number} />
                     </div>
 
                     <div>
@@ -152,9 +148,7 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                             placeholder="136472180001"
                             className="ss-input font-mono"
                         />
-                        {form.errors.lrn && (
-                            <p className="text-xs text-rose-600 mt-1">{form.errors.lrn}</p>
-                        )}
+                        <FieldError message={form.errors.lrn} />
                     </div>
                 </div>
 
@@ -235,9 +229,7 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                                 <option key={item} value={item} />
                             ))}
                         </datalist>
-                        {form.errors.suffix && (
-                            <p className="text-xs text-rose-600 mt-1">{form.errors.suffix}</p>
-                        )}
+                        <FieldError message={form.errors.suffix} />
                     </div>
                 </div>
 
@@ -288,9 +280,7 @@ export default function StudentFormCard({ student = null, schoolYearId = '', onD
                                 <option key={item} value={item} />
                             ))}
                         </datalist>
-                        {form.errors.strand && (
-                            <p className="text-xs text-rose-600 mt-1">{form.errors.strand}</p>
-                        )}
+                        <FieldError message={form.errors.strand} />
                     </div>
 
                     <div>

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
+import FieldError from '../../components/ui/FieldError';
 import { CardHeader, KpiCard } from '../../components/ui/Card';
 import { ClientPagination } from '../../components/ui/Pagination';
 import useClientPagination from '../../hooks/use-client-pagination';
@@ -232,6 +233,7 @@ export default function AdminDashboard({ health }) {
                                 />
                                 {t('admin.dash.maint_toggle')}
                             </label>
+                            <FieldError message={formErrors.enabled} />
 
                             {data.enabled && (
                                 <label className="flex items-center gap-2 text-xs font-medium text-amber-800 cursor-pointer pl-6">
@@ -264,9 +266,7 @@ export default function AdminDashboard({ health }) {
                                 className="ss-textarea"
                                 placeholder={t('admin.dash.maint_notice_placeholder')}
                             />
-                            {formErrors.message && (
-                                <p className="text-xs text-rose-600 mt-1">{formErrors.message}</p>
-                            )}
+                            <FieldError message={formErrors.message} />
                         </div>
 
                         <button

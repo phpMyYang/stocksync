@@ -3,6 +3,7 @@ import { useForm } from '@inertiajs/react';
 import { CheckCircle2, KeyRound, PenTool, User, X } from 'lucide-react';
 import SignaturePad from './SignaturePad';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import { useConfirm } from '../ui/ConfirmationModal';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
@@ -147,11 +148,7 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                             onChange={(e) => form.setData('received_by_name', e.target.value)}
                             className="ss-input"
                         />
-                        {form.errors.received_by_name && (
-                            <p className="text-xs text-rose-600 mt-1">
-                                {form.errors.received_by_name}
-                            </p>
-                        )}
+                        <FieldError message={form.errors.received_by_name} />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
@@ -203,23 +200,16 @@ export default function ReleaseRequisitionModal({ requisition, onClose }) {
                                 placeholder="••••••"
                                 className="ss-input font-mono tracking-widest"
                             />
-                            {form.errors.access_pin && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {form.errors.access_pin}
-                                </p>
-                            )}
+                            <FieldError message={form.errors.access_pin} />
                         </div>
                     ) : (
                         <div>
                             <SignaturePad
+                                required
                                 key={requisition.id}
                                 onChange={(uri) => form.setData('signature_data', uri)}
                             />
-                            {form.errors.signature_data && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {form.errors.signature_data}
-                                </p>
-                            )}
+                            <FieldError message={form.errors.signature_data} />
                         </div>
                     )}
 

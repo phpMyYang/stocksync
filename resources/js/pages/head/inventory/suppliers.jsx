@@ -170,9 +170,7 @@ export default function SuppliersIndex({ suppliers = null, filters = {} }) {
                                     onChange={(e) => setData('name', e.target.value)}
                                     className="ss-input"
                                 />
-                                {errors.name && (
-                                    <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
-                                )}
+                                <FieldError message={errors.name} />
                             </div>
 
                             <div>

@@ -4,6 +4,7 @@ import { Mail, Send } from 'lucide-react';
 import AuthLayout from '../../layouts/AuthLayout';
 import TurnstileWidget from '../../components/TurnstileWidget';
 import FieldLabel from '../../components/ui/FieldLabel';
+import FieldError from '../../components/ui/FieldError';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
 export default function ForgotPassword({ status = null }) {
@@ -46,16 +47,14 @@ export default function ForgotPassword({ status = null }) {
                         className="ss-input"
                         placeholder="name@stocksync.local"
                     />
-                    {errors.email && <p className="mt-1 text-xs text-rose-600">{errors.email}</p>}
+                    <FieldError message={errors.email} />
                 </div>
 
                 <TurnstileWidget
                     resetKey={captchaReset}
                     onVerify={(token) => setData('cf_turnstile_response', token)}
                 />
-                {errors.cf_turnstile_response && (
-                    <p className="text-xs text-rose-600">{errors.cf_turnstile_response}</p>
-                )}
+                <FieldError message={errors.cf_turnstile_response} />
 
                 <button
                     type="submit"

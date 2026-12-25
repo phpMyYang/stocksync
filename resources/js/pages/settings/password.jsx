@@ -3,6 +3,7 @@ import { useForm } from '@inertiajs/react';
 import { KeyRound, Lock, Save, ShieldCheck } from 'lucide-react';
 import AppLayout from '../../layouts/AppLayout';
 import FieldLabel from '../../components/ui/FieldLabel';
+import FieldError from '../../components/ui/FieldError';
 import { CardHeader } from '../../components/ui/Card';
 import { useConfirm } from '../../components/ui/ConfirmationModal';
 import PasswordStrengthIndicator, {
@@ -62,11 +63,7 @@ export default function PasswordSettings() {
                                 placeholder={t('settings.pw.current_placeholder')}
                                 className="ss-input"
                             />
-                            {errors.current_password && (
-                                <p className="text-xs text-rose-600 mt-1">
-                                    {errors.current_password}
-                                </p>
-                            )}
+                            <FieldError message={errors.current_password} />
                         </div>
 
                         <div>
@@ -81,9 +78,7 @@ export default function PasswordSettings() {
                                 placeholder={t('settings.pw.new_placeholder')}
                                 className="ss-input"
                             />
-                            {errors.password && (
-                                <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
-                            )}
+                            <FieldError message={errors.password} />
                         </div>
 
                         <div>
@@ -98,6 +93,7 @@ export default function PasswordSettings() {
                                 placeholder={t('auth.reset.confirm_placeholder')}
                                 className="ss-input"
                             />
+                            <FieldError message={errors.password_confirmation} />
                         </div>
                     </div>
 

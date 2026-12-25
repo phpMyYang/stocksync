@@ -1,5 +1,6 @@
 import { Banknote, CheckCircle2, ShoppingCart, Trash2, User } from 'lucide-react';
 import FieldLabel from '../ui/FieldLabel';
+import FieldError from '../ui/FieldError';
 import EmptyState from '../ui/EmptyState';
 import { CardHeader } from '../ui/Card';
 import { formatCurrency } from '../../lib/format';
@@ -18,6 +19,7 @@ export default function PosCartPanel({
     onUpdateQty,
     onClearCart,
     onSubmitCheckout,
+    errors = {},
 }) {
     const { t } = usePreferences();
 
@@ -88,6 +90,7 @@ export default function PosCartPanel({
                     />
                 )}
             </div>
+            <FieldError message={errors.items} />
 
             <div className="border-t border-slate-200 pt-3 space-y-3">
                 <div className="flex justify-between gap-2 text-base font-extrabold text-slate-900">
@@ -109,6 +112,7 @@ export default function PosCartPanel({
                         className="ss-input"
                         placeholder={t('pos.cart.buyer_placeholder')}
                     />
+                    <FieldError message={errors.customer_name} />
                 </div>
 
                 <div>
@@ -118,7 +122,7 @@ export default function PosCartPanel({
                     <input
                         type="number"
                         step="0.01"
-                        min="0"
+                        min={cartTotal > 0 ? cartTotal.toFixed(2) : '0'}
                         max="99999999.99"
                         required
                         value={amountTendered}
@@ -126,6 +130,7 @@ export default function PosCartPanel({
                         className="ss-input text-base font-mono font-bold"
                         placeholder="0.00"
                     />
+                    <FieldError message={errors.amount_tendered} />
                     <div className="mt-2 flex flex-wrap gap-1.5">
                         <button
                             type="button"
@@ -158,7 +163,7 @@ export default function PosCartPanel({
 
                 <button
                     type="submit"
-                    disabled={checkingOut || cart.length === 0 || tenderedNum < cartTotal}
+                    disabled={checkingOut || cart.length === 0}
                     className="ss-btn w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
                 >
                     <CheckCircle2 className="h-4 w-4" />

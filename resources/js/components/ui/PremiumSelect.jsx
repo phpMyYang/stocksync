@@ -165,6 +165,7 @@ export default function PremiumSelect({
                 type="text"
                 tabIndex={-1}
                 aria-hidden="true"
+                disabled={disabled}
                 required={required}
                 value={stringValue}
                 onChange={() => {}}

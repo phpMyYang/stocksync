@@ -187,9 +187,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                     placeholder={t('head.dept.name_placeholder')}
                                     className="ss-input"
                                 />
-                                {form.errors.name && (
-                                    <p className="text-xs text-rose-600 mt-1">{form.errors.name}</p>
-                                )}
+                                <FieldError message={form.errors.name} />
                             </div>
 
                             <div>
@@ -210,9 +208,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                     placeholder="REG"
                                     className="ss-input font-mono uppercase"
                                 />
-                                {form.errors.code && (
-                                    <p className="text-xs text-rose-600 mt-1">{form.errors.code}</p>
-                                )}
+                                <FieldError message={form.errors.code} />
                             </div>
 
                             <div>
@@ -271,11 +267,7 @@ export default function DepartmentsIndex({ departments = null, revealedPin = nul
                                         placeholder={t('head.dept.custom_pin_placeholder')}
                                         className="ss-input font-mono tracking-widest"
                                     />
-                                    {form.errors.custom_pin && (
-                                        <p className="text-xs text-rose-600 mt-1">
-                                            {form.errors.custom_pin}
-                                        </p>
-                                    )}
+                                    <FieldError message={form.errors.custom_pin} />
                                 </div>
                             )}
                         </div>

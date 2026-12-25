@@ -4,6 +4,7 @@ namespace App\Services\Realtime;
 
 use App\Events\ForceUserLogoutEvent;
 use App\Events\HeadOperationEvent;
+use App\Events\MaintenanceStatusUpdatedEvent;
 use App\Events\StaffNotificationEvent;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -59,6 +60,21 @@ class RealtimeBroadcaster
     ): void {
         foreach (array_unique(array_filter($userIds)) as $userId) {
             self::forceLogoutUser((string) $userId, $reason);
+        }
+    }
+
+    public static function broadcastMaintenanceStatus(
+        bool $enabled,
+        string $message = 'StockSync is currently under scheduled maintenance. Please try again later.'
+    ): void {
+        try {
+            event(new MaintenanceStatusUpdatedEvent(
+                $enabled,
+                $message,
+                now('Asia/Manila')->toIso8601String()
+            ));
+        } catch (Throwable $e) {
+            Log::warning('Realtime maintenance status broadcast skipped: '.$e->getMessage());
         }
     }
 }

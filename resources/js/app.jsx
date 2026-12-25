@@ -7,6 +7,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { sileo } from 'sileo';
 import LegalConsentModal from './components/legal/LegalConsentModal';
 import GlobalLoadingManager from './components/ui/GlobalLoadingManager';
+import MaintenanceRealtimeListener from './components/ui/MaintenanceRealtimeListener';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import { ConfirmDialogProvider } from './components/ui/ConfirmationModal';
 import { PreferencesProvider } from './contexts/PreferencesContext';
@@ -45,6 +46,12 @@ router.on('invalid', (event) => {
         return;
     }
 
+    if (status === 503) {
+        event.preventDefault();
+        window.location.reload();
+        return;
+    }
+
     if (status >= 500 && !import.meta.env.DEV) {
         event.preventDefault();
         sileo.error({
@@ -71,13 +78,29 @@ createInertiaApp({
         resolvePageComponent(`./pages/${name}.jsx`, import.meta.glob('./pages/**/*.jsx')),
     setup({ el, App, props }) {
         const schoolName = props.initialPage?.props?.schoolName || 'StockSync Academy';
+        const schoolLogo = props.initialPage?.props?.schoolLogo || null;
+        const userRole = props.initialPage?.props?.auth?.user?.role;
+        const dashboardHref =
+            userRole === 'admin'
+                ? '/admin/dashboard'
+                : userRole === 'head'
+                  ? '/head/dashboard'
+                  : userRole === 'staff'
+                    ? '/staff/dashboard'
+                    : null;
 
         createRoot(el).render(
-            <ErrorBoundary>
+            <ErrorBoundary
+                variant="fullscreen"
+                schoolName={schoolName}
+                schoolLogo={schoolLogo}
+                dashboardHref={dashboardHref}
+            >
                 <PreferencesProvider>
                     <ConfirmDialogProvider>
                         <App {...props} />
                         <GlobalLoadingManager schoolName={schoolName} />
+                        <MaintenanceRealtimeListener initialPage={props.initialPage} />
                         <LegalConsentModal schoolName={schoolName} />
                     </ConfirmDialogProvider>
                 </PreferencesProvider>

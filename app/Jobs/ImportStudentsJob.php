@@ -11,6 +11,7 @@ use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
@@ -255,7 +256,8 @@ class ImportStudentsJob implements ShouldQueue
             if (is_resource($handle)) {
                 fclose($handle);
             }
-            $this->writeStatus('failed', ['error' => $e->getMessage()]);
+            Log::error("Student CSV import failed (Batch {$this->batchId}): ".$e->getMessage(), ['exception' => $e]);
+            $this->writeStatus('failed', ['error' => 'An unexpected error occurred while processing the CSV file. Please verify the file format or contact the system administrator.']);
             throw $e;
         } finally {
             Storage::disk('local')->delete($this->csvRelativePath);

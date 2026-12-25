@@ -93,6 +93,7 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
     const [query, setQuery] = useState('');
     const [remoteGroups, setRemoteGroups] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [searchError, setSearchError] = useState('');
     const [activeIndex, setActiveIndex] = useState(0);
     const [recentItems, setRecentItems] = useState([]);
     const inputRef = useRef(null);
@@ -106,6 +107,7 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
         } else {
             setQuery('');
             setRemoteGroups([]);
+            setSearchError('');
             setLoading(false);
         }
     }, [open]);
@@ -115,24 +117,38 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
         const trimmed = query.trim();
         if (trimmed.length < 2) {
             setRemoteGroups([]);
+            setSearchError('');
             setLoading(false);
             return undefined;
         }
 
         const controller = new AbortController();
         setLoading(true);
+        setSearchError('');
         const timer = setTimeout(async () => {
             try {
                 const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, {
                     headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
                     signal: controller.signal,
                 });
-                if (!res.ok) throw new Error('Search request failed');
+                if (res.status === 401) {
+                    window.location.replace('/login');
+                    return;
+                }
+                if (!res.ok) {
+                    throw new Error(res.status === 429 ? 'rate_limit' : 'request_failed');
+                }
                 const json = await res.json();
                 setRemoteGroups(Array.isArray(json.groups) ? json.groups : []);
             } catch (err) {
                 if (err.name !== 'AbortError') {
                     setRemoteGroups([]);
+                    setSearchError(
+                        err?.message === 'rate_limit'
+                            ? 'Search rate limit reached. Please pause briefly and try again.'
+                            : 'Live record search is temporarily unavailable.'
+                    );
                 }
             } finally {
                 if (!controller.signal.aborted) {
@@ -302,6 +318,11 @@ export default function GlobalSearchModal({ open = false, onClose, navItems = []
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-2.5 space-y-3">
+                    {searchError && (
+                        <div className="mx-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+                            {searchError}
+                        </div>
+                    )}
                     {sections.map((section) => (
                         <div key={section.key}>
                             <p className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800/70">

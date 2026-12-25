@@ -8,6 +8,7 @@ use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
@@ -95,12 +96,14 @@ class SystemHealthService
                 'table_count' => (int) ($row->table_count ?? 0),
             ];
         } catch (Throwable $e) {
+            Log::error('System health database check failed: '.$e->getMessage());
+
             return [
                 'connected' => false,
                 'name' => config('database.connections.'.config('database.default').'.database'),
                 'size_mb' => 0,
                 'table_count' => 0,
-                'error' => $e->getMessage(),
+                'error' => app()->isLocal() && config('app.debug') ? $e->getMessage() : 'Unable to query database health metrics.',
             ];
         }
     }

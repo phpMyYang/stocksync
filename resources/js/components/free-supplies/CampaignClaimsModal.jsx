@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Loader2, Search, Users, X } from 'lucide-react';
+import { AlertTriangle, Loader2, RotateCcw, Search, Users, X } from 'lucide-react';
 import { ClientPagination } from '../ui/Pagination';
 import useClientPagination from '../../hooks/use-client-pagination';
 import { triggerInlineSync } from '../../hooks/use-navigation-loading';
@@ -9,6 +9,8 @@ import { usePreferences } from '../../contexts/PreferencesContext';
 export default function CampaignClaimsModal({ campaign, onClose }) {
     const { t, locale } = usePreferences();
     const [loading, setLoading] = useState(false);
+    const [loadError, setLoadError] = useState('');
+    const [reloadTick, setReloadTick] = useState(0);
     const [rows, setRows] = useState([]);
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
@@ -17,18 +19,36 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
         if (!campaign?.id) return undefined;
         let cancelled = false;
         setLoading(true);
+        setLoadError('');
         setSearch('');
         setStatusFilter('all');
 
         fetch(`/head/free-supplies/${campaign.id}/claims`, {
-            headers: { Accept: 'application/json' },
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
         })
-            .then((r) => r.json())
-            .then((json) => {
-                if (!cancelled) setRows(json.rows || []);
+            .then(async (r) => {
+                if (r.status === 401) {
+                    window.location.replace('/login');
+                    return null;
+                }
+                if (!r.ok) {
+                    throw new Error(r.status === 429 ? 'rate_limit' : 'request_failed');
+                }
+                return r.json();
             })
-            .catch(() => {
-                if (!cancelled) setRows([]);
+            .then((json) => {
+                if (!cancelled && json) setRows(json.rows || []);
+            })
+            .catch((err) => {
+                if (!cancelled) {
+                    setRows([]);
+                    setLoadError(
+                        err?.message === 'rate_limit'
+                            ? 'Too many requests. Please wait a moment and try again.'
+                            : 'Unable to load student claim records. Please try again.'
+                    );
+                }
             })
             .finally(() => {
                 if (!cancelled) setLoading(false);
@@ -37,7 +57,7 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
         return () => {
             cancelled = true;
         };
-    }, [campaign?.id]);
+    }, [campaign?.id, reloadTick]);
 
     const handleSearchChange = (value) => {
         setSearch(value);
@@ -139,6 +159,24 @@ export default function CampaignClaimsModal({ campaign, onClose }) {
                             <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
                             <span>Loading student claim records...</span>
                         </div>
+                    ) : loadError ? (
+                        <EmptyState
+                            icon={AlertTriangle}
+                            tone="rose"
+                            compact
+                            title={
+                                locale === 'fil'
+                                    ? 'Hindi ma-load ang mga tala'
+                                    : 'Failed to load records'
+                            }
+                            description={loadError}
+                            action={{
+                                label: locale === 'fil' ? 'Subukan Muli' : 'Retry',
+                                icon: RotateCcw,
+                                variant: 'outline',
+                                onClick: () => setReloadTick((n) => n + 1),
+                            }}
+                        />
                     ) : filtered.length === 0 ? (
                         <EmptyState
                             icon={Users}

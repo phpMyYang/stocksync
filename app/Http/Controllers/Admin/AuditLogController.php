@@ -13,10 +13,13 @@ use App\Support\PhDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class AuditLogController extends Controller
 {
@@ -158,7 +161,27 @@ class AuditLogController extends Controller
             'password.current_password' => 'The password you entered does not match your Admin account password.',
         ]);
 
-        $result = $archiveService->archiveAndPrune($request->user());
+        try {
+            try {
+                $result = $archiveService->archiveAndPrune($request->user());
+            } catch (RuntimeException $e) {
+                Log::error('Audit archive & prune failed: '.$e->getMessage(), ['exception' => $e]);
+
+                return back()->with('error', $e->getMessage());
+            } catch (Throwable $e) {
+                Log::error('Unexpected audit archive & prune failure: '.$e->getMessage(), ['exception' => $e]);
+
+                return back()->with('error', 'Unable to archive audit logs right now. Please check the system logs.');
+            }
+        } catch (RuntimeException $e) {
+            Log::error('Audit archive & prune failed: '.$e->getMessage(), ['exception' => $e]);
+
+            return back()->with('error', $e->getMessage());
+        } catch (Throwable $e) {
+            Log::error('Unexpected audit archive & prune failure: '.$e->getMessage(), ['exception' => $e]);
+
+            return back()->with('error', 'Unable to archive audit logs right now. Please check the system logs.');
+        }
 
         if ($result['archived_count'] === 0) {
             return back()->with(

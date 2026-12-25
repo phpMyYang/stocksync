@@ -45,20 +45,22 @@ class LandingController extends Controller
             ? SchoolYear::query()->where('is_active', true)->value('name')
             : null;
 
+        $clean = static fn (string $key): ?string => ($val = trim((string) $settings->get($key, ''))) !== '' ? $val : null;
+
         return Inertia::render('public/landing', [
             'branding' => [
-                'school_name' => $settings->get('school_name') ?: 'StockSync Academy',
-                'school_logo' => $settings->get('school_logo') ?: null,
-                'receipt_header' => $settings->get('receipt_header') ?: 'Unified School Inventory, POS & Supply Releasing',
+                'school_name' => $clean('school_name') ?? 'StockSync Academy',
+                'school_logo' => $clean('school_logo'),
+                'receipt_header' => $clean('receipt_header'),
             ],
             'contact' => [
-                'address' => $settings->get('school_address') ?: 'Supply & Logistics Office, Main Campus, Rodriguez, Rizal, Philippines',
-                'mobile' => $settings->get('school_mobile') ?: '+63 917 000 0000',
-                'telephone' => $settings->get('school_telephone') ?: '(02) 8123-4567',
-                'email' => $settings->get('school_email') ?: 'supplies@stocksync.local',
-                'facebook' => $settings->get('social_facebook') ?: 'https://facebook.com',
-                'instagram' => $settings->get('social_instagram') ?: 'https://instagram.com',
-                'whatsapp' => $settings->get('social_whatsapp') ?: 'https://wa.me/639170000000',
+                'address' => $clean('school_address'),
+                'mobile' => $clean('school_mobile'),
+                'telephone' => $clean('school_telephone'),
+                'email' => $clean('school_email'),
+                'facebook' => $clean('social_facebook'),
+                'instagram' => $clean('social_instagram'),
+                'whatsapp' => $clean('social_whatsapp'),
             ],
             'activeSchoolYear' => $activeSchoolYear,
             'dashboardUrl' => $dashboardUrl,

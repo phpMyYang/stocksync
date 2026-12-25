@@ -44,16 +44,17 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.preview.c1_meta': 'Barcode scan · Shift cash drawer · PIN voiding',
         'landing.preview.c1_badge': 'Counter Ready',
         'landing.preview.c2_title': 'Department Requisitions',
-        'landing.preview.c2_meta': '6-Digit PIN portal · Partial approval · Signature pad',
+        'landing.preview.c2_meta': '6-Digit PIN portal · Partial approval · PIN o pirma sa pickup',
         'landing.preview.c2_badge': 'Zero Account',
         'landing.preview.c3_title': 'Free Student Supply Kits',
-        'landing.preview.c3_meta': 'Queued CSV masterlist · Grade/section tracker',
+        'landing.preview.c3_meta':
+            'Queued CSV masterlist · Digital signature · Grade/section tracker',
         'landing.preview.c3_badge': 'Double-Claim Lock',
         'landing.preview.c4_title': 'Digital Stock Card Ledger',
         'landing.preview.c4_meta': 'Atomic balances · Code128B labels · Low-stock alerts',
         'landing.preview.c4_badge': 'Real-Time Sync',
         'landing.preview.security': 'Argon2id · Strict RBAC · Immutable Audit Trail',
-        'landing.preview.version': 'v2.1 Ready',
+        'landing.preview.version': 'v2.2 Ready',
 
         // Landing Feature Sections
         'landing.modules.eyebrow': 'Core Modules',
@@ -68,13 +69,13 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
             'Every stock-in, sale, adjustment, and release writes atomically to a concurrency-safe ledger with printable Code128B barcode sheets.',
         'landing.modules.m3_title': 'PIN-Protected Department Portal',
         'landing.modules.m3_desc':
-            'Offices submit supply requests using a 6-digit Department PIN—no user accounts needed—with live Reference # tracking and signature-verified pickup.',
+            'Offices submit supply requests using a 6-digit Department PIN—no user accounts needed—with live Reference # tracking and PIN or signature-verified pickup.',
         'landing.modules.m4_title': 'Free Student Kits & Double-Claim Lock',
         'landing.modules.m4_desc':
-            'Import students via queued CSV with duplicate detection, track completion per grade/section, and prevent duplicate kit claims automatically.',
+            'Import students (Student Number, LRN & strand) via queued CSV with duplicate detection, capture digital claim signatures, and enforce Double-Claim Locks within scheduled campaign windows.',
         'landing.modules.m5_title': 'Executive Dashboards & Live Monitor',
         'landing.modules.m5_desc':
-            'Real-time Reverb alerts for low stock, pending approvals, closed shifts, and live counter activity across the entire campus.',
+            'Real-time Reverb notifications, persistent alert bell, operational activity logs, and live monitoring for low stock, pending approvals, and closed shifts.',
         'landing.modules.m6_title': 'School-Branded Reports & CSV Exports',
         'landing.modules.m6_desc':
             'Generate printable A4 reports and instant CSV downloads for POS sales, inventory valuation, stock ledger, requisitions, and free supply campaigns.',
@@ -84,7 +85,7 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.workflow.step': 'STEP',
         'landing.workflow.s1_title': 'Receive & Classify Stock',
         'landing.workflow.s1_detail':
-            'Tag items cleanly into School Supplies for Sale, Office Supplies, or Free Student Kits with automated SKU/barcode generation.',
+            'Tag items cleanly into School Supplies for Sale, Office Supplies, or Free Student Kits with structured SKU tagging and auto-generated Code128B barcodes.',
         'landing.workflow.s2_title': 'Sell, Approve & Release',
         'landing.workflow.s2_detail':
             'Process counter sales on POS, review PIN-submitted department requests, and release student kits with real-time stock deductions.',
@@ -96,16 +97,17 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.roles.title': 'Clear boundaries for every user',
         'landing.roles.r1': 'System Admin',
         'landing.roles.r1_p1': 'System health, school year rollover & branding',
-        'landing.roles.r1_p2': 'SHA-256 database backups & one-click restore',
-        'landing.roles.r1_p3': 'Immutable audit logs, Recycle Bin & maintenance mode',
+        'landing.roles.r1_p2': 'SHA-256 verified backups, SQL upload & guarded restore',
+        'landing.roles.r1_p3': 'Audit trail archiving, Recycle Bin, failed jobs & maintenance mode',
         'landing.roles.r2': 'Operations Head',
         'landing.roles.r2_p1': 'Master catalog, stock adjustments & POS shift verification',
-        'landing.roles.r2_p2': 'Department PIN management & requisition approvals',
-        'landing.roles.r2_p3': 'Live Staff Permission Matrix, analytics & reports',
+        'landing.roles.r2_p2':
+            'Department PINs, requisitions, student masterlist & free kit campaigns',
+        'landing.roles.r2_p3': 'Live Staff Permission Matrix, activity logs, analytics & reports',
         'landing.roles.r3': 'Counter Staff',
         'landing.roles.r3_p1': 'Dynamic workspace controlled live by Head permissions',
         'landing.roles.r3_p2': 'POS counter, stock-in receiving & shift transaction logs',
-        'landing.roles.r3_p3': 'Verified department releasing & student kit claims',
+        'landing.roles.r3_p3': 'Walk-in/verified dept releasing & signed student kit claims',
         'landing.roles.r4': 'Department Reps',
         'landing.roles.r4_p1': 'Zero account setup — access via 6-digit Department PIN',
         'landing.roles.r4_p2': 'Browse active office supplies with clear availability tags',
@@ -131,7 +133,7 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.faq.q4':
             'How does StockSync prevent duplicate claims during Free Student Supplies distribution?',
         'landing.faq.a4':
-            'Every campaign enforces a database-backed Double-Claim Lock per student per campaign. Staff can release full or partial kits, and once a student’s entitled items are completely issued, further release attempts are automatically blocked.',
+            'Every campaign enforces a database-backed Double-Claim Lock per student within its active schedule window. Staff can release full or partial kits with required student or guardian digital signature capture, and once entitled items are completely issued, further release attempts are automatically blocked.',
         'landing.faq.q5':
             'Can Counter Staff void a POS receipt or edit product prices on their own?',
         'landing.faq.a5':
@@ -139,7 +141,7 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.faq.q6':
             'How are student records, digital signatures, and transaction logs protected?',
         'landing.faq.a6':
-            'StockSync follows RA 10173 (Philippine Data Privacy Act) principles with Argon2id/bcrypt credential hashing, strict role-based access control, immutable audit trails, and SHA-256 verified database backups.',
+            'StockSync follows RA 10173 (Philippine Data Privacy Act) principles with Argon2id/bcrypt credential hashing, strict role-based access control, private authenticated storage for digital signatures and avatars, CSV formula-injection sanitization, immutable audit trails, and SHA-256 verified database backups.',
 
         // Landing Footer
         'landing.footer.powered': 'Powered by StockSync v2',
@@ -158,6 +160,9 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.footer.follow_us': 'Follow Us',
         'landing.footer.open_dashboard': 'Open Dashboard →',
         'landing.footer.staff_login': 'Staff / Admin Login →',
+        'landing.footer.contact_fallback':
+            'Coordinate directly with your Campus Supply & Logistics Office for official contact details.',
+        'landing.footer.access_heading': 'Workspace Access',
 
         // Auth Pages
         'auth.login.head': 'Sign In',
@@ -353,13 +358,14 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.preview.c2_meta': '6-Digit PIN portal · Partial approval · Signature pad',
         'landing.preview.c2_badge': 'Walang Account',
         'landing.preview.c3_title': 'Libreng Supply Kit ng Estudyante',
-        'landing.preview.c3_meta': 'Queued CSV masterlist · Tracker bawat baitang/seksyon',
+        'landing.preview.c3_meta':
+            'Queued CSV masterlist · Digital signature · Tracker bawat baitang/seksyon',
         'landing.preview.c3_badge': 'Double-Claim Lock',
         'landing.preview.c4_title': 'Digital Stock Card Ledger',
         'landing.preview.c4_meta': 'Tumpak na balanse · Code128B label · Low-stock alert',
         'landing.preview.c4_badge': 'Real-Time Sync',
         'landing.preview.security': 'Argon2id · Mahigpit na RBAC · Immutable Audit Trail',
-        'landing.preview.version': 'Handa sa v2.1',
+        'landing.preview.version': 'Handa sa v2.2',
 
         // Landing Feature Sections
         'landing.modules.eyebrow': 'Mga Pangunahing Module',
@@ -374,13 +380,13 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
             'Bawat stock-in, benta, adjustment, at paglabas ng gamit ay naitatala sa concurrency-safe ledger na may napi-print na Code128B barcode.',
         'landing.modules.m3_title': 'PIN-Protected na Portal ng Departamento',
         'landing.modules.m3_desc':
-            'Makakapag-request ang mga opisina gamit lang ang 6-digit Department PIN—hindi kailangan ng account—may live Reference # tracker at pirma sa pickup.',
+            'Makakapag-request ang mga opisina gamit lang ang 6-digit Department PIN—hindi kailangan ng account—may live Reference # tracker at beripikasyon gamit ang PIN o pirma sa pickup.',
         'landing.modules.m4_title': 'Libreng Student Kits at Double-Claim Lock',
         'landing.modules.m4_desc':
-            'Mag-import ng estudyante gamit ang queued CSV na may duplicate check, subaybayan bawat baitang/seksyon, at awtomatikong pigilan ang dobleng pagkuha.',
+            'Mag-import ng estudyante (Student Number, LRN at strand) gamit ang queued CSV na may duplicate check, kumuha ng digital signature sa pag-claim, at ipatupad ang Double-Claim Lock sa iskedyul ng kampanya.',
         'landing.modules.m5_title': 'Executive Dashboard at Live Monitor',
         'landing.modules.m5_desc':
-            'Real-time na Reverb alerts para sa low stock, nakabinbing aprubasyon, saradong shift, at aktibidad sa counter sa buong campus.',
+            'Real-time na Reverb notifications, persistent notification bell, operational activity logs, at live monitoring para sa low stock, nakabinbing aprubasyon, at saradong shift.',
         'landing.modules.m6_title': 'Mga Ulat ng Paaralan at CSV Export',
         'landing.modules.m6_desc':
             'Gumawa ng napi-print na A4 report at instant CSV download para sa POS sales, halaga ng imbentaryo, stock ledger, requisitions, at libreng kits.',
@@ -390,7 +396,7 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.workflow.step': 'HAKBANG',
         'landing.workflow.s1_title': 'Tanggapin at Uriin ang Stock',
         'landing.workflow.s1_detail':
-            'I-tag nang malinaw ang mga produkto bilang School Supplies for Sale, Office Supplies, o Free Student Kits na may awtomatikong SKU/barcode.',
+            'I-tag nang malinaw ang mga produkto bilang School Supplies for Sale, Office Supplies, o Free Student Kits na may maayos na SKU at auto-generated na Code128B barcode.',
         'landing.workflow.s2_title': 'Magbenta, Mag-apruba at Maglabas',
         'landing.workflow.s2_detail':
             'Magproseso ng benta sa POS, suriin ang mga PIN-submitted request ng departamento, at maglabas ng student kits na may real-time stock deduction.',
@@ -402,16 +408,19 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.roles.title': 'Malinaw na hangganan para sa bawat user',
         'landing.roles.r1': 'System Admin',
         'landing.roles.r1_p1': 'Kalusugan ng sistema, school year rollover at branding',
-        'landing.roles.r1_p2': 'SHA-256 database backups at mabilisang restore',
-        'landing.roles.r1_p3': 'Immutable audit logs, Recycle Bin at maintenance mode',
+        'landing.roles.r1_p2': 'SHA-256 verified backups, SQL upload at kumpirmadong restore',
+        'landing.roles.r1_p3':
+            'Pag-archive ng audit trail, Recycle Bin, failed jobs at maintenance mode',
         'landing.roles.r2': 'Operations Head',
         'landing.roles.r2_p1': 'Master katalogo, stock adjustments at beripikasyon ng POS shift',
-        'landing.roles.r2_p2': 'Pamamahala ng Department PIN at aprubasyon ng requisition',
-        'landing.roles.r2_p3': 'Live Staff Permission Matrix, analitiks at mga ulat',
+        'landing.roles.r2_p2':
+            'Department PIN, requisition, student masterlist at free kit campaigns',
+        'landing.roles.r2_p3': 'Live Staff Permission Matrix, activity logs, analitiks at mga ulat',
         'landing.roles.r3': 'Counter Staff',
         'landing.roles.r3_p1': 'Dynamic workspace na kontrolado nang live ng Operations Head',
         'landing.roles.r3_p2': 'POS counter, pagtanggap ng stock-in at mga shift log',
-        'landing.roles.r3_p3': 'Beripikadong paglabas sa departamento at pag-claim ng student kit',
+        'landing.roles.r3_p3':
+            'Walk-in/beripikadong release sa dept at pirmadong student kit claim',
         'landing.roles.r4': 'Kinatawan ng Departamento',
         'landing.roles.r4_p1': 'Walang setup ng account — gamit lang ang 6-digit Department PIN',
         'landing.roles.r4_p2': 'Tingnan ang mga aktibong office supplies na may availability tag',
@@ -437,7 +446,7 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.faq.q4':
             'Paano pinipigilan ng StockSync ang dobleng pag-claim sa pamamahagi ng Libreng Supply Kit?',
         'landing.faq.a4':
-            'Bawat kampanya ay may Double-Claim Lock sa database bawat estudyante. Maaaring maglabas ng partial o kumpletong kit ang staff, at kapag kumpleto na ang nakuha, awtomatikong hinaharangan ang karagdagang paglabas.',
+            'Bawat kampanya ay may Double-Claim Lock sa database bawat estudyante sa loob ng itinakdang iskedyul. Maaaring maglabas ng partial o kumpletong kit ang staff nang may required na digital signature ng estudyante o guardian, at awtomatikong hinaharangan ang dobleng pagkuha.',
         'landing.faq.q5':
             'Maaari bang mag-void ng POS receipt o magbago ng presyo ang Counter Staff nang mag-isa?',
         'landing.faq.a5':
@@ -445,7 +454,7 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.faq.q6':
             'Paano pinoprotektahan ang talaan ng mga estudyante, digital signatures, at transaction logs?',
         'landing.faq.a6':
-            'Sumusunod ang StockSync sa RA 10173 (Data Privacy Act) na may Argon2id/bcrypt password hashing, mahigpit na role-based access, immutable audit trail, at SHA-256 verified database backups.',
+            'Sumusunod ang StockSync sa RA 10173 (Data Privacy Act) na may Argon2id/bcrypt password hashing, mahigpit na role-based access, pribadong authenticated storage para sa digital signatures at avatars, CSV formula-injection sanitization, immutable audit trail, at SHA-256 verified database backups.',
 
         // Landing Footer
         'landing.footer.powered': 'Pinapagana ng StockSync v2',
@@ -464,6 +473,9 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'landing.footer.follow_us': 'Sundan Kami',
         'landing.footer.open_dashboard': 'Buksan ang Dashboard →',
         'landing.footer.staff_login': 'Login ng Staff / Admin →',
+        'landing.footer.contact_fallback':
+            'Makipag-ugnayan nang direkta sa inyong Campus Supply & Logistics Office para sa opisyal na detalye.',
+        'landing.footer.access_heading': 'Access sa Workspace',
 
         // Auth Pages
         'auth.login.head': 'Mag-sign In',

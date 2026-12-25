@@ -18,16 +18,21 @@ use App\Models\Requisition;
 use App\Models\RequisitionItem;
 use App\Models\SchoolYear;
 use App\Models\User;
+use App\Services\Admin\DatabaseBackupService;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Mockery;
+use RuntimeException;
 use Tests\TestCase;
 
 class AuditLogsCoverageTest extends TestCase
@@ -423,6 +428,65 @@ class AuditLogsCoverageTest extends TestCase
             'user_id' => $head->id,
             'module' => 'reports',
             'action' => 'exported_activity_logs_csv',
+        ]);
+    }
+
+    public function test_failure_and_mid_session_edge_case_logs_are_recorded(): void
+    {
+        $head = User::factory()->create(['role' => UserRole::HEAD, 'is_active' => true]);
+        $sy = SchoolYear::create([
+            'name' => 'SY 2026-2027',
+            'starts_at' => '2026-06-01',
+            'ends_at' => '2027-05-31',
+            'is_active' => true,
+            'is_archived' => false,
+        ]);
+
+        // 1. Failed student CSV import (missing required columns) logs csv_import_failed
+        $batchId = 'test_fail_'.now()->format('His');
+        $csvPath = "imports/students_{$batchId}.csv";
+        Storage::disk('local')->put($csvPath, "bad_col_a,bad_col_b\n1,2\n");
+
+        try {
+            (new ImportStudentsJob($batchId, $csvPath, $sy->id, $head->id))->handle();
+        } finally {
+            $statusPath = storage_path("app/imports/reports/status_{$batchId}.json");
+            if (File::exists($statusPath)) {
+                File::delete($statusPath);
+            }
+        }
+
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $head->id,
+            'module' => 'students',
+            'action' => 'csv_import_failed',
+        ]);
+
+        // 2. Failed scheduled auto-backup logs scheduled_auto_backup_failed
+        $mockBackup = Mockery::mock(DatabaseBackupService::class);
+        $mockBackup->shouldReceive('createBackup')
+            ->once()
+            ->with('auto_backup')
+            ->andThrow(new RuntimeException('Simulated mysqldump lock timeout'));
+        $this->app->instance(DatabaseBackupService::class, $mockBackup);
+
+        $exitCode = Artisan::call('stocksync:auto-backup');
+        $this->assertSame(1, $exitCode);
+        $this->assertDatabaseHas('activity_logs', [
+            'module' => 'database_backup',
+            'action' => 'scheduled_auto_backup_failed',
+        ]);
+
+        // 3. Mid-session kick on inactive user logs session_revoked_inactive
+        $inactiveStaff = User::factory()->create(['role' => UserRole::STAFF, 'is_active' => false]);
+        $this->actingAs($inactiveStaff)
+            ->get('/notifications')
+            ->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('activity_logs', [
+            'user_id' => $inactiveStaff->id,
+            'module' => 'auth',
+            'action' => 'session_revoked_inactive',
         ]);
     }
 }

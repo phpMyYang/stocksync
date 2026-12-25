@@ -35,6 +35,18 @@ class AutoBackupDatabaseCommand extends Command
 
             return self::SUCCESS;
         } catch (Throwable $e) {
+            try {
+                AuditLogger::log(
+                    'database_backup',
+                    'scheduled_auto_backup_failed',
+                    'Scheduled auto-backup failed: '.Str::limit($e->getMessage(), 200),
+                    null,
+                    ['keep' => $keep, 'error' => Str::limit($e->getMessage(), 500)]
+                );
+            } catch (Throwable) {
+                // Ignore audit logging failure if DB connection itself is unavailable
+            }
+
             $this->error($e->getMessage());
 
             return self::FAILURE;

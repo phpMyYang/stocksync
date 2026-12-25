@@ -30,9 +30,16 @@ class VoidPosSaleAction
         User $requester
     ): PosSale {
         $throttleKey = 'pos-override-pin:'.$requester->id.'|'.request()->ip();
+        $headThrottleKey = 'pos-override-pin-head:'.$headId;
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
+        $staffLocked = RateLimiter::tooManyAttempts($throttleKey, 5);
+        $headLocked = RateLimiter::tooManyAttempts($headThrottleKey, 10);
+
+        if ($staffLocked || $headLocked) {
+            $seconds = max(
+                $staffLocked ? RateLimiter::availableIn($throttleKey) : 0,
+                $headLocked ? RateLimiter::availableIn($headThrottleKey) : 0
+            );
 
             AuditLogger::log(
                 'pos',
@@ -42,6 +49,7 @@ class VoidPosSaleAction
                 [
                     'sale_id' => $saleId,
                     'head_id' => $headId,
+                    'scope' => $headLocked ? 'head_target' : 'staff_ip',
                     'retry_after_seconds' => $seconds,
                 ],
                 $requester
@@ -61,6 +69,7 @@ class VoidPosSaleAction
 
         if (! $head || ! $head->override_pin || ! Hash::check($overridePin, $head->override_pin)) {
             RateLimiter::hit($throttleKey, 300);
+            RateLimiter::hit($headThrottleKey, 300);
             $attempts = RateLimiter::attempts($throttleKey);
 
             AuditLogger::log(
@@ -72,6 +81,7 @@ class VoidPosSaleAction
                     'sale_id' => $saleId,
                     'head_id' => $headId,
                     'attempt' => $attempts,
+                    'head_attempts' => RateLimiter::attempts($headThrottleKey),
                 ],
                 $requester
             );
@@ -82,6 +92,7 @@ class VoidPosSaleAction
         }
 
         RateLimiter::clear($throttleKey);
+        RateLimiter::clear($headThrottleKey);
 
         return $this->performVoid($saleId, $reason, $requester, $head);
     }

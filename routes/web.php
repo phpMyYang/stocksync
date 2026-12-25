@@ -38,25 +38,31 @@ Route::get('/', [LandingController::class, 'index'])->name('home');
 
 // PUBLIC PIN-PROTECTED DEPARTMENT REQUISITION PORTAL (No User Account Required)
 Route::prefix('request-supplies')->name('portal.requisitions.')->group(function () {
-    Route::get('/', [DepartmentPortalController::class, 'index'])->name('index');
+    Route::get('/', [DepartmentPortalController::class, 'index'])
+        ->middleware('throttle:portal-track')
+        ->name('index');
     Route::post('/', [DepartmentPortalController::class, 'store'])
-        ->middleware('throttle:15,1')
+        ->middleware('throttle:portal-submit')
         ->name('store');
 });
 
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
     // Shared Account Settings
     Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile');
-    Route::post('/settings/profile', [ProfileController::class, 'update'])->name('settings.profile.update');
+    Route::post('/settings/profile', [ProfileController::class, 'update'])
+        ->middleware('throttle:profile-update')
+        ->name('settings.profile.update');
     Route::get('/settings/password', [ProfileController::class, 'editPassword'])->name('settings.password');
-    Route::put('/settings/password', [ProfileController::class, 'updatePassword'])->name('settings.password.update');
+    Route::put('/settings/password', [ProfileController::class, 'updatePassword'])
+        ->middleware('throttle:account-security')
+        ->name('settings.password.update');
     Route::get('/help-center', fn () => Inertia::render('help-center/index'))->name('help-center');
-    Route::get('/api/search', GlobalSearchController::class)->middleware('throttle:60,1')->name('workspace.search');
+    Route::get('/api/search', GlobalSearchController::class)->middleware('throttle:workspace-search')->name('workspace.search');
     Route::get('/notifications', [NotificationController::class, 'page'])->name('notifications.index');
-    Route::get('/api/notifications', [NotificationController::class, 'index'])->middleware('throttle:90,1')->name('workspace.notifications.index');
-    Route::post('/api/notifications/{notification}/read', [NotificationController::class, 'markRead'])->middleware('throttle:90,1')->name('workspace.notifications.read');
-    Route::post('/api/notifications/{notification}/unread', [NotificationController::class, 'markUnread'])->middleware('throttle:90,1')->name('workspace.notifications.unread');
-    Route::post('/api/notifications/read-all', [NotificationController::class, 'markAllRead'])->middleware('throttle:60,1')->name('workspace.notifications.read-all');
+    Route::get('/api/notifications', [NotificationController::class, 'index'])->middleware('throttle:workspace-notifications')->name('workspace.notifications.index');
+    Route::post('/api/notifications/{notification}/read', [NotificationController::class, 'markRead'])->middleware('throttle:workspace-notifications')->name('workspace.notifications.read');
+    Route::post('/api/notifications/{notification}/unread', [NotificationController::class, 'markUnread'])->middleware('throttle:workspace-notifications')->name('workspace.notifications.unread');
+    Route::post('/api/notifications/read-all', [NotificationController::class, 'markAllRead'])->middleware('throttle:workspace-notifications-bulk')->name('workspace.notifications.read-all');
 
     // ADMIN ONLY (System Maintainer — Technical Maintenance, Security & Recovery)
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
@@ -88,15 +94,25 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         Route::delete('/school-years/{schoolYear}', [SettingsController::class, 'destroySchoolYear'])->name('school-years.destroy');
 
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
-        Route::get('/audit-logs/export-csv', [AuditLogController::class, 'exportCsv'])->name('audit-logs.export-csv');
-        Route::post('/audit-logs/archive-prune', [AuditLogController::class, 'archiveAndPrune'])->name('audit-logs.archive-prune');
+        Route::get('/audit-logs/export-csv', [AuditLogController::class, 'exportCsv'])
+            ->middleware('throttle:heavy-export')
+            ->name('audit-logs.export-csv');
+        Route::post('/audit-logs/archive-prune', [AuditLogController::class, 'archiveAndPrune'])
+            ->middleware('throttle:account-security')
+            ->name('audit-logs.archive-prune');
         Route::get('/audit-logs/archives/{filename}/download', [AuditLogController::class, 'downloadArchive'])->name('audit-logs.archives.download');
 
         Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
-        Route::post('/backups', [BackupController::class, 'store'])->name('backups.store');
-        Route::post('/backups/upload', [BackupController::class, 'upload'])->name('backups.upload');
+        Route::post('/backups', [BackupController::class, 'store'])
+            ->middleware('throttle:admin-backup-ops')
+            ->name('backups.store');
+        Route::post('/backups/upload', [BackupController::class, 'upload'])
+            ->middleware('throttle:admin-backup-ops')
+            ->name('backups.upload');
         Route::get('/backups/{filename}/download', [BackupController::class, 'download'])->name('backups.download');
-        Route::post('/backups/{filename}/restore', [BackupController::class, 'restore'])->name('backups.restore');
+        Route::post('/backups/{filename}/restore', [BackupController::class, 'restore'])
+            ->middleware('throttle:admin-backup-ops')
+            ->name('backups.restore');
         Route::delete('/backups/{filename}', [BackupController::class, 'destroy'])->name('backups.destroy');
 
         Route::get('/recycle-bin', [RecycleBinController::class, 'index'])->name('recycle-bin.index');
@@ -114,7 +130,9 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         Route::get('/dashboard', [HeadDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('/reports/export-csv', [ReportController::class, 'exportCsv'])->name('reports.export-csv');
+        Route::get('/reports/export-csv', [ReportController::class, 'exportCsv'])
+            ->middleware('throttle:heavy-export')
+            ->name('reports.export-csv');
 
         Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
         Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
@@ -128,7 +146,9 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         Route::delete('/staff/{staff}', [StaffController::class, 'destroy'])->name('staff.destroy');
 
         Route::get('/activity-logs', [HeadActivityLogController::class, 'index'])->name('activity-logs.index');
-        Route::get('/activity-logs/export-csv', [HeadActivityLogController::class, 'exportCsv'])->name('activity-logs.export-csv');
+        Route::get('/activity-logs/export-csv', [HeadActivityLogController::class, 'exportCsv'])
+            ->middleware('throttle:heavy-export')
+            ->name('activity-logs.export-csv');
 
         Route::prefix('inventory')->name('inventory.')->group(function () {
             Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
@@ -160,7 +180,9 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             Route::get('/', [PosOversightController::class, 'index'])->name('index');
             Route::post('/shifts/{shift}/verify', [PosOversightController::class, 'verifyShift'])->name('shifts.verify');
             Route::post('/void-requests/{voidRequest}/review', [PosOversightController::class, 'reviewVoid'])->name('voids.review');
-            Route::put('/override-pin', [PosOversightController::class, 'updateOverridePin'])->name('override-pin.update');
+            Route::put('/override-pin', [PosOversightController::class, 'updateOverridePin'])
+                ->middleware('throttle:account-security')
+                ->name('override-pin.update');
         });
 
         Route::prefix('departments')->name('departments.')->group(function () {
@@ -183,9 +205,13 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             Route::post('/bulk-archive', [StudentController::class, 'bulkDestroy'])->name('bulk-destroy');
             Route::put('/{student}', [StudentController::class, 'update'])->name('update');
             Route::delete('/{student}', [StudentController::class, 'destroy'])->name('destroy');
-            Route::post('/import', [StudentController::class, 'importCsv'])->name('import');
+            Route::post('/import', [StudentController::class, 'importCsv'])
+                ->middleware('throttle:heavy-import')
+                ->name('import');
             Route::get('/template', [StudentController::class, 'downloadTemplate'])->name('template');
-            Route::get('/export-csv', [StudentController::class, 'exportCsv'])->name('export-csv');
+            Route::get('/export-csv', [StudentController::class, 'exportCsv'])
+                ->middleware('throttle:heavy-export')
+                ->name('export-csv');
             Route::get('/error-report/{filename}', [StudentController::class, 'downloadErrorReport'])->name('error-report');
         });
 
@@ -193,7 +219,9 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             Route::get('/', [FreeSupplyCampaignController::class, 'index'])->name('index');
             Route::post('/', [FreeSupplyCampaignController::class, 'store'])->name('store');
             Route::put('/{campaign}', [FreeSupplyCampaignController::class, 'update'])->name('update');
-            Route::get('/{campaign}/claims', [FreeSupplyCampaignController::class, 'claims'])->name('claims');
+            Route::get('/{campaign}/claims', [FreeSupplyCampaignController::class, 'claims'])
+                ->middleware('throttle:campaign-claims')
+                ->name('claims');
             Route::patch('/{campaign}/toggle', [FreeSupplyCampaignController::class, 'toggleActive'])->name('toggle');
             Route::delete('/{campaign}', [FreeSupplyCampaignController::class, 'destroy'])->name('destroy');
         });
@@ -218,7 +246,7 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             Route::post('/shifts/close', [StaffPosController::class, 'closeShift'])->name('shifts.close');
             Route::post('/checkout', [StaffPosController::class, 'checkout'])->name('checkout');
             Route::post('/sales/{sale}/void', [StaffPosController::class, 'voidSale'])
-                ->middleware('throttle:15,1')
+                ->middleware('throttle:pos-void')
                 ->name('sales.void');
         });
 
@@ -231,7 +259,7 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
                     ->middleware('staff.permission:can_encode_dept_requisitions')
                     ->name('walk-in.store');
                 Route::post('/{requisition}/release', [StaffRequisitionController::class, 'release'])
-                    ->middleware(['staff.permission:can_release_dept_requisitions', 'throttle:20,1'])
+                    ->middleware(['staff.permission:can_release_dept_requisitions', 'throttle:requisition-release'])
                     ->name('release');
             });
 

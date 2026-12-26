@@ -42,10 +42,11 @@ class RealtimeBroadcaster
 
     public static function forceLogoutUser(
         string $userId,
-        string $reason = 'Your session has ended for security reasons. Please sign in again.'
+        string $reason = 'Your session has ended for security reasons. Please sign in again.',
+        ?string $exceptSessionHash = null
     ): void {
         try {
-            event(new ForceUserLogoutEvent($userId, $reason));
+            event(new ForceUserLogoutEvent($userId, $reason, $exceptSessionHash));
         } catch (Throwable $e) {
             Log::warning('Realtime forced logout broadcast skipped: '.$e->getMessage());
         }

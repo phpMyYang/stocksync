@@ -40,6 +40,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
         social_instagram: settings?.social_instagram || '',
         social_whatsapp: settings?.social_whatsapp || '',
         portal_turnstile_enabled: !!settings?.portal_turnstile_enabled,
+        single_session_enabled: settings?.single_session_enabled ?? true,
         portal_max_pin_attempts: settings?.portal_max_pin_attempts ?? 5,
         portal_lockout_minutes: settings?.portal_lockout_minutes ?? 15,
         portal_pin_expiry_days: settings?.portal_pin_expiry_days ?? 90,
@@ -62,6 +63,12 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                         : t('staff.dash.badge_disabled'),
                 },
                 {
+                    label: t('admin.set.single_session_detail'),
+                    value: configForm.data.single_session_enabled
+                        ? t('staff.dash.badge_enabled')
+                        : t('staff.dash.badge_disabled'),
+                },
+                {
                     label: t('admin.set.retention_detail'),
                     value: t('admin.set.days_val', {
                         count: configForm.data.recycle_bin_retention_days,
@@ -73,6 +80,7 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
         configForm.transform((data) => ({
             ...data,
             portal_turnstile_enabled: data.portal_turnstile_enabled ? 1 : 0,
+            single_session_enabled: data.single_session_enabled ? 1 : 0,
         }));
         configForm.post('/admin/settings', {
             forceFormData: true,
@@ -358,21 +366,51 @@ export default function AdminSettingsIndex({ settings, schoolYears = [] }) {
                             <p className="text-xs font-bold uppercase text-slate-500">
                                 {t('admin.set.security_heading')}
                             </p>
-                            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    checked={configForm.data.portal_turnstile_enabled}
-                                    onChange={(e) =>
-                                        configForm.setData(
-                                            'portal_turnstile_enabled',
-                                            e.target.checked
-                                        )
-                                    }
-                                    className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                                />
-                                {t('admin.set.turnstile_toggle')}
-                            </label>
-                            <FieldError message={configForm.errors.portal_turnstile_enabled} />
+
+                            <div className="space-y-2.5">
+                                <div>
+                                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={configForm.data.portal_turnstile_enabled}
+                                            onChange={(e) =>
+                                                configForm.setData(
+                                                    'portal_turnstile_enabled',
+                                                    e.target.checked
+                                                )
+                                            }
+                                            className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                                        />
+                                        {t('admin.set.turnstile_toggle')}
+                                    </label>
+                                    <FieldError
+                                        message={configForm.errors.portal_turnstile_enabled}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={configForm.data.single_session_enabled}
+                                            onChange={(e) =>
+                                                configForm.setData(
+                                                    'single_session_enabled',
+                                                    e.target.checked
+                                                )
+                                            }
+                                            className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                                        />
+                                        {t('admin.set.single_session_toggle')}
+                                    </label>
+                                    <p className="mt-1 pl-6 text-[11px] text-slate-500 leading-relaxed">
+                                        {t('admin.set.single_session_hint')}
+                                    </p>
+                                    <FieldError
+                                        message={configForm.errors.single_session_enabled}
+                                    />
+                                </div>
+                            </div>
 
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 <div>

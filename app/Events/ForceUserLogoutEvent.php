@@ -16,8 +16,18 @@ class ForceUserLogoutEvent implements ShouldBroadcastNow
 
     public function __construct(
         public readonly string $userId,
-        public readonly string $reason = 'Your session has ended for security reasons. Please sign in again.'
+        public readonly string $reason = 'Your session has ended for security reasons. Please sign in again.',
+        public readonly ?string $exceptSessionHash = null
     ) {}
+
+    public static function sessionHash(?string $sessionId): ?string
+    {
+        if (! is_string($sessionId) || $sessionId === '') {
+            return null;
+        }
+
+        return hash_hmac('sha256', $sessionId, (string) config('app.key'));
+    }
 
     public function broadcastOn(): array
     {

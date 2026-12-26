@@ -56,6 +56,7 @@ class ProductionSeeder extends Seeder
             ['key' => 'receipt_header', 'value' => 'Official School Supplies Store', 'group' => 'branding', 'type' => 'string'],
             ['key' => 'receipt_footer', 'value' => 'Thank you! Please keep this receipt.', 'group' => 'branding', 'type' => 'string'],
             ['key' => 'portal_turnstile_enabled', 'value' => '1', 'group' => 'security', 'type' => 'boolean'],
+            ['key' => 'single_session_enabled', 'value' => '1', 'group' => 'security', 'type' => 'boolean'],
             ['key' => 'portal_max_pin_attempts', 'value' => '5', 'group' => 'security', 'type' => 'integer'],
             ['key' => 'portal_lockout_minutes', 'value' => '15', 'group' => 'security', 'type' => 'integer'],
             ['key' => 'portal_pin_expiry_days', 'value' => '90', 'group' => 'security', 'type' => 'integer'],

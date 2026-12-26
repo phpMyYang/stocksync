@@ -117,18 +117,22 @@ class DashboardController extends Controller
 
     public function clearLogs(): RedirectResponse
     {
-        $logFile = storage_path('logs/laravel.log');
-        if (File::exists($logFile)) {
+        $logFiles = array_values(array_unique(array_filter([
+            storage_path('logs/laravel.log'),
+            ...(glob(storage_path('logs/laravel-*.log')) ?: []),
+        ], static fn (string $path): bool => File::exists($path))));
+
+        foreach ($logFiles as $logFile) {
             File::put($logFile, '');
         }
 
         AuditLogger::log(
             'system_maintenance',
             'cleared_logs',
-            'Truncated laravel.log error log file.'
+            'Cleared '.count($logFiles).' application error log file(s).'
         );
 
-        return back()->with('info', 'System error log (laravel.log) has been cleared.');
+        return back()->with('info', 'System error logs have been cleared.');
     }
 
     public function retryFailedJob(string $uuid): RedirectResponse

@@ -49,7 +49,7 @@ export default function Login({ canResetPassword = true, status = null }) {
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
                         className="ss-input"
-                        placeholder="name@stocksync.local"
+                        placeholder="name@school.edu.ph"
                     />
                     <FieldError message={errors.email} />
                 </div>

@@ -1,140 +1,69 @@
-# 📦 StockSync — Smart Inventory Management System
+# StockSync v2.2 — School Supplies Inventory, POS & Distribution System
 
-## **1. Project Overview**
+**StockSync** is a full-stack, UUID-backed inventory, Point of Sale (POS), department requisition, and student free-supplies distribution platform built for schools.
 
-Ang **StockSync** ay isang modernong Inventory Management System na idinisenyo para sa mabilis, secure, at scalable na pagma-manage ng stocks. Gumagamit ito ng **Strict UUID Architecture** para sa mataas na security at **Role-Based Access Control** para sa separation ng duties ng Admin at Staff.
+## Tech Stack
 
-Ang system ay nagtatampok ng **Real-time Analytics**, **Barcode Generation**, **PDF Reporting**, at **Audit Trails** para sa accountability.
+- **Backend:** Laravel 12, PHP 8.5.12 (OPcache + JIT), MariaDB 11
+- **Frontend:** Inertia.js + React 19, Tailwind CSS v4, Vite 7, Chart.js, Lucide Icons, Sileo Toasts
+- **Realtime:** Laravel Reverb (WebSockets) + Laravel Echo
+- **Security:** Argon2id hashing, Role-Based Access Control (Admin / Head / Staff + Staff Permission Matrix), Cloudflare Turnstile, CSP & HSTS headers, multi-bucket rate limiting, SHA-256 verified SQL backups & audit archives
+- **Mail:** Resend SMTP (custom branded verification & password reset emails)
+- **Containerization:** Docker & Docker Compose (`docker-compose.yml` for local dev/demo, `docker-compose.prod.yml` for production)
 
-## **2. Technical Stack**
-
-Ang system ay binuo gamit ang mga sumusunod na teknolohiya base sa requirements:
-
--   **Framework:** Laravel 12 (PHP 8.2)
--   **Database:** MySQL (XAMPP)
--   **Frontend:** Bootstrap 5 (Sass/SCSS) + Vite
--   **Scripting:** JavaScript (ES6), jQuery
--   **Charts:** Chart.js (Data Visualization)
--   **PDF & Barcodes:** `barryvdh/laravel-dompdf` & `picqer/php-barcode-generator`
--   **Authentication:** Laravel Breeze (Customized)
--   **Security:** Google reCAPTCHA v2, Email Verification
-
-## **3. System Architecture**
-
-### **A. Database Design (Strict UUID)**
-
-Lahat ng Primary Keys at Foreign Keys sa database ay gumagamit ng **UUID (Universally Unique Identifier)** sa halip na auto-increment integers.
-
--   **Tables:** `users`, `products`, `categories`, `restock_requests`, `activity_logs`.
--   **Security Benefit:** Hindi mahuhulaan ang ID ng records (e.g., `/products/999` vs `/products/123e4567-e89b...`).
-
-### **B. Role-Based Access Control (RBAC)** [cite: 26-28]
-
-May dalawang user roles na protektado ng Middleware:
-
-1.  **Admin:** Full Access (CRUD Products/Categories, Manage Users, Reports, Analytics).
-2.  **Staff:** Restricted Access (View Inventory, Stock In/Out, Request Restock, Print Labels).
-
-## **4. Features & Functionalities**
-
-### **🔐 Authentication & Security**
-
--   **Modern Split-Screen UI:** Pastel Green Theme na may animated typing text at dynamic illustrations.
--   **Security Layers:**
-    -   **reCAPTCHA v2:** Sa Login, Register, at Forgot Password forms.
-    -   **Email Verification:** Required bago maka-access sa dashboard.
-    -   **Toast Notifications:** Real-time alerts para sa success at errors (walang static flash messages).
-    -   **Password Visibility:** Toggle Eye Icon para sa UX.
-
-### **📊 Admin Dashboard (Analytics)**
-
--   **Interactive Charts:**
-    -   **Bar Chart:** Inventory distribution per category (Drill-down capability).
-    -   **Doughnut Chart:** Real-time Stock Health (Healthy vs. Low Stock).
--   **Live Stats Cards:** Total Products, Categories, Staff, at Low Stock Alerts.
--   **Design:** Cards with "Lift Effect" shadow animation.
-
-### **📦 Product Management**
-
--   **Full CRUD:** Create, Read, Update, Delete products.
--   **Image Handling:** Upload at storage sa `public/storage/products`.
--   **DataTables Integration:** Searchable, Sortable, at Paginated na listahan.
--   **Low Stock Indicators:** Automatic na nagkukulay pula ang stock count kapag \<= 10.
-
-### **🏷️ Category Management**
-
--   Create, Edit, Delete categories gamit ang **Bootstrap Modals** (walang page reload).
-
-### **🔄 Stock Control (Staff Features)**
-
--   **Quick Adjust:** `+` (Stock In) at `-` (Stock Out) buttons na may logs ng rason (e.g., "Sold", "Damaged").
--   **Restock Requests:** Ang staff ay pwedeng mag-request ng stocks sa Admin.
-    -   _Flow:_ Staff Request -\> Admin Review -\> Approve (Auto-add stock) / Reject.
--   **Barcode Printing:** Generate ng PDF stickers na may Barcode, Name, at Price. (Layout: 3 Columns, Legal Size).
-
-### **👥 User Management**
-
--   Ang Admin ay pwedeng mag-**Add**, **Edit**, at **Delete** ng Staff accounts.
--   Auto-generated avatar based sa initials kung walang inupload na picture.
-
-### **📝 Audit Trail & Reports**
-
--   **Activity Logs:** Lahat ng galaw (Sino nag-add, nag-bura, nag-edit) ay naka-record sa database at makikita sa Profile ng user.
--   **PDF Export:** Downloadable inventory report na may total asset value computation.
-
-## **5. UI/UX Design System**
-
--   **Color Palette (Pastel Green):**
-    -   Primary: `#B0DB9C` (Buttons, Icons)
-    -   Background: `#ECFAE5` (Left Panels, Highlights)
-    -   Accent: `#DDF6D2`
--   **Layout:**
-    -   **Fixed Header & Footer:** Naka-pako sa taas at baba ng screen habang nagso-scroll ang content.
-    -   **Responsive:** Mobile-friendly gamit ang Bootstrap 5 grid.
-    -   **Glassmorphism:** Sa landing page (`/`) para sa futuristic look.
-
-## **6. Installation Guide (How to Run)**
-
-Kung ililipat sa ibang computer o ide-deploy, sundin ito:
-
-**Step 1: Prerequisites**
-
--   Install XAMPP (Start Apache & MySQL).
--   Install Composer & Node.js.
-
-**Step 2: Clone & Install Dependencies**
+## Local Development & Client Demo Setup
 
 ```bash
-git clone [repository_url]
-cd inventory_system
-composer install
-npm install
+cp .env.example .env
+docker compose up -d --build
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+docker compose exec app php artisan storage:link
 ```
 
-**Step 3: Environment Setup**
+- App: `http://localhost:8000`
+- Vite HMR: `http://localhost:5173`
+- phpMyAdmin: `http://localhost:8081`
 
-1.  Kopyahin ang `.env.example` at gawing `.env`.
-2.  I-set ang database credentials (`DB_DATABASE=inventory_system`).
-3.  I-set ang Mail credentials (Gmail SMTP) para sa verification.
-4.  I-set ang `RECAPTCHA_SITE_KEY` at `SECRET_KEY`.
+## Production Deployment (VPS / Server)
 
-**Step 4: Key Generation & Migration**
+> Do **not** run `DatabaseSeeder` in production. Use `ProductionSeeder` with `PROD_ADMIN_*` values in `.env`, then remove `PROD_ADMIN_PASSWORD` from `.env` after seeding.
+
+1. **Configure `.env`**
+   ```bash
+   cp .env.production.example .env
+   ```
+   Fill in `APP_URL`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `MAIL_PASSWORD` (Resend), `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`, `REVERB_APP_KEY` / `REVERB_APP_SECRET`, and `PROD_ADMIN_*` **before** building frontend assets (`VITE_REVERB_*` values are compiled into the Vite bundle).
+
+2. **Ensure Writable Storage & Build Frontend**
+   ```bash
+   mkdir -p storage/framework/{sessions,views,cache/data} storage/logs storage/app/{backups,private,public,audit-archives,imports} bootstrap/cache
+   sudo chown -R 33:33 storage bootstrap/cache
+   sudo chmod -R 775 storage bootstrap/cache
+
+   npm ci && npm run build
+   ```
+
+3. **Start Hardened Production Stack**
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d --build
+   docker compose -f docker-compose.prod.yml exec app composer install --no-dev --optimize-autoloader
+   docker compose -f docker-compose.prod.yml exec app php artisan key:generate --force
+   docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
+   docker compose -f docker-compose.prod.yml exec app php artisan db:seed --class=ProductionSeeder --force
+   docker compose -f docker-compose.prod.yml exec app php artisan storage:link
+   docker compose -f docker-compose.prod.yml exec app php artisan optimize
+   ```
+
+4. **Host Reverse Proxy & TLS**
+   - Use `docker/nginx/host-reverse-proxy.conf.example` on the host Nginx server to terminate HTTPS (port 443), proxy HTTP to `127.0.0.1:8000`, and proxy `/app` & `/apps` WebSockets to `127.0.0.1:8080`.
+   - Sync `storage/app/backups/` to off-server storage (e.g., S3 / Backblaze / Google Drive via `rclone` cron) for disaster recovery.
+
+## Quality Checks
 
 ```bash
-php artisan key:generate
-php artisan migrate:fresh --seed
-```
-
-_(Ang `--seed` ay gagawa ng default Admin: `admin@example.com` / `password`)_.
-
-**Step 5: Link Storage**
-Mahalaga ito para lumabas ang images.
-
-```bash
-php artisan storage:link
-
-**Step 6: Run Application**
-Kailangan bukas ang dalawang terminal:
-  * Terminal 1 (Backend): `php artisan serve`
-  * Terminal 2 (Frontend): `npm run dev`
+docker compose exec app ./vendor/bin/pint --test
+docker compose exec app php artisan test
+npm run build
 ```

@@ -125,8 +125,8 @@ class SystemHealthService
 
     private function recentLogErrors(int $limit = 50, int $maxBytes = 262144): array
     {
-        $logFile = storage_path('logs/laravel.log');
-        if (! File::exists($logFile)) {
+        $logFile = $this->resolveLatestLogFile();
+        if ($logFile === null) {
             return [];
         }
 
@@ -175,5 +175,19 @@ class SystemHealthService
         }
 
         return $errors;
+    }
+
+    private function resolveLatestLogFile(): ?string
+    {
+        $daily = glob(storage_path('logs/laravel-*.log')) ?: [];
+        if ($daily !== []) {
+            usort($daily, static fn (string $a, string $b): int => (int) @filemtime($b) <=> (int) @filemtime($a));
+
+            return $daily[0];
+        }
+
+        $single = storage_path('logs/laravel.log');
+
+        return File::exists($single) ? $single : null;
     }
 }

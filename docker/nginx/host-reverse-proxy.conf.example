@@ -1,0 +1,54 @@
+# StockSync Host Nginx Reverse Proxy Template (HTTPS + Laravel Reverb WebSockets)
+# Copy to /etc/nginx/sites-available/stocksync.conf, replace stocksync.example.edu.ph,
+# enable symlink in sites-enabled, then run: certbot --nginx -d stocksync.example.edu.ph
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name stocksync.example.edu.ph;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name stocksync.example.edu.ph;
+
+    # Managed by Certbot / Let's Encrypt
+    ssl_certificate     /etc/letsencrypt/live/stocksync.example.edu.ph/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/stocksync.example.edu.ph/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers on;
+
+    server_tokens off;
+    client_max_body_size 55M;
+
+    # Laravel Reverb WebSocket endpoints (/app and /apps)
+    location ~ ^/apps? {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Scheme $scheme;
+        proxy_set_header SERVER_PORT $server_port;
+        proxy_set_header REMOTE_ADDR $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "Upgrade";
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+    }
+
+    # StockSync Application (Docker Nginx container on 127.0.0.1:8000)
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $server_port;
+        proxy_read_timeout 120s;
+    }
+}

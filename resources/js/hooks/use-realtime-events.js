@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { router } from '@inertiajs/react';
 import { sileo } from 'sileo';
 import { echo } from '../lib/echo';
@@ -23,7 +23,10 @@ function showToast(severity, title, description) {
     }
 }
 
-export function useRealtimeEvents(user) {
+export function useRealtimeEvents(user, currentSessionHash = null) {
+    const sessionHashRef = useRef(currentSessionHash);
+    sessionHashRef.current = currentSessionHash;
+
     useEffect(() => {
         if (!echo || !user?.id || !user?.role) {
             return undefined;
@@ -43,6 +46,14 @@ export function useRealtimeEvents(user) {
         const sessionChannel = `user.session.${user.id}`;
 
         echo.private(sessionChannel).listen('.session.revoked', (event) => {
+            if (
+                event?.exceptSessionHash &&
+                sessionHashRef.current &&
+                event.exceptSessionHash === sessionHashRef.current
+            ) {
+                return;
+            }
+
             if (redirecting) return;
             redirecting = true;
 

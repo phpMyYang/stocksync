@@ -17,6 +17,8 @@ class SystemSetting extends Model
 
     public const MAINTENANCE_CACHE_KEY = 'stocksync:maintenance';
 
+    public const SINGLE_SESSION_CACHE_KEY = 'stocksync:single_session';
+
     public const DEFAULT_MAINTENANCE_MESSAGE = 'StockSync is currently under scheduled maintenance. Please try again later.';
 
     protected $fillable = [
@@ -39,6 +41,7 @@ class SystemSetting extends Model
     {
         Cache::forget(self::BRANDING_CACHE_KEY);
         Cache::forget(self::MAINTENANCE_CACHE_KEY);
+        Cache::forget(self::SINGLE_SESSION_CACHE_KEY);
     }
 
     /**
@@ -82,6 +85,21 @@ class SystemSetting extends Model
                     'enabled' => false,
                     'message' => self::DEFAULT_MAINTENANCE_MESSAGE,
                 ];
+            }
+        });
+    }
+
+    public static function singleSessionEnabled(): bool
+    {
+        return Cache::remember(self::SINGLE_SESSION_CACHE_KEY, now()->addMinutes(10), static function (): bool {
+            try {
+                $value = self::query()
+                    ->where('key', 'single_session_enabled')
+                    ->value('value');
+
+                return ($value ?? '1') === '1';
+            } catch (QueryException) {
+                return true;
             }
         });
     }

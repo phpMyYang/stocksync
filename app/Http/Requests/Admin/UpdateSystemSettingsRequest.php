@@ -40,6 +40,7 @@ class UpdateSystemSettingsRequest extends FormRequest
             'social_instagram' => ['nullable', 'url:http,https', 'max:255'],
             'social_whatsapp' => ['nullable', 'url:http,https', 'max:255'],
             'portal_turnstile_enabled' => ['required', 'boolean'],
+            'single_session_enabled' => ['sometimes', 'boolean'],
             'portal_max_pin_attempts' => ['required', 'integer', 'min:3', 'max:20'],
             'portal_lockout_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
             'portal_pin_expiry_days' => ['required', 'integer', 'min:7', 'max:365'],

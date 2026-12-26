@@ -4,14 +4,18 @@ import { translate } from '../lib/i18n';
 const THEME_STORAGE_KEY = 'stocksync_theme';
 const LOCALE_STORAGE_KEY = 'stocksync_locale';
 
-const PreferencesContext = createContext({
-    theme: 'light',
-    resolvedTheme: 'light',
-    setTheme: () => {},
-    locale: 'en',
-    setLocale: () => {},
-    t: (key, params) => translate('en', key, params),
-});
+const PREFERENCES_CONTEXT_KEY = '__stocksync_preferences_context__';
+
+const PreferencesContext =
+    globalThis[PREFERENCES_CONTEXT_KEY] ||
+    (globalThis[PREFERENCES_CONTEXT_KEY] = createContext({
+        theme: 'light',
+        resolvedTheme: 'light',
+        setTheme: () => {},
+        locale: 'en',
+        setLocale: () => {},
+        t: (key, params) => translate('en', key, params),
+    }));
 
 function getSystemDark() {
     if (typeof window === 'undefined' || !window.matchMedia) return false;

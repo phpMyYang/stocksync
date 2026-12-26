@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\UserRole;
+use App\Events\ForceUserLogoutEvent;
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -53,6 +54,7 @@ class HandleInertiaRequests extends Middleware
                     'is_active' => $user->is_active,
                     'email_verified_at' => $user->email_verified_at?->toISOString(),
                 ] : null,
+                'session_hash' => $user ? ForceUserLogoutEvent::sessionHash($request->session()->getId()) : null,
                 'permissions' => $permissions,
             ],
             'flash' => [

@@ -3,7 +3,7 @@ export const ADMIN_SETTINGS_TRANSLATIONS = {
         // Admin Settings & School Years
         'admin.set.form_title': 'Branding, Contacts, Security & Retention',
         'admin.set.form_sub':
-            'Global school identity, public contacts, PIN lockout rules, and retention days',
+            'Global school identity, public contacts, PIN lockout rules, session policy, and retention days',
         'admin.set.school_name': 'School Name',
         'admin.set.receipt_header': 'Receipt Header',
         'admin.set.receipt_header_placeholder': 'e.g., Official School Supplies Store',
@@ -17,8 +17,12 @@ export const ADMIN_SETTINGS_TRANSLATIONS = {
         'admin.set.facebook_url': 'Facebook URL',
         'admin.set.instagram_url': 'Instagram URL',
         'admin.set.whatsapp_url': 'WhatsApp URL',
-        'admin.set.security_heading': 'Department Portal Security Controls',
+        'admin.set.security_heading': 'Security & Session Controls',
         'admin.set.turnstile_toggle': 'Enforce Cloudflare Turnstile on Department Portal',
+        'admin.set.single_session_toggle': 'Enforce Single Active Session per Account (All Roles)',
+        'admin.set.single_session_hint':
+            'When enabled, signing in on a new browser, Incognito window, or device automatically signs out any earlier session for Admin, Head, and Staff accounts.',
+        'admin.set.single_session_detail': 'Single Active Session',
         'admin.set.max_pin_tries': 'Max PIN Tries',
         'admin.set.lockout_min': 'Lockout (min)',
         'admin.set.pin_expiry_d': 'PIN Expiry (d)',
@@ -80,7 +84,7 @@ export const ADMIN_SETTINGS_TRANSLATIONS = {
         // Admin Settings & School Years
         'admin.set.form_title': 'Branding, Kontak, Seguridad at Retention',
         'admin.set.form_sub':
-            'Pagkakakilanlan ng paaralan, mga pampublikong kontak, patakaran sa PIN, at retention',
+            'Pagkakakilanlan ng paaralan, mga pampublikong kontak, patakaran sa PIN, session, at retention',
         'admin.set.school_name': 'Pangalan ng Paaralan',
         'admin.set.receipt_header': 'Header ng Resibo',
         'admin.set.receipt_header_placeholder': 'hal. Opisyal na Tindahan ng School Supplies',
@@ -94,8 +98,13 @@ export const ADMIN_SETTINGS_TRANSLATIONS = {
         'admin.set.facebook_url': 'Facebook URL',
         'admin.set.instagram_url': 'Instagram URL',
         'admin.set.whatsapp_url': 'WhatsApp URL',
-        'admin.set.security_heading': 'Seguridad ng Portal ng Departamento',
+        'admin.set.security_heading': 'Mga Kontrol sa Seguridad at Session',
         'admin.set.turnstile_toggle': 'Ipatupad ang Cloudflare Turnstile sa Department Portal',
+        'admin.set.single_session_toggle':
+            'Isang Aktibong Login lang Bawat Account (Lahat ng Role)',
+        'admin.set.single_session_hint':
+            'Kapag naka-ON, awtomatikong mala-log out ang lumang browser o device kapag nag-sign in muli ang parehong Admin, Head, o Staff account sa ibang browser, Incognito, o device.',
+        'admin.set.single_session_detail': 'Isang Aktibong Session',
         'admin.set.max_pin_tries': 'Max na PIN Tries',
         'admin.set.lockout_min': 'Lockout (min)',
         'admin.set.pin_expiry_d': 'Bisa ng PIN (araw)',

@@ -66,11 +66,13 @@ services:
     queue-worker:
         <<: *php-prod
         container_name: stocksync_queue_prod
+        user: 'www-data:www-data'
         command: php artisan queue:work --sleep=3 --tries=3 --timeout=90 --max-jobs=500 --max-time=3600
 
     reverb:
         <<: *php-prod
         container_name: stocksync_reverb_prod
+        user: 'www-data:www-data'
         command: php artisan reverb:start --host=0.0.0.0 --port=8080
         ports:
             - '127.0.0.1:${REVERB_BIND_PORT:-8080}:8080'
@@ -78,6 +80,7 @@ services:
     scheduler:
         <<: *php-prod
         container_name: stocksync_scheduler_prod
+        user: 'www-data:www-data'
         command: php artisan schedule:work
 
 volumes:

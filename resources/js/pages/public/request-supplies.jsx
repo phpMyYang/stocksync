@@ -237,6 +237,53 @@ export default function DepartmentPortal({
                                 bordered={false}
                             />
 
+                            <div className="pb-4 border-b border-slate-100">
+                                <p className="text-xs font-semibold text-slate-700 mb-2">
+                                    {t('portal.selected_items', { count: basket.length })}
+                                </p>
+                                <div className="divide-y divide-slate-100 max-h-48 overflow-y-auto">
+                                    {basket.map((b) => (
+                                        <div
+                                            key={b.id}
+                                            className="py-2 flex items-center justify-between gap-2 text-xs"
+                                        >
+                                            <span className="truncate font-medium text-slate-800">
+                                                {b.name}
+                                            </span>
+                                            <div className="flex items-center gap-1 shrink-0">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => adjustQty(b.id, -1)}
+                                                    className="h-6 w-6 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold cursor-pointer"
+                                                >
+                                                    -
+                                                </button>
+                                                <span className="w-6 text-center font-mono">
+                                                    {b.quantity}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => adjustQty(b.id, 1)}
+                                                    className="h-6 w-6 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold cursor-pointer"
+                                                >
+                                                    +
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                    {basket.length === 0 && (
+                                        <EmptyState
+                                            icon={ShoppingBasket}
+                                            tone="slate"
+                                            compact
+                                            title={t('portal.basket_empty_title')}
+                                            description={t('portal.basket_empty_desc')}
+                                        />
+                                    )}
+                                </div>
+                                <FieldError message={form.errors.items} />
+                            </div>
+
                             <div>
                                 <FieldLabel icon={Building2} required>
                                     {t('portal.dept_label')}
@@ -316,53 +363,6 @@ export default function DepartmentPortal({
                                     className="ss-textarea"
                                 />
                                 <FieldError message={form.errors.purpose} />
-                            </div>
-
-                            <div className="pt-2 border-t border-slate-100">
-                                <p className="text-xs font-semibold text-slate-700 mb-2">
-                                    {t('portal.selected_items', { count: basket.length })}
-                                </p>
-                                <div className="divide-y divide-slate-100 max-h-48 overflow-y-auto">
-                                    {basket.map((b) => (
-                                        <div
-                                            key={b.id}
-                                            className="py-2 flex items-center justify-between gap-2 text-xs"
-                                        >
-                                            <span className="truncate font-medium text-slate-800">
-                                                {b.name}
-                                            </span>
-                                            <div className="flex items-center gap-1 shrink-0">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => adjustQty(b.id, -1)}
-                                                    className="h-6 w-6 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold cursor-pointer"
-                                                >
-                                                    -
-                                                </button>
-                                                <span className="w-6 text-center font-mono">
-                                                    {b.quantity}
-                                                </span>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => adjustQty(b.id, 1)}
-                                                    className="h-6 w-6 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold cursor-pointer"
-                                                >
-                                                    +
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                    {basket.length === 0 && (
-                                        <EmptyState
-                                            icon={ShoppingBasket}
-                                            tone="slate"
-                                            compact
-                                            title={t('portal.basket_empty_title')}
-                                            description={t('portal.basket_empty_desc')}
-                                        />
-                                    )}
-                                </div>
-                                <FieldError message={form.errors.items} />
                             </div>
 
                             {turnstileEnabled && (

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Head;
 
+use App\Enums\RequisitionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Requisition\StoreDepartmentRequest;
 use App\Models\Department;
@@ -131,6 +132,22 @@ class DepartmentController extends Controller
 
     public function destroy(Department $department): RedirectResponse
     {
+        $hasActiveRequisitions = $department->requisitions()
+            ->whereIn('status', [
+                RequisitionStatus::PENDING,
+                RequisitionStatus::APPROVED,
+                RequisitionStatus::PARTIALLY_APPROVED,
+                RequisitionStatus::READY_FOR_PICKUP,
+            ])
+            ->exists();
+
+        if ($hasActiveRequisitions) {
+            return back()->with(
+                'error',
+                "Cannot archive department '{$department->name}' while it still has pending or approved requisitions awaiting release."
+            );
+        }
+
         $department->delete();
         AuditLogger::log('departments', 'deleted_department', "Moved department {$department->name} to Recycle Bin.", $department);
 

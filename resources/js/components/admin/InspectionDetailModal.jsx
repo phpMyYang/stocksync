@@ -8,6 +8,15 @@ export default function InspectionDetailModal({ tab, record, onClose }) {
 
     const items = Array.isArray(record.items) ? record.items : [];
 
+    const headerSubtitle =
+        tab === 'inventory'
+            ? `SKU: ${record.sku || '-'}`
+            : tab === 'pos'
+              ? `Receipt: ${record.receipt_number || '-'}`
+              : tab === 'requisitions'
+                ? `Ref: ${record.reference_number || '-'}`
+                : record.name || '-';
+
     const summaryPairs = (() => {
         if (tab === 'inventory') {
             return [
@@ -87,7 +96,7 @@ export default function InspectionDetailModal({ tab, record, onClose }) {
                                 {t('admin.insp.modal_title')}
                             </h3>
                             <p className="text-[11px] font-mono text-slate-500 truncate">
-                                ID: {record.id}
+                                {headerSubtitle}
                             </p>
                         </div>
                     </div>

@@ -13,6 +13,7 @@ use App\Support\PerPage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -124,7 +125,7 @@ class StudentController extends Controller
                 'Section',
                 'Status',
             ]);
-            $query->chunk(500, function ($chunk) use ($out) {
+            $query->limit(25000)->chunk(500, function ($chunk) use ($out) {
                 foreach ($chunk as $s) {
                     CsvSanitizer::putRow($out, [
                         $s->schoolYear?->name ?? '',
@@ -206,15 +207,18 @@ class StudentController extends Controller
     public function bulkDestroy(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'ids' => ['required', 'array', 'min:1'],
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
             'ids.*' => ['uuid', 'exists:students,id'],
         ]);
 
-        $items = Student::query()->whereIn('id', $validated['ids'])->get();
-        foreach ($items as $item) {
-            $item->delete();
-        }
-        $count = $items->count();
+        $count = DB::transaction(function () use ($validated) {
+            $items = Student::query()->whereIn('id', $validated['ids'])->get();
+            foreach ($items as $item) {
+                $item->delete();
+            }
+
+            return $items->count();
+        });
 
         AuditLogger::log('students', 'bulk_deleted_students', "Moved {$count} student ".Str::plural('record', $count).' to Recycle Bin.', null, ['count' => $count]);
 
@@ -250,6 +254,7 @@ class StudentController extends Controller
             ], JSON_PRETTY_PRINT)
         );
 
+        $this->pruneOldImportReports($reportDir);
         ImportStudentsJob::dispatch($batchId, $storedPath, $syId, $request->user()->id);
 
         AuditLogger::log(
@@ -330,5 +335,23 @@ class StudentController extends Controller
         usort($statuses, fn ($a, $b) => strcmp((string) ($b['updated_at'] ?? ''), (string) ($a['updated_at'] ?? '')));
 
         return array_slice($statuses, 0, 5);
+    }
+
+    private function pruneOldImportReports(string $reportDir): void
+    {
+        if (! File::isDirectory($reportDir)) {
+            return;
+        }
+
+        $cutoff = now()->subDays(30)->getTimestamp();
+        $files = collect(File::files($reportDir))
+            ->sortByDesc(fn ($f) => $f->getMTime())
+            ->values();
+
+        foreach ($files->slice(30) as $old) {
+            if ($old->getMTime() < $cutoff) {
+                File::delete($old->getPathname());
+            }
+        }
     }
 }

@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Models\StudentClaim;
+use App\Models\StudentClaimItem;
 use App\Services\AuditLogger;
 use App\Services\FreeSupplies\FreeSupplyProgressService;
 use App\Support\PerPage;
@@ -108,8 +109,8 @@ class FreeSupplyCampaignController extends Controller
                 'description' => $data['description'] ?? null,
                 'target_grade_level' => ! empty($data['target_grade_level']) ? trim($data['target_grade_level']) : null,
                 'target_section' => ! empty($data['target_section']) ? trim($data['target_section']) : null,
-                'starts_at' => $data['starts_at'] ?: null,
-                'ends_at' => $data['ends_at'] ?: null,
+                'starts_at' => ! empty($data['starts_at']) ? $data['starts_at'] : null,
+                'ends_at' => ! empty($data['ends_at']) ? $data['ends_at'] : null,
                 'is_active' => (bool) ($data['is_active'] ?? true),
                 'created_by' => $request->user()->id,
             ]);
@@ -177,14 +178,46 @@ class FreeSupplyCampaignController extends Controller
                 'description' => $data['description'] ?? null,
                 'target_grade_level' => ! empty($data['target_grade_level']) ? trim($data['target_grade_level']) : null,
                 'target_section' => ! empty($data['target_section']) ? trim($data['target_section']) : null,
-                'starts_at' => $data['starts_at'] ?: null,
-                'ends_at' => $data['ends_at'] ?: null,
+                'starts_at' => ! empty($data['starts_at']) ? $data['starts_at'] : null,
+                'ends_at' => ! empty($data['ends_at']) ? $data['ends_at'] : null,
             ]);
 
             $deduped = [];
             foreach ($data['items'] as $row) {
                 $pid = $row['product_id'];
                 $deduped[$pid] = ($deduped[$pid] ?? 0) + (int) $row['quantity_per_student'];
+            }
+
+            $removedProductIds = $campaign->items()
+                ->whereNotIn('product_id', array_keys($deduped))
+                ->pluck('product_id')
+                ->all();
+
+            if ($removedProductIds !== []) {
+                $hasClaimedRemoved = StudentClaimItem::query()
+                    ->whereIn('product_id', $removedProductIds)
+                    ->where('claimed_qty', '>', 0)
+                    ->whereHas('claim', fn ($q) => $q->where('campaign_id', $campaign->id))
+                    ->exists();
+
+                if ($hasClaimedRemoved) {
+                    throw ValidationException::withMessages([
+                        'items' => 'Cannot remove a kit item that has already been released to students in this campaign.',
+                    ]);
+                }
+            }
+
+            foreach ($deduped as $pid => $qty) {
+                $maxClaimed = (int) StudentClaimItem::query()
+                    ->where('product_id', $pid)
+                    ->whereHas('claim', fn ($q) => $q->where('campaign_id', $campaign->id))
+                    ->max('claimed_qty');
+
+                if ($maxClaimed > $qty) {
+                    throw ValidationException::withMessages([
+                        'items' => "Cannot lower kit item quantity below {$maxClaimed} because students have already claimed that amount.",
+                    ]);
+                }
             }
 
             $campaign->items()
@@ -217,21 +250,64 @@ class FreeSupplyCampaignController extends Controller
         return back()->with('success', "Campaign '{$data['name']}' updated.");
     }
 
-    public function claims(FreeSupplyCampaign $campaign, FreeSupplyProgressService $progress): JsonResponse
+    public function claims(Request $request, FreeSupplyCampaign $campaign, FreeSupplyProgressService $progress): JsonResponse
     {
-        $students = $progress->eligibleStudentsQuery($campaign)
+        $search = trim($request->string('search')->toString());
+        $status = trim($request->string('status', 'all')->toString());
+        $perPage = min(200, max(10, (int) $request->integer('per_page', 100)));
+
+        $query = $progress->eligibleStudentsQuery($campaign);
+
+        if ($search !== '') {
+            $like = '%'.addcslashes($search, '%_\\').'%';
+            $query->where(function ($sub) use ($like) {
+                $sub->where('student_number', 'like', $like)
+                    ->orWhere('lrn', 'like', $like)
+                    ->orWhere('first_name', 'like', $like)
+                    ->orWhere('last_name', 'like', $like)
+                    ->orWhere('grade_level', 'like', $like)
+                    ->orWhere('strand', 'like', $like)
+                    ->orWhere('section', 'like', $like);
+            });
+        }
+
+        if (in_array($status, ['claimed', 'partial'], true)) {
+            $query->whereExists(function ($sub) use ($campaign, $status) {
+                $sub->selectRaw('1')
+                    ->from('student_claims')
+                    ->whereColumn('student_claims.student_id', 'students.id')
+                    ->where('student_claims.campaign_id', $campaign->id)
+                    ->where('student_claims.status', $status)
+                    ->whereNull('student_claims.deleted_at');
+            });
+        } elseif ($status === 'unclaimed') {
+            $query->whereNotExists(function ($sub) use ($campaign) {
+                $sub->selectRaw('1')
+                    ->from('student_claims')
+                    ->whereColumn('student_claims.student_id', 'students.id')
+                    ->where('student_claims.campaign_id', $campaign->id)
+                    ->whereNull('student_claims.deleted_at');
+            });
+        }
+
+        $paginator = $query
             ->orderBy('grade_level')
             ->orderBy('section')
             ->orderBy('last_name')
-            ->get(['id', 'student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section']);
+            ->paginate($perPage, ['id', 'student_number', 'lrn', 'first_name', 'middle_name', 'last_name', 'suffix', 'grade_level', 'strand', 'section']);
 
-        $claims = StudentClaim::query()
-            ->with('releaser:id,name')
-            ->where('campaign_id', $campaign->id)
-            ->get(['id', 'student_id', 'reference_number', 'status', 'claimed_at', 'released_by'])
-            ->keyBy('student_id');
+        $studentIds = $paginator->getCollection()->pluck('id')->all();
 
-        $rows = $students->map(function (Student $s) use ($claims) {
+        $claims = $studentIds === []
+            ? collect()
+            : StudentClaim::query()
+                ->with('releaser:id,name')
+                ->where('campaign_id', $campaign->id)
+                ->whereIn('student_id', $studentIds)
+                ->get(['id', 'student_id', 'reference_number', 'status', 'claimed_at', 'released_by'])
+                ->keyBy('student_id');
+
+        $rows = $paginator->getCollection()->map(function (Student $s) use ($claims) {
             $claim = $claims->get($s->id);
 
             return [
@@ -255,6 +331,12 @@ class FreeSupplyCampaignController extends Controller
                 'name' => $campaign->name,
             ],
             'rows' => $rows,
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ],
         ]);
     }
 }

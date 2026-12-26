@@ -74,6 +74,9 @@ class BackupController extends Controller
     {
         $request->validate([
             'confirm_text' => ['required', 'string', 'in:RESTORE'],
+            'password' => ['required', 'string', 'current_password'],
+        ], [
+            'password.current_password' => 'The password you entered does not match your Admin account password.',
         ]);
 
         try {

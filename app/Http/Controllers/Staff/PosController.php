@@ -26,6 +26,7 @@ use App\Services\Realtime\RealtimeBroadcaster;
 use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -204,21 +205,47 @@ class PosController extends Controller
             return back()->with('warning', "Receipt {$sale->receipt_number} voided via Head Override PIN. Stock restored.");
         }
 
-        $pendingExists = PosVoidRequest::query()
-            ->where('pos_sale_id', $sale->id)
-            ->where('status', AdjustmentStatus::PENDING)
-            ->exists();
+        $voidResult = DB::transaction(function () use ($sale, $request, $data) {
+            $lockedSale = PosSale::query()
+                ->with('shift')
+                ->whereKey($sale->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($pendingExists) {
-            return back()->with('error', 'A pending void request already exists for this receipt.');
+            if ($lockedSale->shift && $lockedSale->shift->status === PosShiftStatus::VERIFIED) {
+                return ['error' => "Receipt {$lockedSale->receipt_number} belongs to a verified shift and can no longer be voided."];
+            }
+
+            if ($lockedSale->status !== PosSaleStatus::COMPLETED) {
+                return ['error' => "Receipt {$lockedSale->receipt_number} is already voided."];
+            }
+
+            $pendingExists = PosVoidRequest::query()
+                ->where('pos_sale_id', $lockedSale->id)
+                ->where('status', AdjustmentStatus::PENDING)
+                ->lockForUpdate()
+                ->exists();
+
+            if ($pendingExists) {
+                return ['error' => 'A pending void request already exists for this receipt.'];
+            }
+
+            $created = PosVoidRequest::create([
+                'pos_sale_id' => $lockedSale->id,
+                'requested_by' => $request->user()->id,
+                'reason' => $data['reason'],
+                'status' => AdjustmentStatus::PENDING,
+            ]);
+
+            return ['record' => $created];
+        });
+
+        if (isset($voidResult['error'])) {
+            return back()->with('error', $voidResult['error']);
         }
 
-        $voidReq = PosVoidRequest::create([
-            'pos_sale_id' => $sale->id,
-            'requested_by' => $request->user()->id,
-            'reason' => $data['reason'],
-            'status' => AdjustmentStatus::PENDING,
-        ]);
+        /** @var PosVoidRequest $voidReq */
+        $voidReq = $voidResult['record'];
 
         AuditLogger::log(
             'pos',

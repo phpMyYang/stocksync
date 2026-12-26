@@ -2,14 +2,45 @@ import { FileSpreadsheet, X } from 'lucide-react';
 import { usePreferences } from '../../contexts/PreferencesContext';
 import { formatDateTime } from '../../lib/format';
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function formatTargetLabel(auditableType) {
+    if (!auditableType) return '-';
+    const shortName = String(auditableType).split('\\').pop() || '';
+    return shortName.replace(/([a-z])([A-Z])/g, '$1 $2').trim() || '-';
+}
+
+function sanitizeAuditProperties(properties) {
+    if (!properties || typeof properties !== 'object' || Array.isArray(properties)) {
+        return null;
+    }
+
+    const cleaned = {};
+    for (const [key, value] of Object.entries(properties)) {
+        const lower = key.toLowerCase();
+        if (lower === 'id' || lower.endsWith('_id') || lower.endsWith('_ids')) {
+            continue;
+        }
+        if (typeof value === 'string' && UUID_REGEX.test(value)) {
+            continue;
+        }
+        if (lower === 'released_items' && value && typeof value === 'object') {
+            const entries = Object.values(value).map((n) => Number(n) || 0);
+            cleaned.released_items_count = entries.length;
+            cleaned.released_total_qty = entries.reduce((sum, n) => sum + n, 0);
+            continue;
+        }
+        cleaned[key] = value;
+    }
+
+    return Object.keys(cleaned).length > 0 ? cleaned : null;
+}
+
 export default function AuditLogDetailModal({ log, onClose }) {
     const { t } = usePreferences();
     if (!log) return null;
 
-    const hasProps =
-        log.properties &&
-        typeof log.properties === 'object' &&
-        Object.keys(log.properties).length > 0;
+    const cleanProps = sanitizeAuditProperties(log.properties);
 
     return (
         <div
@@ -80,10 +111,8 @@ export default function AuditLogDetailModal({ log, onClose }) {
                             <dt className="text-[11px] font-semibold uppercase text-slate-400">
                                 {t('admin.audit.modal_target')}
                             </dt>
-                            <dd className="mt-1 font-mono text-slate-900 break-all">
-                                {log.auditable_type
-                                    ? `${log.auditable_type} (${log.auditable_id})`
-                                    : '-'}
+                            <dd className="mt-1 font-semibold text-slate-900">
+                                {formatTargetLabel(log.auditable_type)}
                             </dd>
                         </div>
                     </dl>
@@ -108,9 +137,9 @@ export default function AuditLogDetailModal({ log, onClose }) {
                         <p className="text-[11px] font-semibold uppercase text-slate-400 mb-1.5">
                             {t('admin.audit.modal_props')}
                         </p>
-                        {hasProps ? (
+                        {cleanProps ? (
                             <pre className="rounded-xl bg-slate-900 text-emerald-200 p-3.5 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap break-all">
-                                {JSON.stringify(log.properties, null, 2)}
+                                {JSON.stringify(cleanProps, null, 2)}
                             </pre>
                         ) : (
                             <p className="text-slate-500 italic">

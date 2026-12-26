@@ -37,7 +37,8 @@ class RecycleBinController extends Controller
         $record = $service->findTrashed($type, $id);
         $record->restore();
 
-        AuditLogger::log('recycle_bin', 'restored_record', "Restored {$type} record ({$id}) from Recycle Bin.", $record);
+        $label = $service->describeRecord($type, $record);
+        AuditLogger::log('recycle_bin', 'restored_record', "Restored {$type} record '{$label}' from Recycle Bin.", $record);
 
         return back()->with('success', 'Record restored successfully.');
     }
@@ -53,7 +54,8 @@ class RecycleBinController extends Controller
             );
         }
 
-        AuditLogger::log('recycle_bin', 'purged_record', "Permanently purged {$type} record ({$id}) from Recycle Bin.");
+        $label = $service->describeRecord($type, $record);
+        AuditLogger::log('recycle_bin', 'purged_record', "Permanently purged {$type} record '{$label}' from Recycle Bin.");
 
         return back()->with('warning', 'Record permanently deleted.');
     }
@@ -62,7 +64,7 @@ class RecycleBinController extends Controller
     {
         $allowedTypes = array_keys(RecycleBinService::MODELS);
         $validated = $request->validate([
-            'items' => ['required', 'array', 'min:1'],
+            'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*.type' => ['required', 'string', 'in:'.implode(',', $allowedTypes)],
             'items.*.id' => ['required', 'uuid'],
         ]);
@@ -83,7 +85,7 @@ class RecycleBinController extends Controller
     {
         $allowedTypes = array_keys(RecycleBinService::MODELS);
         $validated = $request->validate([
-            'items' => ['required', 'array', 'min:1'],
+            'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*.type' => ['required', 'string', 'in:'.implode(',', $allowedTypes)],
             'items.*.id' => ['required', 'uuid'],
         ]);

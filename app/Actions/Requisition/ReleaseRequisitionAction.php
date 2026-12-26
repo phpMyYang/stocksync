@@ -36,7 +36,7 @@ class ReleaseRequisitionAction
         // Verify Department PIN outside DB::transaction so failed attempt counts & security audit logs persist
         if ($method === 'pin') {
             $preCheck = Requisition::query()
-                ->with('department')
+                ->with(['department' => fn ($q) => $q->withTrashed()])
                 ->whereKey($requisitionId)
                 ->firstOrFail();
 
@@ -46,13 +46,19 @@ class ReleaseRequisitionAction
                 ]);
             }
 
+            if (! $preCheck->department || $preCheck->department->trashed()) {
+                throw ValidationException::withMessages([
+                    'access_pin' => 'The department linked to this requisition is currently archived.',
+                ]);
+            }
+
             $this->pinService->verifyOrFail($preCheck->department, (string) $data['access_pin'], 'access_pin');
         }
 
         $released = DB::transaction(function () use ($requisitionId, $data, $staff, $releasable, $method) {
             /** @var Requisition $requisition */
             $requisition = Requisition::query()
-                ->with(['department', 'items'])
+                ->with(['department' => fn ($q) => $q->withTrashed(), 'items'])
                 ->whereKey($requisitionId)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -117,7 +123,7 @@ class ReleaseRequisitionAction
                     actor: $staff,
                     referenceNumber: $requisition->reference_number,
                     reference: $requisition,
-                    remarks: "Released to {$requisition->department->name} (Received by: {$data['received_by_name']})"
+                    remarks: "Released to {($requisition->department?->name ?? 'Archived Department')} (Received by: {$data['received_by_name']})"
                 );
             }
 
@@ -133,7 +139,7 @@ class ReleaseRequisitionAction
             AuditLogger::log(
                 'requisitions',
                 'released',
-                "Released requisition {$requisition->reference_number} to {$requisition->department->name} (Received by {$requisition->received_by_name}, verified via {$method}).",
+                "Released requisition {$requisition->reference_number} to {($requisition->department?->name ?? 'Archived Department')} (Received by {$requisition->received_by_name}, verified via {$method}).",
                 $requisition,
                 ['verified_via' => $method],
                 $staff

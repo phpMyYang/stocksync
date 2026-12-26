@@ -7,6 +7,7 @@ import {
     Copy,
     Database,
     DatabaseBackup,
+    KeyRound,
     Download,
     RotateCcw,
     Trash2,
@@ -33,6 +34,7 @@ export default function BackupsIndex({ backups = [] }) {
     const [showUpload, setShowUpload] = useState(false);
     const [restoreTarget, setRestoreTarget] = useState(null);
     const [confirmText, setConfirmText] = useState('');
+    const [restorePassword, setRestorePassword] = useState('');
     const [restoring, setRestoring] = useState(false);
     const [copiedHash, setCopiedHash] = useState(null);
 
@@ -138,12 +140,13 @@ export default function BackupsIndex({ backups = [] }) {
         setRestoring(true);
         router.post(
             `/admin/backups/${encodeURIComponent(restoreTarget)}/restore`,
-            { confirm_text: confirmText },
+            { confirm_text: confirmText, password: restorePassword },
             {
                 preserveScroll: true,
                 onSuccess: () => {
                     setRestoreTarget(null);
                     setConfirmText('');
+                    setRestorePassword('');
                 },
                 onFinish: () => setRestoring(false),
             }
@@ -283,9 +286,24 @@ export default function BackupsIndex({ backups = [] }) {
                             />
                             <FieldError message={pageErrors.confirm_text} />
                         </div>
+                        <div className="w-full sm:w-64">
+                            <FieldLabel icon={KeyRound} required size="xs">
+                                {t('admin.audit.admin_password_label')}
+                            </FieldLabel>
+                            <input
+                                type="password"
+                                required
+                                autoComplete="current-password"
+                                value={restorePassword}
+                                onChange={(e) => setRestorePassword(e.target.value)}
+                                placeholder={t('admin.audit.admin_password_placeholder')}
+                                className="ss-input border-amber-400"
+                            />
+                            <FieldError message={pageErrors.password} />
+                        </div>
                         <button
                             type="submit"
-                            disabled={restoring || confirmText !== 'RESTORE'}
+                            disabled={restoring || confirmText !== 'RESTORE' || !restorePassword}
                             className="ss-btn bg-amber-600 hover:bg-amber-700 text-white"
                         >
                             <RotateCcw className="h-3.5 w-3.5" />
@@ -296,6 +314,7 @@ export default function BackupsIndex({ backups = [] }) {
                             onClick={() => {
                                 setRestoreTarget(null);
                                 setConfirmText('');
+                                setRestorePassword('');
                             }}
                             className="ss-btn border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                         >

@@ -86,7 +86,7 @@ class DepartmentPortalController extends Controller
         $data = $request->validated();
         $department = Department::query()->findOrFail($data['department_id']);
 
-        $pinService->verifyOrFail($department, $data['access_pin'], 'access_pin');
+        $pinService->verifyOrFail($department, $data['access_pin'], 'access_pin', $request->ip());
 
         $requisition = $action->execute($department, $data);
 

@@ -109,6 +109,18 @@ class RecycleBinService
         ];
     }
 
+    public function describeRecord(string $type, Model $record): string
+    {
+        $nameCol = self::MODELS[$type]['name_col'] ?? 'name';
+
+        return match ($type) {
+            'student' => trim("{$record->student_number} — {$record->first_name} {$record->last_name}"),
+            'product' => trim("{$record->sku} — {$record->name}"),
+            'user' => trim("{$record->name} ({$record->email})"),
+            default => (string) ($record->{$nameCol} ?? $type),
+        };
+    }
+
     public function findTrashed(string $type, string $id): Model
     {
         if (! isset(self::MODELS[$type])) {

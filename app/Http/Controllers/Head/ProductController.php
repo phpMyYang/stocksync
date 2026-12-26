@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Head;
 
 use App\Enums\ProductType;
+use App\Enums\RequisitionStatus;
 use App\Enums\StockMovementType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\StoreProductRequest;
 use App\Models\Category;
+use App\Models\FreeSupplyCampaignItem;
 use App\Models\Product;
+use App\Models\RequisitionItem;
 use App\Services\AuditLogger;
 use App\Services\Inventory\StockLedgerService;
 use App\Support\PerPage;
@@ -144,6 +147,13 @@ class ProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
+        if ($this->productHasActiveOperationalLinks([$product->id])) {
+            return back()->with(
+                'error',
+                "Cannot archive '{$product->name}' because it is linked to an active requisition or active free-supply campaign."
+            );
+        }
+
         $product->delete();
         AuditLogger::log('inventory', 'deleted_product', "Moved product {$product->name} ({$product->sku}) to Recycle Bin.", $product);
 
@@ -153,12 +163,22 @@ class ProductController extends Controller
     public function bulkDestroy(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'ids' => ['required', 'array', 'min:1'],
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
             'ids.*' => ['uuid', 'exists:products,id'],
         ]);
 
-        $count = DB::transaction(function () use ($validated) {
-            $items = Product::query()->whereIn('id', $validated['ids'])->get();
+        $blockedIds = $this->findBlockedProductIds($validated['ids']);
+        $archivableIds = array_values(array_diff($validated['ids'], $blockedIds));
+
+        if ($archivableIds === []) {
+            return back()->with(
+                'error',
+                'Selected products cannot be archived because they are linked to active requisitions or active free-supply campaigns.'
+            );
+        }
+
+        $count = DB::transaction(function () use ($archivableIds) {
+            $items = Product::query()->whereIn('id', $archivableIds)->get();
             foreach ($items as $item) {
                 $item->delete();
             }
@@ -166,9 +186,55 @@ class ProductController extends Controller
             return $items->count();
         });
 
-        AuditLogger::log('inventory', 'bulk_deleted_products', "Moved {$count} ".Str::plural('product', $count).' to Recycle Bin.', null, ['count' => $count]);
+        $skipped = count($blockedIds);
+        AuditLogger::log(
+            'inventory',
+            'bulk_deleted_products',
+            "Moved {$count} ".Str::plural('product', $count).' to Recycle Bin'.($skipped > 0 ? " ({$skipped} skipped due to active links)." : '.'),
+            null,
+            ['count' => $count, 'skipped' => $skipped]
+        );
 
-        return back()->with('warning', "{$count} ".Str::plural('product', $count).' moved to Recycle Bin.');
+        $msg = "{$count} ".Str::plural('product', $count).' moved to Recycle Bin.';
+        if ($skipped > 0) {
+            $msg .= " Skipped {$skipped} linked to active requisitions or campaigns.";
+        }
+
+        return back()->with('warning', $msg);
+    }
+
+    /**
+     * @param  array<int, string>  $productIds
+     */
+    private function productHasActiveOperationalLinks(array $productIds): bool
+    {
+        return $this->findBlockedProductIds($productIds) !== [];
+    }
+
+    /**
+     * @param  array<int, string>  $productIds
+     * @return array<int, string>
+     */
+    private function findBlockedProductIds(array $productIds): array
+    {
+        $inActiveReqs = RequisitionItem::query()
+            ->whereIn('product_id', $productIds)
+            ->whereHas('requisition', fn ($q) => $q->whereIn('status', [
+                RequisitionStatus::PENDING,
+                RequisitionStatus::APPROVED,
+                RequisitionStatus::PARTIALLY_APPROVED,
+                RequisitionStatus::READY_FOR_PICKUP,
+            ]))
+            ->pluck('product_id')
+            ->all();
+
+        $inActiveCampaigns = FreeSupplyCampaignItem::query()
+            ->whereIn('product_id', $productIds)
+            ->whereHas('campaign', fn ($q) => $q->where('is_active', true))
+            ->pluck('product_id')
+            ->all();
+
+        return array_values(array_unique([...$inActiveReqs, ...$inActiveCampaigns]));
     }
 
     public function barcodes(Request $request): Response

@@ -9,6 +9,7 @@ use App\Services\AuditLogger;
 use App\Services\NotificationCenterService;
 use App\Services\Realtime\RealtimeBroadcaster;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -53,8 +54,22 @@ class DepartmentPinService
         return $plainPin;
     }
 
-    public function verifyOrFail(Department $department, string $pin, string $errorField = 'access_pin'): void
-    {
+    public function verifyOrFail(
+        Department $department,
+        string $pin,
+        string $errorField = 'access_pin',
+        ?string $clientIp = null
+    ): void {
+        $ipKey = $clientIp !== null && $clientIp !== '' ? 'portal-pin-ip:'.$clientIp : null;
+
+        if ($ipKey !== null && RateLimiter::tooManyAttempts($ipKey, 8)) {
+            $seconds = RateLimiter::availableIn($ipKey);
+            $minutes = max(1, (int) ceil($seconds / 60));
+
+            throw ValidationException::withMessages([
+                $errorField => "Too many failed PIN attempts from your network. Please wait {$minutes} ".Str::plural('minute', $minutes).' before trying again.',
+            ]);
+        }
         if (! $department->is_active) {
             throw ValidationException::withMessages([
                 $errorField => 'This department is currently inactive.',
@@ -76,6 +91,9 @@ class DepartmentPinService
         }
 
         if (! Hash::check($pin, $department->access_pin_hash)) {
+            if ($ipKey !== null) {
+                RateLimiter::hit($ipKey, 900);
+            }
             $policy = $this->policy();
             $attempts = (int) $department->failed_pin_attempts + 1;
 
@@ -142,6 +160,10 @@ class DepartmentPinService
             throw ValidationException::withMessages([
                 $errorField => "Invalid Department PIN. {$remaining} ".Str::plural('attempt', $remaining).' remaining before lockout.',
             ]);
+        }
+
+        if ($ipKey !== null) {
+            RateLimiter::clear($ipKey);
         }
 
         if ($department->failed_pin_attempts > 0 || $department->pin_locked_until !== null) {

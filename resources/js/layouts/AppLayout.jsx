@@ -69,6 +69,7 @@ export default function AppLayout({
     const { url, props } = usePage();
     const { locale, t } = usePreferences();
     const user = props.auth?.user;
+    const sessionHash = props.auth?.session_hash || null;
     const perms = props.auth?.permissions || {};
     const role = user?.role;
     const schoolName = props.schoolName || 'StockSync Academy';
@@ -81,7 +82,7 @@ export default function AppLayout({
               ? '/head/dashboard'
               : '/staff/dashboard';
 
-    useRealtimeEvents(user);
+    useRealtimeEvents(user, sessionHash);
     const { isNavigating, isWorkspaceTarget } = useNavigationLoading();
     const isWorkspaceLoading = isNavigating && isWorkspaceTarget;
 

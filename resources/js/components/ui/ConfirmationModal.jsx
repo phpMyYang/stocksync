@@ -3,7 +3,11 @@ import { createPortal } from 'react-dom';
 import { AlertTriangle, Check, CheckCircle2, ShieldAlert, X } from 'lucide-react';
 import { usePreferences } from '../../contexts/PreferencesContext';
 
-const ConfirmContext = createContext(null);
+const CONFIRM_CONTEXT_KEY = '__stocksync_confirm_context__';
+const CONFIRM_HANDLER_KEY = '__stocksync_confirm_handler__';
+
+const ConfirmContext =
+    globalThis[CONFIRM_CONTEXT_KEY] || (globalThis[CONFIRM_CONTEXT_KEY] = createContext(null));
 
 const TONE_STYLES = {
     emerald: {
@@ -205,6 +209,15 @@ export function ConfirmDialogProvider({ children }) {
         });
     }, []);
 
+    useEffect(() => {
+        globalThis[CONFIRM_HANDLER_KEY] = confirm;
+        return () => {
+            if (globalThis[CONFIRM_HANDLER_KEY] === confirm) {
+                delete globalThis[CONFIRM_HANDLER_KEY];
+            }
+        };
+    }, [confirm]);
+
     return (
         <ConfirmContext.Provider value={confirm}>
             {children}
@@ -225,11 +238,14 @@ export function ConfirmDialogProvider({ children }) {
 
 export function useConfirm() {
     const ctx = useContext(ConfirmContext);
-    if (!ctx) {
-        return async (options = {}) =>
-            window.confirm(options.message || options.title || 'Are you sure?');
-    }
-    return ctx;
+    if (ctx) return ctx;
+
+    return async (options = {}) => {
+        if (typeof globalThis[CONFIRM_HANDLER_KEY] === 'function') {
+            return globalThis[CONFIRM_HANDLER_KEY](options);
+        }
+        return window.confirm(options.message || options.title || 'Are you sure?');
+    };
 }
 
 export default ConfirmationModal;

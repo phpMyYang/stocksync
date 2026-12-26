@@ -36,6 +36,7 @@ class SettingsController extends Controller
                 'social_instagram' => $settings['social_instagram'] ?? '',
                 'social_whatsapp' => $settings['social_whatsapp'] ?? '',
                 'portal_turnstile_enabled' => ($settings['portal_turnstile_enabled'] ?? '1') === '1',
+                'single_session_enabled' => ($settings['single_session_enabled'] ?? '1') === '1',
                 'portal_max_pin_attempts' => (int) ($settings['portal_max_pin_attempts'] ?? 5),
                 'portal_lockout_minutes' => (int) ($settings['portal_lockout_minutes'] ?? 15),
                 'portal_pin_expiry_days' => (int) ($settings['portal_pin_expiry_days'] ?? 90),
@@ -80,6 +81,14 @@ class SettingsController extends Controller
             'recycle_bin_retention_days' => ['group' => 'retention', 'type' => 'integer', 'value' => (string) $data['recycle_bin_retention_days']],
         ];
 
+        if (array_key_exists('single_session_enabled', $data)) {
+            $map['single_session_enabled'] = [
+                'group' => 'security',
+                'type' => 'boolean',
+                'value' => $data['single_session_enabled'] ? '1' : '0',
+            ];
+        }
+
         foreach ($map as $key => $meta) {
             SystemSetting::updateOrCreate(
                 ['key' => $key],
@@ -87,7 +96,7 @@ class SettingsController extends Controller
             );
         }
 
-        AuditLogger::log('system_settings', 'updated_settings', 'Updated system branding, contact details, portal security, and retention settings.');
+        AuditLogger::log('system_settings', 'updated_settings', 'Updated system branding, contact details, portal security, session policy, and retention settings.');
 
         return back()->with('success', 'System settings updated successfully.');
     }

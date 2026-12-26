@@ -75,7 +75,6 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'portal.header_title': 'Department Office Supply Portal',
         'portal.header_desc':
             'Browse available office supplies, submit PIN-verified department requests, or track approval and pickup status.',
-        'portal.sync_msg': 'Syncing inventory data...',
         'portal.submitted_title': 'Requisition Submitted Successfully',
         'portal.submitted_desc':
             'Save this Reference Number to track approval status and present it during supply pickup.',
@@ -225,7 +224,6 @@ export const PUBLIC_AUTH_TRANSLATIONS = {
         'portal.header_title': 'Portal ng Office Supply para sa Departamento',
         'portal.header_desc':
             'Tingnan ang mga available na office supply, magsumite ng PIN-verified na kahilingan, o i-track ang aprubasyon at pickup.',
-        'portal.sync_msg': 'Sini-sync ang imbentaryo...',
         'portal.submitted_title': 'Matagumpay na Naisumite ang Requisition',
         'portal.submitted_desc':
             'Itabi ang Reference Number na ito upang i-track ang aprubasyon at ipakita kapag kukunin na ang mga gamit.',

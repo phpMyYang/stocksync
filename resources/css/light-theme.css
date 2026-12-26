@@ -1,0 +1,62 @@
+/* Soft Sage Light Mode Surface Elevation Layer (Screen Only, Never Affects Dark or Print) */
+@media screen {
+    :where(html:not(.dark)) body {
+        background-color: var(--color-brand-bg, #e6efe9);
+    }
+
+    @layer utilities {
+        /* Main Page Canvas: Soft Sage so crisp white cards clearly stand out */
+        :where(html:not(.dark)) body .bg-\[\#f4faf5\],
+        :where(html:not(.dark)) body .bg-\[\#ECFAE5\]\/40 {
+            background-color: #e6efe9;
+        }
+
+        /* Loading / Skeleton Full-Screen Overlay */
+        :where(html:not(.dark)) body .bg-\[\#f4faf5\]\/95 {
+            background-color: rgba(230, 239, 233, 0.95);
+        }
+
+        /* Tinted Sub-Panels, Modal Headers, Callouts & Toolbar Controls */
+        :where(html:not(.dark)) body .bg-\[\#f4faf5\]\/40,
+        :where(html:not(.dark)) body .bg-\[\#f4faf5\]\/50,
+        :where(html:not(.dark)) body .bg-\[\#f4faf5\]\/60,
+        :where(html:not(.dark)) body .bg-\[\#f4faf5\]\/70,
+        :where(html:not(.dark)) body .bg-\[\#f4faf5\]\/80,
+        :where(html:not(.dark)) body .bg-\[\#f6fbf7\],
+        :where(html:not(.dark)) body .bg-\[\#f7fcf8\] {
+            background-color: #edf4ef;
+        }
+
+        /* Auth Pages Background Gradient */
+        :where(html:not(.dark)) body .from-\[\#f4faf5\].via-white {
+            background-image: linear-gradient(to bottom right, #deeae2, #e9f1ec, #d7e7dd);
+        }
+
+        /* Crisp Sage-Slate Borders for Sidebars, Banners, Modals & Cards */
+        :where(html:not(.dark)) body .border-emerald-100,
+        :where(html:not(.dark)) body .border-emerald-100\/80,
+        :where(html:not(.dark)) body .border-emerald-100\/90 {
+            border-color: #c5dad0;
+        }
+
+        :where(html:not(.dark)) body .divide-emerald-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #d2e3da;
+        }
+
+        /* Elevate Workspace Page Title Banners, Sidebar & Sticky Navbars */
+        :where(html:not(.dark)) body .bg-white\/90 {
+            background-color: #ffffff;
+        }
+
+        :where(html:not(.dark)) body header.sticky {
+            box-shadow: 0 1px 3px rgba(15, 35, 25, 0.06);
+        }
+
+        :where(html:not(.dark)) body aside.rounded-2xl.bg-white,
+        :where(html:not(.dark)) body main > div.rounded-2xl {
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.05),
+                0 4px 12px -4px rgba(15, 45, 30, 0.07);
+        }
+    }
+}

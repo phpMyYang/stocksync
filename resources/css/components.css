@@ -20,11 +20,11 @@ body::-webkit-scrollbar {
 
 html::-webkit-scrollbar-track,
 body::-webkit-scrollbar-track {
-    background: #f4faf5;
+    background: #e6efe9;
 }
 
 *::-webkit-scrollbar-thumb {
-    background-color: rgba(16, 185, 129, 0.34);
+    background-color: rgba(16, 185, 129, 0.36);
     border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: content-box;
@@ -52,25 +52,25 @@ body::-webkit-scrollbar-track {
 
     html,
     body {
-        scrollbar-color: rgba(16, 185, 129, 0.45) #f4faf5;
+        scrollbar-color: rgba(16, 185, 129, 0.45) #e6efe9;
     }
 }
 
 @layer components {
     .ss-input {
-        @apply w-full h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed;
+        @apply w-full h-10 rounded-xl border border-slate-300/90 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs transition hover:border-slate-400/80 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed;
     }
 
     .ss-input-sm {
-        @apply h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-900 placeholder:text-slate-400 shadow-2xs transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-400;
+        @apply h-8 rounded-lg border border-slate-300/90 bg-white px-2.5 text-xs text-slate-900 placeholder:text-slate-400 shadow-2xs transition hover:border-slate-400/80 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-400;
     }
 
     .ss-textarea {
-        @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-400;
+        @apply w-full rounded-xl border border-slate-300/90 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs transition hover:border-slate-400/80 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-400;
     }
 
     .ss-file {
-        @apply block w-full h-10 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-600 shadow-2xs transition focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 file:mr-3 file:h-7 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 file:cursor-pointer cursor-pointer;
+        @apply block w-full h-10 rounded-xl border border-slate-300/90 bg-white px-2 py-1.5 text-xs text-slate-600 shadow-2xs transition hover:border-slate-400/80 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 file:mr-3 file:h-7 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 file:cursor-pointer cursor-pointer;
     }
 
     .ss-btn {
@@ -82,7 +82,9 @@ body::-webkit-scrollbar-track {
     }
 
     .ss-table-wrap {
-        @apply w-full max-w-full overflow-x-auto rounded-xl border border-emerald-100/90 bg-white shadow-2xs print:overflow-visible print:border-0 print:shadow-none;
+        @apply w-full max-w-full overflow-x-auto rounded-xl border bg-white print:overflow-visible print:border-0 print:shadow-none;
+        border-color: #c5dad0;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
     .ss-table {
@@ -90,11 +92,13 @@ body::-webkit-scrollbar-track {
     }
 
     .ss-table thead th {
-        @apply bg-[#f2faf5] px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-emerald-900/75 border-b border-emerald-200/80 whitespace-nowrap;
+        @apply px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-emerald-950/80 border-b whitespace-nowrap;
+        background-color: #eaf3ee;
+        border-bottom-color: #c5dad0;
     }
 
     .ss-table tbody td {
-        @apply px-3 py-3 text-slate-700 border-b border-slate-100 transition-colors;
+        @apply px-3 py-3 text-slate-700 border-b border-slate-200/75 transition-colors;
         max-width: 26rem;
         overflow-wrap: anywhere;
         word-break: break-word;
@@ -130,15 +134,15 @@ body::-webkit-scrollbar-track {
     }
 
     .ss-table tbody tr:nth-child(even) td {
-        background-color: #fafdfb;
+        background-color: #f6faf7;
     }
 
     .ss-table tbody tr:hover td {
-        background-color: #eefaf2;
+        background-color: #e7f5ec;
     }
 
     .ss-table tbody tr.ss-row-selected td {
-        background-color: #e4f6ec;
+        background-color: #dcf2e6;
     }
 
     .ss-th-num {
@@ -163,37 +167,50 @@ body::-webkit-scrollbar-track {
     }
 
     .ss-sticky-action-th {
-        @apply sticky right-0 z-20 bg-[#f2faf5] pl-3 pr-3 text-right whitespace-nowrap print:static print:shadow-none;
+        @apply sticky right-0 z-20 pl-3 pr-3 text-right whitespace-nowrap print:static print:shadow-none;
+        background-color: #eaf3ee;
         box-shadow:
-            inset 1px 0 0 rgba(167, 243, 208, 0.7),
+            inset 1px 0 0 rgba(197, 218, 208, 0.9),
             -8px 0 12px -10px rgba(15, 23, 42, 0.14);
     }
 
     .ss-sticky-action-td {
         @apply sticky right-0 z-10 bg-white pl-3 pr-3 text-right whitespace-nowrap print:static print:shadow-none;
         box-shadow:
-            inset 1px 0 0 rgba(241, 245, 249, 1),
+            inset 1px 0 0 rgba(226, 232, 240, 0.9),
             -8px 0 12px -10px rgba(15, 23, 42, 0.14);
     }
 
     .ss-table tbody tr:nth-child(even) .ss-sticky-action-td {
-        background-color: #fafdfb;
+        background-color: #f6faf7;
     }
 
     .ss-table tbody tr:hover .ss-sticky-action-td {
-        background-color: #eefaf2;
+        background-color: #e7f5ec;
     }
 
     .ss-table tbody tr.ss-row-selected .ss-sticky-action-td {
-        background-color: #e4f6ec;
+        background-color: #dcf2e6;
     }
 
     .ss-card {
-        @apply min-w-0 rounded-2xl bg-white border border-emerald-100/90 shadow-xs transition-shadow duration-200 hover:shadow-sm print:shadow-none print:border-0;
+        @apply min-w-0 rounded-2xl bg-white border transition-shadow duration-200 print:shadow-none print:border-0;
+        border-color: #c5dad0;
+        box-shadow:
+            0 1px 2px rgba(15, 23, 42, 0.05),
+            0 4px 12px -4px rgba(15, 45, 30, 0.07);
+    }
+
+    .ss-card:hover {
+        box-shadow:
+            0 2px 4px rgba(15, 23, 42, 0.06),
+            0 8px 18px -6px rgba(15, 45, 30, 0.1);
     }
 
     .ss-card-header {
-        @apply flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-emerald-100/80 bg-gradient-to-r from-[#f5fbf7] via-white to-white rounded-t-2xl;
+        @apply flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b rounded-t-2xl;
+        border-bottom-color: #cfe0d7;
+        background-image: linear-gradient(to right, #ebf4ee, #f5faf7, #ffffff);
     }
 
     .ss-card-body {
@@ -201,7 +218,16 @@ body::-webkit-scrollbar-track {
     }
 
     .ss-kpi-card {
-        @apply relative min-w-0 overflow-hidden rounded-2xl bg-white border p-5 shadow-xs transition-all duration-200 hover:shadow-md hover:-translate-y-0.5;
+        @apply relative min-w-0 overflow-hidden rounded-2xl bg-white border p-5 transition-all duration-200 hover:-translate-y-0.5;
+        box-shadow:
+            0 1px 2px rgba(15, 23, 42, 0.05),
+            0 4px 12px -4px rgba(15, 45, 30, 0.07);
+    }
+
+    .ss-kpi-card:hover {
+        box-shadow:
+            0 4px 8px rgba(15, 23, 42, 0.07),
+            0 12px 22px -8px rgba(15, 45, 30, 0.12);
     }
 
     .ss-money {
@@ -248,7 +274,7 @@ body::-webkit-scrollbar-track {
 }
 
 .skeleton-shimmer {
-    background: linear-gradient(90deg, #e2f5e6 25%, #f4faf5 50%, #e2f5e6 75%);
+    background: linear-gradient(90deg, #d5e6dc 25%, #edf5f0 50%, #d5e6dc 75%);
     background-size: 200% 100%;
     animation: stocksync-shimmer 1.4s ease-in-out infinite;
 }

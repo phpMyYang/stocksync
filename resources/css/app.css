@@ -1,12 +1,16 @@
 @import 'tailwindcss';
 @import './components.css';
+@import './light-theme.css';
 @import './dark-theme.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --color-brand-primary: #b0db9c;
-    --color-brand-bg: #ecfae5;
-    --color-brand-accent: #ddf6d2;
+    --color-brand-primary: #6fae7b;
+    --color-brand-bg: #e6efe9;
+    --color-brand-accent: #d2e4d8;
     --color-brand-dark: #15803d;
+    --color-brand-border: #c5dad0;
+    --color-brand-surface: #ffffff;
+    --color-brand-surface-muted: #f2f7f4;
 }

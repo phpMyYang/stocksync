@@ -40,7 +40,6 @@ export default function GlobalLoadingManager({ schoolName = 'StockSync Academy' 
     const [processState, setProcessState] = useState(null);
     const [publicNavigating, setPublicNavigating] = useState(false);
     const [syncingSamePage, setSyncingSamePage] = useState(false);
-    const [syncLabel, setSyncLabel] = useState('Syncing inventory data...');
     const syncPulseTimerRef = useRef(null);
 
     const activeKindRef = useRef(null);
@@ -165,7 +164,6 @@ export default function GlobalLoadingManager({ schoolName = 'StockSync Academy' 
         window.addEventListener(PROCESS_START_EVENT, onManualStart);
         const onSyncPulse = (e) => {
             if (syncPulseTimerRef.current) clearTimeout(syncPulseTimerRef.current);
-            setSyncLabel(e.detail?.label || 'Syncing inventory data...');
             setSyncingSamePage(true);
             syncPulseTimerRef.current = setTimeout(() => {
                 setSyncingSamePage(false);
@@ -209,7 +207,7 @@ export default function GlobalLoadingManager({ schoolName = 'StockSync Academy' 
     }
 
     if (syncingSamePage) {
-        return <InlineSyncPill label={syncLabel} />;
+        return <InlineSyncPill />;
     }
 
     return null;

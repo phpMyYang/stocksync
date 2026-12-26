@@ -53,8 +53,8 @@ export default function DepartmentPortal({
             isFirstSupplySearch.current = false;
             return;
         }
-        triggerInlineSync(t('portal.sync_msg'), 320);
-    }, [supplySearch, t]);
+        triggerInlineSync('Syncing inventory data...', 320);
+    }, [supplySearch]);
 
     const [trackInput, setTrackInput] = useState(trackedReference || '');
     const [basket, setBasket] = useState([]);

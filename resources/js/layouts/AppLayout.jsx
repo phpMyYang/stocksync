@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     Activity,
     ArrowLeftRight,
@@ -201,6 +201,7 @@ export default function AppLayout({
 
     return (
         <div className="min-h-screen flex flex-col bg-[#f4faf5] text-slate-900 print:block print:min-h-0 print:bg-white">
+            <Head title={resolvedTitle} />
             <FlashToaster />
 
             <WorkspaceNavbar

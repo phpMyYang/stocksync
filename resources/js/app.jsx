@@ -72,13 +72,58 @@ router.on('exception', (event) => {
     });
 });
 
+const DEFAULT_FAVICON_SVG = '/favicon.svg?v=2';
+const DEFAULT_APPLE_ICON = '/apple-touch-icon.png?v=2';
+
+function applyBrowserFavicon(schoolLogo) {
+    if (typeof document === 'undefined') return;
+
+    const iconEl = document.getElementById('app-favicon');
+    const appleEl = document.getElementById('app-apple-icon');
+
+    const restoreDefault = () => {
+        if (iconEl) {
+            iconEl.setAttribute('type', 'image/svg+xml');
+            iconEl.setAttribute('href', DEFAULT_FAVICON_SVG);
+        }
+        if (appleEl) {
+            appleEl.setAttribute('href', DEFAULT_APPLE_ICON);
+        }
+    };
+
+    if (!schoolLogo) {
+        restoreDefault();
+        return;
+    }
+
+    const logoUrl = `/storage/${schoolLogo}`;
+    const probe = new window.Image();
+    probe.onload = () => {
+        if (iconEl) {
+            iconEl.removeAttribute('type');
+            iconEl.setAttribute('href', logoUrl);
+        }
+        if (appleEl) {
+            appleEl.setAttribute('href', logoUrl);
+        }
+    };
+    probe.onerror = restoreDefault;
+    probe.src = logoUrl;
+}
+
+router.on('navigate', (event) => {
+    const nextLogo = event?.detail?.page?.props?.schoolLogo || null;
+    applyBrowserFavicon(nextLogo);
+});
+
 createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title) => (!title || title === appName ? appName : `${title} | ${appName}`),
     resolve: (name) =>
         resolvePageComponent(`./pages/${name}.jsx`, import.meta.glob('./pages/**/*.jsx')),
     setup({ el, App, props }) {
         const schoolName = props.initialPage?.props?.schoolName || 'StockSync Academy';
         const schoolLogo = props.initialPage?.props?.schoolLogo || null;
+        applyBrowserFavicon(schoolLogo);
         const userRole = props.initialPage?.props?.auth?.user?.role;
         const dashboardHref =
             userRole === 'admin'

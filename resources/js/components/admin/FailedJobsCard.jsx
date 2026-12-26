@@ -49,10 +49,7 @@ export default function FailedJobsCard({ jobs = [], totalFailed = 0 }) {
             message: t('admin.dash.confirm_del_job_msg'),
             confirmLabel: t('admin.dash.failed_delete_one'),
             tone: 'rose',
-            details: [
-                { label: 'Job', value: job.job_name },
-                { label: 'UUID', value: job.uuid },
-            ],
+            details: [{ label: 'Job', value: job.job_name }],
         });
         if (!ok) return;
         router.delete(`/admin/failed-jobs/${encodeURIComponent(job.uuid)}`, {

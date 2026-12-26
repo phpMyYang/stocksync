@@ -66,6 +66,11 @@ export const HEAD_CORE_TRANSLATIONS = {
         'head.activity.confirm_export_title': 'Export Operational Activity Logs?',
         'head.activity.confirm_export_msg':
             'Download the currently filtered Head, Staff, and Portal activity records as a CSV file?',
+        'head.activity.modal_title': 'Operational Activity Details',
+        'head.activity.modal_record_type': 'Record Type',
+        'head.activity.modal_details': 'Operational Summary',
+        'head.activity.modal_no_details':
+            'No additional operational details recorded for this entry.',
 
         // Sales Trend Chart
         'head.chart.title': '7-Day POS Sales Trend',
@@ -277,6 +282,11 @@ export const HEAD_CORE_TRANSLATIONS = {
         'head.activity.confirm_export_title': 'I-export ang Mga Tala ng Operasyon?',
         'head.activity.confirm_export_msg':
             'I-download ang kasalukuyang sinalang tala ng Head, Staff, at Portal bilang CSV file?',
+        'head.activity.modal_title': 'Detalye ng Aktibidad sa Operasyon',
+        'head.activity.modal_record_type': 'Uri ng Tala',
+        'head.activity.modal_details': 'Buod ng Operasyon',
+        'head.activity.modal_no_details':
+            'Walang karagdagang detalye ng operasyon na nakatala para dito.',
 
         // Sales Trend Chart
         'head.chart.title': '7-Araw na Trend ng Benta sa POS',

@@ -124,10 +124,10 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
 
         Route::get('/recycle-bin', [RecycleBinController::class, 'index'])->name('recycle-bin.index');
         Route::post('/recycle-bin/bulk-restore', [RecycleBinController::class, 'bulkRestore'])->name('recycle-bin.bulk-restore');
-        Route::post('/recycle-bin/bulk-purge', [RecycleBinController::class, 'bulkForceDelete'])->name('recycle-bin.bulk-purge');
+        Route::post('/recycle-bin/bulk-purge', [RecycleBinController::class, 'bulkForceDelete'])->middleware('throttle:account-security')->name('recycle-bin.bulk-purge');
         Route::post('/recycle-bin/{type}/{id}/restore', [RecycleBinController::class, 'restore'])->name('recycle-bin.restore');
         Route::delete('/recycle-bin/{type}/{id}', [RecycleBinController::class, 'forceDelete'])->name('recycle-bin.force-delete');
-        Route::post('/recycle-bin/purge-expired', [RecycleBinController::class, 'purgeExpired'])->name('recycle-bin.purge-expired');
+        Route::post('/recycle-bin/purge-expired', [RecycleBinController::class, 'purgeExpired'])->middleware('throttle:account-security')->name('recycle-bin.purge-expired');
 
         Route::get('/inspection', [InspectionController::class, 'index'])->name('inspection.index');
     });

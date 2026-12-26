@@ -144,12 +144,14 @@ class DashboardController extends Controller
 
         Artisan::call('queue:retry', ['id' => [$uuid]]);
 
+        $jobLabel = $this->resolveFailedJobLabel($job);
+
         AuditLogger::log(
             'system_maintenance',
             'retried_failed_job',
-            "Re-queued failed job {$uuid} on queue '{$job->queue}'.",
+            "Re-queued failed job '{$jobLabel}' on queue '{$job->queue}'.",
             null,
-            ['uuid' => $uuid, 'queue' => $job->queue]
+            ['job' => $jobLabel, 'queue' => $job->queue]
         );
 
         return back()->with('success', 'Failed job re-queued for execution.');
@@ -184,12 +186,14 @@ class DashboardController extends Controller
 
         Artisan::call('queue:forget', ['id' => $uuid]);
 
+        $jobLabel = $this->resolveFailedJobLabel($job);
+
         AuditLogger::log(
             'system_maintenance',
             'deleted_failed_job',
-            "Deleted failed job {$uuid} from failed_jobs table.",
+            "Deleted failed job '{$jobLabel}' from queue '{$job->queue}'.",
             null,
-            ['uuid' => $uuid]
+            ['job' => $jobLabel, 'queue' => $job->queue]
         );
 
         return back()->with('info', 'Failed job removed.');
@@ -209,6 +213,14 @@ class DashboardController extends Controller
         );
 
         return back()->with('warning', "Flushed {$count} failed ".Str::plural('job', $count).'.');
+    }
+
+    private function resolveFailedJobLabel(object $job): string
+    {
+        $decoded = json_decode((string) ($job->payload ?? ''), true);
+        $displayName = is_array($decoded) ? (string) ($decoded['displayName'] ?? '') : '';
+
+        return $displayName !== '' ? class_basename($displayName) : 'Queued Job';
     }
 
     private function terminateNonAdminSessions(): int

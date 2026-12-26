@@ -22,7 +22,7 @@ import PremiumDatePicker from '../../../components/ui/PremiumDatePicker';
 import ActionButtons from '../../../components/ui/ActionButtons';
 import { CardHeader } from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
-import AuditLogDetailModal from '../../../components/admin/AuditLogDetailModal';
+import ActivityLogDetailModal from '../../../components/head/ActivityLogDetailModal';
 import { useConfirm } from '../../../components/ui/ConfirmationModal';
 import { formatDateTime, formatNumber } from '../../../lib/format';
 import { usePreferences } from '../../../contexts/PreferencesContext';
@@ -335,7 +335,7 @@ export default function HeadActivityLogsIndex({ logs, modules = [], actors = [],
                 <ServerPagination paginator={logs} itemLabel={t('head.dash.activity_item_label')} />
             </div>
 
-            <AuditLogDetailModal log={selectedLog} onClose={() => setSelectedLog(null)} />
+            <ActivityLogDetailModal log={selectedLog} onClose={() => setSelectedLog(null)} />
         </AppLayout>
     );
 }

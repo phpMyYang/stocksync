@@ -94,24 +94,20 @@ class DatabaseBackupService
             throw new RuntimeException('Only plain .sql backup files are allowed.');
         }
 
-        $raw = File::get($file->getRealPath());
-        if (trim($raw) === '') {
-            throw new RuntimeException('Uploaded SQL backup file is empty.');
+        $realPath = $file->getRealPath();
+        if (! is_string($realPath) || ! is_file($realPath)) {
+            throw new RuntimeException('Uploaded SQL backup file could not be read.');
         }
 
-        $header = substr($raw, 0, 8);
-        foreach (["\x7fELF", 'MZ', "PK\x03\x04", "\x89PNG", "\xFF\xD8\xFF", '%PDF'] as $sig) {
-            if (str_starts_with($header, $sig)) {
-                throw new RuntimeException('Uploaded file appears to be binary and not a valid SQL dump.');
-            }
-        }
-
-        $this->assertSafeSqlContent($raw);
+        $this->assertSafeSqlFile($realPath);
 
         $filename = 'uploaded_backup_'.now()->format('Ymd_His').'_'.substr(bin2hex(random_bytes(3)), 0, 6).'.sql';
         $fullPath = $this->backupDirectory().DIRECTORY_SEPARATOR.$filename;
 
-        File::put($fullPath, $raw);
+        if (! copy($realPath, $fullPath)) {
+            throw new RuntimeException('Unable to store uploaded SQL backup file.');
+        }
+
         $hash = hash_file('sha256', $fullPath);
         File::put($fullPath.'.sha256', $hash);
 
@@ -155,11 +151,11 @@ class DatabaseBackupService
             throw new RuntimeException('Backup integrity verification failed (SHA-256 mismatch).');
         }
 
+        // Validate streamed SQL file before creating pre-restore snapshot or executing client
+        $this->assertSafeSqlFile($fullPath);
+
         // Always create an automatic pre-restore safety snapshot before overwriting live DB
         $safetySnapshot = $this->createBackup('pre_restore');
-
-        $sqlContent = File::get($fullPath);
-        $this->assertSafeSqlContent($sqlContent);
 
         $conn = $this->dbConfig();
         $clientBin = $this->resolveBinary(['mariadb', 'mysql']);
@@ -177,10 +173,19 @@ class DatabaseBackupService
             (string) $conn['database'],
         ];
 
-        $result = Process::env(['MYSQL_PWD' => (string) $conn['password']])
-            ->timeout(180)
-            ->input($sqlContent)
-            ->run($command);
+        $stream = fopen($fullPath, 'rb');
+        if ($stream === false) {
+            throw new RuntimeException('Unable to open backup file for streaming restore.');
+        }
+
+        try {
+            $result = Process::env(['MYSQL_PWD' => (string) $conn['password']])
+                ->timeout(180)
+                ->input($stream)
+                ->run($command);
+        } finally {
+            fclose($stream);
+        }
 
         if (! $result->successful()) {
             Log::error('Database restore process failed.', ['stderr' => trim($result->errorOutput())]);
@@ -231,16 +236,57 @@ class DatabaseBackupService
         throw new RuntimeException('Required database backup utility is not available on the server.');
     }
 
-    private function assertSafeSqlContent(string $sql): void
+    /**
+     * Stream-validate SQL file line-by-line so large backups never exhaust PHP memory.
+     */
+    private function assertSafeSqlFile(string $path): void
     {
-        // Reject interactive/batch shell escapes (\!, system) and local file inclusion (source, \.)
-        if (preg_match('/^\s*(\\\!|\\\\\.|system\s+|source\s+)/im', $sql) === 1) {
-            throw new RuntimeException('SQL backup contains disallowed client shell or file-include directives.');
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            throw new RuntimeException('Unable to inspect SQL backup file.');
         }
 
-        // Reject server-side file write/read primitives
-        if (preg_match('/\b(INTO\s+(OUTFILE|DUMPFILE)|LOAD_FILE\s*\(|LOAD\s+DATA\s+LOCAL)\b/i', $sql) === 1) {
-            throw new RuntimeException('SQL backup contains disallowed server file access statements.');
+        try {
+            $header = fread($handle, 8);
+            if ($header === false || $header === '') {
+                throw new RuntimeException('Uploaded SQL backup file is empty.');
+            }
+
+            foreach (["\x7fELF", 'MZ', "PK\x03\x04", "\x89PNG", "\xFF\xD8\xFF", '%PDF'] as $sig) {
+                if (str_starts_with($header, $sig)) {
+                    throw new RuntimeException('Uploaded file appears to be binary and not a valid SQL dump.');
+                }
+            }
+
+            rewind($handle);
+            $hasContent = false;
+
+            while (($line = fgets($handle)) !== false) {
+                if (! $hasContent && trim($line) !== '') {
+                    $hasContent = true;
+                }
+
+                // Reject binary NUL bytes inside SQL text
+                if (str_contains($line, "\x00")) {
+                    throw new RuntimeException('Uploaded file appears to be binary and not a valid SQL dump.');
+                }
+
+                // Reject client shell escapes (\!, system), file inclusion (\., source), and output redirection (\T, tee)
+                if (preg_match('/(?:^|;)\s*(\\\!|\\\\\.|\\\\T\b|system\s+|source\s+|tee\s+)/i', $line) === 1) {
+                    throw new RuntimeException('SQL backup contains disallowed client shell or file-include directives.');
+                }
+
+                // Reject server-side file write/read primitives
+                if (preg_match('/\b(INTO\s+(OUTFILE|DUMPFILE)|LOAD_FILE\s*\(|LOAD\s+DATA\s+LOCAL)\b/i', $line) === 1) {
+                    throw new RuntimeException('SQL backup contains disallowed server file access statements.');
+                }
+            }
+
+            if (! $hasContent) {
+                throw new RuntimeException('Uploaded SQL backup file is empty.');
+            }
+        } finally {
+            fclose($handle);
         }
     }
 

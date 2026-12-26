@@ -46,11 +46,11 @@ export default function HelpCenterIndex() {
 
         const timer = setTimeout(() => {
             setDebouncedQuery(query);
-            triggerInlineSync(t('help.sync_msg'), 320);
+            triggerInlineSync('Syncing inventory data...', 320);
         }, 250);
 
         return () => clearTimeout(timer);
-    }, [query, t]);
+    }, [query]);
 
     const roleLabel = t(`role.${role}`) !== `role.${role}` ? t(`role.${role}`) : role;
     const localeDocs = locale === 'fil' ? HELP_CENTER_FIL : HELP_CENTER_EN;
@@ -75,7 +75,7 @@ export default function HelpCenterIndex() {
     const clearSearch = () => {
         setQuery('');
         setDebouncedQuery('');
-        triggerInlineSync(t('help.sync_msg'), 260);
+        triggerInlineSync('Syncing inventory data...', 260);
     };
 
     return (

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { router, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import {
     Building2,
     ClipboardList,
@@ -161,6 +161,7 @@ export default function DepartmentPortal({
 
     return (
         <div className="min-h-screen flex flex-col bg-[#f4faf5] text-slate-900">
+            <Head title={t('portal.header_title')} />
             <FlashToaster />
 
             <PortalNavbar schoolName={schoolName} />

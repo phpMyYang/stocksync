@@ -16,6 +16,7 @@ import {
 import AppLayout from '../../layouts/AppLayout';
 import { CardHeader, KpiCard } from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
+import PremiumSelect from '../../components/ui/PremiumSelect';
 import { ClientPagination } from '../../components/ui/Pagination';
 import useClientPagination from '../../hooks/use-client-pagination';
 import {
@@ -36,9 +37,14 @@ export default function StaffDashboard({ summary = {} }) {
     const activity = summary.recent_activity || [];
     const [activitySearch, setActivitySearch] = useState('');
     const [activityModule, setActivityModule] = useState('');
-    const activityModules = useMemo(
-        () => [...new Set(activity.map((log) => log.module).filter(Boolean))].sort(),
-        [activity]
+    const activityModuleOptions = useMemo(
+        () => [
+            { value: '', label: t('head.dash.activity_all_modules') },
+            ...[...new Set(activity.map((log) => log.module).filter(Boolean))]
+                .sort()
+                .map((mod) => ({ value: mod, label: mod })),
+        ],
+        [activity, t]
     );
     const filteredActivity = useMemo(() => {
         const q = activitySearch.trim().toLowerCase();
@@ -255,18 +261,17 @@ export default function StaffDashboard({ summary = {} }) {
                                         className="ss-input pl-8 py-1.5 text-xs"
                                     />
                                 </div>
-                                <select
+                                <PremiumSelect
+                                    searchable
+                                    clearable
                                     value={activityModule}
-                                    onChange={(e) => setActivityModule(e.target.value)}
-                                    className="ss-input sm:w-44 py-1.5 text-xs"
-                                >
-                                    <option value="">{t('head.dash.activity_all_modules')}</option>
-                                    {activityModules.map((mod) => (
-                                        <option key={mod} value={mod}>
-                                            {mod}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={setActivityModule}
+                                    options={activityModuleOptions}
+                                    placeholder={t('head.dash.activity_all_modules')}
+                                    searchPlaceholder={t('admin.audit.module_search')}
+                                    ariaLabel={t('admin.audit.module_filter')}
+                                    className="sm:w-48 sm:shrink-0"
+                                />
                             </div>
                             {filteredActivity.length === 0 ? (
                                 <p className="py-6 text-center text-xs text-slate-500">

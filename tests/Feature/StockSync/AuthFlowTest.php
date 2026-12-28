@@ -5,12 +5,17 @@ namespace Tests\Feature\StockSync;
 use App\Enums\UserRole;
 use App\Models\SystemSetting;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\QueuedResetPassword;
+use App\Notifications\QueuedVerifyEmail;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class AuthFlowTest extends TestCase
@@ -56,7 +61,7 @@ class AuthFlowTest extends TestCase
         $this->assertGuest();
 
         $verifyUrl = null;
-        Notification::assertSentTo($user, VerifyEmail::class, function (VerifyEmail $notification) use ($user, &$verifyUrl) {
+        Notification::assertSentTo($user, QueuedVerifyEmail::class, function (QueuedVerifyEmail $notification) use ($user, &$verifyUrl) {
             $verifyUrl = $notification->toMail($user)->actionUrl;
 
             return true;
@@ -114,7 +119,7 @@ class AuthFlowTest extends TestCase
             ->assertSessionHas('warning');
 
         $this->assertGuest();
-        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertSentTo($user, QueuedVerifyEmail::class);
     }
 
     public function test_forgot_and_reset_password_redirect_to_login_on_success_and_stay_on_failure(): void
@@ -138,7 +143,7 @@ class AuthFlowTest extends TestCase
             ->assertRedirect(route('login'))
             ->assertSessionHas('success');
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        Notification::assertSentTo($user, QueuedResetPassword::class, function ($notification) use ($user) {
             $this->from('/reset-password/bad-token')
                 ->post('/reset-password', [
                     'token' => 'bad-token',
@@ -197,8 +202,8 @@ class AuthFlowTest extends TestCase
         ]);
 
         // 1. Issue Link #1, then issue Link #2 -> Link #1 must immediately become invalid
-        $link1 = (new VerifyEmail)->toMail($user)->actionUrl;
-        $link2 = (new VerifyEmail)->toMail($user)->actionUrl;
+        $link1 = (new QueuedVerifyEmail)->toMail($user)->actionUrl;
+        $link2 = (new QueuedVerifyEmail)->toMail($user)->actionUrl;
 
         $this->get($link1)
             ->assertRedirect(route('login'))
@@ -219,7 +224,7 @@ class AuthFlowTest extends TestCase
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
 
         // 4. Issue Link #3 and travel 61 minutes forward -> must expire
-        $link3 = (new VerifyEmail)->toMail($user)->actionUrl;
+        $link3 = (new QueuedVerifyEmail)->toMail($user)->actionUrl;
         $this->travel(61)->minutes();
 
         $this->get($link3)
@@ -242,7 +247,7 @@ class AuthFlowTest extends TestCase
             'is_active' => true,
         ]);
 
-        $mail = (new ResetPassword('sample-reset-token-123'))->toMail($user);
+        $mail = (new QueuedResetPassword('sample-reset-token-123'))->toMail($user);
 
         $this->assertSame('Reset Your Password — Maria Elena Academy | StockSync', $mail->subject);
         $this->assertSame(['emails.reset-password', 'emails.reset-password-text'], $mail->view);
@@ -261,5 +266,45 @@ class AuthFlowTest extends TestCase
         $this->assertStringContainsString('Reset Your Password', $text);
         $this->assertStringContainsString('Maria Elena Academy', $text);
         $this->assertStringContainsString('sample-reset-token-123', $text);
+    }
+
+    public function test_auth_emails_are_dispatched_to_queue_worker_with_retry_policy(): void
+    {
+        Queue::fake();
+
+        $user = User::factory()->unverified()->create([
+            'role' => UserRole::STAFF,
+            'is_active' => true,
+        ]);
+
+        $user->sendEmailVerificationNotification();
+        Password::sendResetLink(['email' => $user->email]);
+
+        Queue::assertPushed(SendQueuedNotifications::class, function (SendQueuedNotifications $job): bool {
+            if (! $job->notification instanceof QueuedVerifyEmail) {
+                return false;
+            }
+
+            return $job->notification instanceof ShouldQueue
+                && $job->notification->tries === 3
+                && $job->notification->backoff() === [10, 30, 60];
+        });
+
+        Queue::assertPushed(SendQueuedNotifications::class, function (SendQueuedNotifications $job): bool {
+            if (! $job->notification instanceof QueuedResetPassword) {
+                return false;
+            }
+
+            return $job->notification instanceof ShouldQueue
+                && $job->notification instanceof ShouldBeEncrypted
+                && $job->notification->tries === 3
+                && $job->notification->backoff() === [10, 30, 60];
+        });
+
+        $verifyNotification = new QueuedVerifyEmail;
+        $this->assertTrue($verifyNotification->shouldSend($user, 'mail'));
+
+        $user->forceFill(['email_verified_at' => now()])->save();
+        $this->assertFalse($verifyNotification->shouldSend($user->fresh(), 'mail'));
     }
 }

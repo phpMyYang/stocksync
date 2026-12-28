@@ -18,8 +18,8 @@ use App\Models\Requisition;
 use App\Models\RequisitionItem;
 use App\Models\SchoolYear;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\QueuedResetPassword;
+use App\Notifications\QueuedVerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
@@ -136,7 +136,7 @@ class AuditLogsCoverageTest extends TestCase
         ]);
 
         $verifyUrl = null;
-        Notification::assertSentTo($unverified, VerifyEmail::class, function (VerifyEmail $n) use ($unverified, &$verifyUrl) {
+        Notification::assertSentTo($unverified, QueuedVerifyEmail::class, function (QueuedVerifyEmail $n) use ($unverified, &$verifyUrl) {
             $verifyUrl = $n->toMail($unverified)->actionUrl;
 
             return true;
@@ -156,7 +156,7 @@ class AuditLogsCoverageTest extends TestCase
             'action' => 'password_reset_requested',
         ]);
 
-        Notification::assertSentTo($staff, ResetPassword::class, function ($n) use ($staff) {
+        Notification::assertSentTo($staff, QueuedResetPassword::class, function ($n) use ($staff) {
             $this->post('/reset-password', [
                 'token' => $n->token,
                 'email' => $staff->email,

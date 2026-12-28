@@ -19,7 +19,7 @@ use App\Models\StockAdjustment;
 use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\QueuedVerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -67,7 +67,7 @@ class HeadHardeningTest extends TestCase
         $staff = User::where('email', 'alpha.staff@school.edu.ph')->firstOrFail();
         $this->assertNull($staff->email_verified_at);
         $this->assertSame('+63 917 111 2222', $staff->contact_number);
-        Notification::assertSentTo($staff, VerifyEmail::class);
+        Notification::assertSentTo($staff, QueuedVerifyEmail::class);
 
         // 2. Search & status filter
         $this->actingAs($head)
@@ -100,7 +100,7 @@ class HeadHardeningTest extends TestCase
         $this->assertSame('Alpha Staff Updated', $staff->name);
         $this->assertNull($staff->email_verified_at);
         $this->assertSame(0, DB::table('sessions')->where('user_id', $staff->id)->count());
-        Notification::assertSentTo($staff, VerifyEmail::class);
+        Notification::assertSentTo($staff, QueuedVerifyEmail::class);
         Event::assertDispatched(
             ForceUserLogoutEvent::class,
             fn (ForceUserLogoutEvent $e) => $e->userId === (string) $staff->id
@@ -117,7 +117,7 @@ class HeadHardeningTest extends TestCase
             ->assertRedirect()
             ->assertSessionHas('success');
         $this->assertNull($staff->fresh()->email_verified_at);
-        Notification::assertSentTo($staff->fresh(), VerifyEmail::class);
+        Notification::assertSentTo($staff->fresh(), QueuedVerifyEmail::class);
 
         // 5. Deactivate & Archive (Recycle Bin)
         $this->actingAs($head)

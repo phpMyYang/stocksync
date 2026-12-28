@@ -11,7 +11,7 @@ use App\Models\Product;
 use App\Models\SchoolYear;
 use App\Models\SystemSetting;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\QueuedVerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -251,7 +251,7 @@ class AdminOperationsHardeningTest extends TestCase
 
         $created = User::where('email', 'verify.head@school.edu.ph')->firstOrFail();
         $this->assertNull($created->email_verified_at);
-        Notification::assertSentTo($created, VerifyEmail::class);
+        Notification::assertSentTo($created, QueuedVerifyEmail::class);
 
         // Mark verified and simulate active session
         $created->forceFill(['email_verified_at' => now()])->save();
@@ -278,7 +278,7 @@ class AdminOperationsHardeningTest extends TestCase
 
         $this->assertNull($created->fresh()->email_verified_at);
         $this->assertSame(0, DB::table('sessions')->where('user_id', $created->id)->count());
-        Notification::assertSentTo($created->fresh(), VerifyEmail::class);
+        Notification::assertSentTo($created->fresh(), QueuedVerifyEmail::class);
 
         // 3. Resetting password also unverifies, kicks active sessions, and resends verification
         $created->forceFill(['email_verified_at' => now()])->save();
@@ -302,7 +302,7 @@ class AdminOperationsHardeningTest extends TestCase
 
         $this->assertNull($created->fresh()->email_verified_at);
         $this->assertSame(0, DB::table('sessions')->where('user_id', $created->id)->count());
-        Notification::assertSentTo($created->fresh(), VerifyEmail::class);
+        Notification::assertSentTo($created->fresh(), QueuedVerifyEmail::class);
 
         // 4. Editing own Admin account immediately logs Admin out to /login and sends verification
         Notification::fake();
@@ -318,7 +318,7 @@ class AdminOperationsHardeningTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull($admin->fresh()->email_verified_at);
-        Notification::assertSentTo($admin->fresh(), VerifyEmail::class);
+        Notification::assertSentTo($admin->fresh(), QueuedVerifyEmail::class);
     }
 
     public function test_realtime_force_logout_event_is_dispatched_on_account_security_actions(): void
